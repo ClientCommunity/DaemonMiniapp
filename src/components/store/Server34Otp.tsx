@@ -159,7 +159,7 @@ export const Server34Otp: React.FC<Server34OtpProps> = ({ serverId }) => {
   }, [serverId, stopAutoClicker]);
 
   useEffect(() => {
-    if (activeOtpSession?.status === 'waiting' && autoRunningRef.current) {
+    if (activeOtpSession?.status === 'waiting' && autoRunningRef.current && !autoInFlightRef.current) {
       stopAutoClicker();
     }
   }, [activeOtpSession?.status, stopAutoClicker]);

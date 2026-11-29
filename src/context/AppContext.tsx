@@ -1216,7 +1216,10 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       return { ok: false, reason: 'insufficient_balance', error: 'Insufficient balance' };
     }
 
-    const deduction = deductPurchaseAmount(service.priceInr);
+    const isAuto = !!opts?.autoClicker;
+    const deduction = isAuto
+      ? { success: true, promoUsed: 0, mainUsed: 0 }
+      : deductPurchaseAmount(service.priceInr);
     if (!deduction.success) {
       return { ok: false, reason: 'insufficient_balance', error: 'Insufficient balance' };
     }
@@ -1224,38 +1227,40 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     const orderId = `ACT_${Date.now().toString().slice(-6)}`;
     const pendingPhone = 'Allocating number...';
 
-    const newSession: ActiveOtpSession = {
-      orderId,
-      server: service.server,
-      serviceName: service.serviceName,
-      country: service.country,
-      phone: pendingPhone,
-      priceInr: service.priceInr,
-      promoUsed: deduction.promoUsed,
-      mainUsed: deduction.mainUsed,
-      status: 'waiting',
-      otpCode: null,
-      startTime: Date.now(),
-      totalDurationSeconds: 600,
-      remainingSeconds: 600,
-    };
+    if (!isAuto) {
+      const newSession: ActiveOtpSession = {
+        orderId,
+        server: service.server,
+        serviceName: service.serviceName,
+        country: service.country,
+        phone: pendingPhone,
+        priceInr: service.priceInr,
+        promoUsed: deduction.promoUsed,
+        mainUsed: deduction.mainUsed,
+        status: 'waiting',
+        otpCode: null,
+        startTime: Date.now(),
+        totalDurationSeconds: 600,
+        remainingSeconds: 600,
+      };
 
-    setActiveOtpSession(newSession);
+      setActiveOtpSession(newSession);
 
-    const historyRecord: HistoryItem = {
-      id: orderId,
-      category: 'otp_activation',
-      title: `${service.serviceName} (${service.country})`,
-      subtitle: `Server ${service.server} · Waiting for SMS`,
-      amountInr: -service.priceInr,
-      date: 'Just now',
-      status: 'waiting',
-      server: `Server ${service.server}`,
-      phone: pendingPhone,
-      refunded: false,
-    };
+      const historyRecord: HistoryItem = {
+        id: orderId,
+        category: 'otp_activation',
+        title: `${service.serviceName} (${service.country})`,
+        subtitle: `Server ${service.server} · Waiting for SMS`,
+        amountInr: -service.priceInr,
+        date: 'Just now',
+        status: 'waiting',
+        server: `Server ${service.server}`,
+        phone: pendingPhone,
+        refunded: false,
+      };
 
-    setHistory((prev) => [historyRecord, ...prev]);
+      setHistory((prev) => [historyRecord, ...prev]);
+    }
 
     try {
       const res = await orderApi.buy({
@@ -1270,7 +1275,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
           price: service.priceInr,
         },
         qty: 1,
-        auto_clicker: !!opts?.autoClicker,
+        auto_clicker: isAuto,
       });
 
       if (res && res.success) {
@@ -1285,14 +1290,47 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         if (res.phone) {
           const realPhone = res.phone;
           const realOrderId = String(res.order_id || orderId);
-          setActiveOtpSession((prev) =>
-            prev ? { ...prev, phone: realPhone, orderId: realOrderId } : null
-          );
-          setHistory((hPrev) =>
-            hPrev.map((item) =>
-              item.id === orderId ? { ...item, phone: realPhone, id: realOrderId } : item
-            )
-          );
+          if (isAuto) {
+            setActiveOtpSession({
+              orderId: realOrderId,
+              server: service.server,
+              serviceName: service.serviceName,
+              country: service.country,
+              phone: realPhone,
+              priceInr: service.priceInr,
+              promoUsed: 0,
+              mainUsed: service.priceInr,
+              status: 'waiting',
+              otpCode: null,
+              startTime: Date.now(),
+              totalDurationSeconds: 600,
+              remainingSeconds: 600,
+            });
+            setHistory((hPrev) => [
+              {
+                id: realOrderId,
+                category: 'otp_activation',
+                title: `${service.serviceName} (${service.country})`,
+                subtitle: `Server ${service.server} · Waiting for SMS`,
+                amountInr: -service.priceInr,
+                date: 'Just now',
+                status: 'waiting',
+                server: `Server ${service.server}`,
+                phone: realPhone,
+                refunded: false,
+              },
+              ...hPrev,
+            ]);
+          } else {
+            setActiveOtpSession((prev) =>
+              prev ? { ...prev, phone: realPhone, orderId: realOrderId } : null
+            );
+            setHistory((hPrev) =>
+              hPrev.map((item) =>
+                item.id === orderId ? { ...item, phone: realPhone, id: realOrderId } : item
+              )
+            );
+          }
           const newActiveItem: ActiveNumberItem = {
             orderId: realOrderId,
             server: service.server,
@@ -1318,10 +1356,12 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         return { ok: true };
       }
 
-      rollbackPurchaseDeduction(service.priceInr, deduction.promoUsed);
-      setActiveOtpSession(null);
-      setActiveNumbers((prev) => prev.filter((item) => item.orderId !== orderId));
-      setHistory((prev) => prev.filter((item) => item.id !== orderId));
+      if (!isAuto) {
+        rollbackPurchaseDeduction(service.priceInr, deduction.promoUsed);
+        setActiveOtpSession(null);
+        setActiveNumbers((prev) => prev.filter((item) => item.orderId !== orderId));
+        setHistory((prev) => prev.filter((item) => item.id !== orderId));
+      }
 
       const errMsg = res?.error || 'Virtual number could not be allocated.';
       const lower = errMsg.toLowerCase();
@@ -1332,14 +1372,16 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         : 'no_stock';
 
       if (!opts?.silentFailToast || reason !== 'no_stock') {
-        addToast(`${errMsg} Your balance was refunded.`, 'error', 'Allocation Failed');
+        addToast(`${errMsg}${isAuto ? '' : ' Your balance was refunded.'}`, 'error', 'Allocation Failed');
       }
       return { ok: false, reason, error: errMsg };
     } catch (err: any) {
-      rollbackPurchaseDeduction(service.priceInr, deduction.promoUsed);
-      setActiveOtpSession(null);
-      setActiveNumbers((prev) => prev.filter((item) => item.orderId !== orderId));
-      setHistory((prev) => prev.filter((item) => item.id !== orderId));
+      if (!isAuto) {
+        rollbackPurchaseDeduction(service.priceInr, deduction.promoUsed);
+        setActiveOtpSession(null);
+        setActiveNumbers((prev) => prev.filter((item) => item.orderId !== orderId));
+        setHistory((prev) => prev.filter((item) => item.id !== orderId));
+      }
 
       const errMsg = err?.message || 'Virtual number allocation failed.';
       const lower = errMsg.toLowerCase();

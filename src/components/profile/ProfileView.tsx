@@ -17,6 +17,7 @@ import {
   ExternalLink,
   Settings,
   Bell,
+  LifeBuoy,
 } from 'lucide-react';
 import { isTelegramWebApp, setWebUserToken } from '../../api/client';
 import { useWebsiteNotifications } from '../../context/WebsiteNotificationsContext';
@@ -236,6 +237,35 @@ export const ProfileView: React.FC = () => {
           className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#7c3aed] hover:bg-[#6d28d9] text-xs font-semibold text-white shadow-sm transition-all active:scale-95 cursor-pointer"
         >
           <span>Manage</span>
+          <ArrowRight className="w-3.5 h-3.5" />
+        </button>
+      </div>
+
+      {/* Support Tickets Card */}
+      <div className="p-4 mb-4 rounded-2xl bg-[#181820] border border-[#262630] flex items-center justify-between shadow-sm">
+        <div className="flex items-center gap-3">
+          <div className="w-9 h-9 rounded-xl bg-[#7c3aed]/15 border border-[#7c3aed]/30 flex items-center justify-center shrink-0">
+            <LifeBuoy className="w-4 h-4 text-[#a78bfa]" />
+          </div>
+          <div className="flex flex-col">
+            <span className="text-xs font-bold text-white">Support Tickets</span>
+            <span className="text-[10px] text-[#a1a1aa]">
+              Report order issues or chat with support
+            </span>
+          </div>
+        </div>
+
+        <button
+          onClick={() => {
+            try {
+              sessionStorage.setItem('krish_open_support_tab', '1');
+            } catch {}
+            window.dispatchEvent(new Event('krish_open_support'));
+            setActiveTab('settings');
+          }}
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#7c3aed] hover:bg-[#6d28d9] text-xs font-semibold text-white shadow-sm transition-all active:scale-95 cursor-pointer"
+        >
+          <span>Open</span>
           <ArrowRight className="w-3.5 h-3.5" />
         </button>
       </div>

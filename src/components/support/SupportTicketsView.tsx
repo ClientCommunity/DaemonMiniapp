@@ -191,6 +191,14 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
     }
   }, [messages.length, view]);
 
+  useEffect(() => {
+    return () => {
+      if (screenshotPreview) {
+        window.URL.revokeObjectURL(screenshotPreview);
+      }
+    };
+  }, [screenshotPreview]);
+
   const handleSelectWebsiteFile = (file: File | null, isReply = false) => {
     if (!file) return;
     const allowed = ['image/jpeg', 'image/png', 'image/webp'];
@@ -205,6 +213,9 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
     if (isReply) {
       setReplyFile(file);
     } else {
+      if (screenshotPreview) {
+        window.URL.revokeObjectURL(screenshotPreview);
+      }
       setScreenshotFile(file);
       const url = window.URL.createObjectURL(file);
       setScreenshotPreview(url);
