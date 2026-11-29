@@ -3,6 +3,7 @@ import { useApp } from '../../context/AppContext';
 import { Copy, Check, Clock, Radio, XCircle, CheckCircle2, Zap } from 'lucide-react';
 import { PlatformIcon } from '../common/PlatformIcon';
 import { hapticFeedback } from '../../utils/haptics';
+import { playOtpArrivedSound } from '../../utils/soundAlerts';
 
 export const ActiveOtpCard: React.FC = () => {
   const { activeOtpSession, cancelActiveOtp, finishActiveOtp, addToast } = useApp();
@@ -11,10 +12,11 @@ export const ActiveOtpCard: React.FC = () => {
 
   const prevStatusRef = useRef<string | null>(null);
 
-  // Trigger physical haptic vibration immediately when SMS status becomes 'received'
+  // Trigger physical haptic vibration and audio chime immediately when SMS status becomes 'received'
   useEffect(() => {
     if (activeOtpSession?.status === 'received' && prevStatusRef.current !== 'received') {
       hapticFeedback.success();
+      playOtpArrivedSound();
     }
     prevStatusRef.current = activeOtpSession?.status || null;
   }, [activeOtpSession?.status]);

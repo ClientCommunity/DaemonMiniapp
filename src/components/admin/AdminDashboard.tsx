@@ -22,6 +22,9 @@ const WebsiteBroadcastsTab = React.lazy(() =>
 const MarketingSettingsTab = React.lazy(() =>
   import('./tabs/MarketingSettingsTab').then((m) => ({ default: m.MarketingSettingsTab }))
 );
+const SupportTicketsTab = React.lazy(() =>
+  import('./tabs/SupportTicketsTab').then((m) => ({ default: m.SupportTicketsTab }))
+);
 
 const AdminTabSkeleton: React.FC = () => (
   <div className="w-full space-y-4 animate-pulse pt-2">
@@ -56,6 +59,7 @@ export const AdminDashboard: React.FC = () => {
           {activeAdminTab === 'users' && <UserManagementTab />}
           {activeAdminTab === 'broadcasts' && <WebsiteBroadcastsTab />}
           {activeAdminTab === 'marketing' && <MarketingSettingsTab />}
+          {activeAdminTab === 'tickets' && <SupportTicketsTab />}
         </Suspense>
       </main>
     </div>

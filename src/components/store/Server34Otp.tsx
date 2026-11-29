@@ -1,12 +1,13 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import { useApp } from '../../context/AppContext';
 import { OtpAppCode, VirtualOtpServiceItem } from '../../types';
 import { PlatformIcon } from '../common/PlatformIcon';
 import { PriceSortFilter, PriceSortOrder } from '../common/PriceSortFilter';
 import { PriceRangeFilter, parsePriceRangeInr, matchesPriceRangeInr } from '../common/PriceRangeFilter';
-import { Search, ShoppingBag, Radio, X, Globe, Sparkles, Layers, Check, Server } from 'lucide-react';
+import { Search, ShoppingBag, Radio, X, Globe, Sparkles, Layers, Check, Server, Repeat, Square } from 'lucide-react';
 import { ActiveOtpCard } from '../dashboard/ActiveOtpCard';
 import { Server34SkeletonList } from '../common/GlassSkeleton';
+import { unlockAudio } from '../../utils/soundAlerts';
 
 interface Server34OtpProps {
   serverId: 3 | 4;
@@ -51,9 +52,133 @@ function matchesCategory(item: VirtualOtpServiceItem, cat: string): boolean {
 }
 
 export const Server34Otp: React.FC<Server34OtpProps> = ({ serverId }) => {
-  const { user, currency, formatPrice, requestVirtualOtp, server34Items, isServerLoading } = useApp();
+  const {
+    user,
+    currency,
+    formatPrice,
+    requestVirtualOtp,
+    requestVirtualOtpAttempt,
+    activeOtpSession,
+    addToast,
+    server34Items,
+    isServerLoading,
+  } = useApp();
   const [minPrice, setMinPrice] = useState<string>('');
   const [maxPrice, setMaxPrice] = useState<string>('');
+  const [autoTarget, setAutoTarget] = useState<VirtualOtpServiceItem | null>(null);
+  const [autoAttempts, setAutoAttempts] = useState<number>(0);
+  const autoRunningRef = useRef<boolean>(false);
+  const autoInFlightRef = useRef<boolean>(false);
+  const autoTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const stopAutoClicker = useCallback(
+    (reasonToast?: string) => {
+      autoRunningRef.current = false;
+      autoInFlightRef.current = false;
+      if (autoTimerRef.current) {
+        clearTimeout(autoTimerRef.current);
+        autoTimerRef.current = null;
+      }
+      setAutoTarget(null);
+      setAutoAttempts(0);
+      if (reasonToast) {
+        addToast(reasonToast, 'info', 'Auto Clicker Stopped');
+      }
+    },
+    [addToast]
+  );
+
+  const runAutoLoop = useCallback(
+    async (service: VirtualOtpServiceItem) => {
+      if (!autoRunningRef.current || autoInFlightRef.current) return;
+      autoInFlightRef.current = true;
+      setAutoAttempts((c) => c + 1);
+
+      const res = await requestVirtualOtpAttempt(service, {
+        autoClicker: true,
+        silentFailToast: true,
+      });
+
+      autoInFlightRef.current = false;
+
+      if (!autoRunningRef.current) return;
+
+      if (res.ok) {
+        stopAutoClicker();
+        return;
+      }
+
+      if (res.reason === 'insufficient_balance' || res.reason === 'active_session') {
+        stopAutoClicker();
+        return;
+      }
+
+      const delayMs = res.reason === 'rate_limit' ? 4000 : 2000;
+      autoTimerRef.current = setTimeout(() => {
+        void runAutoLoop(service);
+      }, delayMs);
+    },
+    [requestVirtualOtpAttempt, stopAutoClicker]
+  );
+
+  const startAutoClicker = useCallback(
+    (service: VirtualOtpServiceItem) => {
+      unlockAudio();
+      if (activeOtpSession && activeOtpSession.status === 'waiting') {
+        addToast(
+          'Finish or cancel your active OTP session before starting Auto Clicker.',
+          'warning',
+          'Active Session Exists'
+        );
+        return;
+      }
+      const totalAvail = (user.balance || 0) + (user.promoBalance || 0);
+      if (totalAvail < service.priceInr) {
+        addToast(
+          `Insufficient balance. Required: ${formatPrice(service.priceInr)}, Available: ${formatPrice(totalAvail)}.`,
+          'error',
+          'Insufficient Balance'
+        );
+        return;
+      }
+
+      stopAutoClicker();
+      autoRunningRef.current = true;
+      setAutoTarget(service);
+      setAutoAttempts(0);
+      void runAutoLoop(service);
+    },
+    [activeOtpSession, addToast, formatPrice, runAutoLoop, stopAutoClicker, user.balance, user.promoBalance]
+  );
+
+  // Safety stops: server switch, active OTP started, tab hidden/minimized, or unmount
+  useEffect(() => {
+    if (autoRunningRef.current) {
+      stopAutoClicker();
+    }
+  }, [serverId, stopAutoClicker]);
+
+  useEffect(() => {
+    if (activeOtpSession?.status === 'waiting' && autoRunningRef.current) {
+      stopAutoClicker();
+    }
+  }, [activeOtpSession?.status, stopAutoClicker]);
+
+  useEffect(() => {
+    const onVisibility = () => {
+      if (document.hidden && autoRunningRef.current) {
+        stopAutoClicker('Auto Clicker stopped because you left or minimized the app.');
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
+      autoRunningRef.current = false;
+      if (autoTimerRef.current) {
+        clearTimeout(autoTimerRef.current);
+      }
+    };
+  }, [stopAutoClicker]);
   const { minInr, maxInr } = useMemo(
     () => parsePriceRangeInr(minPrice, maxPrice, currency, user.exchangeRateUsdt),
     [minPrice, maxPrice, currency, user.exchangeRateUsdt]
@@ -334,6 +459,33 @@ export const Server34Otp: React.FC<Server34OtpProps> = ({ serverId }) => {
       {/* Active OTP session widget if present */}
       <ActiveOtpCard />
 
+      {/* Active Auto Clicker Banner */}
+      {autoTarget && (
+        <div className="mb-3 p-3 rounded-2xl bg-[#7c3aed]/15 border border-[#7c3aed]/40 flex items-center justify-between gap-2.5 animate-fadeIn">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-8 h-8 rounded-xl bg-[#7c3aed]/25 flex items-center justify-center shrink-0">
+              <Repeat className="w-4 h-4 text-[#a78bfa] animate-spin" />
+            </div>
+            <div className="flex flex-col min-w-0">
+              <span className="text-xs font-extrabold text-white truncate">
+                Auto Clicker: {autoTarget.serviceName} ({autoTarget.country})
+              </span>
+              <span className="text-[11px] text-[#a1a1aa] truncate">
+                Attempt #{autoAttempts} · Retrying safely until number is allocated...
+              </span>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => stopAutoClicker('Auto Clicker stopped.')}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#ef4444] hover:bg-[#dc2626] text-white text-xs font-bold shrink-0 transition-all active:scale-95 cursor-pointer"
+          >
+            <Square className="w-3 h-3 fill-white" />
+            <span>Stop Auto Clicker</span>
+          </button>
+        </div>
+      )}
+
       {/* Multi-Attribute Search Bar & Price Sort Filter */}
       <div className="flex items-center gap-2 mb-2.5">
         <div className="relative flex-1">
@@ -583,14 +735,38 @@ export const Server34Otp: React.FC<Server34OtpProps> = ({ serverId }) => {
                 <span className="text-sm font-extrabold text-[#22c55e] font-mono">
                   {formatPrice(service.priceInr)}
                 </span>
-                <button
-                  type="button"
-                  onClick={() => requestVirtualOtp(service)}
-                  className="flex items-center gap-1.5 bg-[#7c3aed] hover:bg-[#6d28d9] text-white text-xs font-semibold px-3 py-1.5 rounded-xl shadow-violet-glow-sm transition-all active:scale-95"
-                >
-                  <ShoppingBag className="w-3.5 h-3.5" />
-                  <span>Get OTP</span>
-                </button>
+                <div className="flex items-center gap-1.5">
+                  {autoTarget?.id === service.id ? (
+                    <button
+                      type="button"
+                      onClick={() => stopAutoClicker('Auto Clicker stopped.')}
+                      className="flex items-center gap-1 bg-[#ef4444] hover:bg-[#dc2626] text-white text-xs font-semibold px-2.5 py-1.5 rounded-xl transition-all active:scale-95 cursor-pointer"
+                    >
+                      <Square className="w-3 h-3 fill-white" />
+                      <span>Stop</span>
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => startAutoClicker(service)}
+                      disabled={Boolean(autoTarget)}
+                      title="Auto-retry until a number is purchased"
+                      className="btn-25d-secondary flex items-center gap-1 text-xs font-semibold px-2.5 py-1.5 rounded-xl transition-all active:scale-95 disabled:opacity-40 cursor-pointer"
+                    >
+                      <Repeat className="w-3 h-3 text-[#a78bfa]" />
+                      <span>Auto</span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => requestVirtualOtp(service)}
+                    disabled={Boolean(autoTarget)}
+                    className="flex items-center gap-1.5 bg-[#7c3aed] hover:bg-[#6d28d9] text-white text-xs font-semibold px-3 py-1.5 rounded-xl shadow-violet-glow-sm transition-all active:scale-95 disabled:opacity-40 cursor-pointer"
+                  >
+                    <ShoppingBag className="w-3.5 h-3.5" />
+                    <span>Get OTP</span>
+                  </button>
+                </div>
               </div>
             </div>
           ))

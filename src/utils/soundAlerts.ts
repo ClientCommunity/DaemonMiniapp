@@ -1,0 +1,85 @@
+/**
+ * Web Audio API sound alerts for Server 3 & Server 4 purchases and OTP arrivals.
+ * Call `unlockAudio()` inside a direct user click/tap handler so mobile WebViews
+ * (including Telegram Mini App) allow subsequent async sound playback.
+ */
+
+let sharedAudioCtx: AudioContext | null = null;
+
+function getAudioContext(): AudioContext | null {
+  if (typeof window === 'undefined') return null;
+  const Ctx =
+    window.AudioContext ||
+    (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  if (!Ctx) return null;
+  if (!sharedAudioCtx || sharedAudioCtx.state === 'closed') {
+    sharedAudioCtx = new Ctx();
+  }
+  return sharedAudioCtx;
+}
+
+export function unlockAudio(): void {
+  try {
+    const ctx = getAudioContext();
+    if (!ctx) return;
+    if (ctx.state === 'suspended') {
+      void ctx.resume();
+    }
+    // Play an inaudible 1-sample buffer to unlock iOS/Android WebViews
+    const buffer = ctx.createBuffer(1, 1, 22050);
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.connect(ctx.destination);
+    source.start(0);
+  } catch {
+    // Ignore audio unlock errors on restricted devices
+  }
+}
+
+function playToneSequence(
+  notes: Array<{ freq: number; delay: number; duration: number; type?: OscillatorType; gain?: number }>
+): void {
+  try {
+    const ctx = getAudioContext();
+    if (!ctx) return;
+    if (ctx.state === 'suspended') {
+      void ctx.resume();
+    }
+    const now = ctx.currentTime;
+    for (const note of notes) {
+      const osc = ctx.createOscillator();
+      const gainNode = ctx.createGain();
+      osc.type = note.type ?? 'sine';
+      osc.frequency.setValueAtTime(note.freq, now + note.delay);
+
+      const peak = note.gain ?? 0.18;
+      gainNode.gain.setValueAtTime(0.0001, now + note.delay);
+      gainNode.gain.exponentialRampToValueAtTime(peak, now + note.delay + 0.015);
+      gainNode.gain.exponentialRampToValueAtTime(0.0001, now + note.delay + note.duration);
+
+      osc.connect(gainNode);
+      gainNode.connect(ctx.destination);
+      osc.start(now + note.delay);
+      osc.stop(now + note.delay + note.duration + 0.02);
+    }
+  } catch {
+    // Ignore audio playback errors
+  }
+}
+
+/** Crisp two-tone chime when a virtual number is successfully allocated. */
+export function playNumberPurchasedSound(): void {
+  playToneSequence([
+    { freq: 523.25, delay: 0, duration: 0.14, type: 'triangle', gain: 0.2 },
+    { freq: 659.25, delay: 0.11, duration: 0.22, type: 'triangle', gain: 0.22 },
+  ]);
+}
+
+/** Distinct triple-note bell when the SMS OTP code arrives. */
+export function playOtpArrivedSound(): void {
+  playToneSequence([
+    { freq: 783.99, delay: 0, duration: 0.13, type: 'sine', gain: 0.22 },
+    { freq: 987.77, delay: 0.11, duration: 0.13, type: 'sine', gain: 0.22 },
+    { freq: 1174.66, delay: 0.22, duration: 0.28, type: 'sine', gain: 0.25 },
+  ]);
+}

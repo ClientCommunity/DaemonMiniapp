@@ -115,6 +115,7 @@ export interface BuyPayload {
   qty?: number;
   tier?: string;
   format?: string;
+  auto_clicker?: boolean;
 }
 
 export interface BuyResponse {
@@ -692,4 +693,97 @@ export const webBroadcastApi = {
  */
 export const historyApi = {
   getHistory: () => api.get<HistoryResponse>('/api/history'),
+};
+
+/**
+ * Support Tickets & Chat
+ */
+export const supportApi = {
+  listTickets: () =>
+    api.get<{ success: boolean; tickets: import('../types').SupportTicket[]; error?: string }>(
+      '/api/support/tickets'
+    ),
+  getTicket: (ticketId: number) =>
+    api.get<{
+      success: boolean;
+      ticket?: import('../types').SupportTicket;
+      messages?: import('../types').SupportMessage[];
+      error?: string;
+    }>(`/api/support/tickets/${ticketId}`),
+  createTicket: (payload: {
+    subject: string;
+    message: string;
+    category: 'order' | 'deposit' | 'general';
+    order_id?: string | null;
+    screenshot?: File | null;
+  }) => {
+    if (payload.screenshot) {
+      const fd = new FormData();
+      fd.append('subject', payload.subject);
+      fd.append('message', payload.message);
+      fd.append('category', payload.category);
+      if (payload.order_id) fd.append('order_id', payload.order_id);
+      fd.append('screenshot', payload.screenshot);
+      return apiRequest<{
+        success: boolean;
+        ticket?: import('../types').SupportTicket;
+        messages?: import('../types').SupportMessage[];
+        error?: string;
+      }>('/api/support/tickets', { method: 'POST', body: fd });
+    }
+    return api.post<{
+      success: boolean;
+      ticket?: import('../types').SupportTicket;
+      messages?: import('../types').SupportMessage[];
+      error?: string;
+    }>('/api/support/tickets', {
+      subject: payload.subject,
+      message: payload.message,
+      category: payload.category,
+      order_id: payload.order_id || undefined,
+    });
+  },
+  replyTicket: (ticketId: number, payload: { message: string; screenshot?: File | null }) => {
+    if (payload.screenshot) {
+      const fd = new FormData();
+      fd.append('message', payload.message);
+      fd.append('screenshot', payload.screenshot);
+      return apiRequest<{
+        success: boolean;
+        ticket?: import('../types').SupportTicket;
+        messages?: import('../types').SupportMessage[];
+        error?: string;
+      }>(`/api/support/tickets/${ticketId}/messages`, { method: 'POST', body: fd });
+    }
+    return api.post<{
+      success: boolean;
+      ticket?: import('../types').SupportTicket;
+      messages?: import('../types').SupportMessage[];
+      error?: string;
+    }>(`/api/support/tickets/${ticketId}/messages`, { message: payload.message });
+  },
+  botHandoff: (ticketId: number) =>
+    api.post<{
+      success: boolean;
+      ticket_id?: number;
+      bot_url?: string | null;
+      message?: string;
+      error?: string;
+    }>(`/api/support/tickets/${ticketId}/bot-handoff`, {}),
+  fetchAttachmentBlobUrl: async (attachmentUrl: string): Promise<string> => {
+    const url = resolveApiUrl(attachmentUrl);
+    const headers = new Headers();
+    const initData = getTelegramInitData();
+    const adminToken = getAdminToken();
+    const webToken = getWebUserToken();
+    if (initData) headers.set('X-Telegram-Init-Data', initData);
+    if (adminToken) headers.set('Authorization', `Bearer ${adminToken}`);
+    else if (webToken) headers.set('Authorization', `Bearer ${webToken}`);
+    const resp = await fetch(url, { headers });
+    if (!resp.ok) {
+      throw new Error(`Could not load screenshot (${resp.status})`);
+    }
+    const blob = await resp.blob();
+    return window.URL.createObjectURL(blob);
+  },
 };

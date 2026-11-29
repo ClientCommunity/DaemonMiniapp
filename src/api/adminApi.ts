@@ -993,3 +993,32 @@ export interface PublishWebsiteBroadcastPayload {
   send_push: boolean;
   save_as_default_retention?: boolean;
 }
+
+export const adminSupportApi = {
+  listTickets: (status?: string) =>
+    api.get<{ success: boolean; tickets: import('../types').SupportTicket[] }>(
+      '/api/admin/support/tickets',
+      status && status !== 'all' ? { status } : undefined
+    ),
+  getTicket: (ticketId: number) =>
+    api.get<{
+      success: boolean;
+      ticket?: import('../types').SupportTicket;
+      messages?: import('../types').SupportMessage[];
+      error?: string;
+    }>(`/api/admin/support/tickets/${ticketId}`),
+  replyTicket: (ticketId: number, message: string, status?: string) =>
+    api.post<{
+      success: boolean;
+      ticket?: import('../types').SupportTicket;
+      messages?: import('../types').SupportMessage[];
+      error?: string;
+    }>(`/api/admin/support/tickets/${ticketId}/reply`, { message, status }),
+  updateStatus: (ticketId: number, status: string) =>
+    api.post<{
+      success: boolean;
+      ticket?: import('../types').SupportTicket;
+      messages?: import('../types').SupportMessage[];
+      error?: string;
+    }>(`/api/admin/support/tickets/${ticketId}/status`, { status }),
+};

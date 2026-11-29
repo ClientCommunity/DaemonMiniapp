@@ -7,6 +7,7 @@ import {
   Users,
   BellRing,
   Megaphone,
+  LifeBuoy,
 } from 'lucide-react';
 
 interface TabItem {
@@ -53,6 +54,12 @@ const TABS: TabItem[] = [
     label: 'Marketing & Settings',
     shortLabel: 'Marketing',
     icon: Megaphone,
+  },
+  {
+    id: 'tickets',
+    label: 'Support Tickets',
+    shortLabel: 'Tickets',
+    icon: LifeBuoy,
   },
 ];
 

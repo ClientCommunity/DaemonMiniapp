@@ -214,3 +214,32 @@ export interface ToastMessage {
   message: string;
   durationMs?: number;
 }
+
+// Support Tickets
+export type SupportTicketStatus = 'open' | 'in_progress' | 'resolved' | 'closed';
+export type SupportTicketCategory = 'order' | 'deposit' | 'general';
+
+export interface SupportMessage {
+  id: number;
+  ticket_id: number;
+  sender_role: 'user' | 'admin';
+  sender_id: number;
+  message: string;
+  attachment_url: string | null;
+  created_at: string;
+}
+
+export interface SupportTicket {
+  id: number;
+  user_id: number;
+  order_id: string | null;
+  category: SupportTicketCategory;
+  subject: string;
+  status: SupportTicketStatus;
+  created_at: string;
+  updated_at: string;
+  last_message?: string;
+  message_count?: number;
+  username?: string | null;
+  first_name?: string | null;
+}

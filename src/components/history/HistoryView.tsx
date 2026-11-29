@@ -22,7 +22,7 @@ import { ActiveNumbersSection } from '../common/ActiveNumbersSection';
 import { hapticFeedback } from '../../utils/haptics';
 
 export const HistoryView: React.FC = () => {
-  const { history, activeNumbers, formatPrice, openReceiptDrawer } = useApp();
+  const { history, activeNumbers, formatPrice, openReceiptDrawer, setActiveTab } = useApp();
 
   const [historySection, setHistorySection] = useState<'active' | 'past'>(() =>
     activeNumbers.length > 0 ? 'active' : 'past'
@@ -354,6 +354,22 @@ export const HistoryView: React.FC = () => {
                             ? (item.amountInr > 0 ? 'Received' : 'Sent')
                             : 'Delivered'}
                         </span>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            try {
+                              sessionStorage.setItem('krish_open_support_tab', '1');
+                              sessionStorage.setItem('krish_support_order_id', String(item.id));
+                            } catch {}
+                            window.dispatchEvent(new Event('krish_open_support'));
+                            setActiveTab('settings');
+                          }}
+                          title="Open support ticket for this order"
+                          className="text-[9px] px-2 py-0.5 rounded-full font-bold bg-[#7c3aed]/15 text-[#a78bfa] hover:bg-[#7c3aed]/25 transition-colors cursor-pointer"
+                        >
+                          Support
+                        </button>
                         <ChevronRight className="w-3.5 h-3.5 text-[#a1a1aa]" />
                       </div>
                     </div>

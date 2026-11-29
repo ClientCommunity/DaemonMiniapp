@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef, ReactNode } from 'react';
+import { unlockAudio, playNumberPurchasedSound } from '../utils/soundAlerts';
 import {
   UserProfile,
   CurrencyPreference,
@@ -118,6 +119,10 @@ export interface AppContextType {
   purchaseServer1Account: (account: Server1AccountItem) => boolean;
   purchaseServer2Session: (stockItem: Server2StockItem, quantity: number, format?: Server2DeliveryFormat) => boolean;
   requestVirtualOtp: (service: VirtualOtpServiceItem) => boolean;
+  requestVirtualOtpAttempt: (
+    service: VirtualOtpServiceItem,
+    opts?: { autoClicker?: boolean; silentFailToast?: boolean }
+  ) => Promise<{ ok: boolean; reason?: 'no_stock' | 'insufficient_balance' | 'active_session' | 'rate_limit' | 'error'; error?: string }>;
   cancelActiveOtp: (orderId: string) => void;
   finishActiveOtp: (orderId: string) => void;
   submitSmmOrder: (
@@ -1183,25 +1188,38 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   };
 
   // Server 3 & 4: Virtual OTP Numbers (Fast OTP & Fresh Numbers)
-  const requestVirtualOtp = (service: VirtualOtpServiceItem): boolean => {
-    const now = Date.now();
-    if (now - lastPurchaseTimeRef.current < 1200) {
-      return false;
-    }
-    lastPurchaseTimeRef.current = now;
-
-    hapticFeedback.medium();
+  const requestVirtualOtpAttempt = async (
+    service: VirtualOtpServiceItem,
+    opts?: { autoClicker?: boolean; silentFailToast?: boolean }
+  ): Promise<{ ok: boolean; reason?: 'no_stock' | 'insufficient_balance' | 'active_session' | 'rate_limit' | 'error'; error?: string }> => {
+    unlockAudio();
     if (activeOtpSession && activeOtpSession.status === 'waiting') {
-      addToast(
-        'You already have an active OTP session in progress. Please finish or cancel it first.',
-        'warning',
-        'Active Session Exists'
-      );
-      return false;
+      if (!opts?.silentFailToast) {
+        addToast(
+          'You already have an active OTP session in progress. Please finish or cancel it first.',
+          'warning',
+          'Active Session Exists'
+        );
+      }
+      return { ok: false, reason: 'active_session', error: 'Active session exists' };
+    }
+
+    const totalAvail = (user.balance || 0) + (user.promoBalance || 0);
+    if (totalAvail < service.priceInr) {
+      if (!opts?.silentFailToast) {
+        addToast(
+          `Insufficient balance. Required: ${formatPrice(service.priceInr)}, Available: ${formatPrice(totalAvail)}.`,
+          'error',
+          'Insufficient Balance'
+        );
+      }
+      return { ok: false, reason: 'insufficient_balance', error: 'Insufficient balance' };
     }
 
     const deduction = deductPurchaseAmount(service.priceInr);
-    if (!deduction.success) return false;
+    if (!deduction.success) {
+      return { ok: false, reason: 'insufficient_balance', error: 'Insufficient balance' };
+    }
 
     const orderId = `ACT_${Date.now().toString().slice(-6)}`;
     const pendingPhone = 'Allocating number...';
@@ -1239,9 +1257,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
 
     setHistory((prev) => [historyRecord, ...prev]);
 
-    // Asynchronously call backend buy endpoint
-    orderApi
-      .buy({
+    try {
+      const res = await orderApi.buy({
         server: service.server,
         item: {
           id: service.serviceCode,
@@ -1253,78 +1270,122 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
           price: service.priceInr,
         },
         qty: 1,
-      })
-      .then((res) => {
-        if (res && res.success) {
-          if (res.new_balance !== undefined) {
-            setUser((prev) => ({
-              ...prev,
-              balance: res.new_balance!,
-              promoBalance:
-                res.new_promo_balance !== undefined ? res.new_promo_balance : prev.promoBalance,
-            }));
-          }
-          if (res.phone) {
-            const realPhone = res.phone;
-            const realOrderId = String(res.order_id || orderId);
-            setActiveOtpSession((prev) =>
-              prev
-                ? { ...prev, phone: realPhone, orderId: realOrderId }
-                : null
-            );
-            setHistory((hPrev) =>
-              hPrev.map((item) =>
-                item.id === orderId
-                  ? { ...item, phone: realPhone, id: realOrderId }
-                  : item
-              )
-            );
-            const newActiveItem: ActiveNumberItem = {
-              orderId: realOrderId,
-              server: service.server,
-              country: service.country,
-              serviceName: service.serviceName,
-              phone: realPhone,
-              otpCode: null,
-              status: 'waiting',
-              createdAt: Date.now(),
-              totalDurationSeconds: 600,
-              remainingSeconds: 600,
-              canFetchOtp: true,
-              isAutoPolling: true,
-            };
-            setActiveNumbers((prev) => [
-              newActiveItem,
-              ...prev.filter((x) => x.orderId !== realOrderId && x.phone !== realPhone),
-            ]);
-            addToast(`Number allocated: ${realPhone}. Waiting for SMS code...`, 'info', 'Number Ready');
-          }
-        } else {
-          // Failure returned from API: rollback balance, cancel session, remove history
-          rollbackPurchaseDeduction(service.priceInr, deduction.promoUsed);
-          setActiveOtpSession(null);
-          setActiveNumbers((prev) => prev.filter((item) => item.orderId !== orderId));
-          setHistory((prev) => prev.filter((item) => item.id !== orderId));
-          addToast(
-            res?.error || 'Virtual number could not be allocated. Your balance was refunded.',
-            'error',
-            'Allocation Failed'
-          );
-        }
-      })
-      .catch((err: any) => {
-        // Network or HTTP error: rollback balance, cancel session, remove history
-        rollbackPurchaseDeduction(service.priceInr, deduction.promoUsed);
-        setActiveOtpSession(null);
-        setActiveNumbers((prev) => prev.filter((item) => item.orderId !== orderId));
-        setHistory((prev) => prev.filter((item) => item.id !== orderId));
-        addToast(
-          err?.message || 'Virtual number allocation failed. Your balance was refunded.',
-          'error',
-          'Allocation Failed'
-        );
+        auto_clicker: !!opts?.autoClicker,
       });
 
+      if (res && res.success) {
+        if (res.new_balance !== undefined) {
+          setUser((prev) => ({
+            ...prev,
+            balance: res.new_balance!,
+            promoBalance:
+              res.new_promo_balance !== undefined ? res.new_promo_balance : prev.promoBalance,
+          }));
+        }
+        if (res.phone) {
+          const realPhone = res.phone;
+          const realOrderId = String(res.order_id || orderId);
+          setActiveOtpSession((prev) =>
+            prev ? { ...prev, phone: realPhone, orderId: realOrderId } : null
+          );
+          setHistory((hPrev) =>
+            hPrev.map((item) =>
+              item.id === orderId ? { ...item, phone: realPhone, id: realOrderId } : item
+            )
+          );
+          const newActiveItem: ActiveNumberItem = {
+            orderId: realOrderId,
+            server: service.server,
+            country: service.country,
+            serviceName: service.serviceName,
+            phone: realPhone,
+            otpCode: null,
+            status: 'waiting',
+            createdAt: Date.now(),
+            totalDurationSeconds: 600,
+            remainingSeconds: 600,
+            canFetchOtp: true,
+            isAutoPolling: true,
+          };
+          setActiveNumbers((prev) => [
+            newActiveItem,
+            ...prev.filter((x) => x.orderId !== realOrderId && x.phone !== realPhone),
+          ]);
+          playNumberPurchasedSound();
+          hapticFeedback.success();
+          addToast(`Number allocated: ${realPhone}. Waiting for SMS code...`, 'success', 'Number Ready');
+        }
+        return { ok: true };
+      }
+
+      rollbackPurchaseDeduction(service.priceInr, deduction.promoUsed);
+      setActiveOtpSession(null);
+      setActiveNumbers((prev) => prev.filter((item) => item.orderId !== orderId));
+      setHistory((prev) => prev.filter((item) => item.id !== orderId));
+
+      const errMsg = res?.error || 'Virtual number could not be allocated.';
+      const lower = errMsg.toLowerCase();
+      const reason = (res as any)?.active_order_exists
+        ? 'active_session'
+        : lower.includes('insufficient balance')
+        ? 'insufficient_balance'
+        : 'no_stock';
+
+      if (!opts?.silentFailToast || reason !== 'no_stock') {
+        addToast(`${errMsg} Your balance was refunded.`, 'error', 'Allocation Failed');
+      }
+      return { ok: false, reason, error: errMsg };
+    } catch (err: any) {
+      rollbackPurchaseDeduction(service.priceInr, deduction.promoUsed);
+      setActiveOtpSession(null);
+      setActiveNumbers((prev) => prev.filter((item) => item.orderId !== orderId));
+      setHistory((prev) => prev.filter((item) => item.id !== orderId));
+
+      const errMsg = err?.message || 'Virtual number allocation failed.';
+      const lower = errMsg.toLowerCase();
+      const reason = lower.includes('insufficient balance')
+        ? 'insufficient_balance'
+        : lower.includes('active otp')
+        ? 'active_session'
+        : lower.includes('429') || lower.includes('too many')
+        ? 'rate_limit'
+        : 'no_stock';
+
+      if (!opts?.silentFailToast || reason !== 'no_stock') {
+        addToast(`${errMsg} Your balance was refunded.`, 'error', 'Allocation Failed');
+      }
+      return { ok: false, reason, error: errMsg };
+    }
+  };
+
+  const requestVirtualOtp = (service: VirtualOtpServiceItem): boolean => {
+    const now = Date.now();
+    if (now - lastPurchaseTimeRef.current < 1200) {
+      return false;
+    }
+    lastPurchaseTimeRef.current = now;
+    unlockAudio();
+    hapticFeedback.medium();
+    if (activeOtpSession && activeOtpSession.status === 'waiting') {
+      addToast(
+        'You already have an active OTP session in progress. Please finish or cancel it first.',
+        'warning',
+        'Active Session Exists'
+      );
+      return false;
+    }
+
+    const totalAvail = (user.balance || 0) + (user.promoBalance || 0);
+    if (totalAvail < service.priceInr) {
+      addToast(
+        `Insufficient balance. Required: ${formatPrice(service.priceInr)}, Available: ${formatPrice(totalAvail)}.`,
+        'error',
+        'Insufficient Balance'
+      );
+      return false;
+    }
+
+    void requestVirtualOtpAttempt(service, { autoClicker: false, silentFailToast: false });
     addToast(
       `Request dispatched. Allocating virtual number for ${service.serviceName}...`,
       'info',
@@ -2286,6 +2347,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         purchaseServer1Account,
         purchaseServer2Session,
         requestVirtualOtp,
+        requestVirtualOtpAttempt,
         cancelActiveOtp,
         finishActiveOtp,
         submitSmmOrder,

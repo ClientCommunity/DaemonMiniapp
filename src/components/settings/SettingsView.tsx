@@ -25,10 +25,12 @@ import {
   Mail,
   Send,
   AlertCircle,
+  LifeBuoy,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { webAuthApi, WebSettingsResponse } from '../../api/endpoints';
 import { isTelegramWebApp } from '../../api/client';
+import { SupportTicketsView } from '../support/SupportTicketsView';
 
 export const SettingsView: React.FC = () => {
   const {
@@ -45,7 +47,41 @@ export const SettingsView: React.FC = () => {
 
   const isLight = theme === 'light';
 
-  const [activeSubTab, setActiveSubTab] = useState<'telegram' | 'developer' | 'security' | 'profile' | 'preferences'>('telegram');
+  const [activeSubTab, setActiveSubTab] = useState<'telegram' | 'developer' | 'security' | 'profile' | 'preferences' | 'support'>(() => {
+    try {
+      if (sessionStorage.getItem('krish_open_support_tab') === '1') {
+        sessionStorage.removeItem('krish_open_support_tab');
+        return 'support';
+      }
+    } catch {}
+    return 'telegram';
+  });
+  const [supportOrderId, setSupportOrderId] = useState<string | null>(() => {
+    try {
+      const oid = sessionStorage.getItem('krish_support_order_id');
+      if (oid) {
+        sessionStorage.removeItem('krish_support_order_id');
+        return oid;
+      }
+    } catch {}
+    return null;
+  });
+
+  useEffect(() => {
+    const onOpenSupport = () => {
+      try {
+        sessionStorage.removeItem('krish_open_support_tab');
+        const oid = sessionStorage.getItem('krish_support_order_id');
+        if (oid) {
+          sessionStorage.removeItem('krish_support_order_id');
+          setSupportOrderId(oid);
+        }
+      } catch {}
+      setActiveSubTab('support');
+    };
+    window.addEventListener('krish_open_support', onOpenSupport);
+    return () => window.removeEventListener('krish_open_support', onOpenSupport);
+  }, []);
 
   // Profile data from backend
   const [settingsData, setSettingsData] = useState<WebSettingsResponse | null>(null);
@@ -380,9 +416,15 @@ export const SettingsView: React.FC = () => {
     }
   }, [isTg, isLinked, activeSubTab]);
 
-  type SubTab = 'telegram' | 'developer' | 'security' | 'profile' | 'preferences';
+  type SubTab = 'telegram' | 'developer' | 'security' | 'profile' | 'preferences' | 'support';
 
   const navItems: { id: SubTab; label: string; icon: any; desc: string; badge?: string }[] = [
+    {
+      id: 'support',
+      label: 'Support Tickets',
+      icon: LifeBuoy,
+      desc: 'Open tickets & chat with admin',
+    },
     {
       id: 'telegram',
       label: isTg ? 'Website Merge & Backup' : 'Telegram Account Sync',
@@ -536,6 +578,13 @@ export const SettingsView: React.FC = () => {
             }`}
           >
             {/* TAB 1: PROFILE DETAILS */}
+            {activeSubTab === 'support' && (
+              <SupportTicketsView
+                initialOrderId={supportOrderId}
+                onConsumedInitialOrder={() => setSupportOrderId(null)}
+              />
+            )}
+
             {activeSubTab === 'profile' && (
               isLoadingSettings ? (
                 <div className="flex flex-col items-center justify-center py-16 space-y-3">
