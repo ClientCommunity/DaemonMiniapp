@@ -5,6 +5,7 @@ import { useApp } from '../../context/AppContext';
 import { SmmPlatform, SmmServiceItem } from '../../types';
 import { PlatformIcon } from '../common/PlatformIcon';
 import { PriceSortFilter, PriceSortOrder } from '../common/PriceSortFilter';
+import { PriceRangeFilter, parsePriceRangeInr } from '../common/PriceRangeFilter';
 import { Modal } from '../common/Modal';
 import { Server5SkeletonList } from '../common/GlassSkeleton';
 import { hapticFeedback } from '../../utils/haptics';
@@ -28,7 +29,9 @@ import {
 } from 'lucide-react';
 
 export const Server5Smm: React.FC = () => {
-  const { formatPrice, submitSmmOrder, user, setActiveTab, addToast } = useApp();
+  const { currency, formatPrice, submitSmmOrder, user, setActiveTab, addToast } = useApp();
+  const [minPrice, setMinPrice] = useState<string>('');
+  const [maxPrice, setMaxPrice] = useState<string>('');
 
   const [activePlatform, setActivePlatform] = useState<SmmPlatform | 'all'>(() => {
     try {
@@ -223,18 +226,36 @@ export const Server5Smm: React.FC = () => {
       .catch(() => {});
   }, []);
 
+  const { minInr, maxInr } = React.useMemo(
+    () => parsePriceRangeInr(minPrice, maxPrice, currency, user.exchangeRateUsdt),
+    [minPrice, maxPrice, currency, user.exchangeRateUsdt]
+  );
+
   // Ref to track latest active query and prevent race condition during fast tab switches / pagination
   const effectiveBackendSearch = search.trim() || activeSubKeyword;
-  const currentQueryRef = React.useRef({ platform: activePlatform, search: effectiveBackendSearch, sort: priceSort });
-  currentQueryRef.current = { platform: activePlatform, search: effectiveBackendSearch, sort: priceSort };
+  const currentQueryRef = React.useRef({
+    platform: activePlatform,
+    search: effectiveBackendSearch,
+    sort: priceSort,
+    minInr,
+    maxInr,
+  });
+  currentQueryRef.current = {
+    platform: activePlatform,
+    search: effectiveBackendSearch,
+    sort: priceSort,
+    minInr,
+    maxInr,
+  };
 
-  // Fetch page 1 whenever activePlatform, search, sub-category, or priceSort changes
+  // Fetch page 1 whenever activePlatform, search, sub-category, priceSort, or price range changes
   useEffect(() => {
     let cancelled = false;
     setIsLoadingPage(true);
     setPage(1);
 
     const sortParam = priceSort === 'asc' ? 'price_asc' : priceSort === 'desc' ? 'price_desc' : undefined;
+    const hasPriceFilter = minInr !== null || maxInr !== null;
 
     const debounceTimer = setTimeout(async () => {
       try {
@@ -244,6 +265,8 @@ export const Server5Smm: React.FC = () => {
           platform: activePlatform === 'all' ? undefined : activePlatform,
           search: effectiveBackendSearch || undefined,
           sort: sortParam,
+          min_price: minInr ?? undefined,
+          max_price: maxInr ?? undefined,
         });
 
         if (!cancelled && res?.success && Array.isArray(res.items)) {
@@ -259,13 +282,13 @@ export const Server5Smm: React.FC = () => {
           setIsLoadingPage(false);
         }
       }
-    }, search ? 250 : 0);
+    }, search || hasPriceFilter ? 250 : 0);
 
     return () => {
       cancelled = true;
       clearTimeout(debounceTimer);
     };
-  }, [activePlatform, effectiveBackendSearch, priceSort, search]);
+  }, [activePlatform, effectiveBackendSearch, priceSort, search, minInr, maxInr]);
 
   // Load next batch on scroll with query ref guard against race conditions
   const handleLoadMore = useCallback(async () => {
@@ -282,13 +305,17 @@ export const Server5Smm: React.FC = () => {
         platform: querySnapshot.platform === 'all' ? undefined : querySnapshot.platform,
         search: querySnapshot.search.trim() || undefined,
         sort: sortParam,
+        min_price: querySnapshot.minInr ?? undefined,
+        max_price: querySnapshot.maxInr ?? undefined,
       });
 
       // Discard stale in-flight response if query changed while loading
       if (
         currentQueryRef.current.platform !== querySnapshot.platform ||
         currentQueryRef.current.search !== querySnapshot.search ||
-        currentQueryRef.current.sort !== querySnapshot.sort
+        currentQueryRef.current.sort !== querySnapshot.sort ||
+        currentQueryRef.current.minInr !== querySnapshot.minInr ||
+        currentQueryRef.current.maxInr !== querySnapshot.maxInr
       ) {
         return;
       }
@@ -534,6 +561,15 @@ export const Server5Smm: React.FC = () => {
             </div>
             <PriceSortFilter value={priceSort} onChange={setPriceSort} />
           </div>
+
+          {/* Price Range Filter (From - Up To) */}
+          <PriceRangeFilter
+            minPrice={minPrice}
+            maxPrice={maxPrice}
+            onMinChange={setMinPrice}
+            onMaxChange={setMaxPrice}
+            className="mb-3"
+          />
 
           {/* Social Media Platform Selector Tabs */}
           <div className="mb-3">

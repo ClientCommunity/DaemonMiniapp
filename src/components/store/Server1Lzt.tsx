@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { PriceSortFilter, PriceSortOrder } from '../common/PriceSortFilter';
+import { PriceRangeFilter, parsePriceRangeInr, matchesPriceRangeInr } from '../common/PriceRangeFilter';
 import { useApp } from '../../context/AppContext';
 import { downloadApi, authApi, storeApi, Server1Filters } from '../../api/endpoints';
 import { Server1AccountItem } from '../../types';
@@ -31,6 +32,7 @@ import { Server1SkeletonList } from '../common/GlassSkeleton';
 export const Server1Lzt: React.FC = () => {
   const {
     user,
+    currency,
     setActiveTab,
     formatPrice,
     purchaseServer1Account,
@@ -57,6 +59,8 @@ export const Server1Lzt: React.FC = () => {
       return 'default';
     }
   });
+  const [minPrice, setMinPrice] = useState<string>('');
+  const [maxPrice, setMaxPrice] = useState<string>('');
   const [selectedForPurchase, setSelectedForPurchase] = useState<Server1AccountItem | null>(() => {
     try {
       const saved = localStorage.getItem('krish_s1_modal_item');
@@ -220,12 +224,19 @@ export const Server1Lzt: React.FC = () => {
     } catch {}
   }, [search, priceSort, selectedForPurchase]);
 
+  const { minInr, maxInr } = useMemo(
+    () => parsePriceRangeInr(minPrice, maxPrice, currency, user.exchangeRateUsdt),
+    [minPrice, maxPrice, currency, user.exchangeRateUsdt]
+  );
+
   // Strict real data: display live stock from server1Items
   const filtered = useMemo(() => {
-    return server1Items.filter((item) =>
-      item.country.toLowerCase().includes(search.toLowerCase())
-    );
-  }, [server1Items, search]);
+    return server1Items.filter((item) => {
+      if (search && !item.country.toLowerCase().includes(search.toLowerCase())) return false;
+      if (!matchesPriceRangeInr(item.priceInr, minInr, maxInr)) return false;
+      return true;
+    });
+  }, [server1Items, search, minInr, maxInr]);
 
   const sorted = useMemo(() => {
     if (priceSort === 'asc') {
@@ -385,6 +396,15 @@ export const Server1Lzt: React.FC = () => {
           )}
         </button>
       </div>
+
+      {/* Price Range Filter (From - Up To) */}
+      <PriceRangeFilter
+        minPrice={minPrice}
+        maxPrice={maxPrice}
+        onMinChange={setMinPrice}
+        onMaxChange={setMaxPrice}
+        className="mb-2.5"
+      />
 
       {/* Active Filter Chips Banner */}
       <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 mb-2.5 text-[10px]">

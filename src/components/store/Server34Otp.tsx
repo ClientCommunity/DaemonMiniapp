@@ -3,6 +3,7 @@ import { useApp } from '../../context/AppContext';
 import { OtpAppCode, VirtualOtpServiceItem } from '../../types';
 import { PlatformIcon } from '../common/PlatformIcon';
 import { PriceSortFilter, PriceSortOrder } from '../common/PriceSortFilter';
+import { PriceRangeFilter, parsePriceRangeInr, matchesPriceRangeInr } from '../common/PriceRangeFilter';
 import { Search, ShoppingBag, Radio, X, Globe, Sparkles, Layers, Check, Server } from 'lucide-react';
 import { ActiveOtpCard } from '../dashboard/ActiveOtpCard';
 import { Server34SkeletonList } from '../common/GlassSkeleton';
@@ -50,7 +51,13 @@ function matchesCategory(item: VirtualOtpServiceItem, cat: string): boolean {
 }
 
 export const Server34Otp: React.FC<Server34OtpProps> = ({ serverId }) => {
-  const { formatPrice, requestVirtualOtp, server34Items, isServerLoading } = useApp();
+  const { user, currency, formatPrice, requestVirtualOtp, server34Items, isServerLoading } = useApp();
+  const [minPrice, setMinPrice] = useState<string>('');
+  const [maxPrice, setMaxPrice] = useState<string>('');
+  const { minInr, maxInr } = useMemo(
+    () => parsePriceRangeInr(minPrice, maxPrice, currency, user.exchangeRateUsdt),
+    [minPrice, maxPrice, currency, user.exchangeRateUsdt]
+  );
 
   const [activeCategory, setActiveCategory] = useState<OtpAppCode>(() => {
     try {
@@ -274,14 +281,16 @@ export const Server34Otp: React.FC<Server34OtpProps> = ({ serverId }) => {
         if (!allTokensMatch) return false;
       }
 
+      if (!matchesPriceRangeInr(item.priceInr, minInr, maxInr)) return false;
+
       return true;
     });
-  }, [serverItems, debouncedSearch, activeCategory]);
+  }, [serverItems, debouncedSearch, activeCategory, minInr, maxInr]);
 
-  // Reset pagination window when search query, category, sort, or active server changes
+  // Reset pagination window when search query, category, sort, price range, or active server changes
   useEffect(() => {
     setDisplayCount(60);
-  }, [search, activeCategory, priceSort, serverId]);
+  }, [search, activeCategory, priceSort, minInr, maxInr, serverId]);
 
   const sorted = useMemo(() => {
     if (priceSort === 'asc') {
@@ -355,6 +364,15 @@ export const Server34Otp: React.FC<Server34OtpProps> = ({ serverId }) => {
         </div>
         <PriceSortFilter value={priceSort} onChange={setPriceSort} />
       </div>
+
+      {/* Price Range Filter (From - Up To) */}
+      <PriceRangeFilter
+        minPrice={minPrice}
+        maxPrice={maxPrice}
+        onMinChange={setMinPrice}
+        onMaxChange={setMaxPrice}
+        className="mb-2.5"
+      />
 
       {/* Quick Country Shortcut Navigation Pills */}
       <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2 mb-2 text-[11px]">

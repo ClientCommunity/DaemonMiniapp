@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { PriceSortFilter, PriceSortOrder } from '../common/PriceSortFilter';
+import { PriceRangeFilter, parsePriceRangeInr, matchesPriceRangeInr } from '../common/PriceRangeFilter';
 import { useApp } from '../../context/AppContext';
 import { downloadApi } from '../../api/endpoints';
 import { Server2QualityTier, Server2DeliveryFormat, Server2StockItem } from '../../types';
@@ -10,6 +11,7 @@ import { Server1SkeletonList } from '../common/GlassSkeleton';
 export const Server2Sessions: React.FC = () => {
   const {
     user,
+    currency,
     setActiveTab,
     formatPrice,
     purchaseServer2Session,
@@ -59,6 +61,8 @@ export const Server2Sessions: React.FC = () => {
       return 'default';
     }
   });
+  const [minPrice, setMinPrice] = useState<string>('');
+  const [maxPrice, setMaxPrice] = useState<string>('');
   const [quantity, setQuantity] = useState<number>(() => {
     try {
       const saved = localStorage.getItem('krish_s2_qty');
@@ -95,15 +99,21 @@ export const Server2Sessions: React.FC = () => {
 
   const years: (number | 'all')[] = ['all', 2021, 2022, 2023, 2024, 2025];
 
+  const { minInr, maxInr } = useMemo(
+    () => parsePriceRangeInr(minPrice, maxPrice, currency, user.exchangeRateUsdt),
+    [minPrice, maxPrice, currency, user.exchangeRateUsdt]
+  );
+
   // Strict real data: live stock from server2Items
   const filtered = useMemo(() => {
     return server2Items.filter((item) => {
       if (item.qualityTier !== qualityTier) return false;
       if (selectedYear !== 'all' && item.accountYear !== selectedYear) return false;
       if (search && !item.country.toLowerCase().includes(search.toLowerCase())) return false;
+      if (!matchesPriceRangeInr(item.priceInr, minInr, maxInr)) return false;
       return true;
     });
-  }, [server2Items, qualityTier, selectedYear, search]);
+  }, [server2Items, qualityTier, selectedYear, search, minInr, maxInr]);
 
   const sorted = useMemo(() => {
     if (priceSort === 'asc') {
@@ -247,6 +257,15 @@ export const Server2Sessions: React.FC = () => {
         </div>
         <PriceSortFilter value={priceSort} onChange={setPriceSort} />
       </div>
+
+      {/* Price Range Filter (From - Up To) */}
+      <PriceRangeFilter
+        minPrice={minPrice}
+        maxPrice={maxPrice}
+        onMinChange={setMinPrice}
+        onMaxChange={setMaxPrice}
+        className="mb-3"
+      />
 
       {/* Catalog List */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 w-full">

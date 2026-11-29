@@ -468,7 +468,7 @@ export const storeApi = {
     api.get<Server3StockResponse>('/api/store/server3', params),
   getServer4: (params?: { search?: string; limit?: number }) =>
     api.get<Server4StockResponse>('/api/store/server4', params),
-  getServer5: (params?: { page?: number; limit?: number; platform?: string; category?: string; search?: string; sort?: string }) =>
+  getServer5: (params?: { page?: number; limit?: number; platform?: string; category?: string; search?: string; sort?: string; min_price?: number; max_price?: number }) =>
     api.get<Server5StockResponse>('/api/store/server5', params),
   getServer5Categories: () =>
     api.get<Server5CategoriesResponse>('/api/store/server5/categories'),
