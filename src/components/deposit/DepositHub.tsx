@@ -299,6 +299,8 @@ export const DepositHub: React.FC = () => {
   const [copiedAddressId, setCopiedAddressId] = useState<string | null>(null);
   const [qrImgError, setQrImgError] = useState(false);
   const [selectedCryptoNetworkId, setSelectedCryptoNetworkId] = useState<string>('bep20');
+  const [hasPickedChain, setHasPickedChain] = useState<boolean>(false);
+  const [isChainPickerOpen, setIsChainPickerOpen] = useState<boolean>(false);
 
   // UPI Direct screenshot proof upload — FamPay Auto untouched
   const isTg = isTelegramWebApp();
@@ -2007,123 +2009,189 @@ export const DepositHub: React.FC = () => {
                         </span>
                       </div>
                     ) : networks.length > 0 && currentNetwork ? (
-                      /* Normal Crypto Method (Method 7) with Multi-Network Addresses & Dedicated Copy Buttons */
+                      /* Normal Crypto Method: Single Selected Chain Address + QR with Chain Picker Popup */
                       <div className="flex flex-col gap-3 mb-3">
-                        <div className="flex items-center justify-between">
+                        {/* Select / Change Chain Trigger */}
+                        <div className="flex items-center justify-between gap-2">
                           <span className="text-[10px] font-bold text-[#a1a1aa] uppercase tracking-wider">
-                            Deposit Addresses ({networks.length} Networks Available)
+                            {networks.length > 1 ? 'Deposit Chain' : 'Deposit Address'}
                           </span>
-                          <span className="text-[10px] text-[#71717a]">
-                            Select card to switch QR
-                          </span>
+                          {networks.length > 1 && (hasPickedChain || networks.length === 1) && (
+                            <button
+                              type="button"
+                              onClick={() => setIsChainPickerOpen(true)}
+                              className="btn-25d-secondary text-[11px] font-bold px-2.5 py-1 rounded-xl text-[#a78bfa] cursor-pointer"
+                            >
+                              Change Chain
+                            </button>
+                          )}
                         </div>
 
-                        {/* List of all supported network address cards with dedicated copy buttons */}
-                        <div className="flex flex-col gap-2.5">
-                          {networks.map((net) => {
-                            const isSelected = currentNetwork.id === net.id;
-                            const isCopied = copiedAddressId === net.id;
+                        {networks.length > 1 && !hasPickedChain ? (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              hapticFeedback.selection();
+                              setIsChainPickerOpen(true);
+                            }}
+                            className="store-server-card w-full p-4 rounded-2xl flex items-center justify-between gap-3 text-left cursor-pointer"
+                          >
+                            <div className="flex items-center gap-3 min-w-0">
+                              <div className="w-10 h-10 rounded-xl bg-[#7c3aed]/20 flex items-center justify-center shrink-0">
+                                <Coins className="w-5 h-5 text-[#a78bfa]" />
+                              </div>
+                              <div className="flex flex-col min-w-0">
+                                <span className="text-xs sm:text-sm font-extrabold text-white">
+                                  Select Chain
+                                </span>
+                                <span className="text-[11px] text-[#a1a1aa] truncate">
+                                  Choose {networks.map((n) => n.name).join(' or ')}
+                                </span>
+                              </div>
+                            </div>
+                            <ChevronRight className="w-4 h-4 text-[#a78bfa] shrink-0" />
+                          </button>
+                        ) : (
+                          <>
+                            {/* Single Active Chain Address Card */}
+                            <div className="p-3 rounded-xl bg-[#181820] border border-[#7c3aed]/60 flex flex-col gap-2">
+                              <div className="flex items-center justify-between">
+                                <div className="flex items-center gap-2">
+                                  <span className="text-xs font-bold text-white">{currentNetwork.name}</span>
+                                  <span className="text-[9px] px-1.5 py-0.5 rounded bg-[#7c3aed]/20 text-[#c4b5fd] font-semibold">
+                                    {currentNetwork.badge}
+                                  </span>
+                                </div>
+                                <span className="text-[10px] text-[#a78bfa] font-semibold flex items-center gap-1">
+                                  <QrCode className="w-3 h-3 text-[#a78bfa]" /> QR Active
+                                </span>
+                              </div>
 
-                            return (
-                              <div
-                                key={net.id}
-                                onClick={() => setSelectedCryptoNetworkId(net.id)}
-                                className={`p-3 rounded-xl border transition-all cursor-pointer flex flex-col gap-2 ${
-                                  isSelected
-                                    ? 'bg-[#181820] border-[#7c3aed] ring-1 ring-[#7c3aed]/60 shadow-violet-glow-sm'
-                                    : 'bg-[#121217] border-[#262630] hover:border-[#38384a]'
-                                }`}
-                              >
-                                {/* Card Title & Network Badge */}
-                                <div className="flex items-center justify-between">
-                                  <div className="flex items-center gap-2">
-                                    <div
-                                      className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center transition-all ${
+                              <div className="flex items-center justify-between gap-2 bg-[#0b0b0e] p-2.5 rounded-lg border border-[#262630]">
+                                <span className="text-xs font-mono font-bold text-white break-all select-all">
+                                  {currentNetwork.address}
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => handleCopyCustom(currentNetwork.address, currentNetwork.id)}
+                                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 shrink-0 active:scale-95 cursor-pointer ${
+                                    copiedAddressId === currentNetwork.id
+                                      ? 'bg-[#22c55e] text-white shadow-sm'
+                                      : 'bg-[#7c3aed] hover:bg-[#6d28d9] text-white shadow-violet-glow-sm'
+                                  }`}
+                                  title={`Copy ${currentNetwork.name} address`}
+                                >
+                                  {copiedAddressId === currentNetwork.id ? (
+                                    <>
+                                      <Check className="w-3.5 h-3.5" />
+                                      <span>Copied!</span>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Copy className="w-3.5 h-3.5" />
+                                      <span>Copy {currentNetwork.id.toUpperCase()}</span>
+                                    </>
+                                  )}
+                                </button>
+                              </div>
+
+                              {currentNetwork.description && (
+                                <span className="text-[10px] text-[#71717a]">
+                                  {currentNetwork.description}
+                                </span>
+                              )}
+                            </div>
+
+                            {/* Dynamic QR Code for the Active Selected Network */}
+                            <div className="flex flex-col items-center justify-center p-3.5 bg-[#121217] rounded-xl border border-[#262630]">
+                              <div className="w-44 h-44 bg-white p-2.5 rounded-2xl shadow-xl flex items-center justify-center">
+                                <div className="w-full h-full border-2 border-black flex flex-col items-center justify-center bg-white p-1">
+                                  <QRCodeSVG value={currentNetwork.address} size={140} level="M" />
+                                </div>
+                              </div>
+                              <span className="text-xs text-white font-semibold mt-2.5 flex items-center gap-1.5">
+                                <QrCode className="w-3.5 h-3.5 text-[#8b5cf6]" />
+                                Scan to pay with <b>{currentNetwork.name}</b>
+                              </span>
+                              <span className="text-[10px] text-[#a1a1aa] mt-0.5">
+                                Address: <span className="font-mono text-violet-300">{currentNetwork.address.slice(0, 10)}...{currentNetwork.address.slice(-6)}</span>
+                              </span>
+                            </div>
+
+                            {/* Network Caution Alert */}
+                            <div className="p-2.5 bg-amber-500/10 border border-amber-500/20 rounded-xl text-[11px] text-amber-200/90 flex items-start gap-2">
+                              <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                              <span>
+                                <b>Network Caution:</b> Send funds strictly via <b>{currentNetwork.name}</b>. Assets sent to the wrong chain or address cannot be recovered.
+                              </span>
+                            </div>
+                          </>
+                        )}
+
+                        {/* Chain Selection Popup Modal */}
+                        {isChainPickerOpen && (
+                          <div
+                            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-fadeIn"
+                            onClick={() => setIsChainPickerOpen(false)}
+                          >
+                            <div
+                              onClick={(e) => e.stopPropagation()}
+                              className="w-full max-w-sm rounded-3xl bg-[#14141d] border border-[#262630] p-4 shadow-2xl space-y-3 animate-slideUp"
+                            >
+                              <div className="flex items-center justify-between">
+                                <div>
+                                  <h4 className="text-sm font-extrabold text-white">Select Network Chain</h4>
+                                  <p className="text-[11px] text-[#a1a1aa]">Choose the chain you will send USDT on</p>
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => setIsChainPickerOpen(false)}
+                                  className="w-7 h-7 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-[#a1a1aa] flex items-center justify-center cursor-pointer"
+                                >
+                                  <X className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
+
+                              <div className="space-y-2">
+                                {networks.map((net) => {
+                                  const isSelected = hasPickedChain && currentNetwork.id === net.id;
+                                  return (
+                                    <button
+                                      key={net.id}
+                                      type="button"
+                                      onClick={() => {
+                                        hapticFeedback.selection();
+                                        setSelectedCryptoNetworkId(net.id);
+                                        setHasPickedChain(true);
+                                        setIsChainPickerOpen(false);
+                                      }}
+                                      className={`w-full p-3.5 rounded-2xl text-left flex items-center justify-between gap-2.5 transition-all cursor-pointer ${
                                         isSelected
-                                          ? 'border-[#7c3aed] bg-[#7c3aed]'
-                                          : 'border-[#3f3f46] bg-transparent'
+                                          ? 'bg-[#7c3aed]/20 border border-[#7c3aed] text-white'
+                                          : 'store-server-card text-white'
                                       }`}
                                     >
-                                      {isSelected && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
-                                    </div>
-                                    <span className="text-xs font-bold text-white">{net.name}</span>
-                                    <span className="text-[9px] px-1.5 py-0.5 rounded bg-[#7c3aed]/20 text-[#c4b5fd] font-semibold">
-                                      {net.badge}
-                                    </span>
-                                  </div>
-                                  {isSelected && (
-                                    <span className="text-[10px] text-[#a78bfa] font-semibold flex items-center gap-1">
-                                      <QrCode className="w-3 h-3 text-[#a78bfa]" /> QR Active
-                                    </span>
-                                  )}
-                                </div>
-
-                                {/* Address Box with Dedicated Copy Button */}
-                                <div className="flex items-center justify-between gap-2 bg-[#0b0b0e] p-2.5 rounded-lg border border-[#262630]">
-                                  <span className="text-xs font-mono font-bold text-white break-all select-all">
-                                    {net.address}
-                                  </span>
-                                  <button
-                                    type="button"
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      setSelectedCryptoNetworkId(net.id);
-                                      handleCopyCustom(net.address, net.id);
-                                    }}
-                                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 shrink-0 active:scale-95 cursor-pointer ${
-                                      isCopied
-                                        ? 'bg-[#22c55e] text-white shadow-sm'
-                                        : 'bg-[#7c3aed] hover:bg-[#6d28d9] text-white shadow-violet-glow-sm'
-                                    }`}
-                                    title={`Copy ${net.name} address`}
-                                  >
-                                    {isCopied ? (
-                                      <>
-                                        <Check className="w-3.5 h-3.5" />
-                                        <span>Copied!</span>
-                                      </>
-                                    ) : (
-                                      <>
-                                        <Copy className="w-3.5 h-3.5" />
-                                        <span>Copy {net.id.toUpperCase()}</span>
-                                      </>
-                                    )}
-                                  </button>
-                                </div>
-
-                                {net.description && (
-                                  <span className="text-[10px] text-[#71717a]">
-                                    {net.description}
-                                  </span>
-                                )}
+                                      <div className="flex flex-col min-w-0">
+                                        <div className="flex items-center gap-2">
+                                          <span className="text-xs font-extrabold">{net.name}</span>
+                                          <span className="text-[9px] px-1.5 py-0.5 rounded bg-[#7c3aed]/20 text-[#c4b5fd] font-bold">
+                                            {net.badge}
+                                          </span>
+                                        </div>
+                                        {net.description && (
+                                          <span className="text-[10px] text-[#a1a1aa] truncate mt-0.5">
+                                            {net.description}
+                                          </span>
+                                        )}
+                                      </div>
+                                      <ChevronRight className="w-4 h-4 text-[#a78bfa] shrink-0" />
+                                    </button>
+                                  );
+                                })}
                               </div>
-                            );
-                          })}
-                        </div>
-
-                        {/* Dynamic QR Code for the Active Selected Network */}
-                        <div className="flex flex-col items-center justify-center p-3.5 bg-[#121217] rounded-xl border border-[#262630]">
-                          <div className="w-44 h-44 bg-white p-2.5 rounded-2xl shadow-xl flex items-center justify-center">
-                            <div className="w-full h-full border-2 border-black flex flex-col items-center justify-center bg-white p-1">
-                              <QRCodeSVG value={currentNetwork.address} size={140} level="M" />
                             </div>
                           </div>
-                          <span className="text-xs text-white font-semibold mt-2.5 flex items-center gap-1.5">
-                            <QrCode className="w-3.5 h-3.5 text-[#8b5cf6]" />
-                            Scan to pay with <b>{currentNetwork.name}</b>
-                          </span>
-                          <span className="text-[10px] text-[#a1a1aa] mt-0.5">
-                            Address: <span className="font-mono text-violet-300">{currentNetwork.address.slice(0, 10)}...{currentNetwork.address.slice(-6)}</span>
-                          </span>
-                        </div>
-
-                        {/* Network Caution Alert */}
-                        <div className="p-2.5 bg-amber-500/10 border border-amber-500/20 rounded-xl text-[11px] text-amber-200/90 flex items-start gap-2">
-                          <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-                          <span>
-                            <b>Network Caution:</b> Send funds strictly via <b>{currentNetwork.name}</b>. Assets sent to the wrong chain or address cannot be recovered.
-                          </span>
-                        </div>
+                        )}
                       </div>
                     ) : (
                       /* Fallback for other manual instructions */
