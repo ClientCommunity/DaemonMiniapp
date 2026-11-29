@@ -24,6 +24,9 @@ import {
   Image as ImageIcon,
   Upload,
   Send,
+  ArrowLeft,
+  ChevronRight,
+  Wallet,
 } from 'lucide-react';
 import { hapticFeedback } from '../../utils/haptics';
 
@@ -353,6 +356,14 @@ export const DepositHub: React.FC = () => {
   const [manualMethods, setManualMethods] = useState<ManualMethodItem[]>([]);
   const [selectedManualId, setSelectedManualId] = useState<number | null>(null);
   const [isLoadingManual, setIsLoadingManual] = useState<boolean>(false);
+  const [hasPickedMethod, setHasPickedMethod] = useState<boolean>(() => {
+    try {
+      const hasVerify = Boolean(localStorage.getItem('krish_verifying_deposit'));
+      return Boolean(activeInvoice || hasVerify);
+    } catch {
+      return Boolean(activeInvoice);
+    }
+  });
 
   // Real-world countdown timer for active invoice
   const [timeLeft, setTimeLeft] = useState<number>(() => {
@@ -1257,81 +1268,215 @@ export const DepositHub: React.FC = () => {
         </p>
       </div>
 
-      {/* Payment Method Selector Grid */}
-      <div className="grid grid-cols-3 gap-2 mb-4">
-        {/* FamPay */}
-        <button
-          onClick={() => {
-            if (!fampayEnabled) {
-              addToast('FamPay instant automatic QR is currently disabled by administrator. Please use UPI Direct.', 'warning');
-              return;
-            }
-            setSelectedMethod('fampay');
-          }}
-          className={`flex flex-col items-center justify-center p-3 rounded-2xl text-center transition-all ${
-            !fampayEnabled
-              ? 'bg-[#181820]/40 text-[#71717a] cursor-not-allowed opacity-60'
-              : selectedMethod === 'fampay'
-              ? 'bg-[#7c3aed]/20 text-white ring-2 ring-[#7c3aed] cursor-pointer'
-              : 'btn-25d-secondary text-[#a1a1aa] hover:text-white cursor-pointer'
-          }`}
-        >
-          <div className={`w-8 h-8 rounded-xl flex items-center justify-center mb-1.5 ${
-            !fampayEnabled ? 'bg-[#262630]/40' : 'bg-[#7c3aed]/20'
-          }`}>
-            <Zap className={`w-4 h-4 ${!fampayEnabled ? 'text-[#71717a]' : 'text-[#8b5cf6]'}`} />
+      {/* Payment Method Selection List OR Active Method Top Bar */}
+      {!(hasPickedMethod || activeInvoice || verifyingDeposit) ? (
+        <div className="mb-4 space-y-2.5">
+          <div className="flex items-center justify-between px-0.5">
+            <div>
+              <h3 className="text-xs sm:text-sm font-extrabold text-white tracking-tight">
+                Select a Payment Method
+              </h3>
+              <p className="text-[11px] text-[#a1a1aa]">
+                Choose how you want to add funds to your wallet
+              </p>
+            </div>
           </div>
-          <span className={`text-xs font-bold leading-tight ${!fampayEnabled ? 'line-through' : ''}`}>UPI Auto</span>
-          <span className={`text-[9px] mt-0.5 font-medium ${!fampayEnabled ? 'text-[#ef4444]' : 'text-[#22c55e]'}`}>
-            {!fampayEnabled ? 'Disabled' : 'Instant QR'}
-          </span>
-        </button>
 
-        {/* UPI Direct */}
-        <button
-          onClick={() => {
-            if (!upiEnabled) {
-              addToast('UPI Direct manual deposits are currently disabled by administrator.', 'warning');
-              return;
-            }
-            setSelectedMethod('upi_direct');
-          }}
-          className={`flex flex-col items-center justify-center p-3 rounded-2xl text-center transition-all ${
-            !upiEnabled
-              ? 'bg-[#181820]/40 text-[#71717a] cursor-not-allowed opacity-60'
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            {/* 1. UPI Auto (FamPay) */}
+            <button
+              type="button"
+              onClick={() => {
+                if (!fampayEnabled) {
+                  addToast('FamPay instant automatic QR is currently disabled by administrator. Please use UPI Direct.', 'warning');
+                  return;
+                }
+                hapticFeedback.selection();
+                setSelectedMethod('fampay');
+                setHasPickedMethod(true);
+              }}
+              className={`store-server-card p-3.5 rounded-2xl text-left flex items-center justify-between gap-3 transition-all ${
+                !fampayEnabled ? 'opacity-55 cursor-not-allowed' : 'cursor-pointer'
+              }`}
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+                  !fampayEnabled ? 'bg-[#262630]/40' : 'bg-[#7c3aed]/20'
+                }`}>
+                  <Zap className={`w-5 h-5 ${!fampayEnabled ? 'text-[#71717a]' : 'text-[#a78bfa]'}`} />
+                </div>
+                <div className="flex flex-col min-w-0">
+                  <div className="flex items-center gap-1.5">
+                    <span className={`text-xs sm:text-sm font-extrabold text-white ${!fampayEnabled ? 'line-through' : ''}`}>
+                      UPI Auto
+                    </span>
+                    <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full ${
+                      !fampayEnabled ? 'bg-red-500/15 text-red-400' : 'bg-[#22c55e]/15 text-[#22c55e]'
+                    }`}>
+                      {!fampayEnabled ? 'Disabled' : 'Instant QR'}
+                    </span>
+                  </div>
+                  <span className="text-[11px] text-[#a1a1aa] truncate">
+                    Scan &amp; pay · Min ₹{fampayMinDeposit} · Auto-credit
+                  </span>
+                </div>
+              </div>
+              <ChevronRight className="w-4 h-4 text-[#71717a] shrink-0" />
+            </button>
+
+            {/* 2. UPI Direct */}
+            <button
+              type="button"
+              onClick={() => {
+                if (!upiEnabled) {
+                  addToast('UPI Direct manual deposits are currently disabled by administrator.', 'warning');
+                  return;
+                }
+                hapticFeedback.selection();
+                setSelectedMethod('upi_direct');
+                setHasPickedMethod(true);
+              }}
+              className={`store-server-card p-3.5 rounded-2xl text-left flex items-center justify-between gap-3 transition-all ${
+                !upiEnabled ? 'opacity-55 cursor-not-allowed' : 'cursor-pointer'
+              }`}
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+                  !upiEnabled ? 'bg-[#262630]/40' : 'bg-blue-500/20'
+                }`}>
+                  <Building className={`w-5 h-5 ${!upiEnabled ? 'text-[#71717a]' : 'text-blue-400'}`} />
+                </div>
+                <div className="flex flex-col min-w-0">
+                  <div className="flex items-center gap-1.5">
+                    <span className={`text-xs sm:text-sm font-extrabold text-white ${!upiEnabled ? 'line-through' : ''}`}>
+                      UPI Direct
+                    </span>
+                    <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full ${
+                      !upiEnabled ? 'bg-red-500/15 text-red-400' : 'bg-blue-500/15 text-blue-400'
+                    }`}>
+                      {!upiEnabled ? 'Disabled' : 'Any UPI App'}
+                    </span>
+                  </div>
+                  <span className="text-[11px] text-[#a1a1aa] truncate">
+                    GPay / PhonePe / Paytm · Min ₹{upiMinDeposit}
+                  </span>
+                </div>
+              </div>
+              <ChevronRight className="w-4 h-4 text-[#71717a] shrink-0" />
+            </button>
+
+            {/* 3. Cwallet Direct */}
+            <button
+              type="button"
+              onClick={() => {
+                if (!cwalletEnabled) {
+                  addToast('Cwallet / Crypto deposits are currently disabled by administrator.', 'warning');
+                  return;
+                }
+                hapticFeedback.selection();
+                const cwMethod = manualMethods.find((m) => m.name.toLowerCase().includes('cwallet'));
+                if (cwMethod) setSelectedManualId(cwMethod.id);
+                setSelectedMethod('usdt_bep20');
+                setHasPickedMethod(true);
+              }}
+              className={`store-server-card p-3.5 rounded-2xl text-left flex items-center justify-between gap-3 transition-all ${
+                !cwalletEnabled ? 'opacity-55 cursor-not-allowed' : 'cursor-pointer'
+              }`}
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+                  !cwalletEnabled ? 'bg-[#262630]/40' : 'bg-emerald-500/20'
+                }`}>
+                  <Wallet className={`w-5 h-5 ${!cwalletEnabled ? 'text-[#71717a]' : 'text-[#22c55e]'}`} />
+                </div>
+                <div className="flex flex-col min-w-0">
+                  <div className="flex items-center gap-1.5">
+                    <span className={`text-xs sm:text-sm font-extrabold text-white ${!cwalletEnabled ? 'line-through' : ''}`}>
+                      Cwallet
+                    </span>
+                    <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full ${
+                      !cwalletEnabled ? 'bg-red-500/15 text-red-400' : 'bg-emerald-500/15 text-[#22c55e]'
+                    }`}>
+                      {!cwalletEnabled ? 'Disabled' : 'Zero Gas Fees'}
+                    </span>
+                  </div>
+                  <span className="text-[11px] text-[#a1a1aa] truncate">
+                    Direct Cwallet UID transfer · Min ₹{cwalletMinDeposit}
+                  </span>
+                </div>
+              </div>
+              <ChevronRight className="w-4 h-4 text-[#71717a] shrink-0" />
+            </button>
+
+            {/* 4. Crypto / USDT */}
+            <button
+              type="button"
+              onClick={() => {
+                if (!cwalletEnabled) {
+                  addToast('Crypto deposits are currently disabled by administrator.', 'warning');
+                  return;
+                }
+                hapticFeedback.selection();
+                const cryptoMethod = manualMethods.find((m) => !m.name.toLowerCase().includes('cwallet'));
+                if (cryptoMethod) setSelectedManualId(cryptoMethod.id);
+                setSelectedMethod('usdt_bep20');
+                setHasPickedMethod(true);
+              }}
+              className={`store-server-card p-3.5 rounded-2xl text-left flex items-center justify-between gap-3 transition-all ${
+                !cwalletEnabled ? 'opacity-55 cursor-not-allowed' : 'cursor-pointer'
+              }`}
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+                  !cwalletEnabled ? 'bg-[#262630]/40' : 'bg-amber-500/20'
+                }`}>
+                  <Coins className={`w-5 h-5 ${!cwalletEnabled ? 'text-[#71717a]' : 'text-amber-400'}`} />
+                </div>
+                <div className="flex flex-col min-w-0">
+                  <div className="flex items-center gap-1.5">
+                    <span className={`text-xs sm:text-sm font-extrabold text-white ${!cwalletEnabled ? 'line-through' : ''}`}>
+                      Crypto / USDT
+                    </span>
+                    <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full ${
+                      !cwalletEnabled ? 'bg-red-500/15 text-red-400' : 'bg-amber-500/15 text-amber-400'
+                    }`}>
+                      {!cwalletEnabled ? 'Disabled' : 'USDT / Multi-Chain'}
+                    </span>
+                  </div>
+                  <span className="text-[11px] text-[#a1a1aa] truncate">
+                    BEP20 / TRC20 / Custom · Min ₹{cwalletMinDeposit}
+                  </span>
+                </div>
+              </div>
+              <ChevronRight className="w-4 h-4 text-[#71717a] shrink-0" />
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="flex items-center justify-between gap-2 mb-3 px-0.5">
+          <button
+            type="button"
+            onClick={() => {
+              hapticFeedback.light();
+              setHasPickedMethod(false);
+            }}
+            className="btn-25d-secondary inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Payment Methods</span>
+          </button>
+          <span className="text-[11px] font-bold text-[#a78bfa]">
+            {selectedMethod === 'fampay'
+              ? 'UPI Auto · Instant QR'
               : selectedMethod === 'upi_direct'
-              ? 'bg-[#7c3aed]/20 text-white ring-2 ring-[#7c3aed] cursor-pointer'
-              : 'btn-25d-secondary text-[#a1a1aa] hover:text-white cursor-pointer'
-          }`}
-        >
-          <div className={`w-8 h-8 rounded-xl flex items-center justify-center mb-1.5 ${
-            !upiEnabled ? 'bg-[#262630]/40' : 'bg-blue-500/20'
-          }`}>
-            <Building className={`w-4 h-4 ${!upiEnabled ? 'text-[#71717a]' : 'text-blue-400'}`} />
-          </div>
-          <span className={`text-xs font-bold leading-tight ${!upiEnabled ? 'line-through' : ''}`}>UPI Direct</span>
-          <span className={`text-[9px] mt-0.5 font-medium ${!upiEnabled ? 'text-[#ef4444]' : 'text-[#a1a1aa]'}`}>
-            {!upiEnabled ? 'Disabled' : 'Any UPI App'}
+              ? 'UPI Direct'
+              : activeManualMethod?.name || 'Cwallet / Crypto'}
           </span>
-        </button>
+        </div>
+      )}
 
-        {/* Crypto / Manual */}
-        <button
-          onClick={() => setSelectedMethod('usdt_bep20')}
-          className={`flex flex-col items-center justify-center p-3 rounded-2xl text-center transition-all cursor-pointer ${
-            selectedMethod === 'usdt_bep20'
-              ? 'bg-[#7c3aed]/20 text-white ring-2 ring-[#7c3aed]'
-              : 'btn-25d-secondary text-[#a1a1aa] hover:text-white'
-          }`}
-        >
-          <div className="w-8 h-8 rounded-xl bg-amber-500/20 flex items-center justify-center mb-1.5">
-            <Coins className="w-4 h-4 text-amber-400" />
-          </div>
-          <span className="text-xs font-bold leading-tight">Crypto & Custom</span>
-          <span className="text-[9px] text-[#a1a1aa] mt-0.5 font-medium">Cwallet / USDT</span>
-        </button>
-      </div>
-
+      {(hasPickedMethod || activeInvoice || verifyingDeposit) && (
+      <>
       {/* METHOD 1: FAMPAY INSTANT QR INVOICE */}
       {selectedMethod === 'fampay' && (
         !fampayEnabled ? (
@@ -2029,6 +2174,8 @@ export const DepositHub: React.FC = () => {
             </div>
           )}
         </div>
+      )}
+      </>
       )}
 
       {/* Security Assurance */}

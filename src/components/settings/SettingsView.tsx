@@ -434,31 +434,30 @@ export const SettingsView: React.FC = () => {
 
   const navItems: { id: SubTab; label: string; icon: any; desc: string; badge?: string }[] = [
     {
+      id: 'telegram',
+      label: isTg ? 'Backup & Sync' : 'Telegram Sync',
+      icon: isTg ? Globe : Smartphone,
+      desc: isTg ? 'Email backup & website merge' : 'Sync bot & website balances',
+    },
+    {
       id: 'support',
       label: 'Support Tickets',
       icon: LifeBuoy,
       desc: 'Open tickets & chat with admin',
     },
     {
-      id: 'telegram',
-      label: isTg ? 'Website Merge & Backup' : 'Telegram Account Sync',
-      icon: isTg ? Globe : Smartphone,
-      desc: isTg ? 'Merge and backup this account to website' : 'Merge bot & website balances',
-    },
-    {
-      id: 'developer',
-      label: 'Developer API',
-      icon: Code,
-      desc: 'REST API keys & automation webhooks',
-      badge: 'Soon',
+      id: 'preferences',
+      label: 'Theme & Currency',
+      icon: Sliders,
+      desc: 'Dark/Light mode & INR/USDT',
     },
     ...(!isTg || isLinked
       ? [
           {
             id: 'security' as SubTab,
-            label: 'Password & Security',
+            label: 'Security',
             icon: Key,
-            desc: 'Change password or set account key',
+            desc: 'Password & account key',
           },
         ]
       : []),
@@ -466,131 +465,87 @@ export const SettingsView: React.FC = () => {
       id: 'profile',
       label: 'Account Overview',
       icon: Shield,
-      desc: 'Your ID, email & wallet credentials',
+      desc: 'ID, email & wallet status',
     },
     {
-      id: 'preferences',
-      label: 'Appearance & Currency',
-      icon: Sliders,
-      desc: 'Theme mode & currency formats',
+      id: 'developer',
+      label: 'Developer API',
+      icon: Code,
+      desc: 'REST API keys & webhooks',
+      badge: 'Soon',
     },
   ];
 
   return (
-    <div className="w-full max-w-6xl mx-auto py-4 px-2 sm:px-4">
-      {/* Top Breadcrumb Navigation */}
-      <div className="flex items-center justify-between mb-6">
+    <div className="w-full max-w-6xl mx-auto py-2 sm:py-4 px-1 sm:px-3 pb-10">
+      {/* Compact Top Bar */}
+      <div className="flex items-center justify-between gap-2 mb-3">
         <button
           onClick={() => setGlobalActiveTab(isTg ? 'profile' : 'store')}
-          className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
-            isLight
-              ? 'bg-white hover:bg-violet-50 text-[#514364] border border-[#E5DCF4] shadow-sm'
-              : 'bg-[#181820] hover:bg-[#20202c] text-zinc-300 border border-[#262635]'
-          }`}
+          className="btn-25d-secondary inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer"
         >
-          <ArrowLeft className="w-4 h-4" />
-          <span>{isTg ? 'Back to Account' : 'Back to Storefront'}</span>
+          <ArrowLeft className="w-3.5 h-3.5" />
+          <span>{isTg ? 'Back to Account' : 'Back to Store'}</span>
         </button>
 
-        <div className="flex items-center gap-2">
-          <span className={`text-xs ${isLight ? 'text-[#74638B]' : 'text-zinc-500'}`}>
-            Account Status:
-          </span>
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
-            <CheckCircle2 className="w-3.5 h-3.5" />
-            Active &amp; Verified
-          </span>
-        </div>
+        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/15 text-[#22c55e]">
+          <CheckCircle2 className="w-3.5 h-3.5" />
+          <span>Active &amp; Verified</span>
+        </span>
       </div>
 
-      {/* Main Settings Title */}
-      <div className="mb-6">
-        <h1 className={`text-2xl sm:text-3xl font-extrabold tracking-tight ${isLight ? 'text-[#211536]' : 'text-white'}`}>
+      {/* Compact Settings Title */}
+      <div className="mb-4 px-0.5">
+        <h1 className={`text-lg sm:text-xl font-extrabold tracking-tight ${isLight ? 'text-[#211536]' : 'text-white'}`}>
           Account Settings
         </h1>
-        <p className={`text-xs sm:text-sm mt-1 ${isLight ? 'text-[#74638B]' : 'text-zinc-400'}`}>
-          Manage your credentials, Telegram bot integration, security credentials, and platform preferences.
+        <p className={`text-xs mt-0.5 ${isLight ? 'text-[#74638B]' : 'text-[#a1a1aa]'}`}>
+          Backup &amp; sync, support tickets, theme, and account security
         </p>
       </div>
 
-      {/* Desktop 2-Column Layout */}
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
-        {/* Left Navigation Sidebar (4 cols on md+) */}
-        <div className="md:col-span-4 flex flex-col gap-2">
-          <div
-            className={`p-2 rounded-2xl border transition-all ${
-              isLight
-                ? 'bg-white border-[#E5DCF4] shadow-sm'
-                : 'bg-[#14141b] border-[#262635]'
-            }`}
-          >
-            <div className="flex md:flex-col gap-1 overflow-x-auto no-scrollbar py-1">
-              {navItems.map((item) => {
-                const Icon = item.icon;
-                const isActive = activeSubTab === item.id;
-                const hasBadge = 'badge' in item && Boolean(item.badge);
-                return (
-                  <button
-                    key={item.id}
-                    onClick={() => setActiveSubTab(item.id)}
-                    className={`flex items-center gap-3 p-3 rounded-xl text-left transition-all shrink-0 md:w-full ${
-                      isActive
-                        ? 'bg-[#7C3AED] text-white shadow-md shadow-[#7C3AED]/30 font-bold'
-                        : isLight
-                        ? 'text-[#514364] hover:bg-[#FAF8FF] hover:text-[#211536]'
-                        : 'text-zinc-400 hover:text-white hover:bg-[#1a1a24]'
-                    }`}
-                  >
-                    <Icon className="w-4 h-4 shrink-0" />
-                    <div className="min-w-0 hidden sm:block md:block flex-1">
-                      <div className="flex items-center justify-between gap-1">
-                        <span className="text-xs font-semibold leading-tight truncate">{item.label}</span>
-                        {hasBadge && (
-                          <span
-                            className={`text-[9px] font-bold px-1.5 py-0.5 rounded-full uppercase tracking-wider shrink-0 ${
-                              isActive
-                                ? 'bg-amber-400 text-black font-extrabold shadow-sm'
-                                : 'bg-amber-500/15 text-amber-500 border border-amber-500/30'
-                            }`}
-                          >
-                            {item.badge}
-                          </span>
-                        )}
-                      </div>
-                      <div className={`text-[10px] leading-tight truncate mt-0.5 ${isActive ? 'text-white/80' : isLight ? 'text-[#74638B]' : 'text-zinc-500'}`}>
-                        {item.desc}
-                      </div>
-                    </div>
-                    <span className="sm:hidden text-xs font-semibold flex items-center gap-1.5">
-                      <span>{item.label}</span>
+      {/* Responsive Layout: Flat scrollable tabs on mobile, slim 3-col sidebar on desktop */}
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-6 items-start">
+        {/* Navigation */}
+        <div className="md:col-span-3 md:sticky md:top-20">
+          <div className="flex md:flex-col gap-1.5 overflow-x-auto no-scrollbar pb-1">
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              const isActive = activeSubTab === item.id;
+              const hasBadge = 'badge' in item && Boolean(item.badge);
+              return (
+                <button
+                  key={item.id}
+                  onClick={() => setActiveSubTab(item.id)}
+                  className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left transition-all shrink-0 md:w-full cursor-pointer ${
+                    isActive
+                      ? 'btn-25d-primary font-bold'
+                      : 'btn-25d-secondary text-[#a1a1aa] hover:text-white'
+                  }`}
+                >
+                  <Icon className="w-4 h-4 shrink-0" />
+                  <div className="flex flex-col min-w-0 flex-1">
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-xs font-bold truncate">{item.label}</span>
                       {hasBadge && (
-                        <span
-                          className={`text-[9px] font-bold px-1.5 py-0.5 rounded-full uppercase tracking-wider shrink-0 ${
-                            isActive
-                              ? 'bg-amber-400 text-black font-extrabold'
-                              : 'bg-amber-500/15 text-amber-500 border border-amber-500/30'
-                          }`}
-                        >
+                        <span className="text-[9px] uppercase font-bold px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-400">
                           {item.badge}
                         </span>
                       )}
+                    </div>
+                    <span className={`hidden md:block text-[10px] truncate ${isActive ? 'text-white/80' : 'text-[#71717a]'}`}>
+                      {item.desc}
                     </span>
-                  </button>
-                );
-              })}
-            </div>
+                  </div>
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        {/* Right Content Panel (8 cols on md+) */}
-        <div className="md:col-span-8">
-          <div
-            className={`p-6 sm:p-8 rounded-3xl border transition-all ${
-              isLight
-                ? 'bg-white border-[#E5DCF4] shadow-md shadow-violet-500/5'
-                : 'bg-[#14141b] border-[#262635]'
-            }`}
-          >
+        {/* Main Content Area (No outer giant card wrapper — avoids card-in-card-in-card!) */}
+        <div className="md:col-span-9 min-w-0">
+          <div className="space-y-4">
             {/* TAB 1: PROFILE DETAILS */}
             {activeSubTab === 'support' && (
               <SupportTicketsView
