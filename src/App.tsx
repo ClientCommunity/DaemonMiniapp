@@ -18,6 +18,7 @@ import { MergeCelebrationModal } from './components/common/MergeCelebrationModal
 import { WebsiteNotificationsProvider } from './context/WebsiteNotificationsContext';
 import { WebsiteBroadcastPopup } from './components/common/WebsiteBroadcastPopup';
 import { NotificationInboxModal } from './components/common/NotificationInboxModal';
+import { AccountBackupPromptModal } from './components/common/AccountBackupPromptModal';
 
 const AppContent: React.FC = () => {
   const {
@@ -304,13 +305,16 @@ const AppContent: React.FC = () => {
   // Dual-Shell Architecture: Isolated presentation shells for Telegram vs Standalone Web
   if (isTg) {
     return (
-      <TelegramShell
-        isTransferModalOpen={isTransferModalOpen}
-        onOpenTransferModal={() => setIsTransferModalOpen(true)}
-        onCloseTransferModal={() => setIsTransferModalOpen(false)}
-        hasAcceptedTerms={hasAcceptedTerms}
-        onAcceptTerms={handleAcceptTerms}
-      />
+      <>
+        <AccountBackupPromptModal suppressed={!hasAcceptedTerms} />
+        <TelegramShell
+          isTransferModalOpen={isTransferModalOpen}
+          onOpenTransferModal={() => setIsTransferModalOpen(true)}
+          onCloseTransferModal={() => setIsTransferModalOpen(false)}
+          hasAcceptedTerms={hasAcceptedTerms}
+          onAcceptTerms={handleAcceptTerms}
+        />
+      </>
     );
   }
 
@@ -318,6 +322,7 @@ const AppContent: React.FC = () => {
     <WebsiteNotificationsProvider
       suppressAutoPopup={!hasAcceptedTerms || Boolean(mergeCelebration)}
     >
+      <AccountBackupPromptModal suppressed={!hasAcceptedTerms || Boolean(mergeCelebration)} />
       <MergeCelebrationModal
         isOpen={Boolean(mergeCelebration)}
         onClose={() => setMergeCelebration(null)}

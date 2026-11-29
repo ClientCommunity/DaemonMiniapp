@@ -49,6 +49,10 @@ export const SettingsView: React.FC = () => {
 
   const [activeSubTab, setActiveSubTab] = useState<'telegram' | 'developer' | 'security' | 'profile' | 'preferences' | 'support'>(() => {
     try {
+      if (sessionStorage.getItem('krish_open_telegram_tab') === '1') {
+        sessionStorage.removeItem('krish_open_telegram_tab');
+        return 'telegram';
+      }
       if (sessionStorage.getItem('krish_open_support_tab') === '1') {
         sessionStorage.removeItem('krish_open_support_tab');
         return 'support';
@@ -79,8 +83,18 @@ export const SettingsView: React.FC = () => {
       } catch {}
       setActiveSubTab('support');
     };
+    const onOpenTelegram = () => {
+      try {
+        sessionStorage.removeItem('krish_open_telegram_tab');
+      } catch {}
+      setActiveSubTab('telegram');
+    };
     window.addEventListener('krish_open_support', onOpenSupport);
-    return () => window.removeEventListener('krish_open_support', onOpenSupport);
+    window.addEventListener('krish_open_telegram', onOpenTelegram);
+    return () => {
+      window.removeEventListener('krish_open_support', onOpenSupport);
+      window.removeEventListener('krish_open_telegram', onOpenTelegram);
+    };
   }, []);
 
   // Profile data from backend
