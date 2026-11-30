@@ -434,10 +434,10 @@ export const Server2Sessions: React.FC = () => {
                 <Package className="w-5 h-5 text-[#8b5cf6] shrink-0" />
                 <div className="flex flex-col">
                   <span className="text-xs font-bold text-white">
-                    Bulk ZIP Archive Delivery
+                    Bulk ZIP Archive Delivery (No OTP Login)
                   </span>
                   <span className="text-[10px] text-[#d1d5db]">
-                    Bundled .ZIP archive containing {quantity} individual session strings + 2FA keys.
+                    Bundled .ZIP archive containing {quantity} .session files + 2FA keys. OTP login is only available for Qty 1.
                   </span>
                 </div>
               </div>
