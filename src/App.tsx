@@ -241,19 +241,6 @@ const AppContent: React.FC = () => {
     }
   }, []);
 
-  // 0. Public Developer API Documentation route (daemonx.in/docs)
-  const isDocsRoute =
-    typeof window !== 'undefined' &&
-    window.location.pathname.replace(/\/+$/, '') === '/docs';
-
-  if (isDocsRoute) {
-    return (
-      <React.Suspense fallback={<InitialLoadingScreen />}>
-        <ApiDocsPage />
-      </React.Suspense>
-    );
-  }
-
   // 1. When accessed via website without an authenticated web session, present full responsive Landing Page directly
   if (!isTg && !webToken) {
     return (
@@ -359,6 +346,24 @@ const AppContent: React.FC = () => {
 };
 
 export const App: React.FC = () => {
+  const isDocsRoute =
+    typeof window !== 'undefined' &&
+    window.location.pathname.replace(/\/+$/, '') === '/docs';
+
+  if (isDocsRoute) {
+    return (
+      <React.Suspense
+        fallback={
+          <div className="min-h-screen w-full bg-[#0b0b0e] text-white flex items-center justify-center text-xs font-semibold">
+            Loading API Documentation...
+          </div>
+        }
+      >
+        <ApiDocsPage />
+      </React.Suspense>
+    );
+  }
+
   return (
     <AdminProvider>
       <AppProvider>
