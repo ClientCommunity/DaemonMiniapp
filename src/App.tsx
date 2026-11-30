@@ -12,6 +12,9 @@ const AdminDashboard = React.lazy(() => import('./components/admin/AdminDashboar
 const LandingPage = React.lazy(() =>
   import('./components/landing/LandingPage').then((m) => ({ default: m.LandingPage }))
 );
+const ApiDocsPage = React.lazy(() =>
+  import('./components/docs/ApiDocsPage').then((m) => ({ default: m.ApiDocsPage }))
+);
 import { isTelegramWebApp, getWebUserToken, setWebUserToken } from './api/client';
 import { downloadApi, webAuthApi } from './api/endpoints';
 import { MergeCelebrationModal } from './components/common/MergeCelebrationModal';
@@ -237,6 +240,19 @@ const AppContent: React.FC = () => {
       // Ignore URL parsing errors
     }
   }, []);
+
+  // 0. Public Developer API Documentation route (daemonx.in/docs)
+  const isDocsRoute =
+    typeof window !== 'undefined' &&
+    window.location.pathname.replace(/\/+$/, '') === '/docs';
+
+  if (isDocsRoute) {
+    return (
+      <React.Suspense fallback={<InitialLoadingScreen />}>
+        <ApiDocsPage />
+      </React.Suspense>
+    );
+  }
 
   // 1. When accessed via website without an authenticated web session, present full responsive Landing Page directly
   if (!isTg && !webToken) {

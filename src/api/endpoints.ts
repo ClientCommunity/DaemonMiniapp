@@ -787,3 +787,44 @@ export const supportApi = {
     return window.URL.createObjectURL(blob);
   },
 };
+
+/**
+ * Developer API Key Management
+ */
+export const developerApi = {
+  listKeys: () =>
+    api.get<{ success: boolean; keys: import('../types').DeveloperApiKey[]; error?: string }>(
+      '/api/developer/keys'
+    ),
+  createKey: (payload: { name?: string; ip_allowlist?: string; webhook_url?: string }) =>
+    api.post<{
+      success: boolean;
+      key?: import('../types').DeveloperApiKey;
+      raw_key?: string;
+      webhook_secret?: string;
+      error?: string;
+    }>('/api/developer/keys', payload),
+  updateKey: (
+    keyId: number,
+    payload: { name?: string; ip_allowlist?: string; webhook_url?: string }
+  ) =>
+    apiRequest<{
+      success: boolean;
+      key?: import('../types').DeveloperApiKey;
+      error?: string;
+    }>(`/api/developer/keys/${keyId}`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }),
+  rotateKey: (keyId: number) =>
+    api.post<{
+      success: boolean;
+      key?: import('../types').DeveloperApiKey;
+      raw_key?: string;
+      error?: string;
+    }>(`/api/developer/keys/${keyId}/rotate`, {}),
+  revokeKey: (keyId: number) =>
+    apiRequest<{ success: boolean; error?: string }>(`/api/developer/keys/${keyId}`, {
+      method: 'DELETE',
+    }),
+};
