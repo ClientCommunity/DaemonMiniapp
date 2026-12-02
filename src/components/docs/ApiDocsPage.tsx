@@ -97,12 +97,20 @@ const BUY_EXAMPLES: Record<ServerTab, { label: string; desc: string; body: strin
   "phone": "+919876543210",
   "twofa": "My2FA@2026",
   "delivery_type": "account_live",
-  "new_balance": 485
+  "metadata": {
+    "is_premium": false,
+    "has_spam": false,
+    "has_geo_block": false,
+    "offline_days": 14,
+    "has_mail": false
+  },
+  "new_balance": 485,
+  "new_promo_balance": 0
 }`,
   },
   2: {
     label: 'S2 · Sessions',
-    desc: 'Qty 1 delivers live OTP login + .session. Qty 2+ delivers a Bulk .ZIP archive.',
+    desc: 'Qty 1 delivers live OTP login + .session. Qty 2+ delivers a Bulk .ZIP archive (/api/session/download_zip/{order_id}).',
     body: `{
   "server": 2,
   "qty": 1,
@@ -120,7 +128,8 @@ const BUY_EXAMPLES: Record<ServerTab, { label: string; desc: string; body: strin
   "twofa": "Session2FA",
   "delivery_type": "account_live",
   "download_url": "/api/session/download/919876543210",
-  "new_balance": 480
+  "new_balance": 480,
+  "new_promo_balance": 0
 }`,
   },
   3: {
@@ -130,7 +139,7 @@ const BUY_EXAMPLES: Record<ServerTab, { label: string; desc: string; body: strin
   "server": 3,
   "item": {
     "service_code": "wa",
-    "country_code": "0",
+    "server_code": "0",
     "name": "WhatsApp",
     "price": 45
   }
@@ -140,7 +149,8 @@ const BUY_EXAMPLES: Record<ServerTab, { label: string; desc: string; body: strin
   "order_id": "998120",
   "phone": "+919876543210",
   "delivery_type": "account_live",
-  "new_balance": 495
+  "new_balance": 495,
+  "new_promo_balance": 0
 }`,
   },
   4: {
@@ -161,7 +171,8 @@ const BUY_EXAMPLES: Record<ServerTab, { label: string; desc: string; body: strin
   "order_id": "T440912",
   "phone": "+919811223344",
   "delivery_type": "account_live",
-  "new_balance": 458
+  "new_balance": 458,
+  "new_promo_balance": 0
 }`,
   },
   5: {
@@ -179,8 +190,12 @@ const BUY_EXAMPLES: Record<ServerTab, { label: string; desc: string; body: strin
     response: `{
   "success": true,
   "order_id": "SMM_77210",
+  "provider_order_id": "884120",
+  "phone": "https://t.me/yourchannel",
+  "charged_amount": 15,
   "delivery_type": "smm_order",
-  "new_balance": 525
+  "new_balance": 525,
+  "new_promo_balance": 0
 }`,
   },
 };
@@ -245,7 +260,15 @@ export const ApiDocsPage: React.FC = () => {
           <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
-              onClick={() => setIsDark((d) => !d)}
+              onClick={() =>
+                setIsDark((d) => {
+                  const next = !d;
+                  try {
+                    localStorage.setItem('krish_theme', next ? 'dark' : 'light');
+                  } catch {}
+                  return next;
+                })
+              }
               aria-label="Toggle theme"
               style={{
                 backgroundColor: cardBg,
@@ -316,7 +339,7 @@ export const ApiDocsPage: React.FC = () => {
         {/* Content Column */}
         <main className="lg:col-span-9 min-w-0 space-y-10 pb-14">
           {/* 1. Authentication & Rate Limits */}
-          <section id="auth" className="scroll-mt-24 space-y-4">
+          <section id="auth" className="scroll-mt-28 lg:scroll-mt-20 space-y-4">
             <div className="flex flex-wrap items-center gap-2">
               <span
                 style={{ backgroundColor: codePillBg, color: codePillText }}
@@ -373,13 +396,17 @@ export const ApiDocsPage: React.FC = () => {
           </section>
 
           {/* 2. Balance */}
-          <section id="balance" className="scroll-mt-24 space-y-3">
+          <section id="balance" className="scroll-mt-28 lg:scroll-mt-20 space-y-3">
             <h2 style={{ color: headingColor }} className="text-lg sm:text-xl font-extrabold">
               1. Account Balance
             </h2>
             <div style={{ backgroundColor: cardBg, borderColor: cardBorder }} className="p-4 sm:p-5 rounded-2xl border space-y-3">
               <div className="inline-flex items-center gap-2 flex-wrap">
-                <span className="px-2 py-0.5 rounded-md bg-emerald-500/15 text-[#22c55e] text-[11px] font-mono font-bold">
+                <span
+                  className={`px-2 py-0.5 rounded-md text-[11px] font-mono font-bold ${
+                    isDark ? 'bg-emerald-500/15 text-[#22c55e]' : 'bg-emerald-100 text-emerald-800'
+                  }`}
+                >
                   GET
                 </span>
                 <code style={{ color: headingColor }} className="text-xs sm:text-sm font-mono font-bold">
@@ -398,14 +425,18 @@ export const ApiDocsPage: React.FC = () => {
           </section>
 
           {/* 3. Services */}
-          <section id="services" className="scroll-mt-24 space-y-3">
+          <section id="services" className="scroll-mt-28 lg:scroll-mt-20 space-y-3">
             <h2 style={{ color: headingColor }} className="text-lg sm:text-xl font-extrabold flex items-center gap-2">
               <Server className="w-5 h-5 text-[#8b5cf6]" />
               <span>2. List Services (Servers 1–5)</span>
             </h2>
             <div style={{ backgroundColor: cardBg, borderColor: cardBorder }} className="p-4 sm:p-5 rounded-2xl border space-y-4">
               <div className="inline-flex items-center gap-2 flex-wrap">
-                <span className="px-2 py-0.5 rounded-md bg-emerald-500/15 text-[#22c55e] text-[11px] font-mono font-bold">
+                <span
+                  className={`px-2 py-0.5 rounded-md text-[11px] font-mono font-bold ${
+                    isDark ? 'bg-emerald-500/15 text-[#22c55e]' : 'bg-emerald-100 text-emerald-800'
+                  }`}
+                >
                   GET
                 </span>
                 <code style={{ color: headingColor }} className="text-xs sm:text-sm font-mono font-bold break-all">
@@ -428,7 +459,7 @@ export const ApiDocsPage: React.FC = () => {
                   ['search', 'string', 'Optional keyword filter (e.g. whatsapp, india).'],
                   ['tier', 'string', 'Server 2 only: good (default) or cheap.'],
                   ['platform / page', 'string / int', 'Server 5 only: platform slug (tg, ig, yt...) & page number.'],
-                  ['limit', 'int', 'Max items returned (1–200, default 50).'],
+                  ['limit', 'int', 'Max items returned (1–200 for Servers 1–4, 1–100 for Server 5; default 50).'],
                 ].map(([param, type, desc]) => (
                   <div key={param} style={{ borderColor: cardBorder }} className="grid grid-cols-12 px-3 py-2 border-b last:border-none gap-1">
                     <div style={{ color: codePillText }} className="col-span-4 sm:col-span-3 font-mono font-bold break-words">
@@ -447,20 +478,24 @@ export const ApiDocsPage: React.FC = () => {
               <CodeBlock
                 title="200 OK · Server 3 Sample"
                 isDark={isDark}
-                code={`{\n  "success": true,\n  "server": 3,\n  "total": 12,\n  "items": [\n    {\n      "id": "s3_wa_0",\n      "service_code": "wa",\n      "country_code": "0",\n      "name": "WhatsApp (India)",\n      "price": 45\n    }\n  ]\n}`}
+                code={`{\n  "success": true,\n  "server": 3,\n  "total": 12,\n  "items": [\n    {\n      "id": "wa_0",\n      "service_code": "wa",\n      "server_code": "0",\n      "name": "WhatsApp",\n      "country": "India",\n      "price": 45\n    }\n  ]\n}`}
               />
             </div>
           </section>
 
           {/* 4. Place Order (Interactive Server Tabs) */}
-          <section id="buy" className="scroll-mt-24 space-y-3">
+          <section id="buy" className="scroll-mt-28 lg:scroll-mt-20 space-y-3">
             <h2 style={{ color: headingColor }} className="text-lg sm:text-xl font-extrabold flex items-center gap-2">
               <Zap className="w-5 h-5 text-amber-400" />
               <span>3. Place Order (Servers 1–5)</span>
             </h2>
             <div style={{ backgroundColor: cardBg, borderColor: cardBorder }} className="p-4 sm:p-5 rounded-2xl border space-y-4">
               <div className="inline-flex items-center gap-2 flex-wrap">
-                <span className="px-2 py-0.5 rounded-md bg-[#7c3aed]/20 text-[#a78bfa] text-[11px] font-mono font-bold">
+                <span
+                  className={`px-2 py-0.5 rounded-md text-[11px] font-mono font-bold ${
+                    isDark ? 'bg-[#7c3aed]/20 text-[#a78bfa]' : 'bg-violet-100 text-violet-800'
+                  }`}
+                >
                   POST
                 </span>
                 <code style={{ color: headingColor }} className="text-xs sm:text-sm font-mono font-bold">
@@ -494,18 +529,32 @@ export const ApiDocsPage: React.FC = () => {
                 <CodeBlock title="Request Body (JSON)" code={activeBuy.body} isDark={isDark} />
                 <CodeBlock title="Response (200 OK)" code={activeBuy.response} isDark={isDark} />
               </div>
+              {buyServer === 2 && (
+                <p style={{ color: mutedColor }} className="text-[11px] leading-relaxed">
+                  Note: <code style={{ color: codePillText }} className="font-mono">download_url</code> (e.g.{' '}
+                  <code style={{ color: codePillText }} className="font-mono">/api/session/download/{'{phone}'}</code> or{' '}
+                  <code style={{ color: codePillText }} className="font-mono">/api/session/download_zip/{'{order_id}'}</code>) is relative to the root host (
+                  <code style={{ color: codePillText }} className="font-mono">https://fahhh.duckdns.org</code>, not <code style={{ color: codePillText }} className="font-mono">/api/v1</code>). Pass{' '}
+                  <code style={{ color: codePillText }} className="font-mono">X-API-Key</code> or{' '}
+                  <code style={{ color: codePillText }} className="font-mono">Authorization: Bearer dk_live_...</code>; logged-out sessions return <strong style={{ color: headingColor }}>410 Gone</strong>.
+                </p>
+              )}
             </div>
           </section>
 
           {/* 5. Order Status & Cancel */}
-          <section id="orders" className="scroll-mt-24 space-y-3">
+          <section id="orders" className="scroll-mt-28 lg:scroll-mt-20 space-y-3">
             <h2 style={{ color: headingColor }} className="text-lg sm:text-xl font-extrabold">
               4. Order Status &amp; Cancel
             </h2>
             <div style={{ backgroundColor: cardBg, borderColor: cardBorder }} className="p-4 sm:p-5 rounded-2xl border space-y-3">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="px-2 py-0.5 rounded-md bg-emerald-500/15 text-[#22c55e] text-[11px] font-mono font-bold">
+                  <span
+                    className={`px-2 py-0.5 rounded-md text-[11px] font-mono font-bold ${
+                      isDark ? 'bg-emerald-500/15 text-[#22c55e]' : 'bg-emerald-100 text-emerald-800'
+                    }`}
+                  >
                     GET
                   </span>
                   <code style={{ color: headingColor }} className="text-xs sm:text-sm font-mono font-bold">
@@ -514,7 +563,11 @@ export const ApiDocsPage: React.FC = () => {
                 </span>
                 <span style={{ color: mutedColor }} className="hidden sm:inline">|</span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-400 text-[11px] font-mono font-bold">
+                  <span
+                    className={`px-2 py-0.5 rounded-md text-[11px] font-mono font-bold ${
+                      isDark ? 'bg-amber-500/15 text-amber-400' : 'bg-amber-100 text-amber-800'
+                    }`}
+                  >
                     POST
                   </span>
                   <code style={{ color: headingColor }} className="text-xs sm:text-sm font-mono font-bold">
@@ -523,7 +576,7 @@ export const ApiDocsPage: React.FC = () => {
                 </span>
               </div>
               <p style={{ color: bodyColor }} className="text-xs">
-                Poll live OTP delivery or cancel a waiting Server 3/4 order for an instant atomic wallet refund.
+                Poll live OTP delivery or cancel a waiting Server 3/4 order for an instant atomic wallet refund. For Server 5 (<code style={{ color: codePillText }} className="font-mono">SMM_&lt;id&gt;</code>), <code style={{ color: codePillText }} className="font-mono">GET /orders/{'{order_id}'}</code> returns <code style={{ color: codePillText }} className="font-mono">status</code>, <code style={{ color: codePillText }} className="font-mono">quantity</code>, <code style={{ color: codePillText }} className="font-mono">link</code>, <code style={{ color: codePillText }} className="font-mono">charge</code>, <code style={{ color: codePillText }} className="font-mono">start_count</code>, and <code style={{ color: codePillText }} className="font-mono">remains</code>.
               </p>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <CodeBlock
@@ -534,14 +587,14 @@ export const ApiDocsPage: React.FC = () => {
                 <CodeBlock
                   title="POST /orders/998120/cancel"
                   isDark={isDark}
-                  code={`{\n  "success": true,\n  "order_id": "998120",\n  "refunded": 45,\n  "new_balance": 540\n}`}
+                  code={`{\n  "success": true,\n  "order_id": "998120",\n  "message": "Order cancelled successfully. ₹45 refunded to your balance.",\n  "refund_amount": 45,\n  "refunded_amount": 45,\n  "new_balance": 540\n}`}
                 />
               </div>
             </div>
           </section>
 
           {/* 6. Webhooks */}
-          <section id="webhooks" className="scroll-mt-24 space-y-3">
+          <section id="webhooks" className="scroll-mt-28 lg:scroll-mt-20 space-y-3">
             <h2 style={{ color: headingColor }} className="text-lg sm:text-xl font-extrabold flex items-center gap-2">
               <Webhook className="w-5 h-5 text-amber-400" />
               <span>5. Real-Time Webhooks</span>
@@ -567,18 +620,18 @@ export const ApiDocsPage: React.FC = () => {
               <CodeBlock
                 title="Python · Verify Signature"
                 isDark={isDark}
-                code={`import hmac, hashlib\n\ndef verify(secret: str, body: bytes, sig: str) -> bool:\n    exp = "sha256=" + hmac.new(\n        secret.encode(), body, hashlib.sha256\n    ).hexdigest()\n    return hmac.compare_digest(exp, sig)`}
+                code={`import hmac, hashlib\n\ndef verify(secret: str, body: bytes, sig: str | None) -> bool:\n    exp = "sha256=" + hmac.new(\n        secret.encode(), body, hashlib.sha256\n    ).hexdigest()\n    return hmac.compare_digest(exp, sig or "")`}
               />
               <CodeBlock
                 title="Node.js · Verify Signature"
                 isDark={isDark}
-                code={`import crypto from 'crypto';\n\nexport function verify(secret, body, sig) {\n  const exp = 'sha256=' + crypto\n    .createHmac('sha256', secret)\n    .update(body).digest('hex');\n  return crypto.timingSafeEqual(\n    Buffer.from(exp), Buffer.from(sig || '')\n  );\n}`}
+                code={`import crypto from 'crypto';\n\nexport function verify(secret, body, sig) {\n  const exp = 'sha256=' + crypto\n    .createHmac('sha256', secret)\n    .update(body).digest('hex');\n  const a = Buffer.from(exp);\n  const b = Buffer.from(sig || '');\n  return a.length === b.length && crypto.timingSafeEqual(a, b);\n}`}
               />
             </div>
           </section>
 
           {/* 7. Error Codes */}
-          <section id="errors" className="scroll-mt-24 space-y-3">
+          <section id="errors" className="scroll-mt-28 lg:scroll-mt-20 space-y-3">
             <h2 style={{ color: headingColor }} className="text-lg sm:text-xl font-extrabold flex items-center gap-2">
               <AlertCircle className="w-5 h-5 text-red-400" />
               <span>6. HTTP Error Codes</span>
@@ -597,6 +650,7 @@ export const ApiDocsPage: React.FC = () => {
                 ['401', 'Unauthorized — missing, invalid, or revoked API key.'],
                 ['403', 'Forbidden — IP not in key allowlist or account suspended.'],
                 ['404', 'Not Found — order ID does not exist or belongs to another user.'],
+                ['410', 'Gone — Server 2 bot session has already been logged out and removed (download endpoints).'],
                 ['429', 'Rate Limit Exceeded — wait Retry-After seconds before retrying.'],
               ].map(([code, desc]) => (
                 <div key={code} style={{ borderColor: cardBorder }} className="grid grid-cols-12 px-4 py-2.5 border-b last:border-none">

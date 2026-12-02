@@ -346,9 +346,13 @@ const AppContent: React.FC = () => {
 };
 
 export const App: React.FC = () => {
-  const isDocsRoute =
-    typeof window !== 'undefined' &&
-    window.location.pathname.replace(/\/+$/, '') === '/docs';
+  const isDocsRoute = (() => {
+    if (typeof window === 'undefined') return false;
+    const path = window.location.pathname.replace(/\/+$/, '') || '/';
+    if (path === '/docs') return true;
+    const base = ((import.meta as unknown as { env?: Record<string, string | undefined> })?.env?.BASE_URL || '/').replace(/\/+$/, '');
+    return Boolean(base) && path === `${base}/docs`;
+  })();
 
   if (isDocsRoute) {
     return (
