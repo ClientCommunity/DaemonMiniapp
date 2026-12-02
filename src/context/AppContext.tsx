@@ -79,6 +79,7 @@ export interface AppContextType {
   initialLoadingMessage: string;
 
   // Store inventory state
+  serverStatuses: Record<1 | 2 | 3 | 4 | 5, boolean>;
   server1Items: Server1AccountItem[];
   server2Items: Server2StockItem[];
   server34Items: VirtualOtpServiceItem[];
@@ -261,6 +262,13 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   const [selectedServer, setSelectedServer] = useState<1 | 2 | 3 | 4 | 5>(() =>
     getSavedState('selectedServer', 1)
   );
+  const [serverStatuses, setServerStatuses] = useState<Record<1 | 2 | 3 | 4 | 5, boolean>>({
+    1: true,
+    2: true,
+    3: true,
+    4: true,
+    5: true,
+  });
   const [activeOtpSession, setActiveOtpSession] = useState<ActiveOtpSession | null>(() => {
     const saved = getSavedState<ActiveOtpSession | null>('activeOtp', null);
     if (!saved) return null;
@@ -563,13 +571,29 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     });
 
     try {
-      // 1. Fetch Fast Catalogues (Servers 1, 2, 3 - completes in < 900ms)
-      const [s1, s2Good, s2Cheap, s3] = await Promise.allSettled([
+      // 1. Fetch Server Availability + Fast Catalogues (Servers 1, 2, 3)
+      const [srvMeta, s1, s2Good, s2Cheap, s3] = await Promise.allSettled([
+        storeApi.getServers(),
         storeApi.getServer1(),
         storeApi.getServer2('good'),
         storeApi.getServer2('cheap'),
         storeApi.getServer3(),
       ]);
+
+      if (srvMeta.status === 'fulfilled' && srvMeta.value.success && Array.isArray(srvMeta.value.servers)) {
+        const nextStatuses: Record<1 | 2 | 3 | 4 | 5, boolean> = { 1: true, 2: true, 3: true, 4: true, 5: true };
+        for (const srv of srvMeta.value.servers) {
+          if (srv.id >= 1 && srv.id <= 5) {
+            nextStatuses[srv.id as 1 | 2 | 3 | 4 | 5] = srv.enabled !== false;
+          }
+        }
+        setServerStatuses(nextStatuses);
+        setSelectedServer((cur) => {
+          if (nextStatuses[cur] !== false) return cur;
+          const fallback = ([5, 2, 3, 4, 1] as const).find((id) => nextStatuses[id] !== false);
+          return fallback ?? cur;
+        });
+      }
 
       if (s1.status === 'fulfilled' && s1.value.success && Array.isArray(s1.value.items)) {
         const adapted = s1.value.items.map((item, idx) => adaptServer1Item(item, idx));
@@ -2369,6 +2393,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         history,
         resellerConfig,
         toasts,
+        serverStatuses,
         server1Items,
         server2Items,
         server34Items,

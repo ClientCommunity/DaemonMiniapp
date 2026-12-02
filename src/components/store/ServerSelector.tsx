@@ -15,17 +15,24 @@ const WhatsAppIcon: React.FC<{ className?: string }> = ({ className = 'w-4 h-4' 
 );
 
 export const ServerSelector: React.FC = () => {
-  const { selectedServer, setSelectedServer, theme } = useApp();
+  const { selectedServer, setSelectedServer, theme, serverStatuses } = useApp();
   const isLight = theme === 'light';
 
-  const getBtnClasses = (isActive: boolean) =>
-    `relative flex items-center justify-center gap-2.5 px-3 py-2 rounded-2xl transition-all duration-150 cursor-pointer ${
-      isActive
-        ? 'btn-25d-primary font-bold'
+  const getBtnClasses = (isActive: boolean, isEnabled: boolean = true) =>
+    `relative flex items-center justify-center gap-2.5 px-3 py-2 rounded-2xl transition-all duration-150 ${
+      !isEnabled
+        ? 'opacity-45 cursor-not-allowed bg-zinc-900/60 border border-zinc-800 text-zinc-500'
+        : isActive
+        ? 'btn-25d-primary font-bold cursor-pointer'
         : isLight
-        ? 'bg-white border border-[#e2e8f0] text-[#0f172a] hover:border-[#cbd5e1] hover:bg-[#f8fafc]'
-        : 'btn-25d-secondary text-[#a1a1aa] hover:text-white'
+        ? 'bg-white border border-[#e2e8f0] text-[#0f172a] hover:border-[#cbd5e1] hover:bg-[#f8fafc] cursor-pointer'
+        : 'btn-25d-secondary text-[#a1a1aa] hover:text-white cursor-pointer'
     }`;
+
+  const selectServer = (id: 1 | 2 | 3 | 4 | 5) => {
+    if (serverStatuses[id] === false) return;
+    setSelectedServer(id);
+  };
 
   return (
     <div className="w-full flex flex-col gap-2 py-1.5 select-none">
@@ -33,8 +40,9 @@ export const ServerSelector: React.FC = () => {
       <div className="hidden md:grid md:grid-cols-5 gap-2.5">
         {/* Server 1 */}
         <button
-          onClick={() => setSelectedServer(1)}
-          className={getBtnClasses(selectedServer === 1)}
+          onClick={() => selectServer(1)}
+          disabled={serverStatuses[1] === false}
+          className={getBtnClasses(selectedServer === 1, serverStatuses[1] !== false)}
           type="button"
         >
           <span className="absolute top-1.5 right-2 flex h-2 w-2 pointer-events-none">
@@ -171,8 +179,9 @@ export const ServerSelector: React.FC = () => {
         <div className="grid grid-cols-2 gap-1.5">
           {/* Server 1: Cheap Quality */}
           <button
-            onClick={() => setSelectedServer(1)}
-            className={getBtnClasses(selectedServer === 1)}
+            onClick={() => selectServer(1)}
+            disabled={serverStatuses[1] === false}
+            className={getBtnClasses(selectedServer === 1, serverStatuses[1] !== false)}
             type="button"
           >
             {/* Yellow Notification Dot on top right */}
