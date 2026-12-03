@@ -449,6 +449,14 @@ export const adminApi = {
     return api.post('/api/admin/stock/price', payload);
   },
 
+  moveServer2StockTier: async (payload: {
+    from_tier: 'cheap' | 'good';
+    to_tier: 'good' | 'cheap';
+    new_price?: number | null;
+  }): Promise<{ success: boolean; moved_count?: number; error?: string }> => {
+    return api.post('/api/admin/stock/move-tier', payload);
+  },
+
   // --- Tab 2: Servers 3 & 4 Management (Virtual OTP Numbers) ---
 
   getServersConfig: async (): Promise<{ success: boolean; servers: ManagedServerConfig[] }> => {

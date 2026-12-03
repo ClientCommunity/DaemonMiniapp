@@ -185,6 +185,9 @@ export const ServerManagementTab: React.FC = () => {
   const [s2TierFilter, setS2TierFilter] = useState<'all' | 'good' | 'cheap'>('all');
   const [s2Search, setS2Search] = useState('');
   const [s2UploadMode, setS2UploadMode] = useState<'bot' | 'single' | 'bulk'>('bot');
+  const [s2MoveConfirmOpen, setS2MoveConfirmOpen] = useState(false);
+  const [s2MovePrice, setS2MovePrice] = useState('');
+  const [s2MovingTier, setS2MovingTier] = useState(false);
 
   const handleOpenBotUpload = (mode: 'zip' | 'single') => {
     const botUsername = (window as any).Telegram?.WebApp?.initDataUnsafe?.bot_username || 'DeamonOTPBot';
@@ -1343,6 +1346,15 @@ export const ServerManagementTab: React.FC = () => {
 
                 <button
                   type="button"
+                  onClick={() => setS2MoveConfirmOpen((v) => !v)}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#eab308]/15 hover:bg-[#eab308]/25 border border-[#eab308]/35 text-[#eab308] text-xs font-bold transition-all"
+                  title="Move all available Cheap Tier accounts to Good Quality"
+                >
+                  <span>Move Cheap → Good</span>
+                </button>
+
+                <button
+                  type="button"
                   onClick={() => setQuickPinModal({ isOpen: true, service: null, defaultServer: 2 })}
                   className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-xs font-bold transition-all shadow-sm"
                   title="Feature Server 2 Stock on Storefront"
@@ -1352,6 +1364,87 @@ export const ServerManagementTab: React.FC = () => {
                 </button>
               </div>
             </div>
+
+            {s2MoveConfirmOpen && (
+              <div className="p-3.5 rounded-xl bg-[#121217] border border-[#eab308]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="space-y-1">
+                  <div className="text-xs font-bold text-[#eab308]">
+                    Move all available Cheap accounts to Good Quality?
+                  </div>
+                  <p className="text-[11px] text-[#a1a1aa]">
+                    All available <code className="text-white">cheap</code> stock will become <code className="text-[#22c55e]">good</code> quality. Sold accounts stay unchanged.
+                  </p>
+                </div>
+                <div className="flex items-center gap-2 flex-wrap shrink-0">
+                  <input
+                    type="number"
+                    min={1}
+                    step={1}
+                    placeholder="New price ₹ (optional)"
+                    value={s2MovePrice}
+                    onChange={(e) => setS2MovePrice(e.target.value)}
+                    disabled={s2MovingTier}
+                    className="w-40 bg-[#181820] border border-[#262630] rounded-xl px-3 py-1.5 text-xs text-white outline-none"
+                  />
+                  <button
+                    type="button"
+                    disabled={s2MovingTier}
+                    onClick={async () => {
+                      const trimmed = s2MovePrice.trim();
+                      let parsedPrice: number | null = null;
+                      if (trimmed) {
+                        const n = Number(trimmed);
+                        if (!Number.isInteger(n) || n <= 0) {
+                          addToast('New price must be a positive whole number', 'error');
+                          return;
+                        }
+                        parsedPrice = n;
+                      }
+                      setS2MovingTier(true);
+                      try {
+                        const res = await adminApi.moveServer2StockTier({
+                          from_tier: 'cheap',
+                          to_tier: 'good',
+                          new_price: parsedPrice,
+                        });
+                        if (res.success) {
+                          addToast(
+                            `Moved ${res.moved_count ?? 0} account(s) from Cheap to Good Quality`,
+                            'success'
+                          );
+                          setS2MoveConfirmOpen(false);
+                          setS2MovePrice('');
+                          await loadServer2Stock();
+                        } else {
+                          addToast(res.error || 'Failed to move accounts', 'error');
+                        }
+                      } catch (err) {
+                        addToast(
+                          err instanceof Error ? err.message : 'Failed to move accounts',
+                          'error'
+                        );
+                      } finally {
+                        setS2MovingTier(false);
+                      }
+                    }}
+                    className="px-3 py-1.5 rounded-xl bg-[#22c55e] hover:bg-[#16a34a] text-black text-xs font-bold disabled:opacity-50"
+                  >
+                    {s2MovingTier ? 'Moving...' : 'Confirm Move'}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={s2MovingTier}
+                    onClick={() => {
+                      setS2MoveConfirmOpen(false);
+                      setS2MovePrice('');
+                    }}
+                    className="px-3 py-1.5 rounded-xl bg-[#181820] border border-[#262630] text-[#a1a1aa] hover:text-white text-xs font-semibold disabled:opacity-50"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            )}
 
             {/* Table */}
             <div className="overflow-x-auto no-scrollbar border border-[#262630] rounded-xl">
