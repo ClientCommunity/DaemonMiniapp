@@ -86,6 +86,10 @@ export interface BackendServer5Item {
   max_qty?: number;
   stock?: number;
   subtitle?: string;
+  description?: string;
+  refill?: boolean;
+  cancellable?: boolean;
+  average_time?: string;
 }
 
 export interface BackendHistoryItem {
@@ -414,6 +418,9 @@ export function adaptServer5Item(item: BackendServer5Item): SmmServiceItem {
   const minQty = Number(item.min_qty || 100);
   const maxQty = Number(item.max_qty || 10000);
 
+  const realDesc = (item.description || '').trim();
+  const realSpeed = (item.average_time || '').trim();
+
   return {
     id: String(item.id || `smm_${platform}_${minQty}`),
     platform,
@@ -422,9 +429,9 @@ export function adaptServer5Item(item: BackendServer5Item): SmmServiceItem {
     ratePer1000: price,
     minQuantity: minQty,
     maxQuantity: maxQty,
-    avgSpeed: 'Instant - High Speed',
-    description: item.subtitle || `${name} non-drop growth service.`,
-    refillDays: 30,
+    avgSpeed: realSpeed || 'Standard Speed',
+    description: realDesc || item.subtitle || name,
+    refillDays: item.refill ? 30 : 0,
   };
 }
 

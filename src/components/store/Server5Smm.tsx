@@ -696,7 +696,7 @@ export const Server5Smm: React.FC = () => {
                           {service.refillDays > 0 && (
                             <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-[#22c55e] flex items-center gap-1">
                               <ShieldCheck className="w-2.5 h-2.5" />
-                              {service.refillDays}d Auto-Refill
+                              Auto-Refill
                             </span>
                           )}
                         </div>
