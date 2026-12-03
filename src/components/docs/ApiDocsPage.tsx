@@ -605,11 +605,15 @@ export const ApiDocsPage: React.FC = () => {
                 POST
               </code>{' '}
               callbacks (<code style={{ backgroundColor: codePillBg, color: codePillText }} className="px-1.5 py-0.5 rounded font-mono text-[11px]">otp.received</code>,{' '}
-              <code style={{ backgroundColor: codePillBg, color: codePillText }} className="px-1.5 py-0.5 rounded font-mono text-[11px]">order.cancelled</code>). Verify{' '}
+              <code style={{ backgroundColor: codePillBg, color: codePillText }} className="px-1.5 py-0.5 rounded font-mono text-[11px]">order.cancelled</code>) routed strictly to the key used to place the order. Verify{' '}
               <code style={{ backgroundColor: codePillBg, color: codePillText }} className="px-1.5 py-0.5 rounded font-mono text-[11px] whitespace-nowrap">
                 X-Daemon-Signature
               </code>{' '}
-              with your Webhook Secret.
+              with that key&apos;s Webhook Secret. Optionally pass{' '}
+              <code style={{ backgroundColor: codePillBg, color: codePillText }} className="px-1.5 py-0.5 rounded font-mono text-[11px]">
+                &quot;webhook&quot;: true | false
+              </code>{' '}
+              in <code style={{ backgroundColor: codePillBg, color: codePillText }} className="px-1.5 py-0.5 rounded font-mono text-[11px]">POST /orders/buy</code> to require or opt out per order.
             </p>
             <CodeBlock
               title="Webhook Payload (otp.received)"
