@@ -244,11 +244,12 @@ function parseCryptoPaymentNetworks(raw: string, isCwalletMethod = false): Parse
 }
 
 export const DepositHub: React.FC = () => {
-  const { submitDeposit, addToast, activeInvoice, setActiveInvoice, refreshUser, refreshHistory } = useApp();
+  const { user, submitDeposit, addToast, activeInvoice, setActiveInvoice, refreshUser, refreshHistory } = useApp();
+  const bscStorageKey = user?.id ? `krish_bsc_invoice_${user.id}` : 'krish_bsc_invoice';
 
   const [selectedMethod, setSelectedMethod] = useState<PaymentMethodType>(() => {
     try {
-      if (localStorage.getItem('krish_bsc_invoice')) return 'usdt_bep20_auto';
+      if (localStorage.getItem(bscStorageKey)) return 'usdt_bep20_auto';
       const saved = localStorage.getItem('krish_deposit_method');
       if (
         saved === 'fampay' ||
@@ -367,7 +368,7 @@ export const DepositHub: React.FC = () => {
   const [cwalletMinDeposit, setCwalletMinDeposit] = useState<number>(50);
   const [bscInvoice, setBscInvoice] = useState<BscInvoice | null>(() => {
     try {
-      const raw = localStorage.getItem('krish_bsc_invoice');
+      const raw = localStorage.getItem(bscStorageKey);
       if (!raw) return null;
       const parsed = JSON.parse(raw) as BscInvoice;
       return parsed?.invoice_id ? parsed : null;
@@ -375,6 +376,7 @@ export const DepositHub: React.FC = () => {
       return null;
     }
   });
+  const [bscSecondsLeft, setBscSecondsLeft] = useState<number>(1800);
   const [isCreatingBsc, setIsCreatingBsc] = useState<boolean>(false);
   const [isCheckingBsc, setIsCheckingBsc] = useState<boolean>(false);
   const [isCancellingBsc, setIsCancellingBsc] = useState<boolean>(false);
@@ -385,7 +387,7 @@ export const DepositHub: React.FC = () => {
   const [hasPickedMethod, setHasPickedMethod] = useState<boolean>(() => {
     try {
       const hasVerify = Boolean(localStorage.getItem('krish_verifying_deposit'));
-      const hasBsc = Boolean(localStorage.getItem('krish_bsc_invoice'));
+      const hasBsc = Boolean(localStorage.getItem(bscStorageKey));
       return Boolean(activeInvoice || hasVerify || hasBsc);
     } catch {
       return Boolean(activeInvoice);
@@ -468,16 +470,40 @@ export const DepositHub: React.FC = () => {
     };
   }, []);
 
-  // Persist active BSC USDT invoice
+  // Persist active BSC USDT invoice (user-scoped)
   useEffect(() => {
     try {
       if (bscInvoice) {
-        localStorage.setItem('krish_bsc_invoice', JSON.stringify(bscInvoice));
+        localStorage.setItem(bscStorageKey, JSON.stringify(bscInvoice));
       } else {
-        localStorage.removeItem('krish_bsc_invoice');
+        localStorage.removeItem(bscStorageKey);
       }
     } catch {}
-  }, [bscInvoice]);
+  }, [bscInvoice, bscStorageKey]);
+
+  // Live countdown timer for active BSC USDT invoice
+  useEffect(() => {
+    if (!bscInvoice || bscInvoice.status !== 'pending') return;
+    const calcRemaining = () => {
+      const rawExp = String(bscInvoice.expires_at || '').trim();
+      if (!rawExp) return 1800;
+      const iso = rawExp.includes('T') ? rawExp : rawExp.replace(' ', 'T') + 'Z';
+      const ms = Date.parse(iso);
+      if (Number.isNaN(ms)) return 1800;
+      return Math.max(0, Math.floor((ms - Date.now()) / 1000));
+    };
+    setBscSecondsLeft(calcRemaining());
+    const timer = window.setInterval(() => {
+      const rem = calcRemaining();
+      setBscSecondsLeft(rem);
+      if (rem <= 0) {
+        window.clearInterval(timer);
+        setBscInvoice(null);
+        addToast('USDT (BEP-20) invoice expired. Please generate a new one.', 'warning');
+      }
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [bscInvoice, addToast]);
 
   // Auto-poll BSC USDT invoice status every 5 seconds
   useEffect(() => {
@@ -594,9 +620,10 @@ export const DepositHub: React.FC = () => {
       hapticFeedback.medium();
       setBscInvoice(null);
       addToast('USDT invoice cancelled.', 'info');
-    } catch (err) {
-      const { message } = extractApiError(err, 'Failed to cancel invoice.');
-      addToast(message, 'error');
+    } catch {
+      hapticFeedback.medium();
+      setBscInvoice(null);
+      addToast('USDT invoice dismissed.', 'info');
     } finally {
       setIsCancellingBsc(false);
     }
@@ -2228,9 +2255,14 @@ export const DepositHub: React.FC = () => {
                 </div>
               </div>
 
-              <div className="flex items-center justify-center gap-2 text-[11px] text-[#a1a1aa]">
-                <Clock className="w-3.5 h-3.5 text-[#a78bfa] animate-pulse" />
-                <span>Auto-checking BSC every 5 seconds...</span>
+              <div className="flex items-center justify-between gap-2 text-[11px] text-[#a1a1aa] bg-[#101016] px-3 py-2 rounded-xl border border-[#262635]">
+                <div className="flex items-center gap-2">
+                  <Clock className="w-3.5 h-3.5 text-[#a78bfa] animate-pulse" />
+                  <span>Auto-checking BSC every 5s...</span>
+                </div>
+                <span className={`font-mono font-bold ${bscSecondsLeft <= 120 ? 'text-rose-400' : 'text-amber-400'}`}>
+                  {String(Math.floor(bscSecondsLeft / 60)).padStart(2, '0')}:{String(bscSecondsLeft % 60).padStart(2, '0')}
+                </span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
