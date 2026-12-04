@@ -21,6 +21,9 @@ import {
   ZoomIn,
   X,
   Loader2,
+  Wallet,
+  Send,
+  ExternalLink,
 } from 'lucide-react';
 
 interface DepositProofThumbnailProps {
@@ -212,7 +215,7 @@ const ProofLightboxModal: React.FC<ProofLightboxModalProps> = ({
 
 export const PaymentsHubTab: React.FC = () => {
   const { addToast } = useApp();
-  const [activeSection, setActiveSection] = useState<'pending' | 'fampay' | 'custom' | 'limits'>('pending');
+  const [activeSection, setActiveSection] = useState<'pending' | 'fampay' | 'bsc' | 'custom' | 'limits'>('pending');
 
   // ============================================================================
   // 1. PENDING DEPOSIT REVIEW QUEUE STATE
@@ -534,6 +537,21 @@ export const PaymentsHubTab: React.FC = () => {
   const [minCwDep, setMinCwDep] = useState('50');
   const [fampayMinDep, setFampayMinDep] = useState('10');
 
+  // ============================================================================
+  // 5. BSC USDT (BEP-20) GATEWAY, WALLET BALANCE & WITHDRAWAL STATE
+  // ============================================================================
+  const [bscUsdtStatus, setBscUsdtStatus] = useState<string>('on');
+  const [usdtInrRate, setUsdtInrRate] = useState<string>('95');
+  const [bscWalletLoading, setBscWalletLoading] = useState<boolean>(false);
+  const [bscWalletAddress, setBscWalletAddress] = useState<string>('0xcCcF24453F22f624Bda9A88E3fe5bB9877132caE');
+  const [bscBnbBalance, setBscBnbBalance] = useState<string>('0');
+  const [bscUsdtBalance, setBscUsdtBalance] = useState<string>('0');
+  const [bscUsdcBalance, setBscUsdcBalance] = useState<string>('0');
+  const [withdrawAddress, setWithdrawAddress] = useState<string>('');
+  const [withdrawAmount, setWithdrawAmount] = useState<string>('');
+  const [withdrawingBsc, setWithdrawingBsc] = useState<boolean>(false);
+  const [lastWithdrawTx, setLastWithdrawTx] = useState<string>('');
+
   const loadMinDepositSettings = useCallback(async () => {
     try {
       const res = await adminApi.getMinDepositSettings();
@@ -542,11 +560,99 @@ export const PaymentsHubTab: React.FC = () => {
         if (res.min_upi_dep !== undefined) setMinUpiDep(String(res.min_upi_dep));
         if (res.min_cw_dep !== undefined) setMinCwDep(String(res.min_cw_dep));
         if (res.fampay_min_dep !== undefined) setFampayMinDep(String(res.fampay_min_dep));
+        if (res.usdt_inr_rate !== undefined) setUsdtInrRate(String(res.usdt_inr_rate));
+        if (res.bsc_usdt_status !== undefined) setBscUsdtStatus(String(res.bsc_usdt_status));
       }
     } catch {
       addToast('Failed to load minimum deposit settings', 'error');
     }
   }, [addToast]);
+
+  const loadBscWalletBalance = useCallback(async () => {
+    setBscWalletLoading(true);
+    try {
+      const res = await adminApi.getBscWallet();
+      if (res?.success) {
+        if (res.address) setBscWalletAddress(res.address);
+        const bal = res.balances || {};
+        setBscBnbBalance(String(bal.bnb?.bnb ?? '0'));
+        setBscUsdtBalance(String(bal.usdt?.amount ?? '0'));
+        setBscUsdcBalance(String(bal.usdc?.amount ?? '0'));
+      } else {
+        addToast(res?.error || 'Failed to fetch BSC wallet balance', 'error');
+      }
+    } catch {
+      addToast('Failed to reach BSC wallet balance API', 'error');
+    } finally {
+      setBscWalletLoading(false);
+    }
+  }, [addToast]);
+
+  const handleToggleBscStatus = async () => {
+    const nextStatus = bscUsdtStatus === 'on' ? 'off' : 'on';
+    try {
+      const res = await adminApi.updateSetting('bsc_usdt_status', nextStatus);
+      if (res?.success) {
+        setBscUsdtStatus(nextStatus);
+        addToast(`USDT (BEP-20) Auto-Deposit switched ${nextStatus.toUpperCase()}!`, 'success');
+      }
+    } catch {
+      addToast('Failed to update USDT (BEP-20) status', 'error');
+    }
+  };
+
+  const handleSaveBscSettings = async () => {
+    const rate = parseFloat(usdtInrRate);
+    const minCw = parseInt(minCwDep, 10);
+    if (!Number.isFinite(rate) || rate <= 0) {
+      addToast('Please enter a valid positive USDT/INR exchange rate.', 'error');
+      return;
+    }
+    try {
+      const res = await adminApi.updateMinDepositSettings({
+        usdt_inr_rate: rate,
+        min_cw_dep: Number.isFinite(minCw) && minCw > 0 ? minCw : 50,
+      });
+      if (res?.success) {
+        addToast('USDT (BEP-20) rate & minimum deposit saved!', 'success');
+      }
+    } catch {
+      addToast('Failed to save USDT (BEP-20) settings', 'error');
+    }
+  };
+
+  const handleWithdrawBscUsdt = async () => {
+    const addr = withdrawAddress.trim();
+    const amt = parseFloat(withdrawAmount);
+    if (!/^0x[a-fA-F0-9]{40}$/.test(addr)) {
+      addToast('Enter a valid BEP-20 address starting with 0x (42 characters).', 'error');
+      return;
+    }
+    if (!Number.isFinite(amt) || amt <= 0) {
+      addToast('Enter a valid USDT amount greater than 0.', 'error');
+      return;
+    }
+    if (!window.confirm(`Withdraw ${amt} USDT (BEP-20) to ${addr}?`)) {
+      return;
+    }
+    setWithdrawingBsc(true);
+    setLastWithdrawTx('');
+    try {
+      const res = await adminApi.withdrawBscUsdt(addr, amt);
+      if (res?.success) {
+        setLastWithdrawTx(res.tx_hash || '');
+        setWithdrawAmount('');
+        addToast(`Withdrew ${amt} USDT successfully!`, 'success');
+        loadBscWalletBalance();
+      } else {
+        addToast(res?.error || 'Withdrawal failed', 'error');
+      }
+    } catch {
+      addToast('Network error during USDT withdrawal', 'error');
+    } finally {
+      setWithdrawingBsc(false);
+    }
+  };
 
   const handleSaveMinDepositSettings = async () => {
     try {
@@ -568,9 +674,13 @@ export const PaymentsHubTab: React.FC = () => {
   useEffect(() => {
     if (activeSection === 'pending') loadPendingDeposits();
     if (activeSection === 'fampay') loadFampayGateways();
+    if (activeSection === 'bsc') {
+      loadMinDepositSettings();
+      loadBscWalletBalance();
+    }
     if (activeSection === 'custom') loadCustomPayments();
     if (activeSection === 'limits') loadMinDepositSettings();
-  }, [activeSection, loadPendingDeposits, loadFampayGateways, loadCustomPayments, loadMinDepositSettings]);
+  }, [activeSection, loadPendingDeposits, loadFampayGateways, loadCustomPayments, loadMinDepositSettings, loadBscWalletBalance]);
 
   const handleCopy = (text: string, label: string) => {
     navigator.clipboard?.writeText(text);
@@ -608,6 +718,18 @@ export const PaymentsHubTab: React.FC = () => {
         >
           <CreditCard className="w-3.5 h-3.5" />
           <span>FamPay Gateways</span>
+        </button>
+
+        <button
+          onClick={() => setActiveSection('bsc')}
+          className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${
+            activeSection === 'bsc'
+              ? 'bg-[#7c3aed] text-white shadow-md'
+              : 'text-[#a1a1aa] hover:text-white hover:bg-[#20202a]'
+          }`}
+        >
+          <Wallet className="w-3.5 h-3.5" />
+          <span>USDT (BEP-20)</span>
         </button>
 
         <button
@@ -963,6 +1085,231 @@ export const PaymentsHubTab: React.FC = () => {
                 </div>
               </div>
             ))}
+          </div>
+        </div>
+      )}
+
+      {/* ===================================================================== */}
+      {/* SECTION 2B: USDT (BEP-20) AUTO-DEPOSIT GATEWAY & WALLET WITHDRAWAL     */}
+      {/* ===================================================================== */}
+      {activeSection === 'bsc' && (
+        <div className="space-y-4">
+          {/* Gateway Master Switch + Rate & Min Deposit */}
+          <div className="bg-[#181820] border border-[#262630] rounded-2xl p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${
+                  bscUsdtStatus === 'on' ? 'bg-[#22c55e]/20 text-[#22c55e]' : 'bg-[#ef4444]/20 text-[#ef4444]'
+                }`}>
+                  <Zap className="w-5 h-5" />
+                </div>
+                <div>
+                  <div className="flex items-center gap-2">
+                    <h3 className="text-sm font-bold text-white">USDT (BEP-20) Auto-Deposit</h3>
+                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                      bscUsdtStatus === 'on'
+                        ? 'bg-[#22c55e]/15 text-[#22c55e]'
+                        : 'bg-[#ef4444]/15 text-[#ef4444]'
+                    }`}>
+                      {bscUsdtStatus === 'on' ? 'ACTIVE' : 'DISABLED'}
+                    </span>
+                  </div>
+                  <p className="text-xs text-[#a1a1aa] mt-0.5">
+                    BSC Index 0 receiving wallet auto-credit via bscusdtapi
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={handleToggleBscStatus}
+                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                  bscUsdtStatus === 'on'
+                    ? 'bg-[#ef4444]/15 text-[#ef4444] hover:bg-[#ef4444]/25 border border-[#ef4444]/30'
+                    : 'bg-[#22c55e]/15 text-[#22c55e] hover:bg-[#22c55e]/25 border border-[#22c55e]/30'
+                }`}
+              >
+                {bscUsdtStatus === 'on' ? 'Turn OFF Auto-Deposit' : 'Turn ON Auto-Deposit'}
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 border-t border-[#262630]">
+              <div className="bg-[#121217] border border-[#262630] rounded-xl p-3.5">
+                <label className="text-xs font-semibold text-[#a1a1aa] block mb-1.5">
+                  Exclusive USDT → INR Rate (₹ per 1 USDT)
+                </label>
+                <div className="flex items-center gap-2">
+                  <span className="text-sm font-bold text-amber-400">₹</span>
+                  <input
+                    type="number"
+                    step="0.5"
+                    value={usdtInrRate}
+                    onChange={(e) => setUsdtInrRate(e.target.value)}
+                    className="flex-1 bg-[#181820] border border-[#262630] rounded-lg px-3 py-1.5 text-sm font-bold text-white outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="bg-[#121217] border border-[#262630] rounded-xl p-3.5">
+                <label className="text-xs font-semibold text-[#a1a1aa] block mb-1.5">
+                  Crypto Min Deposit (min_cw_dep, INR)
+                </label>
+                <div className="flex items-center gap-2">
+                  <span className="text-sm font-bold text-[#22c55e]">₹</span>
+                  <input
+                    type="number"
+                    value={minCwDep}
+                    onChange={(e) => setMinCwDep(e.target.value)}
+                    className="flex-1 bg-[#181820] border border-[#262630] rounded-lg px-3 py-1.5 text-sm font-bold text-white outline-none"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <button
+              onClick={handleSaveBscSettings}
+              className="bg-[#7c3aed] hover:bg-[#6d28d9] text-white font-bold px-5 py-2 rounded-xl text-xs transition-all cursor-pointer"
+            >
+              Save USDT Rate & Min Deposit
+            </button>
+          </div>
+
+          {/* BSC Index 0 Wallet Balance Card */}
+          <div className="bg-[#181820] border border-[#262630] rounded-2xl p-5 space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <h3 className="text-sm font-bold text-white flex items-center gap-2">
+                  <Wallet className="w-4 h-4 text-amber-400" />
+                  <span>BSC Index 0 Receiving Wallet</span>
+                </h3>
+                <div className="flex items-center gap-2 mt-1">
+                  <code className="text-[11px] font-mono text-[#a1a1aa] break-all">
+                    {bscWalletAddress}
+                  </code>
+                  <button
+                    type="button"
+                    onClick={() => handleCopy(bscWalletAddress, 'BSC Wallet Address')}
+                    className="text-[#a78bfa] hover:text-white cursor-pointer"
+                    title="Copy Address"
+                  >
+                    <Copy className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={loadBscWalletBalance}
+                disabled={bscWalletLoading}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#20202a] hover:bg-[#2a2a38] text-xs font-semibold text-white cursor-pointer disabled:opacity-50"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${bscWalletLoading ? 'animate-spin' : ''}`} />
+                <span>Refresh</span>
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="bg-[#121217] border border-emerald-500/20 rounded-xl p-3.5">
+                <span className="text-[11px] text-[#a1a1aa] block">USDT (BEP-20)</span>
+                <span className="text-lg font-extrabold font-mono text-[#22c55e]">
+                  {bscWalletLoading ? '...' : `${bscUsdtBalance} USDT`}
+                </span>
+              </div>
+              <div className="bg-[#121217] border border-blue-500/20 rounded-xl p-3.5">
+                <span className="text-[11px] text-[#a1a1aa] block">USDC (BEP-20)</span>
+                <span className="text-lg font-extrabold font-mono text-blue-400">
+                  {bscWalletLoading ? '...' : `${bscUsdcBalance} USDC`}
+                </span>
+              </div>
+              <div className="bg-[#121217] border border-amber-500/20 rounded-xl p-3.5">
+                <span className="text-[11px] text-[#a1a1aa] block">BNB (Gas Fee)</span>
+                <span className="text-lg font-extrabold font-mono text-amber-400">
+                  {bscWalletLoading ? '...' : `${bscBnbBalance} BNB`}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Withdraw USDT Form */}
+          <div className="bg-[#181820] border border-[#262630] rounded-2xl p-5 space-y-4">
+            <div>
+              <h3 className="text-sm font-bold text-white flex items-center gap-2">
+                <Send className="w-4 h-4 text-[#a78bfa]" />
+                <span>Withdraw USDT (BEP-20)</span>
+              </h3>
+              <p className="text-xs text-[#a1a1aa] mt-0.5">
+                Transfer USDT directly from your Index 0 wallet to any BEP-20 address.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div className="md:col-span-2">
+                <label className="text-xs font-semibold text-[#a1a1aa] block mb-1.5">
+                  Destination USDT (BEP-20) Address
+                </label>
+                <input
+                  type="text"
+                  value={withdrawAddress}
+                  onChange={(e) => setWithdrawAddress(e.target.value)}
+                  placeholder="0x..."
+                  className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3.5 py-2.5 text-xs font-mono text-white outline-none focus:border-[#7c3aed]"
+                />
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="text-xs font-semibold text-[#a1a1aa]">
+                    Amount (USDT)
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setWithdrawAmount(bscUsdtBalance)}
+                    className="text-[10px] font-bold text-[#a78bfa] hover:underline cursor-pointer"
+                  >
+                    Max ({bscUsdtBalance})
+                  </button>
+                </div>
+                <input
+                  type="number"
+                  step="0.01"
+                  value={withdrawAmount}
+                  onChange={(e) => setWithdrawAmount(e.target.value)}
+                  placeholder="0.00"
+                  className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3.5 py-2.5 text-sm font-bold font-mono text-white outline-none focus:border-[#7c3aed]"
+                />
+              </div>
+            </div>
+
+            <button
+              type="button"
+              disabled={withdrawingBsc}
+              onClick={handleWithdrawBscUsdt}
+              className="bg-[#7c3aed] hover:bg-[#6d28d9] text-white font-bold px-6 py-2.5 rounded-xl text-xs flex items-center gap-2 transition-all cursor-pointer disabled:opacity-50"
+            >
+              {withdrawingBsc ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <span>Sending Transaction...</span>
+                </>
+              ) : (
+                <>
+                  <Send className="w-4 h-4" />
+                  <span>Withdraw USDT Balance</span>
+                </>
+              )}
+            </button>
+
+            {lastWithdrawTx && (
+              <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-between gap-2 text-xs text-emerald-300">
+                <span className="font-mono truncate">Tx Hash: {lastWithdrawTx}</span>
+                <a
+                  href={`https://bscscan.com/tx/${lastWithdrawTx}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 font-bold text-[#22c55e] hover:underline shrink-0"
+                >
+                  <span>BscScan</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              </div>
+            )}
           </div>
         </div>
       )}

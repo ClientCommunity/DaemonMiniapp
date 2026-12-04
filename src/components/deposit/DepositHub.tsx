@@ -1,7 +1,7 @@
 import cwalletCardImg from '../../assets/cwallet-card.jpg';
 import React, { useState, useEffect, useRef } from 'react';
 import { useApp } from '../../context/AppContext';
-import { PaymentMethodType } from '../../types';
+import { PaymentMethodType, BscInvoice } from '../../types';
 import { depositApi, ManualMethodItem } from '../../api/endpoints';
 import { isTelegramWebApp } from '../../api/client';
 import { QRCodeSVG } from 'qrcode.react';
@@ -248,8 +248,16 @@ export const DepositHub: React.FC = () => {
 
   const [selectedMethod, setSelectedMethod] = useState<PaymentMethodType>(() => {
     try {
+      if (localStorage.getItem('krish_bsc_invoice')) return 'usdt_bep20_auto';
       const saved = localStorage.getItem('krish_deposit_method');
-      if (saved === 'fampay' || saved === 'upi_direct' || saved === 'usdt_bep20') return saved as PaymentMethodType;
+      if (
+        saved === 'fampay' ||
+        saved === 'upi_direct' ||
+        saved === 'usdt_bep20' ||
+        saved === 'usdt_bep20_auto'
+      ) {
+        return saved as PaymentMethodType;
+      }
     } catch {}
     return 'fampay';
   });
@@ -352,16 +360,33 @@ export const DepositHub: React.FC = () => {
   const [fampayEnabled, setFampayEnabled] = useState<boolean>(true);
   const [upiEnabled, setUpiEnabled] = useState<boolean>(true);
   const [cwalletEnabled, setCwalletEnabled] = useState<boolean>(true);
+  const [bscUsdtEnabled, setBscUsdtEnabled] = useState<boolean>(true);
+  const [usdtInrRate, setUsdtInrRate] = useState<number>(95);
   const [fampayMinDeposit, setFampayMinDeposit] = useState<number>(50);
   const [upiMinDeposit, setUpiMinDeposit] = useState<number>(50);
   const [cwalletMinDeposit, setCwalletMinDeposit] = useState<number>(50);
+  const [bscInvoice, setBscInvoice] = useState<BscInvoice | null>(() => {
+    try {
+      const raw = localStorage.getItem('krish_bsc_invoice');
+      if (!raw) return null;
+      const parsed = JSON.parse(raw) as BscInvoice;
+      return parsed?.invoice_id ? parsed : null;
+    } catch {
+      return null;
+    }
+  });
+  const [isCreatingBsc, setIsCreatingBsc] = useState<boolean>(false);
+  const [isCheckingBsc, setIsCheckingBsc] = useState<boolean>(false);
+  const [isCancellingBsc, setIsCancellingBsc] = useState<boolean>(false);
+  const [copiedBscAmount, setCopiedBscAmount] = useState<boolean>(false);
   const [manualMethods, setManualMethods] = useState<ManualMethodItem[]>([]);
   const [selectedManualId, setSelectedManualId] = useState<number | null>(null);
   const [isLoadingManual, setIsLoadingManual] = useState<boolean>(false);
   const [hasPickedMethod, setHasPickedMethod] = useState<boolean>(() => {
     try {
       const hasVerify = Boolean(localStorage.getItem('krish_verifying_deposit'));
-      return Boolean(activeInvoice || hasVerify);
+      const hasBsc = Boolean(localStorage.getItem('krish_bsc_invoice'));
+      return Boolean(activeInvoice || hasVerify || hasBsc);
     } catch {
       return Boolean(activeInvoice);
     }
@@ -399,10 +424,15 @@ export const DepositHub: React.FC = () => {
           const isFpOn = res.fampay_enabled !== false;
           const isUpiOn = res.upi_enabled !== false;
           const isCwOn = res.cwallet_enabled !== false;
+          const isBscOn = res.bsc_usdt_enabled !== false;
 
           setFampayEnabled(isFpOn);
           setUpiEnabled(isUpiOn);
           setCwalletEnabled(isCwOn);
+          setBscUsdtEnabled(isBscOn);
+          if (res.usdt_inr_rate && Number(res.usdt_inr_rate) > 0) {
+            setUsdtInrRate(Number(res.usdt_inr_rate));
+          }
 
           if (res.fampay_min_deposit) setFampayMinDeposit(res.fampay_min_deposit);
           else if (res.min_deposit) setFampayMinDeposit(res.min_deposit);
@@ -437,6 +467,140 @@ export const DepositHub: React.FC = () => {
       isMounted = false;
     };
   }, []);
+
+  // Persist active BSC USDT invoice
+  useEffect(() => {
+    try {
+      if (bscInvoice) {
+        localStorage.setItem('krish_bsc_invoice', JSON.stringify(bscInvoice));
+      } else {
+        localStorage.removeItem('krish_bsc_invoice');
+      }
+    } catch {}
+  }, [bscInvoice]);
+
+  // Auto-poll BSC USDT invoice status every 5 seconds
+  useEffect(() => {
+    if (!bscInvoice || bscInvoice.status !== 'pending') return;
+    let active = true;
+    const poll = async () => {
+      try {
+        const res = await depositApi.checkBscStatus(bscInvoice.invoice_id);
+        if (!active || !res?.success) return;
+        if (res.verified || res.status === 'verified') {
+          hapticFeedback.success();
+          addToast(
+            `USDT (BEP-20) payment verified! ₹${res.amount_inr || bscInvoice.amount_inr} credited to your wallet.`,
+            'success',
+            'Auto-Credited'
+          );
+          await refreshUser();
+          await refreshHistory();
+          setBscInvoice(null);
+        } else if (res.status === 'expired' || res.status === 'cancelled') {
+          addToast(`USDT invoice ${res.status}. Please create a new deposit.`, 'warning');
+          setBscInvoice(null);
+        }
+      } catch {
+        // Silent background poll retry
+      }
+    };
+    const timer = window.setInterval(poll, 5000);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+    };
+  }, [bscInvoice, addToast, refreshUser, refreshHistory]);
+
+  const handleCreateBscInvoice = async () => {
+    if (!bscUsdtEnabled) {
+      addToast('USDT (BEP-20) auto-deposit is currently disabled.', 'warning');
+      return;
+    }
+    const payAmt = Math.floor(Number(amount || 0));
+    if (!Number.isFinite(payAmt) || payAmt < cwalletMinDeposit) {
+      hapticFeedback.error();
+      addToast(`Minimum USDT (BEP-20) deposit is ₹${cwalletMinDeposit}.`, 'error', 'Invalid Amount');
+      return;
+    }
+    setIsCreatingBsc(true);
+    try {
+      const res = await depositApi.createBscInvoice(payAmt);
+      if (res?.success && res.invoice_id && res.temp_address) {
+        hapticFeedback.success();
+        setBscInvoice({
+          invoice_id: res.invoice_id,
+          temp_address: res.temp_address,
+          receiving_address: res.receiving_address || '',
+          chain: res.chain || 'BSC',
+          token: res.token || 'USDT',
+          amount_usdt: Number(res.amount_usdt || 0),
+          amount_inr: Number(res.amount_inr || payAmt),
+          usdt_rate: Number(res.usdt_rate || usdtInrRate),
+          expires_at: res.expires_at || '',
+          status: 'pending',
+        });
+        addToast('BEP-20 deposit address generated!', 'success');
+      } else {
+        hapticFeedback.error();
+        addToast(res?.error || 'Failed to generate USDT deposit address.', 'error');
+      }
+    } catch (err) {
+      hapticFeedback.error();
+      const { message } = extractApiError(err, 'Failed to connect to USDT payment gateway.');
+      addToast(message, 'error');
+    } finally {
+      setIsCreatingBsc(false);
+    }
+  };
+
+  const handleManualCheckBsc = async () => {
+    if (!bscInvoice) return;
+    setIsCheckingBsc(true);
+    try {
+      const res = await depositApi.manualVerifyBsc(bscInvoice.invoice_id);
+      if (res?.success && (res.verified || res.status === 'verified')) {
+        hapticFeedback.success();
+        addToast(
+          `Payment verified! ₹${res.amount_inr || bscInvoice.amount_inr} credited to your wallet.`,
+          'success',
+          'Payment Confirmed'
+        );
+        await refreshUser();
+        await refreshHistory();
+        setBscInvoice(null);
+      } else {
+        hapticFeedback.medium();
+        addToast(
+          res?.message || res?.error || 'Payment not detected on BSC yet. Please wait a few seconds after confirmation and try again.',
+          'info',
+          'Checking BSC'
+        );
+      }
+    } catch (err) {
+      hapticFeedback.error();
+      const { message } = extractApiError(err, 'Failed to check payment status.');
+      addToast(message, 'error');
+    } finally {
+      setIsCheckingBsc(false);
+    }
+  };
+
+  const handleCancelBscInvoice = async () => {
+    if (!bscInvoice) return;
+    setIsCancellingBsc(true);
+    try {
+      await depositApi.cancelBscInvoice(bscInvoice.invoice_id);
+      hapticFeedback.medium();
+      setBscInvoice(null);
+      addToast('USDT invoice cancelled.', 'info');
+    } catch (err) {
+      const { message } = extractApiError(err, 'Failed to cancel invoice.');
+      addToast(message, 'error');
+    } finally {
+      setIsCancellingBsc(false);
+    }
+  };
 
   // Filter manual methods to crypto/custom only for the Crypto tab (exclude UPI which belongs in the UPI tabs)
   const cryptoMethods = React.useMemo(() => {
@@ -1367,6 +1531,47 @@ export const DepositHub: React.FC = () => {
               <ChevronRight className="w-4 h-4 text-[#71717a] shrink-0" />
             </button>
 
+            {/* 2b. USDT (BEP-20) Auto Deposit */}
+            <button
+              type="button"
+              onClick={() => {
+                if (!bscUsdtEnabled) {
+                  addToast('USDT (BEP-20) auto-deposit is currently disabled by administrator.', 'warning');
+                  return;
+                }
+                hapticFeedback.selection();
+                setSelectedMethod('usdt_bep20_auto');
+                setHasPickedMethod(true);
+              }}
+              className={`store-server-card p-3.5 rounded-2xl text-left flex items-center justify-between gap-3 transition-all ${
+                !bscUsdtEnabled ? 'opacity-55 cursor-not-allowed' : 'cursor-pointer'
+              }`}
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+                  !bscUsdtEnabled ? 'bg-[#262630]/40' : 'bg-amber-500/20'
+                }`}>
+                  <Zap className={`w-5 h-5 ${!bscUsdtEnabled ? 'text-[#71717a]' : 'text-amber-400'}`} />
+                </div>
+                <div className="flex flex-col min-w-0">
+                  <div className="flex items-center gap-1.5">
+                    <span className={`text-xs sm:text-sm font-extrabold text-white ${!bscUsdtEnabled ? 'line-through' : ''}`}>
+                      USDT (BEP-20)
+                    </span>
+                    <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full ${
+                      !bscUsdtEnabled ? 'bg-red-500/15 text-red-400' : 'bg-emerald-500/15 text-[#22c55e]'
+                    }`}>
+                      {!bscUsdtEnabled ? 'Disabled' : 'Auto Credit'}
+                    </span>
+                  </div>
+                  <span className="text-[11px] text-[#a1a1aa] truncate">
+                    1 USDT = ₹{usdtInrRate} · Min ₹{cwalletMinDeposit}
+                  </span>
+                </div>
+              </div>
+              <ChevronRight className="w-4 h-4 text-[#71717a] shrink-0" />
+            </button>
+
             {/* 3. Cwallet Direct */}
             <button
               type="button"
@@ -1472,12 +1677,14 @@ export const DepositHub: React.FC = () => {
               ? 'UPI Auto · Instant QR'
               : selectedMethod === 'upi_direct'
               ? 'UPI Direct'
+              : selectedMethod === 'usdt_bep20_auto'
+              ? 'USDT (BEP-20) · Auto'
               : activeManualMethod?.name || 'Cwallet / Crypto'}
           </span>
         </div>
       )}
 
-      {(hasPickedMethod || activeInvoice || verifyingDeposit) && (
+      {(hasPickedMethod || activeInvoice || verifyingDeposit || bscInvoice) && (
       <>
       {/* METHOD 1: FAMPAY INSTANT QR INVOICE */}
       {selectedMethod === 'fampay' && (
@@ -1864,6 +2071,204 @@ export const DepositHub: React.FC = () => {
           </div>
         </div>
         )
+      )}
+
+      {/* METHOD 2B: USDT (BEP-20) AUTO DEPOSIT */}
+      {selectedMethod === 'usdt_bep20_auto' && (
+        <div className="flex flex-col gap-4">
+          {!bscInvoice ? (
+            <div className="p-4 rounded-2xl bg-[#181820] border border-[#262635] space-y-4 shadow-sm">
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <h4 className="text-sm font-extrabold text-white flex items-center gap-1.5">
+                    <Zap className="w-4 h-4 text-amber-400" />
+                    USDT (BEP-20) Auto Deposit
+                  </h4>
+                  <p className="text-[11px] text-[#a1a1aa] mt-0.5">
+                    Rate: <span className="text-amber-400 font-bold">1 USDT = ₹{usdtInrRate}</span> · Min ₹{cwalletMinDeposit}
+                  </p>
+                </div>
+                <span className="px-2.5 py-1 rounded-full bg-emerald-500/15 text-[#22c55e] text-[10px] font-bold uppercase tracking-wider">
+                  BSC Network
+                </span>
+              </div>
+
+              <div>
+                <label className="text-xs font-bold text-white block mb-2">
+                  Select Deposit Amount (INR)
+                </label>
+                <div className="grid grid-cols-5 gap-1.5 mb-3">
+                  {quickAmounts.map((q) => (
+                    <button
+                      key={q}
+                      type="button"
+                      onClick={() => setAmount(q)}
+                      className={`py-2 rounded-xl text-xs font-bold font-mono transition-all cursor-pointer ${
+                        amount === q
+                          ? 'btn-25d-primary'
+                          : 'btn-25d-secondary text-[#a1a1aa] hover:text-white'
+                      }`}
+                    >
+                      ₹{q}
+                    </button>
+                  ))}
+                </div>
+                <div className="relative">
+                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-[#22c55e]">
+                    ₹
+                  </span>
+                  <input
+                    type="number"
+                    value={amount || ''}
+                    onChange={(e) => setAmount(Number(e.target.value))}
+                    placeholder={`Enter INR amount (Min ₹${cwalletMinDeposit})`}
+                    className="w-full bg-[#101016] rounded-xl pl-8 pr-4 py-2.5 text-sm font-bold font-mono text-white focus:outline-none focus:ring-2 focus:ring-amber-500/50 transition-all"
+                  />
+                </div>
+              </div>
+
+              <div className="p-3 rounded-xl bg-[#111118] border border-amber-500/20 flex items-center justify-between">
+                <span className="text-xs text-[#a1a1aa]">You will send (approx.):</span>
+                <span className="text-sm font-extrabold font-mono text-amber-400">
+                  {amount > 0 ? Math.max(0.01, Number((amount / usdtInrRate).toFixed(4))) : '0.00'} USDT
+                </span>
+              </div>
+
+              <button
+                type="button"
+                disabled={isCreatingBsc || !bscUsdtEnabled}
+                onClick={handleCreateBscInvoice}
+                className="w-full py-3 rounded-xl btn-25d-primary font-bold text-sm flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+              >
+                {isCreatingBsc ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>Generating BEP-20 Address...</span>
+                  </>
+                ) : (
+                  <>
+                    <QrCode className="w-4 h-4" />
+                    <span>Generate USDT Deposit Address</span>
+                  </>
+                )}
+              </button>
+            </div>
+          ) : (
+            <div className="p-4 rounded-2xl bg-[#181820] border border-amber-500/30 space-y-4 shadow-sm">
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-amber-400 block">
+                    BSC (BEP-20) · USDT Only
+                  </span>
+                  <h4 className="text-sm font-extrabold text-white">
+                    Send {bscInvoice.amount_usdt} USDT
+                  </h4>
+                </div>
+                <span className="px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-400 text-[10px] font-bold font-mono">
+                  ≈ ₹{bscInvoice.amount_inr}
+                </span>
+              </div>
+
+              <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-start gap-2 text-[11px] text-amber-200">
+                <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                <span>
+                  Send <strong>USDT on BNB Smart Chain (BEP-20)</strong> only. Sending any other token or network may result in permanent loss.
+                </span>
+              </div>
+
+              <div className="flex flex-col items-center justify-center bg-white p-3 rounded-2xl w-fit mx-auto">
+                <QRCodeSVG value={bscInvoice.temp_address} size={172} />
+              </div>
+
+              <div className="space-y-2.5">
+                <div className="p-3 rounded-xl bg-[#101016] border border-[#262635]">
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#a1a1aa]">
+                      Exact Amount (USDT BEP-20)
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        navigator.clipboard.writeText(String(bscInvoice.amount_usdt));
+                        setCopiedBscAmount(true);
+                        setTimeout(() => setCopiedBscAmount(false), 1800);
+                      }}
+                      className="text-[11px] font-bold text-amber-400 flex items-center gap-1 cursor-pointer"
+                    >
+                      {copiedBscAmount ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                      <span>{copiedBscAmount ? 'Copied' : 'Copy'}</span>
+                    </button>
+                  </div>
+                  <div className="text-sm font-extrabold font-mono text-white">
+                    {bscInvoice.amount_usdt} USDT
+                  </div>
+                </div>
+
+                <div className="p-3 rounded-xl bg-[#101016] border border-[#262635]">
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#a1a1aa]">
+                      BEP-20 Deposit Address
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleCopyCustom(bscInvoice.temp_address, 'bsc-temp-addr')}
+                      className="text-[11px] font-bold text-[#a78bfa] flex items-center gap-1 cursor-pointer"
+                    >
+                      {copiedAddressId === 'bsc-temp-addr' ? (
+                        <Check className="w-3.5 h-3.5 text-[#22c55e]" />
+                      ) : (
+                        <Copy className="w-3.5 h-3.5" />
+                      )}
+                      <span>{copiedAddressId === 'bsc-temp-addr' ? 'Copied' : 'Copy Address'}</span>
+                    </button>
+                  </div>
+                  <div className="text-xs font-mono text-white break-all select-all">
+                    {bscInvoice.temp_address}
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-center gap-2 text-[11px] text-[#a1a1aa]">
+                <Clock className="w-3.5 h-3.5 text-[#a78bfa] animate-pulse" />
+                <span>Auto-checking BSC every 5 seconds...</span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  disabled={isCheckingBsc}
+                  onClick={handleManualCheckBsc}
+                  className="py-3 rounded-xl btn-25d-primary font-bold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                >
+                  {isCheckingBsc ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <span>Checking Payment...</span>
+                    </>
+                  ) : (
+                    <>
+                      <ShieldCheck className="w-4 h-4" />
+                      <span>Check Payment</span>
+                    </>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  disabled={isCancellingBsc}
+                  onClick={handleCancelBscInvoice}
+                  className="py-3 rounded-xl btn-25d-secondary text-[#ef4444] font-bold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                >
+                  {isCancellingBsc ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <X className="w-4 h-4" />
+                  )}
+                  <span>Cancel Invoice</span>
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
       )}
 
       {/* METHOD 3: LIVE CRYPTO & MANUAL CUSTOM METHODS */}

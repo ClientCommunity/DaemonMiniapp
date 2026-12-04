@@ -135,7 +135,21 @@ export interface SmmServiceItem {
 }
 
 // Payment Methods
-export type PaymentMethodType = 'fampay' | 'upi_direct' | 'usdt_bep20';
+export type PaymentMethodType = 'fampay' | 'upi_direct' | 'usdt_bep20' | 'usdt_bep20_auto';
+
+export interface BscInvoice {
+  invoice_id: string;
+  temp_address: string;
+  receiving_address: string;
+  chain: string;
+  token: string;
+  amount_usdt: number;
+  amount_inr: number;
+  usdt_rate: number;
+  expires_at: string;
+  status: 'pending' | 'verified' | 'expired' | 'cancelled';
+  tx_hash?: string;
+}
 
 export interface DepositCheckout {
   id: string;

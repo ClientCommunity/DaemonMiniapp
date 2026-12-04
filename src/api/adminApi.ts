@@ -730,14 +730,45 @@ export const adminApi = {
     min_upi_dep: number;
     min_cw_dep: number;
     fampay_min_dep: number;
+    usdt_inr_rate?: number;
+    bsc_usdt_status?: string;
   }> => {
     return api.get('/api/admin/settings/min-deposit');
   },
 
   updateMinDepositSettings: async (
-    data: Record<string, number>
+    data: Record<string, number | string>
   ): Promise<{ success: boolean; min_deposit?: number }> => {
     return api.post('/api/admin/settings/min-deposit', data);
+  },
+
+  getBscWallet: async (): Promise<{
+    success: boolean;
+    address?: string;
+    index?: number;
+    balances?: {
+      bnb?: { bnb?: string | number; wei?: string };
+      usdt?: { amount?: string | number; raw?: string };
+      usdc?: { amount?: string | number; raw?: string };
+    };
+    error?: string;
+  }> => {
+    return api.get('/api/admin/bsc/wallet');
+  },
+
+  withdrawBscUsdt: async (
+    toAddress: string,
+    amount: number
+  ): Promise<{
+    success: boolean;
+    tx_hash?: string;
+    chain?: string;
+    token?: string;
+    amount?: number;
+    to_address?: string;
+    error?: string;
+  }> => {
+    return api.post('/api/admin/bsc/withdraw', { to_address: toAddress, amount });
   },
 
   // --- Tab 4: User & Wallet Management ---
