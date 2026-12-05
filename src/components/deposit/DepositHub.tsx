@@ -363,6 +363,9 @@ export const DepositHub: React.FC = () => {
   const [cwalletEnabled, setCwalletEnabled] = useState<boolean>(true);
   const [bscUsdtEnabled, setBscUsdtEnabled] = useState<boolean>(true);
   const [usdtInrRate, setUsdtInrRate] = useState<number>(95);
+  const [usdtAmount, setUsdtAmount] = useState<number>(5);
+  const isUsdPref = user?.prefCurrency === 'USDT';
+  const quickUsdtAmounts = [1, 2, 5, 10, 25];
   const [fampayMinDeposit, setFampayMinDeposit] = useState<number>(50);
   const [upiMinDeposit, setUpiMinDeposit] = useState<number>(50);
   const [cwalletMinDeposit, setCwalletMinDeposit] = useState<number>(50);
@@ -543,12 +546,14 @@ export const DepositHub: React.FC = () => {
       addToast('USDT (BEP-20) auto-deposit is currently disabled.', 'warning');
       return;
     }
-    const payAmt = Math.floor(Number(amount || 0));
-    if (!Number.isFinite(payAmt) || payAmt < cwalletMinDeposit) {
+    const minUsdt = Math.max(0.01, Number((cwalletMinDeposit / usdtInrRate).toFixed(2)));
+    const enteredUsdt = Number(usdtAmount || 0);
+    if (!Number.isFinite(enteredUsdt) || enteredUsdt < minUsdt) {
       hapticFeedback.error();
-      addToast(`Minimum USDT (BEP-20) deposit is ₹${cwalletMinDeposit}.`, 'error', 'Invalid Amount');
+      addToast(`Minimum USDT (BEP-20) deposit is ${minUsdt} USDT.`, 'error', 'Invalid Amount');
       return;
     }
+    const payAmt = Math.max(cwalletMinDeposit, Math.round(enteredUsdt * usdtInrRate));
     setIsCreatingBsc(true);
     try {
       const res = await depositApi.createBscInvoice(payAmt);
@@ -2112,7 +2117,11 @@ export const DepositHub: React.FC = () => {
                     USDT (BEP-20) Instant AutoPay
                   </h4>
                   <p className="text-[11px] text-[#a1a1aa] mt-0.5">
-                    Rate: <span className="text-amber-400 font-bold">1 USDT = ₹{usdtInrRate}</span> · Min ₹{cwalletMinDeposit}
+                    {isUsdPref ? (
+                      <>Min <span className="text-amber-400 font-bold">{Math.max(0.01, Number((cwalletMinDeposit / usdtInrRate).toFixed(2)))} USDT</span></>
+                    ) : (
+                      <>Rate: <span className="text-amber-400 font-bold">1 USDT = ₹{usdtInrRate}</span> · Min {Math.max(0.01, Number((cwalletMinDeposit / usdtInrRate).toFixed(2)))} USDT</>
+                    )}
                   </p>
                 </div>
                 <span className="px-2.5 py-1 rounded-full bg-emerald-500/15 text-[#22c55e] text-[10px] font-bold uppercase tracking-wider">
@@ -2122,42 +2131,47 @@ export const DepositHub: React.FC = () => {
 
               <div>
                 <label className="text-xs font-bold text-white block mb-2">
-                  Select Deposit Amount (INR)
+                  Select Deposit Amount (USDT)
                 </label>
                 <div className="grid grid-cols-5 gap-1.5 mb-3">
-                  {quickAmounts.map((q) => (
+                  {quickUsdtAmounts.map((q) => (
                     <button
                       key={q}
                       type="button"
-                      onClick={() => setAmount(q)}
+                      onClick={() => setUsdtAmount(q)}
                       className={`py-2 rounded-xl text-xs font-bold font-mono transition-all cursor-pointer ${
-                        amount === q
+                        usdtAmount === q
                           ? 'btn-25d-primary'
                           : 'btn-25d-secondary text-[#a1a1aa] hover:text-white'
                       }`}
                     >
-                      ₹{q}
+                      ${q}
                     </button>
                   ))}
                 </div>
                 <div className="relative">
-                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-[#22c55e]">
-                    ₹
+                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-extrabold text-amber-400">
+                    USDT
                   </span>
                   <input
                     type="number"
-                    value={amount || ''}
-                    onChange={(e) => setAmount(Number(e.target.value))}
-                    placeholder={`Enter INR amount (Min ₹${cwalletMinDeposit})`}
-                    className="w-full bg-[#101016] rounded-xl pl-8 pr-4 py-2.5 text-sm font-bold font-mono text-white focus:outline-none focus:ring-2 focus:ring-amber-500/50 transition-all"
+                    step="0.01"
+                    value={usdtAmount || ''}
+                    onChange={(e) => setUsdtAmount(Number(e.target.value))}
+                    placeholder={`Enter USDT amount (Min ${Math.max(0.01, Number((cwalletMinDeposit / usdtInrRate).toFixed(2)))})`}
+                    className="w-full bg-[#101016] rounded-xl pl-14 pr-4 py-2.5 text-sm font-bold font-mono text-white focus:outline-none focus:ring-2 focus:ring-amber-500/50 transition-all"
                   />
                 </div>
               </div>
 
               <div className="p-3 rounded-xl bg-[#111118] border border-amber-500/20 flex items-center justify-between">
-                <span className="text-xs text-[#a1a1aa]">You will send (approx.):</span>
+                <span className="text-xs text-[#a1a1aa]">
+                  {isUsdPref ? 'You will receive:' : 'You will receive (approx.):'}
+                </span>
                 <span className="text-sm font-extrabold font-mono text-amber-400">
-                  {amount > 0 ? Math.max(0.01, Number((amount / usdtInrRate).toFixed(4))) : '0.00'} USDT
+                  {isUsdPref
+                    ? `≈ $${usdtAmount > 0 ? usdtAmount.toFixed(2) : '0.00'} USD`
+                    : `≈ ₹${usdtAmount > 0 ? Math.round(usdtAmount * usdtInrRate) : 0}`}
                 </span>
               </div>
 
@@ -2192,7 +2206,7 @@ export const DepositHub: React.FC = () => {
                   </h4>
                 </div>
                 <span className="px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-400 text-[10px] font-bold font-mono">
-                  ≈ ₹{bscInvoice.amount_inr}
+                  {isUsdPref ? `≈ $${bscInvoice.amount_usdt} USD` : `≈ ₹${bscInvoice.amount_inr}`}
                 </span>
               </div>
 
