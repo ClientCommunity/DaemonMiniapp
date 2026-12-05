@@ -1588,7 +1588,7 @@ export const DepositHub: React.FC = () => {
                     <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full ${
                       !bscUsdtEnabled ? 'bg-red-500/15 text-red-400' : 'bg-emerald-500/15 text-[#22c55e]'
                     }`}>
-                      {!bscUsdtEnabled ? 'Disabled' : 'Auto Credit'}
+                      {!bscUsdtEnabled ? 'Disabled' : 'Instant AutoPay'}
                     </span>
                   </div>
                   <span className="text-[11px] text-[#a1a1aa] truncate">
@@ -1705,7 +1705,7 @@ export const DepositHub: React.FC = () => {
               : selectedMethod === 'upi_direct'
               ? 'UPI Direct'
               : selectedMethod === 'usdt_bep20_auto'
-              ? 'USDT (BEP-20) · Auto'
+              ? 'USDT (BEP-20) · Instant AutoPay'
               : activeManualMethod?.name || 'Cwallet / Crypto'}
           </span>
         </div>
@@ -2109,7 +2109,7 @@ export const DepositHub: React.FC = () => {
                 <div>
                   <h4 className="text-sm font-extrabold text-white flex items-center gap-1.5">
                     <Zap className="w-4 h-4 text-amber-400" />
-                    USDT (BEP-20) Auto Deposit
+                    USDT (BEP-20) Instant AutoPay
                   </h4>
                   <p className="text-[11px] text-[#a1a1aa] mt-0.5">
                     Rate: <span className="text-amber-400 font-bold">1 USDT = ₹{usdtInrRate}</span> · Min ₹{cwalletMinDeposit}
