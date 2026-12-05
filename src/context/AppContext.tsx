@@ -2079,6 +2079,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       fampay: 'UPI Auto Instant',
       upi_direct: 'Manual UPI Direct',
       usdt_bep20: 'USDT BEP20 Crypto',
+      usdt_bep20_auto: 'USDT (BEP-20) Auto',
     };
 
     const isPending = Boolean(utr) || method === 'upi_direct';

@@ -295,11 +295,32 @@ export interface ManualMethodsResponse {
   fampay_enabled?: boolean;
   upi_enabled?: boolean;
   cwallet_enabled?: boolean;
+  bsc_usdt_enabled?: boolean;
+  usdt_inr_rate?: number;
   min_deposit?: number;
   fampay_min_deposit?: number;
   upi_min_deposit?: number;
   cwallet_min_deposit?: number;
   bot_status?: string;
+}
+
+export interface BscInvoiceResponse {
+  success: boolean;
+  invoice_id?: string;
+  temp_address?: string;
+  receiving_address?: string;
+  chain?: string;
+  token?: string;
+  amount_usdt?: number;
+  amount_inr?: number;
+  usdt_rate?: number;
+  expires_at?: string;
+  status?: string;
+  verified?: boolean;
+  already_credited?: boolean;
+  tx_hash?: string;
+  message?: string;
+  error?: string;
 }
 
 export interface ResellerSetMarginResponse {
@@ -645,6 +666,14 @@ export const depositApi = {
       amount,
       ...(method_label ? { method_label } : {}),
     }),
+  createBscInvoice: (amount: number) =>
+    api.post<BscInvoiceResponse>('/api/deposit/bsc/create', { amount }),
+  checkBscStatus: (invoice_id: string) =>
+    api.get<BscInvoiceResponse>('/api/deposit/bsc/status', { invoice_id }),
+  manualVerifyBsc: (invoice_id: string) =>
+    api.post<BscInvoiceResponse>('/api/deposit/bsc/verify', { invoice_id }),
+  cancelBscInvoice: (invoice_id: string) =>
+    api.post<BscInvoiceResponse>('/api/deposit/bsc/cancel', { invoice_id }),
 };
 
 /**
