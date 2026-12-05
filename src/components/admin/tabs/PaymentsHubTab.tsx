@@ -632,6 +632,11 @@ export const PaymentsHubTab: React.FC = () => {
       addToast('Enter a valid USDT amount greater than 0.', 'error');
       return;
     }
+    const maxBal = parseFloat(bscUsdtBalance);
+    if (Number.isFinite(maxBal) && amt > maxBal) {
+      addToast(`Insufficient USDT balance. Maximum available: ${bscUsdtBalance} USDT.`, 'error');
+      return;
+    }
     if (!window.confirm(`Withdraw ${amt} USDT (BEP-20) to ${addr}?`)) {
       return;
     }

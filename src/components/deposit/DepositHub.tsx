@@ -249,6 +249,9 @@ export const DepositHub: React.FC = () => {
 
   const [selectedMethod, setSelectedMethod] = useState<PaymentMethodType>(() => {
     try {
+      if (sessionStorage.getItem('krish_deeplink_deposit_method') === 'usdt_bep20_auto') {
+        return 'usdt_bep20_auto';
+      }
       if (localStorage.getItem(bscStorageKey)) return 'usdt_bep20_auto';
       const saved = localStorage.getItem('krish_deposit_method');
       if (
@@ -390,6 +393,10 @@ export const DepositHub: React.FC = () => {
   const [isLoadingManual, setIsLoadingManual] = useState<boolean>(false);
   const [hasPickedMethod, setHasPickedMethod] = useState<boolean>(() => {
     try {
+      if (sessionStorage.getItem('krish_deeplink_deposit_method') === 'usdt_bep20_auto') {
+        sessionStorage.removeItem('krish_deeplink_deposit_method');
+        return true;
+      }
       const hasVerify = Boolean(localStorage.getItem('krish_verifying_deposit'));
       const hasBsc = Boolean(localStorage.getItem(bscStorageKey));
       return Boolean(activeInvoice || hasVerify || hasBsc);
