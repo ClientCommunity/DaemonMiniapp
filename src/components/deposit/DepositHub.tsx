@@ -363,7 +363,8 @@ export const DepositHub: React.FC = () => {
   const [cwalletEnabled, setCwalletEnabled] = useState<boolean>(true);
   const [bscUsdtEnabled, setBscUsdtEnabled] = useState<boolean>(true);
   const [usdtInrRate, setUsdtInrRate] = useState<number>(95);
-  const [usdtAmount, setUsdtAmount] = useState<number>(5);
+  const [usdtInput, setUsdtInput] = useState<string>('5');
+  const usdtAmount = parseFloat(usdtInput) || 0;
   const isUsdPref = user?.prefCurrency === 'USDT';
   const quickUsdtAmounts = [1, 2, 5, 10, 25];
   const [fampayMinDeposit, setFampayMinDeposit] = useState<number>(50);
@@ -2138,7 +2139,7 @@ export const DepositHub: React.FC = () => {
                     <button
                       key={q}
                       type="button"
-                      onClick={() => setUsdtAmount(q)}
+                      onClick={() => setUsdtInput(String(q))}
                       className={`py-2 rounded-xl text-xs font-bold font-mono transition-all cursor-pointer ${
                         usdtAmount === q
                           ? 'btn-25d-primary'
@@ -2149,17 +2150,22 @@ export const DepositHub: React.FC = () => {
                     </button>
                   ))}
                 </div>
-                <div className="relative">
-                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-extrabold text-amber-400">
-                    USDT
+                <div className="flex items-center bg-[#101016] rounded-xl border border-[#262635] focus-within:ring-2 focus-within:ring-amber-500/50 transition-all overflow-hidden">
+                  <span className="px-3.5 py-2.5 text-xs font-extrabold text-amber-400 bg-[#14141d] border-r border-[#262635] shrink-0 select-none">
+                    USDT :
                   </span>
                   <input
-                    type="number"
-                    step="0.01"
-                    value={usdtAmount || ''}
-                    onChange={(e) => setUsdtAmount(Number(e.target.value))}
-                    placeholder={`Enter USDT amount (Min ${Math.max(0.01, Number((cwalletMinDeposit / usdtInrRate).toFixed(2)))})`}
-                    className="w-full bg-[#101016] rounded-xl pl-14 pr-4 py-2.5 text-sm font-bold font-mono text-white focus:outline-none focus:ring-2 focus:ring-amber-500/50 transition-all"
+                    type="text"
+                    inputMode="decimal"
+                    value={usdtInput}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      if (val === '' || /^\d*(\.\d{0,4})?$/.test(val)) {
+                        setUsdtInput(val);
+                      }
+                    }}
+                    placeholder={`Min ${Math.max(0.01, Number((cwalletMinDeposit / usdtInrRate).toFixed(2)))}`}
+                    className="w-full bg-transparent px-3.5 py-2.5 text-sm font-bold font-mono text-white focus:outline-none"
                   />
                 </div>
               </div>
