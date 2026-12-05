@@ -1583,7 +1583,7 @@ export const DepositHub: React.FC = () => {
                 <div className="flex flex-col min-w-0">
                   <div className="flex items-center gap-1.5">
                     <span className={`text-xs sm:text-sm font-extrabold text-white ${!bscUsdtEnabled ? 'line-through' : ''}`}>
-                      USDT (BEP-20)
+                      USDT Auto (BEP-20)
                     </span>
                     <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full ${
                       !bscUsdtEnabled ? 'bg-red-500/15 text-red-400' : 'bg-emerald-500/15 text-[#22c55e]'
@@ -1592,7 +1592,7 @@ export const DepositHub: React.FC = () => {
                     </span>
                   </div>
                   <span className="text-[11px] text-[#a1a1aa] truncate">
-                    1 USDT = ₹{usdtInrRate} · Min ₹{cwalletMinDeposit}
+                    Instant AutoPay · 1 USDT = ₹{usdtInrRate} · Min ₹{cwalletMinDeposit}
                   </span>
                 </div>
               </div>
