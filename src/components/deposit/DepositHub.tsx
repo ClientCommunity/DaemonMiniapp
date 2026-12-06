@@ -1153,7 +1153,10 @@ export const DepositHub: React.FC = () => {
           hapticFeedback.success();
           setScreenshotConfirmOpen(false);
           addToast(
-            res.message || `Check your Telegram bot chat and send your ₹${Math.floor(effectiveProofAmount)} payment screenshot.`,
+            res.message ||
+              (selectedMethod === 'usdt_bep20' && isUsdPref
+                ? `Check your Telegram bot chat and send your ${cryptoUsdtAmount.toFixed(2)} USDT payment screenshot.`
+                : `Check your Telegram bot chat and send your ₹${Math.floor(effectiveProofAmount)} payment screenshot.`),
             'success',
             'Opening Bot Chat'
           );
@@ -2849,7 +2852,9 @@ export const DepositHub: React.FC = () => {
                 <div className="flex items-center justify-between">
                   <span className="text-[#a1a1aa]">Deposit Amount</span>
                   <span className="text-base font-black font-mono text-[#22c55e]">
-                    ₹{Math.floor(amount)}
+                    {selectedMethod === 'usdt_bep20' && isUsdPref
+                      ? `${cryptoUsdtAmount > 0 ? cryptoUsdtAmount.toFixed(2) : '0.00'} USDT`
+                      : `₹${Math.floor(effectiveProofAmount)}`}
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
@@ -2871,7 +2876,11 @@ export const DepositHub: React.FC = () => {
                   </p>
                   <p>
                     2. Our bot will immediately send you a message in Telegram chat asking for your{' '}
-                    <b>₹{Math.floor(amount)}</b>{' '}
+                    <b>
+                      {selectedMethod === 'usdt_bep20' && isUsdPref
+                        ? `${cryptoUsdtAmount > 0 ? cryptoUsdtAmount.toFixed(2) : '0.00'} USDT`
+                        : `₹${Math.floor(effectiveProofAmount)}`}
+                    </b>{' '}
                     {selectedMethod === 'usdt_bep20'
                       ? activeManualMethod?.name || 'crypto'
                       : 'UPI'}{' '}
