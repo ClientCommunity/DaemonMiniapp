@@ -55,6 +55,10 @@ export const SettingsView: React.FC = () => {
         sessionStorage.removeItem('krish_open_support_tab');
         return 'support';
       }
+      if (sessionStorage.getItem('krish_open_developer_tab') === '1') {
+        sessionStorage.removeItem('krish_open_developer_tab');
+        return 'developer';
+      }
     } catch {}
     return 'telegram';
   });
@@ -87,11 +91,19 @@ export const SettingsView: React.FC = () => {
       } catch {}
       setActiveSubTab('telegram');
     };
+    const onOpenDeveloper = () => {
+      try {
+        sessionStorage.removeItem('krish_open_developer_tab');
+      } catch {}
+      setActiveSubTab('developer');
+    };
     window.addEventListener('krish_open_support', onOpenSupport);
     window.addEventListener('krish_open_telegram', onOpenTelegram);
+    window.addEventListener('krish_open_developer', onOpenDeveloper);
     return () => {
       window.removeEventListener('krish_open_support', onOpenSupport);
       window.removeEventListener('krish_open_telegram', onOpenTelegram);
+      window.removeEventListener('krish_open_developer', onOpenDeveloper);
     };
   }, []);
 
@@ -438,6 +450,12 @@ export const SettingsView: React.FC = () => {
       desc: isTg ? 'Email backup & website merge' : 'Sync bot & website balances',
     },
     {
+      id: 'developer',
+      label: 'Developer API',
+      icon: Code,
+      desc: 'REST API keys & webhooks',
+    },
+    {
       id: 'support',
       label: 'Support Tickets',
       icon: LifeBuoy,
@@ -464,12 +482,6 @@ export const SettingsView: React.FC = () => {
       label: 'Account Overview',
       icon: Shield,
       desc: 'ID, email & wallet status',
-    },
-    {
-      id: 'developer',
-      label: 'Developer API',
-      icon: Code,
-      desc: 'REST API keys & webhooks',
     },
   ];
 

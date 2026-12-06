@@ -13,6 +13,7 @@ import {
   Check,
   Sun,
   Moon,
+  Code,
 } from 'lucide-react';
 import { hapticFeedback } from '../../utils/haptics';
 
@@ -264,7 +265,54 @@ export const ProfileDropdownCard: React.FC<ProfileDropdownCardProps> = ({
                   activeTab === 'settings' ? 'text-white/80' : isLight ? 'text-[#74638B]' : 'text-zinc-500'
                 }`}
               >
-                1-Click merge, API &amp; security
+                1-Click merge, tickets &amp; security
+              </span>
+            </div>
+          </div>
+          <ChevronRight className="w-4 h-4 opacity-60 shrink-0 ml-1" />
+        </button>
+
+        {/* OPTION 3: Developer API */}
+        <button
+          type="button"
+          onClick={() => {
+            try {
+              sessionStorage.setItem('krish_open_developer_tab', '1');
+              window.dispatchEvent(new Event('krish_open_developer'));
+            } catch {}
+            handleNavigate('settings');
+          }}
+          className={`w-full flex items-center justify-between p-2.5 rounded-xl transition-all cursor-pointer text-left ${
+            isLight
+              ? 'hover:bg-violet-50 text-[#514364] hover:text-[#211536]'
+              : 'hover:bg-[#1f1f2b] text-zinc-300 hover:text-white'
+          }`}
+        >
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div
+              className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                isLight ? 'bg-violet-100/70 text-[#7C3AED]' : 'bg-[#252536] text-violet-400'
+              }`}
+            >
+              <Code className="w-4 h-4" />
+            </div>
+            <div className="flex flex-col min-w-0">
+              <div className="flex items-center gap-1.5">
+                <span className="text-xs font-bold leading-tight">Developer API</span>
+                <span
+                  className={`text-[9px] font-mono font-bold px-1.5 py-0.5 rounded-full leading-none ${
+                    isLight ? 'bg-violet-100 text-[#7c3aed]' : 'bg-[#7c3aed]/20 text-[#c4b5fd]'
+                  }`}
+                >
+                  v1
+                </span>
+              </div>
+              <span
+                className={`text-[10px] leading-tight truncate ${
+                  isLight ? 'text-[#74638B]' : 'text-zinc-500'
+                }`}
+              >
+                REST keys, webhooks &amp; docs
               </span>
             </div>
           </div>

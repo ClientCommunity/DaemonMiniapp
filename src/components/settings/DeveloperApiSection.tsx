@@ -284,15 +284,42 @@ export const DeveloperApiSection: React.FC = () => {
 
   return (
     <div className="space-y-4">
-      {/* Header + Browser Docs Link */}
+      {/* Header + Base URL + Browser Docs Link */}
       <div className={`p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3 ${cardCls}`}>
-        <div className="min-w-0">
-          <h3 className={`text-sm font-extrabold ${isLight ? 'text-slate-900' : 'text-white'}`}>
-            Developer API v1
-          </h3>
-          <p className={`text-[11px] mt-0.5 ${isLight ? 'text-slate-600' : 'text-[#a1a1aa]'}`}>
-            REST endpoints for Servers 1–5 with in-memory rate limits &amp; HMAC webhooks
+        <div className="min-w-0 space-y-1.5">
+          <div className="flex items-center gap-2 flex-wrap">
+            <h3 className={`text-sm font-extrabold ${isLight ? 'text-slate-900' : 'text-white'}`}>
+              Developer API
+            </h3>
+            <span
+              className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full ${
+                isLight ? 'bg-violet-100 text-violet-700' : 'bg-[#7c3aed]/20 text-[#c4b5fd]'
+              }`}
+            >
+              v1 · 60 req/min
+            </span>
+          </div>
+          <p className={`text-[11px] ${isLight ? 'text-slate-600' : 'text-[#a1a1aa]'}`}>
+            REST endpoints for Servers 1–5 with per-key &amp; per-IP rate limits and HMAC webhooks
           </p>
+          <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
+            <code
+              className={`text-[11px] font-mono px-2 py-0.5 rounded-lg select-all ${
+                isLight ? 'bg-slate-100 text-slate-700 border border-slate-200' : 'bg-black/40 text-zinc-300'
+              }`}
+            >
+              https://api.daemonx.in/api/v1
+            </code>
+            <button
+              type="button"
+              onClick={() => void handleCopySecret('https://api.daemonx.in/api/v1', 'key')}
+              className={`text-[10px] font-bold px-2 py-0.5 rounded-lg cursor-pointer transition-colors ${
+                isLight ? 'bg-slate-100 hover:bg-slate-200 text-slate-700' : 'bg-white/5 hover:bg-white/10 text-zinc-300'
+              }`}
+            >
+              Copy Base URL
+            </button>
+          </div>
         </div>
 
         <a
@@ -425,6 +452,14 @@ export const DeveloperApiSection: React.FC = () => {
 
       {/* Active Keys List */}
       <div className="space-y-2.5">
+        <div className="flex items-center justify-between px-1">
+          <span className={`text-xs font-extrabold ${isLight ? 'text-slate-800' : 'text-zinc-200'}`}>
+            Active API Keys ({keys.length}/5)
+          </span>
+          <span className={`text-[10px] ${isLight ? 'text-slate-500' : 'text-zinc-500'}`}>
+            Click any key card to manage
+          </span>
+        </div>
         {isLoading ? (
           <div
             className={`p-5 rounded-2xl flex items-center justify-center gap-2 text-xs ${
