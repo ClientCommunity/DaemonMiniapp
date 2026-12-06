@@ -2,6 +2,8 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
   Check,
+  ChevronDown,
+  ChevronUp,
   Clock,
   Copy,
   ExternalLink,
@@ -72,13 +74,13 @@ export const DeveloperApiSection: React.FC = () => {
 
   const [revealedSecret, setRevealedSecret] = useState<{
     keyId: number;
-    rawKey: string;
+    rawKey?: string;
     webhookSecret?: string;
   } | null>(null);
   const [copiedField, setCopiedField] = useState<'key' | 'webhook' | null>(null);
   const copyTimerRef = useRef<number | null>(null);
 
-  const [editingKeyId, setEditingKeyId] = useState<number | null>(null);
+  const [expandedKeyId, setExpandedKeyId] = useState<number | null>(null);
   const [editName, setEditName] = useState('');
   const [editIp, setEditIp] = useState('');
   const [editWebhook, setEditWebhook] = useState('');
@@ -86,7 +88,7 @@ export const DeveloperApiSection: React.FC = () => {
 
   const [confirmAction, setConfirmAction] = useState<{
     keyId: number;
-    type: 'rotate' | 'revoke';
+    type: 'rotate' | 'rotate_webhook' | 'revoke';
   } | null>(null);
   const [busyKeyId, setBusyKeyId] = useState<number | null>(null);
 
@@ -187,6 +189,27 @@ export const DeveloperApiSection: React.FC = () => {
     }
   };
 
+  const handleRotateWebhookSecret = async (keyId: number) => {
+    if (busyKeyId === keyId) return;
+    setBusyKeyId(keyId);
+    try {
+      const res = await developerApi.rotateWebhookSecret(keyId);
+      if (res?.success && res.webhook_secret) {
+        setCopiedField(null);
+        setConfirmAction(null);
+        setRevealedSecret({ keyId, webhookSecret: res.webhook_secret });
+        addToast('Webhook secret rotated! Copy the new secret now.', 'success', 'Secret Rotated');
+        void loadKeys();
+      } else {
+        addToast(res?.error || 'Webhook secret rotate failed.', 'error', 'Error');
+      }
+    } catch (err: any) {
+      addToast(err?.message || 'Webhook secret rotate failed.', 'error', 'Error');
+    } finally {
+      setBusyKeyId(null);
+    }
+  };
+
   const handleRevoke = async (keyId: number) => {
     if (busyKeyId === keyId) return;
     setBusyKeyId(keyId);
@@ -195,7 +218,7 @@ export const DeveloperApiSection: React.FC = () => {
       if (res?.success) {
         setConfirmAction(null);
         setRevealedSecret((prev) => (prev && prev.keyId === keyId ? null : prev));
-        if (editingKeyId === keyId) setEditingKeyId(null);
+        if (expandedKeyId === keyId) setExpandedKeyId(null);
         addToast('API key revoked.', 'info', 'Revoked');
         void loadKeys();
       } else {
@@ -220,8 +243,13 @@ export const DeveloperApiSection: React.FC = () => {
         webhook_url: editWebhook.trim(),
       });
       if (res?.success) {
-        addToast('Key settings updated.', 'success', 'Saved');
-        setEditingKeyId(null);
+        if (res.webhook_secret) {
+          setCopiedField(null);
+          setRevealedSecret({ keyId, webhookSecret: res.webhook_secret });
+          addToast('Settings saved and webhook secret generated! Copy it now.', 'success', 'Saved');
+        } else {
+          addToast('Key settings updated.', 'success', 'Saved');
+        }
         void loadKeys();
       } else {
         addToast(res?.error || 'Update failed.', 'error', 'Error');
@@ -284,17 +312,21 @@ export const DeveloperApiSection: React.FC = () => {
         <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/35 space-y-2.5">
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <span className="text-xs font-extrabold text-[#22c55e]">
-              Save your API Key now (shown once)
+              {revealedSecret.rawKey
+                ? `Save your API Key${revealedSecret.keyId > 0 ? ` (#${revealedSecret.keyId})` : ''} now (shown once)`
+                : `Save your Webhook Secret${revealedSecret.keyId > 0 ? ` (Key #${revealedSecret.keyId})` : ''} now (shown once)`}
             </span>
             <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => void handleCopySecret(revealedSecret.rawKey, 'key')}
-                className="btn-25d-emerald inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer"
-              >
-                {copiedField === 'key' ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
-                <span>{copiedField === 'key' ? 'Copied' : 'Copy Key'}</span>
-              </button>
+              {revealedSecret.rawKey && (
+                <button
+                  type="button"
+                  onClick={() => void handleCopySecret(revealedSecret.rawKey!, 'key')}
+                  className="btn-25d-emerald inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer"
+                >
+                  {copiedField === 'key' ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                  <span>{copiedField === 'key' ? 'Copied' : 'Copy Key'}</span>
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => setRevealedSecret(null)}
@@ -308,15 +340,17 @@ export const DeveloperApiSection: React.FC = () => {
               </button>
             </div>
           </div>
-          <code
-            className={`block p-2.5 rounded-xl text-xs font-mono break-all select-all ${
-              isLight
-                ? 'bg-slate-900/5 border border-slate-200 text-slate-900'
-                : 'bg-black/40 text-white'
-            }`}
-          >
-            {revealedSecret.rawKey}
-          </code>
+          {revealedSecret.rawKey && (
+            <code
+              className={`block p-2.5 rounded-xl text-xs font-mono break-all select-all ${
+                isLight
+                  ? 'bg-slate-900/5 border border-slate-200 text-slate-900'
+                  : 'bg-black/40 text-white'
+              }`}
+            >
+              {revealedSecret.rawKey}
+            </code>
+          )}
           {revealedSecret.webhookSecret && (
             <div className="space-y-1.5 pt-1">
               <div className="flex items-center justify-between gap-2">
@@ -420,143 +454,63 @@ export const DeveloperApiSection: React.FC = () => {
           </div>
         ) : (
           keys.map((k) => {
-            const isEditing = editingKeyId === k.id;
+            const isExpanded = expandedKeyId === k.id;
             const isBusy = busyKeyId === k.id;
             const pendingConfirm = confirmAction?.keyId === k.id ? confirmAction.type : null;
 
+            const toggleExpand = () => {
+              if (isExpanded) {
+                setExpandedKeyId(null);
+                setConfirmAction(null);
+              } else {
+                setConfirmAction(null);
+                setExpandedKeyId(k.id);
+                setEditName(k.name || '');
+                setEditIp(k.ip_allowlist || '');
+                setEditWebhook(k.webhook_url || '');
+              }
+            };
+
             return (
-              <div key={k.id} className={`p-3.5 rounded-2xl space-y-2.5 ${cardCls}`}>
-                <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <div className="flex items-center gap-2 min-w-0 flex-wrap">
-                    <Key className="w-4 h-4 text-[#a78bfa] shrink-0" />
-                    <span className={`text-xs font-extrabold truncate max-w-[180px] sm:max-w-xs ${isLight ? 'text-slate-900' : 'text-white'}`}>
-                      {k.name}
-                    </span>
-                    <code
-                      className={`text-[11px] font-mono px-2 py-0.5 rounded shrink-0 ${
-                        isLight ? 'bg-violet-100 text-violet-700' : 'bg-[#7c3aed]/15 text-[#c084fc]'
-                      }`}
-                    >
-                      {k.key_prefix}...
-                    </code>
-                    <span className="text-[10px] text-[#71717a] font-mono shrink-0">{k.rate_limit_rpm}/min</span>
-                  </div>
-
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <button
-                      type="button"
-                      disabled={isBusy}
-                      onClick={() => {
-                        if (isEditing) {
-                          setEditingKeyId(null);
-                        } else {
-                          setConfirmAction(null);
-                          setEditingKeyId(k.id);
-                          setEditName(k.name || '');
-                          setEditIp(k.ip_allowlist || '');
-                          setEditWebhook(k.webhook_url || '');
-                        }
-                      }}
-                      className="btn-25d-secondary px-2.5 py-1 rounded-lg text-[11px] font-bold disabled:opacity-50 cursor-pointer"
-                    >
-                      {isEditing ? 'Cancel' : 'Edit'}
-                    </button>
-                    <button
-                      type="button"
-                      disabled={isBusy}
-                      onClick={() =>
-                        setConfirmAction((prev) =>
-                          prev?.keyId === k.id && prev.type === 'rotate'
-                            ? null
-                            : { keyId: k.id, type: 'rotate' }
-                        )
-                      }
-                      title="Rotate key"
-                      aria-label="Rotate key"
-                      className="btn-25d-secondary p-1.5 rounded-lg text-[#a78bfa] disabled:opacity-50 cursor-pointer"
-                    >
-                      {isBusy && pendingConfirm === 'rotate' ? (
-                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                      ) : (
-                        <RefreshCw className="w-3.5 h-3.5" />
-                      )}
-                    </button>
-                    <button
-                      type="button"
-                      disabled={isBusy}
-                      onClick={() =>
-                        setConfirmAction((prev) =>
-                          prev?.keyId === k.id && prev.type === 'revoke'
-                            ? null
-                            : { keyId: k.id, type: 'revoke' }
-                        )
-                      }
-                      title="Revoke key"
-                      aria-label="Revoke key"
-                      className="btn-25d-secondary p-1.5 rounded-lg text-red-400 disabled:opacity-50 cursor-pointer"
-                    >
-                      {isBusy && pendingConfirm === 'revoke' ? (
-                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                      ) : (
-                        <Trash2 className="w-3.5 h-3.5" />
-                      )}
-                    </button>
-                  </div>
-                </div>
-
-                {pendingConfirm && (
-                  <div
-                    className={`p-2.5 rounded-xl border flex flex-wrap items-center justify-between gap-2 text-[11px] ${
-                      pendingConfirm === 'revoke'
-                        ? isLight
-                          ? 'bg-red-50 border-red-200 text-red-700'
-                          : 'bg-red-500/10 border-red-500/30 text-red-300'
-                        : isLight
-                          ? 'bg-amber-50 border-amber-200 text-amber-800'
-                          : 'bg-amber-500/10 border-amber-500/30 text-amber-300'
-                    }`}
-                  >
-                    <span>
-                      {pendingConfirm === 'rotate'
-                        ? 'Rotating immediately invalidates the current key. Continue?'
-                        : 'Revoking permanently disables this API key. Continue?'}
-                    </span>
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      <button
-                        type="button"
-                        disabled={isBusy}
-                        onClick={() =>
-                          pendingConfirm === 'rotate'
-                            ? void handleRotate(k.id)
-                            : void handleRevoke(k.id)
-                        }
-                        className={`px-2.5 py-1 rounded-lg font-bold text-white disabled:opacity-50 cursor-pointer ${
-                          pendingConfirm === 'revoke'
-                            ? 'bg-red-600 hover:bg-red-700'
-                            : 'bg-amber-600 hover:bg-amber-700'
+              <div key={k.id} className={`rounded-2xl overflow-hidden transition-all ${cardCls}`}>
+                {/* Clickable Key Summary Card */}
+                <button
+                  type="button"
+                  onClick={toggleExpand}
+                  aria-expanded={isExpanded}
+                  className={`w-full text-left p-3.5 space-y-2 cursor-pointer transition-colors ${
+                    isLight ? 'hover:bg-slate-50/80' : 'hover:bg-white/[0.02]'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <div className="flex items-center gap-2 min-w-0 flex-wrap">
+                      <Key className="w-4 h-4 text-[#a78bfa] shrink-0" />
+                      <span
+                        className={`text-[10px] font-mono font-bold px-1.5 py-0.5 rounded ${
+                          isLight ? 'bg-slate-100 text-slate-700' : 'bg-white/10 text-zinc-300'
                         }`}
                       >
-                        {isBusy
-                          ? pendingConfirm === 'rotate'
-                            ? 'Rotating...'
-                            : 'Revoking...'
-                          : pendingConfirm === 'rotate'
-                            ? 'Confirm Rotate'
-                            : 'Confirm Revoke'}
-                      </button>
-                      <button
-                        type="button"
-                        disabled={isBusy}
-                        onClick={() => setConfirmAction(null)}
-                        className="btn-25d-secondary px-2 py-1 rounded-lg font-bold disabled:opacity-50 cursor-pointer"
+                        ID #{k.id}
+                      </span>
+                      <span className={`text-xs font-extrabold truncate max-w-[160px] sm:max-w-xs ${isLight ? 'text-slate-900' : 'text-white'}`}>
+                        {k.name}
+                      </span>
+                      <code
+                        className={`text-[11px] font-mono px-2 py-0.5 rounded shrink-0 ${
+                          isLight ? 'bg-violet-100 text-violet-700' : 'bg-[#7c3aed]/15 text-[#c084fc]'
+                        }`}
                       >
-                        Cancel
-                      </button>
+                        {k.key_prefix}...
+                      </code>
+                      <span className="text-[10px] text-[#71717a] font-mono shrink-0">{k.rate_limit_rpm}/min</span>
+                    </div>
+
+                    <div className="inline-flex items-center gap-1 text-[11px] font-bold text-[#a78bfa] shrink-0">
+                      <span>{isExpanded ? 'Close' : 'Manage'}</span>
+                      {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
                     </div>
                   </div>
-                )}
 
-                {!isEditing ? (
                   <div
                     className={`flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11px] ${
                       isLight ? 'text-slate-600' : 'text-[#a1a1aa]'
@@ -568,7 +522,9 @@ export const DeveloperApiSection: React.FC = () => {
                     </span>
                     <span className="inline-flex items-center gap-1 min-w-0 max-w-full">
                       <Webhook className="w-3 h-3 text-amber-400 shrink-0" />
-                      <span className="truncate">Webhook: {k.webhook_url || 'None'}</span>
+                      <span className="truncate">
+                        Webhook: {k.webhook_url ? k.webhook_url : 'Not configured'}
+                      </span>
                     </span>
                     <span className="inline-flex items-center gap-1">
                       <Clock className="w-3 h-3 text-[#a78bfa] shrink-0" />
@@ -578,38 +534,162 @@ export const DeveloperApiSection: React.FC = () => {
                       <span>Last used: {formatKeyTimestamp(k.last_used_at)}</span>
                     </span>
                   </div>
-                ) : (
-                  <form onSubmit={(e) => void handleSaveEdit(e, k.id)} className="space-y-2 pt-1">
-                    <input
-                      type="text"
-                      maxLength={60}
-                      value={editName}
-                      onChange={(e) => setEditName(e.target.value)}
-                      placeholder="Key name"
-                      className={`w-full rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#7c3aed]/40 ${inputCls}`}
-                    />
-                    <input
-                      type="text"
-                      value={editIp}
-                      onChange={(e) => setEditIp(e.target.value)}
-                      placeholder="IP Allowlist (comma-separated)"
-                      className={`w-full rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#7c3aed]/40 ${inputCls}`}
-                    />
-                    <input
-                      type="url"
-                      value={editWebhook}
-                      onChange={(e) => setEditWebhook(e.target.value)}
-                      placeholder="Webhook URL (https://...)"
-                      className={`w-full rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#7c3aed]/40 ${inputCls}`}
-                    />
-                    <button
-                      type="submit"
-                      disabled={isSavingEdit}
-                      className="btn-25d-primary px-3 py-1.5 rounded-xl text-xs font-bold disabled:opacity-50 cursor-pointer"
-                    >
-                      {isSavingEdit ? 'Saving...' : 'Save Changes'}
-                    </button>
-                  </form>
+                </button>
+
+                {/* Expanded Management Panel */}
+                {isExpanded && (
+                  <div
+                    className={`px-3.5 pb-3.5 pt-3 border-t space-y-3 ${
+                      isLight ? 'border-slate-200 bg-slate-50/60' : 'border-white/10 bg-black/20'
+                    }`}
+                  >
+                    <form onSubmit={(e) => void handleSaveEdit(e, k.id)} className="space-y-2">
+                      <div className={`text-[11px] font-bold ${isLight ? 'text-slate-700' : 'text-zinc-300'}`}>
+                        Key #{k.id} Settings
+                      </div>
+                      <input
+                        type="text"
+                        maxLength={60}
+                        value={editName}
+                        onChange={(e) => setEditName(e.target.value)}
+                        placeholder="Key name"
+                        className={`w-full rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#7c3aed]/40 ${inputCls}`}
+                      />
+                      <input
+                        type="text"
+                        value={editIp}
+                        onChange={(e) => setEditIp(e.target.value)}
+                        placeholder="IP Allowlist (comma-separated, leave blank for any IP)"
+                        className={`w-full rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#7c3aed]/40 ${inputCls}`}
+                      />
+                      <input
+                        type="url"
+                        value={editWebhook}
+                        onChange={(e) => setEditWebhook(e.target.value)}
+                        placeholder="Webhook URL (https://..., leave blank to disable)"
+                        className={`w-full rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#7c3aed]/40 ${inputCls}`}
+                      />
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                        <button
+                          type="submit"
+                          disabled={isSavingEdit}
+                          className="btn-25d-primary px-3.5 py-1.5 rounded-xl text-xs font-bold disabled:opacity-50 cursor-pointer"
+                        >
+                          {isSavingEdit ? 'Saving...' : 'Save Changes'}
+                        </button>
+
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() =>
+                              setConfirmAction((prev) =>
+                                prev?.keyId === k.id && prev.type === 'rotate'
+                                  ? null
+                                  : { keyId: k.id, type: 'rotate' }
+                              )
+                            }
+                            className="btn-25d-secondary inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold text-[#a78bfa] disabled:opacity-50 cursor-pointer"
+                          >
+                            <RefreshCw className="w-3 h-3" />
+                            <span>Rotate Key</span>
+                          </button>
+
+                          {k.webhook_url && (
+                            <button
+                              type="button"
+                              disabled={isBusy}
+                              onClick={() =>
+                                setConfirmAction((prev) =>
+                                  prev?.keyId === k.id && prev.type === 'rotate_webhook'
+                                    ? null
+                                    : { keyId: k.id, type: 'rotate_webhook' }
+                                )
+                              }
+                              className="btn-25d-secondary inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold text-amber-400 disabled:opacity-50 cursor-pointer"
+                            >
+                              <Webhook className="w-3 h-3" />
+                              <span>Rotate Webhook Secret</span>
+                            </button>
+                          )}
+
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() =>
+                              setConfirmAction((prev) =>
+                                prev?.keyId === k.id && prev.type === 'revoke'
+                                  ? null
+                                  : { keyId: k.id, type: 'revoke' }
+                              )
+                            }
+                            className="btn-25d-secondary inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold text-red-400 disabled:opacity-50 cursor-pointer"
+                          >
+                            <Trash2 className="w-3 h-3" />
+                            <span>Revoke</span>
+                          </button>
+                        </div>
+                      </div>
+                    </form>
+
+                    {pendingConfirm && (
+                      <div
+                        className={`p-2.5 rounded-xl border flex flex-wrap items-center justify-between gap-2 text-[11px] ${
+                          pendingConfirm === 'revoke'
+                            ? isLight
+                              ? 'bg-red-50 border-red-200 text-red-700'
+                              : 'bg-red-500/10 border-red-500/30 text-red-300'
+                            : isLight
+                              ? 'bg-amber-50 border-amber-200 text-amber-800'
+                              : 'bg-amber-500/10 border-amber-500/30 text-amber-300'
+                        }`}
+                      >
+                        <span>
+                          {pendingConfirm === 'rotate'
+                            ? 'Rotating immediately invalidates the current API key. Continue?'
+                            : pendingConfirm === 'rotate_webhook'
+                              ? 'Rotating immediately replaces the current Webhook Secret (your API key stays active). Continue?'
+                              : 'Revoking permanently disables this API key. Continue?'}
+                        </span>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() =>
+                              pendingConfirm === 'rotate'
+                                ? void handleRotate(k.id)
+                                : pendingConfirm === 'rotate_webhook'
+                                  ? void handleRotateWebhookSecret(k.id)
+                                  : void handleRevoke(k.id)
+                            }
+                            className={`px-2.5 py-1 rounded-lg font-bold text-white disabled:opacity-50 cursor-pointer ${
+                              pendingConfirm === 'revoke'
+                                ? 'bg-red-600 hover:bg-red-700'
+                                : 'bg-amber-600 hover:bg-amber-700'
+                            }`}
+                          >
+                            {isBusy
+                              ? pendingConfirm === 'revoke'
+                                ? 'Revoking...'
+                                : 'Rotating...'
+                              : pendingConfirm === 'rotate'
+                                ? 'Confirm Rotate Key'
+                                : pendingConfirm === 'rotate_webhook'
+                                  ? 'Confirm Rotate Secret'
+                                  : 'Confirm Revoke'}
+                          </button>
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() => setConfirmAction(null)}
+                            className="btn-25d-secondary px-2 py-1 rounded-lg font-bold disabled:opacity-50 cursor-pointer"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 )}
               </div>
             );

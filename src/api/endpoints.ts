@@ -840,6 +840,7 @@ export const developerApi = {
     apiRequest<{
       success: boolean;
       key?: import('../types').DeveloperApiKey;
+      webhook_secret?: string;
       error?: string;
     }>(`/api/developer/keys/${keyId}`, {
       method: 'PATCH',
@@ -852,6 +853,13 @@ export const developerApi = {
       raw_key?: string;
       error?: string;
     }>(`/api/developer/keys/${keyId}/rotate`, {}),
+  rotateWebhookSecret: (keyId: number) =>
+    api.post<{
+      success: boolean;
+      key?: import('../types').DeveloperApiKey;
+      webhook_secret?: string;
+      error?: string;
+    }>(`/api/developer/keys/${keyId}/webhook-secret/rotate`, {}),
   revokeKey: (keyId: number) =>
     apiRequest<{ success: boolean; error?: string }>(`/api/developer/keys/${keyId}`, {
       method: 'DELETE',
