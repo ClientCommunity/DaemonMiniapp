@@ -37,7 +37,7 @@ export default defineConfig({
     host: true,
     proxy: {
       '/api': {
-        target: (typeof process !== 'undefined' && process.env?.VITE_BACKEND_URL) || 'https://fahhh.duckdns.org',
+        target: (typeof process !== 'undefined' && process.env?.VITE_BACKEND_URL) || 'https://api.daemonx.in',
         changeOrigin: true,
         secure: false,
       }

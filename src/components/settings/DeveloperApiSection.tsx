@@ -300,19 +300,29 @@ export const DeveloperApiSection: React.FC = () => {
                 onClick={() => setRevealedSecret(null)}
                 aria-label="Dismiss secret"
                 title="Dismiss"
-                className="btn-25d-secondary p-1 rounded-lg text-[#a1a1aa] hover:text-white cursor-pointer"
+                className={`btn-25d-secondary p-1 rounded-lg cursor-pointer ${
+                  isLight ? 'text-slate-500 hover:text-slate-900' : 'text-[#a1a1aa] hover:text-white'
+                }`}
               >
                 <X className="w-3.5 h-3.5" />
               </button>
             </div>
           </div>
-          <code className="block p-2.5 rounded-xl bg-black/40 text-xs font-mono text-white break-all select-all">
+          <code
+            className={`block p-2.5 rounded-xl text-xs font-mono break-all select-all ${
+              isLight
+                ? 'bg-slate-900/5 border border-slate-200 text-slate-900'
+                : 'bg-black/40 text-white'
+            }`}
+          >
             {revealedSecret.rawKey}
           </code>
           {revealedSecret.webhookSecret && (
             <div className="space-y-1.5 pt-1">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] text-[#d4d4d8] font-semibold">Webhook Secret:</span>
+                <span className={`text-[11px] font-semibold ${isLight ? 'text-slate-700' : 'text-[#d4d4d8]'}`}>
+                  Webhook Secret:
+                </span>
                 <button
                   type="button"
                   onClick={() => void handleCopySecret(revealedSecret.webhookSecret!, 'webhook')}
@@ -322,7 +332,13 @@ export const DeveloperApiSection: React.FC = () => {
                   <span>{copiedField === 'webhook' ? 'Copied' : 'Copy Secret'}</span>
                 </button>
               </div>
-              <code className="block p-2 rounded-xl bg-black/40 text-[11px] font-mono text-amber-300 break-all select-all">
+              <code
+                className={`block p-2 rounded-xl text-[11px] font-mono break-all select-all ${
+                  isLight
+                    ? 'bg-slate-900/5 border border-slate-200 text-amber-700'
+                    : 'bg-black/40 text-amber-300'
+                }`}
+              >
                 {revealedSecret.webhookSecret}
               </code>
             </div>
@@ -376,7 +392,11 @@ export const DeveloperApiSection: React.FC = () => {
       {/* Active Keys List */}
       <div className="space-y-2.5">
         {isLoading ? (
-          <div className={`p-5 rounded-2xl flex items-center justify-center gap-2 text-xs text-[#a1a1aa] ${cardCls}`}>
+          <div
+            className={`p-5 rounded-2xl flex items-center justify-center gap-2 text-xs ${
+              isLight ? 'text-slate-500' : 'text-[#a1a1aa]'
+            } ${cardCls}`}
+          >
             <Loader2 className="w-4 h-4 animate-spin text-[#a78bfa]" />
             <span>Loading API keys...</span>
           </div>
@@ -412,7 +432,11 @@ export const DeveloperApiSection: React.FC = () => {
                     <span className={`text-xs font-extrabold truncate max-w-[180px] sm:max-w-xs ${isLight ? 'text-slate-900' : 'text-white'}`}>
                       {k.name}
                     </span>
-                    <code className="text-[11px] font-mono px-2 py-0.5 rounded bg-[#7c3aed]/15 text-[#c084fc] shrink-0">
+                    <code
+                      className={`text-[11px] font-mono px-2 py-0.5 rounded shrink-0 ${
+                        isLight ? 'bg-violet-100 text-violet-700' : 'bg-[#7c3aed]/15 text-[#c084fc]'
+                      }`}
+                    >
                       {k.key_prefix}...
                     </code>
                     <span className="text-[10px] text-[#71717a] font-mono shrink-0">{k.rate_limit_rpm}/min</span>
@@ -484,8 +508,12 @@ export const DeveloperApiSection: React.FC = () => {
                   <div
                     className={`p-2.5 rounded-xl border flex flex-wrap items-center justify-between gap-2 text-[11px] ${
                       pendingConfirm === 'revoke'
-                        ? 'bg-red-500/10 border-red-500/30 text-red-300'
-                        : 'bg-amber-500/10 border-amber-500/30 text-amber-300'
+                        ? isLight
+                          ? 'bg-red-50 border-red-200 text-red-700'
+                          : 'bg-red-500/10 border-red-500/30 text-red-300'
+                        : isLight
+                          ? 'bg-amber-50 border-amber-200 text-amber-800'
+                          : 'bg-amber-500/10 border-amber-500/30 text-amber-300'
                     }`}
                   >
                     <span>
@@ -529,7 +557,11 @@ export const DeveloperApiSection: React.FC = () => {
                 )}
 
                 {!isEditing ? (
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11px] text-[#a1a1aa]">
+                  <div
+                    className={`flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11px] ${
+                      isLight ? 'text-slate-600' : 'text-[#a1a1aa]'
+                    }`}
+                  >
                     <span className="inline-flex items-center gap-1">
                       <Shield className="w-3 h-3 text-[#22c55e] shrink-0" />
                       <span>IPs: {k.ip_allowlist || 'Any'}</span>

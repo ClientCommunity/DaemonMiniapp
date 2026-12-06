@@ -39,4 +39,4 @@ services:
       - key: VITE_BASE_PATH
         value: "/"
       - key: VITE_API_BASE_URL
-        value: "https://fahhh.duckdns.org"
+        value: "https://api.daemonx.in"

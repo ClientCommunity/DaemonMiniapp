@@ -37,9 +37,34 @@ const CodeBlock: React.FC<{
   const [copied, setCopied] = useState(false);
 
   const handleCopy = () => {
-    navigator.clipboard?.writeText(code);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1600);
+    const markCopied = () => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1600);
+    };
+
+    const fallbackCopy = () => {
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = code;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        textarea.style.pointerEvents = 'none';
+        document.body.appendChild(textarea);
+        textarea.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(textarea);
+        if (ok) markCopied();
+      } catch {
+        // Ignore copy failures in restricted environments
+      }
+    };
+
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(code).then(markCopied).catch(fallbackCopy);
+    } else {
+      fallbackCopy();
+    }
   };
 
   return (
@@ -110,11 +135,12 @@ const BUY_EXAMPLES: Record<ServerTab, { label: string; desc: string; body: strin
   },
   2: {
     label: 'S2 · Sessions',
-    desc: 'Qty 1 delivers live OTP login + .session. Qty 2+ delivers a Bulk .ZIP archive (/api/session/download_zip/{order_id}).',
+    desc: 'Session-file delivery (tiers: good / cheap). Optional session_format: "session" (default qty=1), "zip" (default qty>1), or "string" (returns Telethon session_string / session_strings). Servers 1, 3, and 4 handle OTP delivery.',
     body: `{
   "server": 2,
   "qty": 1,
   "tier": "good",
+  "session_format": "session",
   "item": {
     "country": "India",
     "year": 2025,
@@ -531,7 +557,15 @@ export const ApiDocsPage: React.FC = () => {
               </div>
               {buyServer === 2 && (
                 <p style={{ color: mutedColor }} className="text-[11px] leading-relaxed">
-                  Note: <code style={{ color: codePillText }} className="font-mono">download_url</code> (e.g.{' '}
+                  Note: Server 2 (<code style={{ color: codePillText }} className="font-mono">good</code> /{' '}
+                  <code style={{ color: codePillText }} className="font-mono">cheap</code>) is session-file delivery (Servers 1, 3, and 4 handle OTP delivery). Pass optional{' '}
+                  <code style={{ color: codePillText }} className="font-mono">session_format</code>:{' '}
+                  <code style={{ color: codePillText }} className="font-mono">"session"</code> (default for <code style={{ color: codePillText }} className="font-mono">qty=1</code>),{' '}
+                  <code style={{ color: codePillText }} className="font-mono">"zip"</code> (default for <code style={{ color: codePillText }} className="font-mono">qty&gt;1</code>), or{' '}
+                  <code style={{ color: codePillText }} className="font-mono">"string"</code> (returns Telethon{' '}
+                  <code style={{ color: codePillText }} className="font-mono">session_string</code> /{' '}
+                  <code style={{ color: codePillText }} className="font-mono">session_strings</code>).{' '}
+                  <code style={{ color: codePillText }} className="font-mono">download_url</code> (e.g.{' '}
                   <code style={{ color: codePillText }} className="font-mono">/api/session/download/{'{phone}'}</code> or{' '}
                   <code style={{ color: codePillText }} className="font-mono">/api/session/download_zip/{'{order_id}'}</code>) is relative to the root host (
                   <code style={{ color: codePillText }} className="font-mono">https://api.daemonx.in</code>, not <code style={{ color: codePillText }} className="font-mono">/api/v1</code>). Pass{' '}
@@ -650,8 +684,9 @@ export const ApiDocsPage: React.FC = () => {
               </div>
               {[
                 ['200', 'Success — request completed.'],
-                ['400', 'Bad Request — invalid payload, insufficient balance, or out of stock (auto-refunded).'],
+                ['400', 'Bad Request — invalid payload or out of stock (auto-refunded).'],
                 ['401', 'Unauthorized — missing, invalid, or revoked API key.'],
+                ['402', 'Payment Required — insufficient wallet balance.'],
                 ['403', 'Forbidden — IP not in key allowlist or account suspended.'],
                 ['404', 'Not Found — order ID does not exist or belongs to another user.'],
                 ['410', 'Gone — Server 2 bot session has already been logged out and removed (download endpoints).'],
