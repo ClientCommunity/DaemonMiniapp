@@ -2,8 +2,6 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
   Check,
-  ChevronDown,
-  ChevronUp,
   Clock,
   Copy,
   ExternalLink,
@@ -11,6 +9,7 @@ import {
   Loader2,
   Plus,
   RefreshCw,
+  Settings,
   Shield,
   Trash2,
   Webhook,
@@ -456,9 +455,6 @@ export const DeveloperApiSection: React.FC = () => {
           <span className={`text-xs font-extrabold ${isLight ? 'text-slate-800' : 'text-zinc-200'}`}>
             Active API Keys ({keys.length}/5)
           </span>
-          <span className={`text-[10px] ${isLight ? 'text-slate-500' : 'text-zinc-500'}`}>
-            Click any key card to manage
-          </span>
         </div>
         {isLoading ? (
           <div
@@ -508,15 +504,8 @@ export const DeveloperApiSection: React.FC = () => {
 
             return (
               <div key={k.id} className={`rounded-2xl overflow-hidden transition-all ${cardCls}`}>
-                {/* Clickable Key Summary Card */}
-                <button
-                  type="button"
-                  onClick={toggleExpand}
-                  aria-expanded={isExpanded}
-                  className={`w-full text-left p-3.5 space-y-2 cursor-pointer transition-colors ${
-                    isLight ? 'hover:bg-slate-50/80' : 'hover:bg-white/[0.02]'
-                  }`}
-                >
+                {/* Key Summary Card */}
+                <div className="p-3.5 space-y-2">
                   <div className="flex items-center justify-between gap-2 flex-wrap">
                     <div className="flex items-center gap-2 min-w-0 flex-wrap">
                       <Key className="w-4 h-4 text-[#a78bfa] shrink-0" />
@@ -540,10 +529,19 @@ export const DeveloperApiSection: React.FC = () => {
                       <span className="text-[10px] text-[#71717a] font-mono shrink-0">{k.rate_limit_rpm}/min</span>
                     </div>
 
-                    <div className="inline-flex items-center gap-1 text-[11px] font-bold text-[#a78bfa] shrink-0">
+                    <button
+                      type="button"
+                      onClick={toggleExpand}
+                      aria-expanded={isExpanded}
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-bold shrink-0 cursor-pointer transition-colors ${
+                        isExpanded
+                          ? 'btn-25d-primary'
+                          : 'btn-25d-secondary text-[#a78bfa]'
+                      }`}
+                    >
+                      {isExpanded ? <X className="w-3 h-3" /> : <Settings className="w-3 h-3" />}
                       <span>{isExpanded ? 'Close' : 'Manage'}</span>
-                      {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-                    </div>
+                    </button>
                   </div>
 
                   <div
@@ -569,7 +567,7 @@ export const DeveloperApiSection: React.FC = () => {
                       <span>Last used: {formatKeyTimestamp(k.last_used_at)}</span>
                     </span>
                   </div>
-                </button>
+                </div>
 
                 {/* Expanded Management Panel */}
                 {isExpanded && (
