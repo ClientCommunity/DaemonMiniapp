@@ -17,7 +17,7 @@ import {
 type LangTab = 'curl' | 'python' | 'node';
 type ServerTab = 1 | 2 | 3 | 4 | 5;
 
-const API_BASE = 'https://fahhh.duckdns.org/api/v1';
+const API_BASE = 'https://api.daemonx.in/api/v1';
 
 const NAV_SECTIONS = [
   { id: 'auth', label: 'Authentication' },
@@ -534,7 +534,7 @@ export const ApiDocsPage: React.FC = () => {
                   Note: <code style={{ color: codePillText }} className="font-mono">download_url</code> (e.g.{' '}
                   <code style={{ color: codePillText }} className="font-mono">/api/session/download/{'{phone}'}</code> or{' '}
                   <code style={{ color: codePillText }} className="font-mono">/api/session/download_zip/{'{order_id}'}</code>) is relative to the root host (
-                  <code style={{ color: codePillText }} className="font-mono">https://fahhh.duckdns.org</code>, not <code style={{ color: codePillText }} className="font-mono">/api/v1</code>). Pass{' '}
+                  <code style={{ color: codePillText }} className="font-mono">https://api.daemonx.in</code>, not <code style={{ color: codePillText }} className="font-mono">/api/v1</code>). Pass{' '}
                   <code style={{ color: codePillText }} className="font-mono">X-API-Key</code> or{' '}
                   <code style={{ color: codePillText }} className="font-mono">Authorization: Bearer dk_live_...</code>; logged-out sessions return <strong style={{ color: headingColor }}>410 Gone</strong>.
                 </p>
