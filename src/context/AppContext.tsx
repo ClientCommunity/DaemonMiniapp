@@ -255,7 +255,20 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     }
     return cleanSaved;
   });
-  const [currency, setCurrency] = useState<CurrencyPreference>(() => getSavedState('currency', 'INR'));
+  const [currency, setCurrency] = useState<CurrencyPreference>(() => {
+    try {
+      if (localStorage.getItem('krish_currency_manual_override') === '1') {
+        return getSavedState('currency', 'INR');
+      }
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+      if (tz === 'Asia/Kolkata' || tz === 'Asia/Calcutta') {
+        return 'INR';
+      }
+      return tz ? 'USDT' : getSavedState('currency', 'INR');
+    } catch {
+      return getSavedState('currency', 'INR');
+    }
+  });
   const [activeTab, setActiveTab] = useState<'home' | 'store' | 'deposit' | 'history' | 'profile' | 'settings'>(() =>
     getSavedState('activeTab', 'home')
   );
@@ -454,6 +467,9 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   // Currency Toggle and Formatting
   const toggleCurrency = useCallback(() => {
     const nextCurrency = currency === 'INR' ? 'USDT' : 'INR';
+    try {
+      localStorage.setItem('krish_currency_manual_override', '1');
+    } catch {}
     setCurrency(nextCurrency);
     authApi.updateCurrency(nextCurrency).catch(() => {});
   }, [currency]);

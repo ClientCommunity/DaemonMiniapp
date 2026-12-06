@@ -132,11 +132,23 @@ const AppContent: React.FC = () => {
     await refreshStore();
   };
 
-  // 1-Click Fast Connect: Capture ?merge_token=... from URL on website load
+  // 1-Click Fast Connect & Mini App Deep-Link Routing (?tgWebAppStartParam / start_param)
   useEffect(() => {
     try {
       if (typeof window === 'undefined') return;
       const params = new URLSearchParams(window.location.search);
+      const tgStart = (window as any).Telegram?.WebApp?.initDataUnsafe?.start_param;
+      const urlStart = params.get('tgWebAppStartParam') || params.get('startapp');
+      const startParam = String(tgStart || urlStart || '').trim();
+      if (startParam === 'deposit_usdt_bep20') {
+        try {
+          sessionStorage.setItem('krish_deeplink_deposit_method', 'usdt_bep20_auto');
+        } catch {}
+        setActiveTab('deposit');
+      } else if (startParam === 'deposit') {
+        setActiveTab('deposit');
+      }
+
       const mToken = params.get('merge_token');
       if (mToken) {
         sessionStorage.setItem('krish_merge_token', mToken);
