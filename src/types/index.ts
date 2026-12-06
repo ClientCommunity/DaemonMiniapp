@@ -257,3 +257,16 @@ export interface SupportTicket {
   username?: string | null;
   first_name?: string | null;
 }
+
+export interface DeveloperApiKey {
+  id: number;
+  name: string;
+  key_prefix: string;
+  ip_allowlist: string;
+  webhook_url: string;
+  has_webhook_secret: boolean;
+  rate_limit_rpm: number;
+  is_active: boolean;
+  last_used_at: string | null;
+  created_at: string;
+}

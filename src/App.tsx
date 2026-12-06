@@ -12,6 +12,9 @@ const AdminDashboard = React.lazy(() => import('./components/admin/AdminDashboar
 const LandingPage = React.lazy(() =>
   import('./components/landing/LandingPage').then((m) => ({ default: m.LandingPage }))
 );
+const ApiDocsPage = React.lazy(() =>
+  import('./components/docs/ApiDocsPage').then((m) => ({ default: m.ApiDocsPage }))
+);
 import { isTelegramWebApp, getWebUserToken, setWebUserToken } from './api/client';
 import { downloadApi, webAuthApi } from './api/endpoints';
 import { MergeCelebrationModal } from './components/common/MergeCelebrationModal';
@@ -355,6 +358,28 @@ const AppContent: React.FC = () => {
 };
 
 export const App: React.FC = () => {
+  const isDocsRoute = (() => {
+    if (typeof window === 'undefined') return false;
+    const path = window.location.pathname.replace(/\/+$/, '') || '/';
+    if (path === '/docs') return true;
+    const base = ((import.meta as unknown as { env?: Record<string, string | undefined> })?.env?.BASE_URL || '/').replace(/\/+$/, '');
+    return Boolean(base) && path === `${base}/docs`;
+  })();
+
+  if (isDocsRoute) {
+    return (
+      <React.Suspense
+        fallback={
+          <div className="min-h-screen w-full bg-[#0b0b0e] text-white flex items-center justify-center text-xs font-semibold">
+            Loading API Documentation...
+          </div>
+        }
+      >
+        <ApiDocsPage />
+      </React.Suspense>
+    );
+  }
+
   return (
     <AdminProvider>
       <AppProvider>
