@@ -244,7 +244,7 @@ function parseCryptoPaymentNetworks(raw: string, isCwalletMethod = false): Parse
 }
 
 export const DepositHub: React.FC = () => {
-  const { user, submitDeposit, addToast, activeInvoice, setActiveInvoice, refreshUser, refreshHistory } = useApp();
+  const { user, currency, submitDeposit, addToast, activeInvoice, setActiveInvoice, refreshUser, refreshHistory } = useApp();
   const bscStorageKey = user?.id ? `krish_bsc_invoice_${user.id}` : 'krish_bsc_invoice';
 
   const [selectedMethod, setSelectedMethod] = useState<PaymentMethodType>(() => {
@@ -368,7 +368,9 @@ export const DepositHub: React.FC = () => {
   const [usdtInrRate, setUsdtInrRate] = useState<number>(95);
   const [usdtInput, setUsdtInput] = useState<string>('5');
   const usdtAmount = parseFloat(usdtInput) || 0;
-  const isUsdPref = user?.prefCurrency === 'USDT';
+  const [cryptoUsdtInput, setCryptoUsdtInput] = useState<string>('5');
+  const cryptoUsdtAmount = parseFloat(cryptoUsdtInput) || 0;
+  const isUsdPref = currency === 'USDT';
   const quickUsdtAmounts = [1, 2, 5, 10, 25];
   const [fampayMinDeposit, setFampayMinDeposit] = useState<number>(50);
   const [upiMinDeposit, setUpiMinDeposit] = useState<number>(50);
@@ -960,7 +962,14 @@ export const DepositHub: React.FC = () => {
       return;
     }
 
-    const payAmount = selectedMethod === 'fampay' && activeInvoice ? activeInvoice.amount : amount;
+    const manualCryptoRate = user?.exchangeRateUsdt || usdtInrRate || 95;
+    const minManualCryptoUsdt = Math.max(0.01, Number((cwalletMinDeposit / manualCryptoRate).toFixed(2)));
+    const payAmount =
+      selectedMethod === 'fampay' && activeInvoice
+        ? activeInvoice.amount
+        : selectedMethod === 'usdt_bep20' && isUsdPref
+        ? Math.round(cryptoUsdtAmount * manualCryptoRate)
+        : amount;
     const refCheck = inspectPaymentRef(
       utrNumber,
       selectedMethod === 'fampay' ? activeInvoice?.reference : undefined,
@@ -988,7 +997,11 @@ export const DepositHub: React.FC = () => {
         : cwalletMinDeposit;
     if (!Number.isFinite(payAmount) || payAmount < requiredMin) {
       hapticFeedback.error();
-      addToast(`Minimum deposit amount is ₹${requiredMin}.`, 'error', 'Invalid Amount');
+      if (selectedMethod === 'usdt_bep20' && isUsdPref) {
+        addToast(`Minimum deposit amount is ${minManualCryptoUsdt} USDT.`, 'error', 'Invalid Amount');
+      } else {
+        addToast(`Minimum deposit amount is ₹${requiredMin}.`, 'error', 'Invalid Amount');
+      }
       return;
     }
 
@@ -1070,9 +1083,18 @@ export const DepositHub: React.FC = () => {
     }
   };
 
+  const manualCryptoRate = user?.exchangeRateUsdt || usdtInrRate || 95;
+  const minManualCryptoUsdt = Math.max(0.01, Number((cwalletMinDeposit / manualCryptoRate).toFixed(2)));
+  const effectiveProofAmount =
+    selectedMethod === 'usdt_bep20' && isUsdPref
+      ? Math.round(cryptoUsdtAmount * manualCryptoRate)
+      : amount;
+
   const isProofAmountValid =
-    Number.isFinite(amount) &&
-    amount >= (selectedMethod === 'usdt_bep20' ? cwalletMinDeposit : upiMinDeposit);
+    selectedMethod === 'usdt_bep20' && isUsdPref
+      ? Number.isFinite(cryptoUsdtAmount) && cryptoUsdtAmount >= minManualCryptoUsdt
+      : Number.isFinite(amount) &&
+        amount >= (selectedMethod === 'usdt_bep20' ? cwalletMinDeposit : upiMinDeposit);
 
   const handleSelectScreenshotFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -1099,7 +1121,11 @@ export const DepositHub: React.FC = () => {
     const minRequired = selectedMethod === 'usdt_bep20' ? cwalletMinDeposit : upiMinDeposit;
     if (!isProofAmountValid) {
       hapticFeedback.error();
-      addToast(`Please enter a deposit amount of ₹${minRequired} or greater first.`, 'error', 'Invalid Amount');
+      if (selectedMethod === 'usdt_bep20' && isUsdPref) {
+        addToast(`Please enter a deposit amount of ${minManualCryptoUsdt} USDT or greater first.`, 'error', 'Invalid Amount');
+      } else {
+        addToast(`Please enter a deposit amount of ₹${minRequired} or greater first.`, 'error', 'Invalid Amount');
+      }
       return;
     }
     if (!isTg && !screenshotFile) {
@@ -1122,12 +1148,12 @@ export const DepositHub: React.FC = () => {
 
     try {
       if (isTg) {
-        const res = await depositApi.startUpiDirectBotHandoff(Math.floor(amount), currentMethodLabel);
+        const res = await depositApi.startUpiDirectBotHandoff(Math.floor(effectiveProofAmount), currentMethodLabel);
         if (res?.success) {
           hapticFeedback.success();
           setScreenshotConfirmOpen(false);
           addToast(
-            res.message || `Check your Telegram bot chat and send your ₹${Math.floor(amount)} payment screenshot.`,
+            res.message || `Check your Telegram bot chat and send your ₹${Math.floor(effectiveProofAmount)} payment screenshot.`,
             'success',
             'Opening Bot Chat'
           );
@@ -1143,7 +1169,7 @@ export const DepositHub: React.FC = () => {
           addToast(res?.error || 'Could not start screenshot upload in bot chat.', 'error', 'Handoff Failed');
         }
       } else if (screenshotFile) {
-        const res = await depositApi.submitUpiDirectScreenshot(Math.floor(amount), screenshotFile, currentMethodLabel);
+        const res = await depositApi.submitUpiDirectScreenshot(Math.floor(effectiveProofAmount), screenshotFile, currentMethodLabel);
         if (res?.success) {
           hapticFeedback.success();
           setScreenshotConfirmOpen(false);
@@ -1605,7 +1631,9 @@ export const DepositHub: React.FC = () => {
                     </span>
                   </div>
                   <span className="text-[11px] text-[#a1a1aa] truncate">
-                    Instant AutoPay · 1 USDT = ₹{usdtInrRate} · Min ₹{cwalletMinDeposit}
+                    {isUsdPref
+                      ? `Instant AutoPay · Min ${Math.max(0.01, Number((cwalletMinDeposit / usdtInrRate).toFixed(2)))} USDT`
+                      : `Instant AutoPay · 1 USDT = ₹${usdtInrRate} · Min ₹${cwalletMinDeposit}`}
                   </span>
                 </div>
               </div>
@@ -1648,7 +1676,9 @@ export const DepositHub: React.FC = () => {
                     </span>
                   </div>
                   <span className="text-[11px] text-[#a1a1aa] truncate">
-                    Direct Cwallet UID transfer · Min ₹{cwalletMinDeposit}
+                    {isUsdPref
+                      ? `Direct Cwallet UID transfer · Min ${minManualCryptoUsdt} USDT`
+                      : `Direct Cwallet UID transfer · Min ₹${cwalletMinDeposit}`}
                   </span>
                 </div>
               </div>
@@ -1691,7 +1721,9 @@ export const DepositHub: React.FC = () => {
                     </span>
                   </div>
                   <span className="text-[11px] text-[#a1a1aa] truncate">
-                    BEP20 / TRC20 / Custom · Min ₹{cwalletMinDeposit}
+                    {isUsdPref
+                      ? `BEP20 / TRC20 / Custom · Min ${minManualCryptoUsdt} USDT`
+                      : `BEP20 / TRC20 / Custom · Min ₹${cwalletMinDeposit}`}
                   </span>
                 </div>
               </div>
@@ -2334,37 +2366,91 @@ export const DepositHub: React.FC = () => {
       {selectedMethod === 'usdt_bep20' && (
         <div className="flex flex-col gap-4">
           {/* Amount Selector Card */}
-          <div className="p-4 rounded-2xl bg-[#181820] shadow-sm">
-            <label className="text-xs font-bold text-white block mb-2">
-              Select Deposit Amount (INR)
+          <div className="p-4 rounded-2xl bg-[#181820] shadow-sm space-y-3">
+            <label className="text-xs font-bold text-white block">
+              {isUsdPref ? 'Select Deposit Amount (USDT)' : 'Select Deposit Amount (INR)'}
             </label>
-            <div className="grid grid-cols-5 gap-1.5 mb-3">
-              {quickAmounts.map((q) => (
-                <button
-                  key={q}
-                  onClick={() => setAmount(q)}
-                  className={`py-2 rounded-xl text-xs font-bold font-mono transition-all cursor-pointer ${
-                    amount === q
-                      ? 'btn-25d-primary'
-                      : 'btn-25d-secondary text-[#a1a1aa] hover:text-white'
-                  }`}
-                >
-                  ₹{q}
-                </button>
-              ))}
-            </div>
-            <div className="relative">
-              <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-[#22c55e]">
-                ₹
-              </span>
-              <input
-                type="number"
-                value={amount || ''}
-                onChange={(e) => setAmount(Number(e.target.value))}
-                placeholder={`Custom amount (Min ₹${cwalletMinDeposit})`}
-                className="w-full bg-[#101016] rounded-xl pl-8 pr-4 py-2.5 text-sm font-bold font-mono text-white focus:outline-none focus:ring-2 focus:ring-[#7c3aed]/50 transition-all"
-              />
-            </div>
+            {isUsdPref ? (
+              <>
+                <div className="grid grid-cols-5 gap-1.5">
+                  {quickUsdtAmounts.map((q) => (
+                    <button
+                      key={q}
+                      type="button"
+                      onClick={() => setCryptoUsdtInput(String(q))}
+                      className={`py-2 rounded-xl text-xs font-bold font-mono transition-all cursor-pointer ${
+                        cryptoUsdtAmount === q
+                          ? 'btn-25d-primary'
+                          : 'btn-25d-secondary text-[#a1a1aa] hover:text-white'
+                      }`}
+                    >
+                      ${q}
+                    </button>
+                  ))}
+                </div>
+                <div className="flex items-center bg-[#101016] rounded-xl border border-[#262635] focus-within:ring-2 focus-within:ring-[#7c3aed]/50 transition-all overflow-hidden">
+                  <span className="px-3.5 py-2.5 text-xs font-extrabold text-emerald-400 bg-[#14141d] border-r border-[#262635] shrink-0 select-none">
+                    USDT :
+                  </span>
+                  <input
+                    type="text"
+                    inputMode="decimal"
+                    value={cryptoUsdtInput}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      if (val === '' || /^\d*(\.\d{0,4})?$/.test(val)) {
+                        setCryptoUsdtInput(val);
+                      }
+                    }}
+                    placeholder={`Min ${minManualCryptoUsdt} USDT`}
+                    className="w-full bg-transparent px-3.5 py-2.5 text-sm font-bold font-mono text-white focus:outline-none"
+                  />
+                </div>
+                <div className="p-2.5 rounded-xl bg-[#111118] border border-emerald-500/20 flex items-center justify-between text-xs">
+                  <span className="text-[#a1a1aa]">Deposit Value:</span>
+                  <span className="font-extrabold font-mono text-emerald-400">
+                    ${cryptoUsdtAmount > 0 ? cryptoUsdtAmount.toFixed(2) : '0.00'} USD
+                  </span>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="grid grid-cols-5 gap-1.5">
+                  {quickAmounts.map((q) => (
+                    <button
+                      key={q}
+                      type="button"
+                      onClick={() => setAmount(q)}
+                      className={`py-2 rounded-xl text-xs font-bold font-mono transition-all cursor-pointer ${
+                        amount === q
+                          ? 'btn-25d-primary'
+                          : 'btn-25d-secondary text-[#a1a1aa] hover:text-white'
+                      }`}
+                    >
+                      ₹{q}
+                    </button>
+                  ))}
+                </div>
+                <div className="relative">
+                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-[#22c55e]">
+                    ₹
+                  </span>
+                  <input
+                    type="number"
+                    value={amount || ''}
+                    onChange={(e) => setAmount(Number(e.target.value))}
+                    placeholder={`Custom amount (Min ₹${cwalletMinDeposit})`}
+                    className="w-full bg-[#101016] rounded-xl pl-8 pr-4 py-2.5 text-sm font-bold font-mono text-white focus:outline-none focus:ring-2 focus:ring-[#7c3aed]/50 transition-all"
+                  />
+                </div>
+                <div className="p-2.5 rounded-xl bg-[#111118] border border-[#262635] flex items-center justify-between text-xs">
+                  <span className="text-[#a1a1aa]">Approx. USD Equivalent:</span>
+                  <span className="font-extrabold font-mono text-emerald-400">
+                    ≈ ${amount > 0 ? (amount / manualCryptoRate).toFixed(2) : '0.00'} USDT
+                  </span>
+                </div>
+              </>
+            )}
           </div>
 
           {isLoadingManual ? (
