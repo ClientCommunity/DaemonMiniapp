@@ -105,6 +105,124 @@ const CodeBlock: React.FC<{
   );
 };
 
+const SERVICE_EXAMPLES: Record<
+  ServerTab,
+  { label: string; query: string; desc: string; tip: string; response: string }
+> = {
+  1: {
+    label: 'S1 · Economy TG',
+    query: '/services?server=1&search=India&limit=20',
+    desc: 'Lists ready-to-login Telegram accounts from Server 1 by country.',
+    tip: 'Copy country and price into POST /orders/buy -> item.',
+    response: `{
+  "success": true,
+  "server": 1,
+  "total": 14,
+  "items": [
+    {
+      "id": "India",
+      "name": "India",
+      "country": "India",
+      "code": "GL",
+      "price": 55,
+      "stock": 18
+    }
+  ]
+}`,
+  },
+  2: {
+    label: 'S2 · Sessions',
+    query: '/services?server=2&tier=good&search=India&limit=20',
+    desc: 'Lists Server 2 Telegram session stock grouped by country and account year. Pass tier=good (default) or tier=cheap.',
+    tip: 'Copy country, year, and price into POST /orders/buy -> item (and set tier).',
+    response: `{
+  "success": true,
+  "server": 2,
+  "tier": "good",
+  "total": 9,
+  "items": [
+    {
+      "id": "India_2025",
+      "name": "India (2025)",
+      "country": "India",
+      "year": 2025,
+      "price": 60,
+      "stock": 42
+    }
+  ]
+}`,
+  },
+  3: {
+    label: 'S3 · Fast OTP',
+    query: '/services?server=3&search=whatsapp&limit=20',
+    desc: 'Lists Server 3 instant virtual OTP services with service_code, server_code, and price.',
+    tip: 'Copy service_code, server_code, name, and price into POST /orders/buy -> item.',
+    response: `{
+  "success": true,
+  "server": 3,
+  "total": 12,
+  "items": [
+    {
+      "id": "wa_0",
+      "service_code": "wa",
+      "server_code": "0",
+      "name": "WhatsApp",
+      "country": "India",
+      "price": 45
+    }
+  ]
+}`,
+  },
+  4: {
+    label: 'S4 · Fresh SIM',
+    query: '/services?server=4&search=telegram&limit=20',
+    desc: 'Lists Server 4 private carrier SIM combinations with service_code, country_code, and operator_code.',
+    tip: 'Copy service_code, country_code, operator_code, name, and price into POST /orders/buy -> item.',
+    response: `{
+  "success": true,
+  "server": 4,
+  "total": 8,
+  "items": [
+    {
+      "id": "s4_tg_22",
+      "service_code": "tg",
+      "country_code": "22",
+      "operator_code": "1",
+      "name": "Telegram (India)",
+      "country": "India",
+      "price": 82,
+      "stock": 35
+    }
+  ]
+}`,
+  },
+  5: {
+    label: 'S5 · SMM Boost',
+    query: '/services?server=5&platform=tg&page=1&limit=20',
+    desc: 'Lists paginated Server 5 SMM services. Filter by platform (tg, ig, yt, tt, fb) or search, and paginate with page.',
+    tip: 'Copy id (as service_id) and price into POST /orders/buy -> item, along with qty and link.',
+    response: `{
+  "success": true,
+  "server": 5,
+  "page": 1,
+  "has_more": true,
+  "total": 140,
+  "items": [
+    {
+      "id": 1234,
+      "name": "Telegram Channel Members",
+      "category": "Telegram Members",
+      "platform": "telegram",
+      "price": 15,
+      "min_qty": 100,
+      "max_qty": 50000,
+      "cancellable": true
+    }
+  ]
+}`,
+  },
+};
+
 const BUY_EXAMPLES: Record<ServerTab, { label: string; desc: string; body: string; response: string }> = {
   1: {
     label: 'S1 · Economy TG',
@@ -235,6 +353,7 @@ export const ApiDocsPage: React.FC = () => {
     }
   });
   const [lang, setLang] = useState<LangTab>('curl');
+  const [listServer, setListServer] = useState<ServerTab>(3);
   const [buyServer, setBuyServer] = useState<ServerTab>(3);
 
   const pageBg = isDark ? '#09090d' : '#f8fafc';
@@ -253,10 +372,18 @@ export const ApiDocsPage: React.FC = () => {
       ? `import requests\n\nres = requests.get(\n    "${API_BASE}/balance",\n    headers={"X-API-Key": "dk_live_YOUR_API_KEY"},\n    timeout=10,\n)\nprint(res.json())`
       : `const res = await fetch('${API_BASE}/balance', {\n  headers: { 'X-API-Key': 'dk_live_YOUR_API_KEY' },\n});\nconsole.log(await res.json());`;
 
+  const activeService = SERVICE_EXAMPLES[listServer];
+  const activeServiceReq =
+    lang === 'curl'
+      ? `curl -s "${API_BASE}${activeService.query}" \\\n  -H "X-API-Key: dk_live_YOUR_API_KEY"`
+      : lang === 'python'
+      ? `import requests\n\nres = requests.get(\n    "${API_BASE}${activeService.query}",\n    headers={"X-API-Key": "dk_live_YOUR_API_KEY"},\n    timeout=10,\n)\nprint(res.json())`
+      : `const res = await fetch('${API_BASE}${activeService.query}', {\n  headers: { 'X-API-Key': 'dk_live_YOUR_API_KEY' },\n});\nconsole.log(await res.json());`;
+
   const activeBuy = BUY_EXAMPLES[buyServer];
 
   return (
-    <div style={{ backgroundColor: pageBg, color: headingColor }} className="min-h-screen w-full transition-colors">
+    <div style={{ backgroundColor: pageBg, color: headingColor }} className="min-h-screen w-full transition-colors select-text">
       {/* Top Bar */}
       <header
         style={{
@@ -389,7 +516,8 @@ export const ApiDocsPage: React.FC = () => {
               <code style={{ backgroundColor: codePillBg, color: codePillText }} className="px-1.5 py-0.5 rounded font-mono text-[11px] whitespace-nowrap">
                 Authorization: Bearer dk_live_...
               </code>
-              . Default rate limit is <strong style={{ color: headingColor }}>60 req/min</strong> per key (headers:{' '}
+              . Default rate limit is <strong style={{ color: headingColor }}>60 req/min</strong> enforced both{' '}
+              <strong style={{ color: headingColor }}>per API key and per IP address</strong> (headers:{' '}
               <code style={{ backgroundColor: codePillBg, color: codePillText }} className="px-1.5 py-0.5 rounded font-mono text-[11px] whitespace-nowrap">
                 X-RateLimit-Limit
               </code>
@@ -427,20 +555,25 @@ export const ApiDocsPage: React.FC = () => {
               1. Account Balance
             </h2>
             <div style={{ backgroundColor: cardBg, borderColor: cardBorder }} className="p-4 sm:p-5 rounded-2xl border space-y-3">
-              <div className="inline-flex items-center gap-2 flex-wrap">
-                <span
-                  className={`px-2 py-0.5 rounded-md text-[11px] font-mono font-bold ${
-                    isDark ? 'bg-emerald-500/15 text-[#22c55e]' : 'bg-emerald-100 text-emerald-800'
-                  }`}
-                >
-                  GET
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <div className="inline-flex items-center gap-2 flex-wrap">
+                  <span
+                    className={`px-2 py-0.5 rounded-md text-[11px] font-mono font-bold ${
+                      isDark ? 'bg-emerald-500/15 text-[#22c55e]' : 'bg-emerald-100 text-emerald-800'
+                    }`}
+                  >
+                    GET
+                  </span>
+                  <code style={{ color: headingColor }} className="text-xs sm:text-sm font-mono font-bold">
+                    /balance
+                  </code>
+                </div>
+                <span style={{ backgroundColor: codePillBg, color: codePillText }} className="px-2 py-0.5 rounded-md text-[10px] font-bold">
+                  No Query Params · No Body
                 </span>
-                <code style={{ color: headingColor }} className="text-xs sm:text-sm font-mono font-bold">
-                  /balance
-                </code>
               </div>
               <p style={{ color: bodyColor }} className="text-xs">
-                Returns your Main Balance, Promo Balance, and active INR/USDT conversion rate.
+                Returns your Main Balance, Promo Balance, and active INR/USDT conversion rate. Send only your <code style={{ color: codePillText }} className="font-mono">X-API-Key</code> header.
               </p>
               <CodeBlock
                 title="200 OK · JSON"
@@ -457,42 +590,55 @@ export const ApiDocsPage: React.FC = () => {
               <span>2. List Services (Servers 1–5)</span>
             </h2>
             <div style={{ backgroundColor: cardBg, borderColor: cardBorder }} className="p-4 sm:p-5 rounded-2xl border space-y-4">
-              <div className="inline-flex items-center gap-2 flex-wrap">
-                <span
-                  className={`px-2 py-0.5 rounded-md text-[11px] font-mono font-bold ${
-                    isDark ? 'bg-emerald-500/15 text-[#22c55e]' : 'bg-emerald-100 text-emerald-800'
-                  }`}
-                >
-                  GET
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <div className="inline-flex items-center gap-2 flex-wrap">
+                  <span
+                    className={`px-2 py-0.5 rounded-md text-[11px] font-mono font-bold ${
+                      isDark ? 'bg-emerald-500/15 text-[#22c55e]' : 'bg-emerald-100 text-emerald-800'
+                    }`}
+                  >
+                    GET
+                  </span>
+                  <code style={{ color: headingColor }} className="text-xs sm:text-sm font-mono font-bold break-all">
+                    /services?server=1..5
+                  </code>
+                </div>
+                <span style={{ backgroundColor: codePillBg, color: codePillText }} className="px-2 py-0.5 rounded-md text-[10px] font-bold">
+                  URL Query Params · No Request Body
                 </span>
-                <code style={{ color: headingColor }} className="text-xs sm:text-sm font-mono font-bold break-all">
-                  /services?server=1..5
-                </code>
               </div>
 
-              {/* Parameter Table */}
+              <p style={{ color: bodyColor }} className="text-xs leading-relaxed">
+                This is a <strong style={{ color: headingColor }}>GET</strong> endpoint. Pass all parameters in the{' '}
+                <strong style={{ color: headingColor }}>URL query string</strong> (e.g.{' '}
+                <code style={{ color: codePillText }} className="font-mono">?server=3&amp;search=whatsapp</code>) — do{' '}
+                <strong style={{ color: headingColor }}>not</strong> send a JSON request body.
+              </p>
+
+              {/* Query Parameter Table */}
               <div style={{ borderColor: cardBorder }} className="rounded-xl border overflow-hidden text-xs">
                 <div
                   style={{ backgroundColor: isDark ? '#181824' : '#f1f5f9', borderColor: cardBorder, color: mutedColor }}
                   className="grid grid-cols-12 px-3 py-2 font-bold border-b"
                 >
-                  <div className="col-span-4 sm:col-span-3">Param</div>
-                  <div className="col-span-3 sm:col-span-2">Type</div>
-                  <div className="col-span-5 sm:col-span-7">Description</div>
+                  <div className="col-span-4 sm:col-span-3">Query Param</div>
+                  <div className="col-span-3 sm:col-span-2">Required</div>
+                  <div className="col-span-5 sm:col-span-7">Type &amp; Description</div>
                 </div>
                 {[
-                  ['server', 'int', 'Required. 1 (TG Economy), 2 (Sessions), 3 (Fast OTP), 4 (Fresh SIM), 5 (SMM).'],
-                  ['search', 'string', 'Optional keyword filter (e.g. whatsapp, india).'],
-                  ['tier', 'string', 'Server 2 only: good (default) or cheap.'],
-                  ['platform / page', 'string / int', 'Server 5 only: platform slug (tg, ig, yt...) & page number.'],
-                  ['limit', 'int', 'Max items returned (1–200 for Servers 1–4, 1–100 for Server 5; default 50).'],
-                ].map(([param, type, desc]) => (
+                  ['server', 'Yes', 'int — 1 (TG Economy), 2 (Sessions), 3 (Fast OTP), 4 (Fresh SIM), or 5 (SMM).'],
+                  ['search', 'No', 'string — Keyword filter (country on S1/S2; service/country on S3/S4; name/category/id on S5).'],
+                  ['tier', 'No', 'string (Server 2 only) — "good" (default) or "cheap".'],
+                  ['platform', 'No', 'string (Server 5 only) — Platform slug filter (e.g. tg, ig, yt, tt, fb).'],
+                  ['page', 'No', 'int (Server 5 only) — Page number starting at 1 (default 1).'],
+                  ['limit', 'No', 'int — Max items returned (1–200 for S1–S4, 1–100 for S5; default 50).'],
+                ].map(([param, req, desc]) => (
                   <div key={param} style={{ borderColor: cardBorder }} className="grid grid-cols-12 px-3 py-2 border-b last:border-none gap-1">
                     <div style={{ color: codePillText }} className="col-span-4 sm:col-span-3 font-mono font-bold break-words">
                       {param}
                     </div>
-                    <div style={{ color: mutedColor }} className="col-span-3 sm:col-span-2 font-mono">
-                      {type}
+                    <div style={{ color: req === 'Yes' ? '#22c55e' : mutedColor }} className="col-span-3 sm:col-span-2 font-semibold">
+                      {req}
                     </div>
                     <div style={{ color: bodyColor }} className="col-span-5 sm:col-span-7">
                       {desc}
@@ -501,11 +647,35 @@ export const ApiDocsPage: React.FC = () => {
                 ))}
               </div>
 
-              <CodeBlock
-                title="200 OK · Server 3 Sample"
-                isDark={isDark}
-                code={`{\n  "success": true,\n  "server": 3,\n  "total": 12,\n  "items": [\n    {\n      "id": "wa_0",\n      "service_code": "wa",\n      "server_code": "0",\n      "name": "WhatsApp",\n      "country": "India",\n      "price": 45\n    }\n  ]\n}`}
-              />
+              {/* Interactive Server Selector for GET /services */}
+              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+                {([1, 2, 3, 4, 5] as ServerTab[]).map((s) => (
+                  <button
+                    key={s}
+                    type="button"
+                    onClick={() => setListServer(s)}
+                    style={{
+                      backgroundColor: listServer === s ? '#7c3aed' : isDark ? '#181824' : '#f1f5f9',
+                      color: listServer === s ? '#ffffff' : bodyColor,
+                    }}
+                    className="px-3 py-1.5 rounded-xl text-[11px] font-bold whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+                  >
+                    {SERVICE_EXAMPLES[s].label}
+                  </button>
+                ))}
+              </div>
+
+              <p style={{ color: bodyColor }} className="text-xs leading-relaxed">
+                {activeService.desc}{' '}
+                <span style={{ color: codePillText }} className="font-semibold">
+                  {activeService.tip}
+                </span>
+              </p>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <CodeBlock title={`${lang.toUpperCase()} · GET ${activeService.query}`} code={activeServiceReq} isDark={isDark} />
+                <CodeBlock title={`Response (200 OK · Server ${listServer})`} code={activeService.response} isDark={isDark} />
+              </div>
             </div>
           </section>
 
@@ -516,17 +686,60 @@ export const ApiDocsPage: React.FC = () => {
               <span>3. Place Order (Servers 1–5)</span>
             </h2>
             <div style={{ backgroundColor: cardBg, borderColor: cardBorder }} className="p-4 sm:p-5 rounded-2xl border space-y-4">
-              <div className="inline-flex items-center gap-2 flex-wrap">
-                <span
-                  className={`px-2 py-0.5 rounded-md text-[11px] font-mono font-bold ${
-                    isDark ? 'bg-[#7c3aed]/20 text-[#a78bfa]' : 'bg-violet-100 text-violet-800'
-                  }`}
-                >
-                  POST
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <div className="inline-flex items-center gap-2 flex-wrap">
+                  <span
+                    className={`px-2 py-0.5 rounded-md text-[11px] font-mono font-bold ${
+                      isDark ? 'bg-[#7c3aed]/20 text-[#a78bfa]' : 'bg-violet-100 text-violet-800'
+                    }`}
+                  >
+                    POST
+                  </span>
+                  <code style={{ color: headingColor }} className="text-xs sm:text-sm font-mono font-bold">
+                    /orders/buy
+                  </code>
+                </div>
+                <span style={{ backgroundColor: codePillBg, color: codePillText }} className="px-2 py-0.5 rounded-md text-[10px] font-bold">
+                  JSON Request Body · Content-Type: application/json
                 </span>
-                <code style={{ color: headingColor }} className="text-xs sm:text-sm font-mono font-bold">
-                  /orders/buy
-                </code>
+              </div>
+
+              <p style={{ color: bodyColor }} className="text-xs leading-relaxed">
+                This is a <strong style={{ color: headingColor }}>POST</strong> endpoint. Send all parameters in a{' '}
+                <strong style={{ color: headingColor }}>JSON Request Body</strong> with header{' '}
+                <code style={{ color: codePillText }} className="font-mono">Content-Type: application/json</code> (not as URL query parameters).
+              </p>
+
+              {/* JSON Body Fields Table */}
+              <div style={{ borderColor: cardBorder }} className="rounded-xl border overflow-hidden text-xs">
+                <div
+                  style={{ backgroundColor: isDark ? '#181824' : '#f1f5f9', borderColor: cardBorder, color: mutedColor }}
+                  className="grid grid-cols-12 px-3 py-2 font-bold border-b"
+                >
+                  <div className="col-span-4 sm:col-span-3">JSON Field</div>
+                  <div className="col-span-3 sm:col-span-2">Required</div>
+                  <div className="col-span-5 sm:col-span-7">Type &amp; Description</div>
+                </div>
+                {[
+                  ['server', 'Yes', 'int — 1, 2, 3, 4, or 5.'],
+                  ['item', 'Yes', 'object — Service item fields copied from GET /services?server=... (varies by server; see tabs below).'],
+                  ['qty', 'No', 'int — Quantity (default 1). Used for Server 2 bulk orders and Server 5 SMM quantity.'],
+                  ['tier', 'No', 'string (Server 2 only) — "good" (default) or "cheap".'],
+                  ['session_format', 'No', 'string (Server 2 only) — "session" (default qty=1), "zip" (default qty>1), or "string".'],
+                  ['webhook', 'No', 'boolean (Servers 3 & 4) — Force enable/disable webhook callback for this order.'],
+                ].map(([field, req, desc]) => (
+                  <div key={field} style={{ borderColor: cardBorder }} className="grid grid-cols-12 px-3 py-2 border-b last:border-none gap-1">
+                    <div style={{ color: codePillText }} className="col-span-4 sm:col-span-3 font-mono font-bold break-words">
+                      {field}
+                    </div>
+                    <div style={{ color: req === 'Yes' ? '#22c55e' : mutedColor }} className="col-span-3 sm:col-span-2 font-semibold">
+                      {req}
+                    </div>
+                    <div style={{ color: bodyColor }} className="col-span-5 sm:col-span-7">
+                      {desc}
+                    </div>
+                  </div>
+                ))}
               </div>
 
               {/* Interactive Server Selector */}
@@ -582,31 +795,36 @@ export const ApiDocsPage: React.FC = () => {
               4. Order Status &amp; Cancel
             </h2>
             <div style={{ backgroundColor: cardBg, borderColor: cardBorder }} className="p-4 sm:p-5 rounded-2xl border space-y-3">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5">
-                  <span
-                    className={`px-2 py-0.5 rounded-md text-[11px] font-mono font-bold ${
-                      isDark ? 'bg-emerald-500/15 text-[#22c55e]' : 'bg-emerald-100 text-emerald-800'
-                    }`}
-                  >
-                    GET
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5">
+                    <span
+                      className={`px-2 py-0.5 rounded-md text-[11px] font-mono font-bold ${
+                        isDark ? 'bg-emerald-500/15 text-[#22c55e]' : 'bg-emerald-100 text-emerald-800'
+                      }`}
+                    >
+                      GET
+                    </span>
+                    <code style={{ color: headingColor }} className="text-xs sm:text-sm font-mono font-bold">
+                      /orders/{'{order_id}'}
+                    </code>
                   </span>
-                  <code style={{ color: headingColor }} className="text-xs sm:text-sm font-mono font-bold">
-                    /orders/{'{order_id}'}
-                  </code>
-                </span>
-                <span style={{ color: mutedColor }} className="hidden sm:inline">|</span>
-                <span className="inline-flex items-center gap-1.5">
-                  <span
-                    className={`px-2 py-0.5 rounded-md text-[11px] font-mono font-bold ${
-                      isDark ? 'bg-amber-500/15 text-amber-400' : 'bg-amber-100 text-amber-800'
-                    }`}
-                  >
-                    POST
+                  <span style={{ color: mutedColor }} className="hidden sm:inline">|</span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span
+                      className={`px-2 py-0.5 rounded-md text-[11px] font-mono font-bold ${
+                        isDark ? 'bg-amber-500/15 text-amber-400' : 'bg-amber-100 text-amber-800'
+                      }`}
+                    >
+                      POST
+                    </span>
+                    <code style={{ color: headingColor }} className="text-xs sm:text-sm font-mono font-bold">
+                      /orders/{'{order_id}'}/cancel
+                    </code>
                   </span>
-                  <code style={{ color: headingColor }} className="text-xs sm:text-sm font-mono font-bold">
-                    /orders/{'{order_id}'}/cancel
-                  </code>
+                </div>
+                <span style={{ backgroundColor: codePillBg, color: codePillText }} className="px-2 py-0.5 rounded-md text-[10px] font-bold">
+                  URL Path Param: order_id · No Body
                 </span>
               </div>
               <p style={{ color: bodyColor }} className="text-xs">
