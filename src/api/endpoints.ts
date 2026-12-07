@@ -721,7 +721,8 @@ export const webBroadcastApi = {
  * Activity History
  */
 export const historyApi = {
-  getHistory: () => api.get<HistoryResponse>('/api/history'),
+  getHistory: (scope?: 'personal' | 'api' | 'all') =>
+    api.get<HistoryResponse>(scope ? `/api/history?scope=${scope}` : '/api/history'),
 };
 
 /**

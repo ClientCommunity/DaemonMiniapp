@@ -107,6 +107,7 @@ export interface BackendHistoryItem {
   twofa?: string;
   details?: string;
   download_url?: string | null;
+  source?: string;
 }
 
 export interface BackendResellerPayload {
@@ -607,6 +608,7 @@ export function adaptHistoryItem(item: BackendHistoryItem, index: number): Histo
     sessionDownloadUrl: item.download_url || undefined,
     refunded: status === 'refunded',
     sessionLoggedOut: Boolean(item.session_logged_out) || detailsLower.includes('bot session logged out'),
+    source: item.source ? String(item.source).toLowerCase() : undefined,
   };
 }
 

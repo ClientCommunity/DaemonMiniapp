@@ -85,7 +85,7 @@ export const RecentActivity: React.FC = () => {
     }
   };
 
-  const recentItems = history.slice(0, 4);
+  const recentItems = history.filter((item) => item.source !== 'api').slice(0, 4);
 
   return (
     <div className="mt-2 mb-6">

@@ -59,7 +59,7 @@ function formatKeyTimestamp(iso: string | null | undefined): string {
 }
 
 export const DeveloperApiSection: React.FC = () => {
-  const { addToast, theme } = useApp();
+  const { addToast, theme, setActiveTab } = useApp();
   const isLight = theme === 'light';
 
   const [keys, setKeys] = useState<DeveloperApiKey[]>([]);
@@ -321,16 +321,33 @@ export const DeveloperApiSection: React.FC = () => {
           </div>
         </div>
 
-        <a
-          href={docsUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={handleOpenDocs}
-          className="btn-25d-primary inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold shrink-0"
-        >
-          <span>Open API Docs</span>
-          <ExternalLink className="w-3.5 h-3.5" />
-        </a>
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => {
+              try {
+                sessionStorage.setItem('krish_open_api_history', '1');
+                window.dispatchEvent(new Event('krish_open_api_history'));
+              } catch {}
+              setActiveTab('history');
+            }}
+            className="btn-25d-secondary inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold cursor-pointer shrink-0"
+          >
+            <Clock className="w-3.5 h-3.5 text-[#a78bfa]" />
+            <span>API History</span>
+          </button>
+
+          <a
+            href={docsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={handleOpenDocs}
+            className="btn-25d-primary inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold shrink-0"
+          >
+            <span>Open API Docs</span>
+            <ExternalLink className="w-3.5 h-3.5" />
+          </a>
+        </div>
       </div>
 
       {/* One-time Raw Key Reveal */}

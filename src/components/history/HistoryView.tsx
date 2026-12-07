@@ -1,6 +1,8 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { OrderCategory, HistoryItem } from '../../types';
+import { historyApi } from '../../api/endpoints';
+import { adaptHistoryItem } from '../../api/adapters';
 import {
   Search,
   ShoppingBag,
@@ -15,6 +17,9 @@ import {
   Radio,
   Clock,
   ArrowDownLeft,
+  Code,
+  Loader2,
+  User,
 } from 'lucide-react';
 import { PlatformIcon } from '../common/PlatformIcon';
 import { ReceiptDrawer } from './ReceiptDrawer';
@@ -24,19 +29,76 @@ import { hapticFeedback } from '../../utils/haptics';
 export const HistoryView: React.FC = () => {
   const { history, activeNumbers, formatPrice, openReceiptDrawer, setActiveTab } = useApp();
 
-  const [historySection, setHistorySection] = useState<'active' | 'past'>(() =>
-    activeNumbers.length > 0 ? 'active' : 'past'
-  );
+  const [historySection, setHistorySection] = useState<'active' | 'past'>(() => {
+    try {
+      if (sessionStorage.getItem('krish_open_api_history') === '1') {
+        return 'past';
+      }
+    } catch {}
+    return activeNumbers.length > 0 ? 'active' : 'past';
+  });
+  const [historyScope, setHistoryScope] = useState<'personal' | 'api'>(() => {
+    try {
+      if (sessionStorage.getItem('krish_open_api_history') === '1') {
+        sessionStorage.removeItem('krish_open_api_history');
+        return 'api';
+      }
+    } catch {}
+    return 'personal';
+  });
+  const [apiHistory, setApiHistory] = useState<HistoryItem[]>([]);
+  const [isLoadingApiHistory, setIsLoadingApiHistory] = useState(false);
   const [activeCategory, setActiveCategory] = useState<OrderCategory | 'all'>('all');
   const [search, setSearch] = useState('');
 
-  const filterTabs: { id: OrderCategory | 'all'; label: string }[] = [
-    { id: 'all', label: 'All Orders' },
-    { id: 'otp_activation', label: 'Virtual OTP' },
-    { id: 'account_purchase', label: 'Accounts' },
-    { id: 'smm_order', label: 'SMM Boost' },
-    { id: 'deposit', label: 'Deposits' },
-  ];
+  const loadApiHistory = useCallback(async () => {
+    setIsLoadingApiHistory(true);
+    try {
+      const res = await historyApi.getHistory('api');
+      if (res?.success && Array.isArray(res.items)) {
+        setApiHistory(res.items.map((item, idx) => adaptHistoryItem(item, idx)));
+      }
+    } catch {
+      // Ignore transient errors
+    } finally {
+      setIsLoadingApiHistory(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (historyScope === 'api') {
+      void loadApiHistory();
+    }
+  }, [historyScope, loadApiHistory]);
+
+  useEffect(() => {
+    const onOpenApiHistory = () => {
+      try {
+        sessionStorage.removeItem('krish_open_api_history');
+      } catch {}
+      setHistorySection('past');
+      setHistoryScope('api');
+      setActiveCategory('all');
+    };
+    window.addEventListener('krish_open_api_history', onOpenApiHistory);
+    return () => window.removeEventListener('krish_open_api_history', onOpenApiHistory);
+  }, []);
+
+  const filterTabs: { id: OrderCategory | 'all'; label: string }[] =
+    historyScope === 'api'
+      ? [
+          { id: 'all', label: 'All API Orders' },
+          { id: 'otp_activation', label: 'Virtual OTP' },
+          { id: 'account_purchase', label: 'Accounts' },
+          { id: 'smm_order', label: 'SMM Boost' },
+        ]
+      : [
+          { id: 'all', label: 'All Orders' },
+          { id: 'otp_activation', label: 'Virtual OTP' },
+          { id: 'account_purchase', label: 'Accounts' },
+          { id: 'smm_order', label: 'SMM Boost' },
+          { id: 'deposit', label: 'Deposits' },
+        ];
 
   const getCleanTitle = (title: string): string => {
     return title
@@ -68,7 +130,12 @@ export const HistoryView: React.FC = () => {
     return <ShoppingCart className="w-3.5 h-3.5 text-[#a78bfa] shrink-0" />;
   };
 
-  const filteredHistory = history.filter((item) => {
+  const activeHistoryList =
+    historyScope === 'api'
+      ? apiHistory
+      : history.filter((item) => item.source !== 'api');
+
+  const filteredHistory = activeHistoryList.filter((item) => {
     if (activeCategory !== 'all' && item.category !== activeCategory) return false;
     if (search) {
       const q = search.toLowerCase();
@@ -213,6 +280,42 @@ export const HistoryView: React.FC = () => {
             </div>
           )}
 
+          {/* Personal vs API Orders Switch */}
+          <div className="grid grid-cols-2 gap-1.5 p-1 mb-3 rounded-xl bg-[#14141c] border border-[#232332]">
+            <button
+              type="button"
+              onClick={() => {
+                hapticFeedback.selection();
+                setHistoryScope('personal');
+                setActiveCategory('all');
+              }}
+              className={`py-1.5 px-3 rounded-lg text-[11px] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-all ${
+                historyScope === 'personal'
+                  ? 'bg-[#7c3aed] text-white shadow-sm'
+                  : 'text-[#a1a1aa] hover:text-white'
+              }`}
+            >
+              <User className="w-3.5 h-3.5" />
+              <span>Personal</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                hapticFeedback.selection();
+                setHistoryScope('api');
+                setActiveCategory('all');
+              }}
+              className={`py-1.5 px-3 rounded-lg text-[11px] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-all ${
+                historyScope === 'api'
+                  ? 'bg-[#7c3aed] text-white shadow-sm'
+                  : 'text-[#a1a1aa] hover:text-white'
+              }`}
+            >
+              <Code className="w-3.5 h-3.5" />
+              <span>API Orders</span>
+            </button>
+          </div>
+
           {/* Filterable Segmented Tabs */}
           <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2 mb-3 -mx-4 px-4">
             {filterTabs.map((tab) => {
@@ -247,13 +350,26 @@ export const HistoryView: React.FC = () => {
 
           {/* History Items List */}
           <div className="flex flex-col gap-2">
-            {history.length === 0 ? (
+            {historyScope === 'api' && isLoadingApiHistory ? (
+              <div className="p-10 text-center bg-[#181820] rounded-2xl flex items-center justify-center gap-2 text-xs text-[#a1a1aa]">
+                <Loader2 className="w-4 h-4 animate-spin text-[#8b5cf6]" />
+                <span>Loading API order history...</span>
+              </div>
+            ) : activeHistoryList.length === 0 ? (
               <div className="p-10 text-center bg-[#181820] rounded-2xl flex flex-col items-center justify-center gap-3">
-                <ShoppingBag className="w-8 h-8 text-[#71717a]" />
+                {historyScope === 'api' ? (
+                  <Code className="w-8 h-8 text-[#71717a]" />
+                ) : (
+                  <ShoppingBag className="w-8 h-8 text-[#71717a]" />
+                )}
                 <div className="flex flex-col gap-1">
-                  <span className="text-sm font-semibold text-white">No Orders Placed Yet</span>
+                  <span className="text-sm font-semibold text-white">
+                    {historyScope === 'api' ? 'No API Orders Yet' : 'No Orders Placed Yet'}
+                  </span>
                   <span className="text-xs text-[#a1a1aa]">
-                    Your transactions, accounts, and virtual OTP orders will appear here once placed.
+                    {historyScope === 'api'
+                      ? 'Orders placed using your Developer API keys will appear here separately from your personal orders.'
+                      : 'Your personal transactions, accounts, and virtual OTP orders will appear here once placed.'}
                   </span>
                 </div>
               </div>
@@ -295,6 +411,11 @@ export const HistoryView: React.FC = () => {
                           <span className="text-xs font-bold text-white truncate">
                             {getCleanTitle(item.title)}
                           </span>
+                          {item.source === 'api' && (
+                            <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-[#7c3aed]/20 text-[#c4b5fd] shrink-0">
+                              API
+                            </span>
+                          )}
                         </div>
                         <span className="text-[10px] text-[#a1a1aa] truncate mt-0.5">
                           {item.subtitle} • {item.date}

@@ -203,6 +203,7 @@ export interface HistoryItem {
   recipient?: string;
   refunded?: boolean;
   sessionLoggedOut?: boolean;
+  source?: string;
 }
 
 // Reseller Margin Config

@@ -513,7 +513,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   // Refresh history records from backend & reconcile active OTP session
   const refreshHistory = useCallback(async () => {
     try {
-      const historyRes = await historyApi.getHistory();
+      const historyRes = await historyApi.getHistory('personal');
       if (historyRes?.success && Array.isArray(historyRes.items)) {
         const adapted = historyRes.items.map((item, idx) => adaptHistoryItem(item, idx));
         setHistory(adapted);
@@ -816,7 +816,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
             }
           }).catch(() => {});
 
-          historyApi.getHistory().then((historyRes) => {
+          historyApi.getHistory('personal').then((historyRes) => {
             if (isMounted && historyRes?.success && Array.isArray(historyRes.items)) {
               setHistory(historyRes.items.map((item, idx) => adaptHistoryItem(item, idx)));
             }
