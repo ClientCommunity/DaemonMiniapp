@@ -281,7 +281,7 @@ export const HistoryView: React.FC = () => {
           )}
 
           {/* Personal vs API Orders Switch */}
-          <div className="grid grid-cols-2 gap-1.5 p-1 mb-3 rounded-xl bg-[#14141c] border border-[#232332]">
+          <div className="grid grid-cols-2 gap-1.5 p-1 mb-3 rounded-xl bg-[#121217] border border-[#262630]">
             <button
               type="button"
               onClick={() => {
