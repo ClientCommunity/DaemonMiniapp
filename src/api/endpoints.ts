@@ -292,6 +292,7 @@ export interface ManualMethodsResponse {
   success: boolean;
   methods: ManualMethodItem[];
   merchant_upi?: string;
+  manual_upi?: string;
   fampay_enabled?: boolean;
   upi_enabled?: boolean;
   cwallet_enabled?: boolean;

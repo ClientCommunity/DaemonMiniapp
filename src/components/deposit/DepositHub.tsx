@@ -361,6 +361,7 @@ export const DepositHub: React.FC = () => {
 
   // Dynamic live payment gateways
   const [merchantUpi, setMerchantUpi] = useState<string>('');
+  const [manualUpi, setManualUpi] = useState<string>('');
   const [fampayEnabled, setFampayEnabled] = useState<boolean>(true);
   const [upiEnabled, setUpiEnabled] = useState<boolean>(true);
   const [cwalletEnabled, setCwalletEnabled] = useState<boolean>(true);
@@ -464,6 +465,9 @@ export const DepositHub: React.FC = () => {
 
           if (res.merchant_upi) {
             setMerchantUpi(res.merchant_upi);
+          }
+          if (res.manual_upi || res.merchant_upi) {
+            setManualUpi(res.manual_upi || res.merchant_upi || '');
           }
           if (res.methods && res.methods.length > 0) {
             setManualMethods(res.methods);
@@ -689,7 +693,7 @@ export const DepositHub: React.FC = () => {
   };
 
   const handleCopyUpi = () => {
-    const targetUpi = activeInvoice ? activeInvoice.upiId : merchantUpi;
+    const targetUpi = activeInvoice ? activeInvoice.upiId : (manualUpi || merchantUpi);
     if (!targetUpi) return;
     navigator.clipboard?.writeText(targetUpi);
     setCopiedUpi(true);
@@ -1584,7 +1588,7 @@ export const DepositHub: React.FC = () => {
                 <div className="flex flex-col min-w-0">
                   <div className="flex items-center gap-1.5">
                     <span className={`text-xs sm:text-sm font-extrabold text-white ${!upiEnabled ? 'line-through' : ''}`}>
-                      UPI Direct
+                      UPI Direct (Manual)
                     </span>
                     <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full ${
                       !upiEnabled ? 'bg-red-500/15 text-red-400' : 'bg-blue-500/15 text-blue-400'
@@ -1751,7 +1755,7 @@ export const DepositHub: React.FC = () => {
             {selectedMethod === 'fampay'
               ? 'UPI Auto · Instant QR'
               : selectedMethod === 'upi_direct'
-              ? 'UPI Direct'
+              ? 'UPI Direct (Manual)'
               : selectedMethod === 'usdt_bep20_auto'
               ? 'USDT (BEP-20) · Instant AutoPay'
               : activeManualMethod?.name || 'Cwallet / Crypto'}
@@ -2110,10 +2114,10 @@ export const DepositHub: React.FC = () => {
               <div className="flex flex-col">
                 <span className="text-[10px] text-[#a1a1aa] uppercase font-semibold">Merchant UPI</span>
                 <span className="text-xs font-mono font-bold text-white">
-                  {merchantUpi || 'Contact @DeamonOTPbot for UPI'}
+                  {manualUpi || merchantUpi || 'Contact @DeamonOTPbot for UPI'}
                 </span>
               </div>
-              {merchantUpi ? (
+              {manualUpi || merchantUpi ? (
                 <button
                   onClick={handleCopyUpi}
                   className="flex items-center gap-1.5 bg-[#1f1f2a] text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-[#262630] text-white hover:bg-[#262630]"
@@ -2124,12 +2128,12 @@ export const DepositHub: React.FC = () => {
               ) : null}
             </div>
 
-            {merchantUpi ? (
+            {manualUpi || merchantUpi ? (
               <div className="flex flex-col items-center justify-center my-2 p-3 bg-[#121217] rounded-xl border border-[#262630]">
                 <div className="w-44 h-44 bg-white p-2.5 rounded-2xl shadow-xl flex items-center justify-center">
                   <div className="w-full h-full border-2 border-black flex flex-col items-center justify-center bg-white p-1">
                     <QRCodeSVG
-                      value={`upi://pay?pa=${merchantUpi}&pn=Payment${amount ? `&am=${amount}` : ''}&cu=INR`}
+                      value={`upi://pay?pa=${manualUpi || merchantUpi}&pn=Payment${amount ? `&am=${amount}` : ''}&cu=INR`}
                       size={144}
                       level="M"
                     />
@@ -2862,7 +2866,7 @@ export const DepositHub: React.FC = () => {
                   <span className="font-bold text-white">
                     {selectedMethod === 'usdt_bep20'
                       ? activeManualMethod?.name || 'Crypto'
-                      : 'UPI Direct'}{' '}
+                      : 'UPI Direct (Manual)'}{' '}
                     (Screenshot)
                   </span>
                 </div>
