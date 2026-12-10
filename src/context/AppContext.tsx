@@ -1411,8 +1411,14 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         ? 'insufficient_balance'
         : 'no_stock';
 
+      if (reason === 'insufficient_balance') {
+        void refreshUser();
+      }
+
       if (!opts?.silentFailToast || reason !== 'no_stock') {
-        addToast(`${errMsg}${isAuto ? '' : ' Your balance was refunded.'}`, 'error', 'Allocation Failed');
+        const shouldShowRefund = !isAuto && reason !== 'insufficient_balance' && !lower.includes('refunded');
+        const toastTitle = reason === 'insufficient_balance' ? 'Insufficient Balance' : 'Allocation Failed';
+        addToast(`${errMsg}${shouldShowRefund ? ' Your balance was refunded.' : ''}`, 'error', toastTitle);
       }
       return { ok: false, reason, error: errMsg };
     } catch (err: any) {
@@ -1433,8 +1439,14 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         ? 'rate_limit'
         : 'no_stock';
 
+      if (reason === 'insufficient_balance') {
+        void refreshUser();
+      }
+
       if (!opts?.silentFailToast || reason !== 'no_stock') {
-        addToast(`${errMsg} Your balance was refunded.`, 'error', 'Allocation Failed');
+        const shouldShowRefund = !isAuto && reason !== 'insufficient_balance' && !lower.includes('refunded');
+        const toastTitle = reason === 'insufficient_balance' ? 'Insufficient Balance' : 'Allocation Failed';
+        addToast(`${errMsg}${shouldShowRefund ? ' Your balance was refunded.' : ''}`, 'error', toastTitle);
       }
       return { ok: false, reason, error: errMsg };
     }
