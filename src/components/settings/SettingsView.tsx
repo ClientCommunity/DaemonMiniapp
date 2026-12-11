@@ -719,38 +719,109 @@ export const SettingsView: React.FC = () => {
                     </p>
                   </div>
 
-                  {/* Account ID Banner */}
-                  <div
-                    className={`p-4 rounded-2xl border flex items-center justify-between ${
-                      isIvory
-                        ? 'bg-[#F7F6F2] border-[#E8E6E0]'
-                        : isLight
-                        ? 'bg-[#FAF8FF] border-[#E5DCF4]'
-                        : 'bg-[#1a1a24] border-[#2a2a38]'
-                    }`}
-                  >
-                    <div>
-                      <span className={`text-[11px] uppercase font-mono tracking-wider ${isIvory ? 'text-[#6B7280]' : isLight ? 'text-[#74638B]' : 'text-zinc-400'}`}>
-                        Platform Account ID
-                      </span>
-                      <div className={`text-base font-bold font-mono mt-0.5 ${isIvory ? 'text-[#111827]' : isLight ? 'text-[#211536]' : 'text-white'}`}>
-                        {user.telegramId || 'N/A'}
+                  {/* Account IDs Banner (Shows both Website & Telegram IDs when merged/connected) */}
+                  {settingsData?.account_link ? (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div
+                        className={`p-4 rounded-2xl border flex items-center justify-between gap-2 ${
+                          isIvory
+                            ? 'bg-[#F7F6F2] border-[#E8E6E0]'
+                            : isLight
+                            ? 'bg-[#FAF8FF] border-[#E5DCF4]'
+                            : 'bg-[#1a1a24] border-[#2a2a38]'
+                        }`}
+                      >
+                        <div className="min-w-0">
+                          <span className={`text-[11px] uppercase font-mono tracking-wider ${isIvory ? 'text-[#6B7280]' : isLight ? 'text-[#74638B]' : 'text-zinc-400'}`}>
+                            Website Account ID
+                          </span>
+                          <div className={`text-sm sm:text-base font-bold font-mono mt-0.5 truncate ${isIvory ? 'text-[#111827]' : isLight ? 'text-[#211536]' : 'text-white'}`}>
+                            {settingsData.account_link.web_user_id}
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleCopy(String(settingsData.account_link!.web_user_id))}
+                          className={`shrink-0 flex items-center gap-1 px-2.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                            isIvory
+                              ? 'bg-[#FFFFFF] hover:bg-[#ECFDF5] text-[#14532D] border border-[#E8E6E0]'
+                              : isLight
+                              ? 'bg-white hover:bg-violet-50 text-[#7C3AED] border border-[#E5DCF4] shadow-sm'
+                              : 'bg-[#242432] hover:bg-[#2c2c3e] text-zinc-300'
+                          }`}
+                        >
+                          <Copy className="w-3.5 h-3.5" />
+                          <span>Copy</span>
+                        </button>
+                      </div>
+
+                      <div
+                        className={`p-4 rounded-2xl border flex items-center justify-between gap-2 ${
+                          isIvory
+                            ? 'bg-[#F7F6F2] border-[#E8E6E0]'
+                            : isLight
+                            ? 'bg-[#FAF8FF] border-[#E5DCF4]'
+                            : 'bg-[#1a1a24] border-[#2a2a38]'
+                        }`}
+                      >
+                        <div className="min-w-0">
+                          <span className={`text-[11px] uppercase font-mono tracking-wider ${isIvory ? 'text-[#6B7280]' : isLight ? 'text-[#74638B]' : 'text-zinc-400'}`}>
+                            Mini App / Telegram ID
+                          </span>
+                          <div className={`text-sm sm:text-base font-bold font-mono mt-0.5 truncate ${isIvory ? 'text-[#111827]' : isLight ? 'text-[#211536]' : 'text-white'}`}>
+                            {settingsData.account_link.telegram_user_id}
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleCopy(String(settingsData.account_link!.telegram_user_id))}
+                          className={`shrink-0 flex items-center gap-1 px-2.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                            isIvory
+                              ? 'bg-[#FFFFFF] hover:bg-[#ECFDF5] text-[#14532D] border border-[#E8E6E0]'
+                              : isLight
+                              ? 'bg-white hover:bg-violet-50 text-[#7C3AED] border border-[#E5DCF4] shadow-sm'
+                              : 'bg-[#242432] hover:bg-[#2c2c3e] text-zinc-300'
+                          }`}
+                        >
+                          <Copy className="w-3.5 h-3.5" />
+                          <span>Copy</span>
+                        </button>
                       </div>
                     </div>
-                    <button
-                      onClick={() => handleCopy(user.telegramId)}
-                      className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                  ) : (
+                    <div
+                      className={`p-4 rounded-2xl border flex items-center justify-between ${
                         isIvory
-                          ? 'bg-[#FFFFFF] hover:bg-[#ECFDF5] text-[#14532D] border border-[#E8E6E0]'
+                          ? 'bg-[#F7F6F2] border-[#E8E6E0]'
                           : isLight
-                          ? 'bg-white hover:bg-violet-50 text-[#7C3AED] border border-[#E5DCF4] shadow-sm'
-                          : 'bg-[#242432] hover:bg-[#2c2c3e] text-zinc-300'
+                          ? 'bg-[#FAF8FF] border-[#E5DCF4]'
+                          : 'bg-[#1a1a24] border-[#2a2a38]'
                       }`}
                     >
-                      {copiedId ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
-                      <span>{copiedId ? 'Copied' : 'Copy ID'}</span>
-                    </button>
-                  </div>
+                      <div>
+                        <span className={`text-[11px] uppercase font-mono tracking-wider ${isIvory ? 'text-[#6B7280]' : isLight ? 'text-[#74638B]' : 'text-zinc-400'}`}>
+                          Platform Account ID
+                        </span>
+                        <div className={`text-base font-bold font-mono mt-0.5 ${isIvory ? 'text-[#111827]' : isLight ? 'text-[#211536]' : 'text-white'}`}>
+                          {user.telegramId || 'N/A'}
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleCopy(user.telegramId)}
+                        className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                          isIvory
+                            ? 'bg-[#FFFFFF] hover:bg-[#ECFDF5] text-[#14532D] border border-[#E8E6E0]'
+                            : isLight
+                            ? 'bg-white hover:bg-violet-50 text-[#7C3AED] border border-[#E5DCF4] shadow-sm'
+                            : 'bg-[#242432] hover:bg-[#2c2c3e] text-zinc-300'
+                        }`}
+                      >
+                        {copiedId ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
+                        <span>{copiedId ? 'Copied' : 'Copy ID'}</span>
+                      </button>
+                    </div>
+                  )}
 
                   {/* Details Grid */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -760,7 +831,9 @@ export const SettingsView: React.FC = () => {
                       </span>
                       <div className={`text-sm font-semibold mt-1 flex items-center gap-1.5 truncate ${isIvory ? 'text-[#111827]' : isLight ? 'text-[#211536]' : 'text-white'}`}>
                         <span className="truncate">{settingsData?.email || user.email || 'None registered'}</span>
-                        <CheckCircle2 className={`w-3.5 h-3.5 shrink-0 ${isIvory ? 'text-[#14532D]' : 'text-emerald-500'}`} />
+                        {(settingsData?.email || user.email) && (
+                          <CheckCircle2 className={`w-3.5 h-3.5 shrink-0 ${isIvory ? 'text-[#14532D]' : 'text-emerald-500'}`} />
+                        )}
                       </div>
                     </div>
 
