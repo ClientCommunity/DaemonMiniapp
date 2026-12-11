@@ -61,6 +61,7 @@ function formatKeyTimestamp(iso: string | null | undefined): string {
 export const DeveloperApiSection: React.FC = () => {
   const { addToast, theme, setActiveTab } = useApp();
   const isLight = theme === 'light';
+  const isIvory = theme === 'ivory';
 
   const [keys, setKeys] = useState<DeveloperApiKey[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -76,7 +77,7 @@ export const DeveloperApiSection: React.FC = () => {
     rawKey?: string;
     webhookSecret?: string;
   } | null>(null);
-  const [copiedField, setCopiedField] = useState<'key' | 'webhook' | null>(null);
+  const [copiedField, setCopiedField] = useState<'key' | 'webhook' | 'base_url' | null>(null);
   const copyTimerRef = useRef<number | null>(null);
 
   const [expandedKeyId, setExpandedKeyId] = useState<number | null>(null);
@@ -99,7 +100,7 @@ export const DeveloperApiSection: React.FC = () => {
     };
   }, []);
 
-  const handleCopySecret = async (value: string, field: 'key' | 'webhook') => {
+  const handleCopySecret = async (value: string, field: 'key' | 'webhook' | 'base_url') => {
     const ok = await copyToClipboard(value);
     if (!ok) {
       addToast('Copy failed. Please select and copy manually.', 'error', 'Copy Failed');
@@ -301,22 +302,35 @@ export const DeveloperApiSection: React.FC = () => {
           <p className={`text-[11px] ${isLight ? 'text-slate-600' : 'text-[#a1a1aa]'}`}>
             REST endpoints for Servers 1–5 with per-key &amp; per-IP rate limits and HMAC webhooks
           </p>
-          <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
+          <div className="flex items-center gap-2 flex-wrap pt-0.5">
             <code
-              className={`text-[11px] font-mono px-2 py-0.5 rounded-lg select-all ${
-                isLight ? 'bg-slate-100 text-slate-700 border border-slate-200' : 'bg-black/40 text-zinc-300'
+              className={`text-[11px] font-mono px-2.5 py-1 rounded-lg select-all font-semibold ${
+                isIvory
+                  ? 'bg-[#F7F6F2] text-[#14532D] border border-[#E8E6E0]'
+                  : isLight
+                  ? 'bg-slate-100 text-slate-800 border border-slate-200'
+                  : 'bg-black/40 text-zinc-200 border border-white/10'
               }`}
             >
               https://api.daemonx.in/api/v1
             </code>
             <button
               type="button"
-              onClick={() => void handleCopySecret('https://api.daemonx.in/api/v1', 'key')}
-              className={`text-[10px] font-bold px-2 py-0.5 rounded-lg cursor-pointer transition-colors ${
-                isLight ? 'bg-slate-100 hover:bg-slate-200 text-slate-700' : 'bg-white/5 hover:bg-white/10 text-zinc-300'
+              onClick={() => void handleCopySecret('https://api.daemonx.in/api/v1', 'base_url')}
+              className={`inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-lg border cursor-pointer transition-all active:scale-95 ${
+                isIvory
+                  ? 'bg-[#FFFFFF] hover:bg-[#F7F6F2] text-[#14532D] border-[#E8E6E0] shadow-sm'
+                  : isLight
+                  ? 'bg-white hover:bg-slate-100 text-slate-800 border-slate-200 shadow-sm'
+                  : 'bg-[#1f1f2a] hover:bg-[#262630] text-zinc-200 border-[#262630]'
               }`}
             >
-              Copy Base URL
+              {copiedField === 'base_url' ? (
+                <Check className="w-3 h-3 text-[#16A34A]" />
+              ) : (
+                <Copy className="w-3 h-3" />
+              )}
+              <span>{copiedField === 'base_url' ? 'Copied Base URL' : 'Copy Base URL'}</span>
             </button>
           </div>
         </div>
@@ -386,7 +400,9 @@ export const DeveloperApiSection: React.FC = () => {
           {revealedSecret.rawKey && (
             <code
               className={`block p-2.5 rounded-xl text-xs font-mono break-all select-all ${
-                isLight
+                isIvory
+                  ? 'bg-[#F7F6F2] border border-[#E8E6E0] text-[#111827]'
+                  : isLight
                   ? 'bg-slate-900/5 border border-slate-200 text-slate-900'
                   : 'bg-black/40 text-white'
               }`}
@@ -397,7 +413,7 @@ export const DeveloperApiSection: React.FC = () => {
           {revealedSecret.webhookSecret && (
             <div className="space-y-1.5 pt-1">
               <div className="flex items-center justify-between gap-2">
-                <span className={`text-[11px] font-semibold ${isLight ? 'text-slate-700' : 'text-[#d4d4d8]'}`}>
+                <span className={`text-[11px] font-semibold ${isIvory ? 'text-[#374151]' : isLight ? 'text-slate-700' : 'text-[#d4d4d8]'}`}>
                   Webhook Secret:
                 </span>
                 <button
@@ -411,7 +427,9 @@ export const DeveloperApiSection: React.FC = () => {
               </div>
               <code
                 className={`block p-2 rounded-xl text-[11px] font-mono break-all select-all ${
-                  isLight
+                  isIvory
+                    ? 'bg-[#F7F6F2] border border-[#E8E6E0] text-[#B45309]'
+                    : isLight
                     ? 'bg-slate-900/5 border border-slate-200 text-amber-700'
                     : 'bg-black/40 text-amber-300'
                 }`}
@@ -469,7 +487,7 @@ export const DeveloperApiSection: React.FC = () => {
       {/* Active Keys List */}
       <div className="space-y-2.5">
         <div className="flex items-center justify-between px-1">
-          <span className={`text-xs font-extrabold ${isLight ? 'text-slate-800' : 'text-zinc-200'}`}>
+          <span className={`text-xs font-extrabold ${isIvory ? 'text-[#111827]' : isLight ? 'text-slate-800' : 'text-zinc-200'}`}>
             Active API Keys ({keys.length}/5)
           </span>
         </div>
@@ -590,7 +608,11 @@ export const DeveloperApiSection: React.FC = () => {
                 {isExpanded && (
                   <div
                     className={`px-3.5 pb-3.5 pt-3 border-t space-y-3 ${
-                      isLight ? 'border-slate-200 bg-slate-50/60' : 'border-white/10 bg-black/20'
+                      isIvory
+                        ? 'border-[#E8E6E0] bg-[#F7F6F2]'
+                        : isLight
+                        ? 'border-slate-200 bg-slate-50/60'
+                        : 'border-white/10 bg-black/20'
                     }`}
                   >
                     <form onSubmit={(e) => void handleSaveEdit(e, k.id)} className="space-y-2">
