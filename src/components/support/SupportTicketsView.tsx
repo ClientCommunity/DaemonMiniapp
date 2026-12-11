@@ -100,6 +100,7 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
 
   const [tickets, setTickets] = useState<SupportTicket[]>([]);
   const [emailConnected, setEmailConnected] = useState<boolean>(Boolean(user?.email));
+  const [isCheckingEmail, setIsCheckingEmail] = useState<boolean>(!user?.email);
   const [connectedEmail, setConnectedEmail] = useState<string | null>(user?.email || null);
   const [isLoadingList, setIsLoadingList] = useState(true);
   const [view, setView] = useState<'list' | 'create' | 'chat'>('list');
@@ -153,6 +154,7 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
       // silent
     } finally {
       setIsLoadingList(false);
+      setIsCheckingEmail(false);
     }
   }, []);
 
@@ -369,6 +371,15 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
   // VIEW: CREATE TICKET
   // --------------------------------------------------------------------------
   if (view === 'create') {
+    if (isCheckingEmail) {
+      return (
+        <div className={`p-6 rounded-2xl flex items-center justify-center gap-2 text-xs text-[#a1a1aa] ${cardBg}`}>
+          <Loader2 className="w-4 h-4 animate-spin text-[#a78bfa]" />
+          <span>Checking account eligibility...</span>
+        </div>
+      );
+    }
+
     if (!emailConnected) {
       return (
         <div className="w-full flex flex-col gap-3">
@@ -631,7 +642,9 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
                   {stInfo.label}
                 </span>
                 {activeTicket.order_id && (
-                  <span className="text-[10px] font-mono text-[#a1a1aa] bg-white/[0.06] px-1.5 py-0.5 rounded">
+                  <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${
+                    isIvory ? 'bg-[#F7F6F2] text-[#6B7280] border border-[#E8E6E0]' : isLight ? 'bg-slate-100 text-[#64748b]' : 'text-[#a1a1aa] bg-white/[0.06]'
+                  }`}>
                     Order: {activeTicket.order_id}
                   </span>
                 )}
@@ -687,7 +700,7 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
         {/* Mini App Optional Bot Screenshot Handoff Bar */}
         {isTg && !isClosed && (
           <div className="px-3 py-2 rounded-xl bg-[#7c3aed]/10 border border-[#7c3aed]/30 flex items-center justify-between gap-2">
-            <span className="text-[11px] text-[#d4d4d8]">
+            <span className={`text-[11px] ${isIvory ? 'text-[#111827]' : isLight ? 'text-[#211536]' : 'text-[#d4d4d8]'}`}>
               Need to send an error screenshot? <span className="text-[#a1a1aa]">(Optional)</span>
             </span>
             <button
