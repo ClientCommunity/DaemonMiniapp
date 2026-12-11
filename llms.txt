@@ -3,7 +3,13 @@
 > Enterprise-grade virtual phone numbers for instant SMS OTP verification (500+ platforms), aged Telegram 2FA/.session/TData accounts, and Telegram channel/group member growth with 100% automated refund protection.
 
 - Website: https://daemonx.in/
+- Virtual SMS OTP: https://daemonx.in/virtual-otp
+- Telegram Accounts: https://daemonx.in/telegram-accounts
+- Telegram Members & SMM: https://daemonx.in/telegram-members
+- SMM Panel API (Resellers): https://daemonx.in/smm-api
 - API Documentation (Web): https://daemonx.in/docs
+- Refund Policy: https://daemonx.in/refund-policy
+- Terms of Service: https://daemonx.in/terms
 - Telegram Bot: https://t.me/DeamonOTPbot
 - Official Channel: https://t.me/DeamonOTP
 - API Base URL: https://api.daemonx.in/api/v1
