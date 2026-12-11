@@ -1,15 +1,18 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { useAdmin } from '../context/AdminContext';
-import { BadgeCheck, ArrowLeftRight, RefreshCw, ShieldAlert, Sparkles, Store, Sun, Moon, ChevronDown, Bell } from 'lucide-react';
+import { BadgeCheck, ArrowLeftRight, RefreshCw, ShieldAlert, Sparkles, Store, Sun, Moon, ChevronDown, Bell, Menu } from 'lucide-react';
 import { hapticFeedback } from '../utils/haptics';
 import { ProfileDropdownCard } from './common/ProfileDropdownCard';
 import { useWebsiteNotifications } from '../context/WebsiteNotificationsContext';
 
-const LOGO_URL = `${((import.meta as unknown as { env?: { BASE_URL?: string } })?.env?.BASE_URL || '/').replace(/\/$/, '')}/deamon-logo.png`;
+const BASE_PATH = ((import.meta as unknown as { env?: { BASE_URL?: string } })?.env?.BASE_URL || '/').replace(/\/$/, '');
+const LOGO_URL = `${BASE_PATH}/deamon-logo.png`;
+const IVORY_ICON_URL = `${BASE_PATH}/ivory-icon.png`;
 
 export interface HeaderProps {
   isWeb?: boolean;
+  onOpenDrawer?: () => void;
 }
 
 /**
@@ -17,7 +20,7 @@ export interface HeaderProps {
  * currency preference switcher, and persistent Admin Mode toggle pill for verified administrators.
  * Supports mobile layout (profile on left) and website layout (logo on left, profile on top right).
  */
-export const Header: React.FC<HeaderProps> = ({ isWeb = false }) => {
+export const Header: React.FC<HeaderProps> = ({ isWeb = false, onOpenDrawer }) => {
   const {
     user,
     currency,
@@ -32,6 +35,7 @@ export const Header: React.FC<HeaderProps> = ({ isWeb = false }) => {
   const [isSyncingBalance, setIsSyncingBalance] = React.useState(false);
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
   const isLight = theme === 'light';
+  const isIvory = theme === 'ivory';
 
   const handleSyncBalance = async () => {
     hapticFeedback.light();
@@ -79,6 +83,116 @@ export const Header: React.FC<HeaderProps> = ({ isWeb = false }) => {
       enterAdminMode();
     }
   };
+
+  if (isIvory) {
+    return (
+      <header className="sticky top-0 z-40 w-full bg-[#F7F6F2]/95 backdrop-blur-md border-b border-[#E8E6E0] pt-[max(10px,env(safe-area-inset-top))] pb-2.5 px-3 sm:px-4 transition-colors duration-200">
+        <div className="flex items-center justify-between gap-2 w-full">
+          {/* Left: Hamburger + Brand Logo */}
+          <div className="flex items-center gap-2.5 min-w-0">
+            <button
+              type="button"
+              onClick={() => {
+                hapticFeedback.light();
+                onOpenDrawer?.();
+              }}
+              aria-label="Open navigation menu"
+              className="p-2 -ml-1 rounded-xl text-[#111827] hover:bg-black/5 active:scale-95 transition-all cursor-pointer shrink-0"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
+
+            <div className="flex items-center gap-2">
+              <div className="w-9 h-9 rounded-xl bg-[#FFFFFF] border border-[#E8E6E0] flex items-center justify-center p-0.5 shadow-sm shrink-0 overflow-hidden">
+                <img
+                  src={IVORY_ICON_URL}
+                  alt="Daemon OTP"
+                  className="w-full h-full object-contain rounded-lg"
+                />
+              </div>
+              {isWeb && (
+                <div className="hidden sm:flex items-center gap-1.5">
+                  <span className="text-sm font-extrabold font-serif tracking-tight text-[#14532D]">
+                    Daemon
+                  </span>
+                  <span className="px-1.5 py-0.5 rounded-md bg-[#14532D] text-white text-[10px] font-extrabold tracking-wide">
+                    OTP
+                  </span>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Right: Admin (if admin) + Currency Pill + Notification Bell (web) + User Avatar */}
+          <div className="flex items-center gap-2 shrink-0">
+            {isAdmin && (
+              <button
+                type="button"
+                onClick={handleToggleAdmin}
+                className="flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold bg-[#ECFDF5] border border-[#BBF7D0] text-[#14532D] cursor-pointer"
+                title={isAdminMode ? 'Switch to Storefront' : 'Switch to Admin Panel'}
+              >
+                {isAdminMode ? <Store className="w-3 h-3" /> : <ShieldAlert className="w-3 h-3" />}
+                <span>{isAdminMode ? 'Store' : 'Admin'}</span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={handleToggleCurrency}
+              className="h-8 px-3 rounded-full bg-[#FFFFFF] border border-[#E8E6E0] hover:border-[#D6D3CB] flex items-center gap-1.5 text-xs font-bold text-[#14532D] shadow-sm active:scale-95 transition-all cursor-pointer"
+              title={`Currency: ${currency} (Click to switch)`}
+            >
+              <span>{currency}</span>
+              <ArrowLeftRight className="w-3 h-3 text-[#166534]" />
+              <span>{currency === 'INR' ? 'USDT' : 'INR'}</span>
+            </button>
+
+            {isWeb && isWebNotificationsEnabled && (
+              <button
+                type="button"
+                onClick={openInbox}
+                className="relative h-8 w-8 rounded-full bg-[#FFFFFF] border border-[#E8E6E0] flex items-center justify-center text-[#374151] hover:text-[#14532D] shadow-sm cursor-pointer"
+                title={unreadCount > 0 ? `${unreadCount} unread notifications` : 'Notifications'}
+                aria-label="Open notifications"
+              >
+                <Bell className="w-4 h-4" />
+                {unreadCount > 0 && (
+                  <span className="absolute -top-0.5 -right-0.5 min-w-[15px] h-[15px] px-1 rounded-full bg-rose-500 text-white text-[9px] font-extrabold flex items-center justify-center ring-2 ring-[#F7F6F2]">
+                    {unreadCount > 9 ? '9+' : unreadCount}
+                  </span>
+                )}
+              </button>
+            )}
+
+            <div className="relative">
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setIsProfileMenuOpen((prev) => !prev);
+                }}
+                aria-label="Account Menu"
+                className="w-9 h-9 rounded-full border border-[#E8E6E0] bg-[#FFFFFF] shadow-sm overflow-hidden flex items-center justify-center font-bold text-xs text-[#14532D] cursor-pointer active:scale-95 transition-transform"
+              >
+                {user.avatarUrl ? (
+                  <img src={user.avatarUrl} alt={user.firstName} className="w-full h-full object-cover" />
+                ) : (
+                  user.firstName.substring(0, 2).toUpperCase()
+                )}
+              </button>
+
+              <ProfileDropdownCard
+                isOpen={isProfileMenuOpen}
+                onClose={() => setIsProfileMenuOpen(false)}
+                align="right"
+              />
+            </div>
+          </div>
+        </div>
+      </header>
+    );
+  }
 
   return (
     <header className={`sticky top-0 z-40 w-full backdrop-blur-md border-b pt-[max(10px,env(safe-area-inset-top))] pb-2.5 px-2.5 sm:px-4 transition-colors duration-200 ${

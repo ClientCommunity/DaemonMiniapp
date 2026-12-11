@@ -1,12 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useApp } from '../../context/AppContext';
-import { Copy, Check, Clock, Radio, XCircle, CheckCircle2, Zap } from 'lucide-react';
+import { Copy, Check, Clock, Radio, XCircle, CheckCircle2, Zap, ArrowRight } from 'lucide-react';
 import { PlatformIcon } from '../common/PlatformIcon';
 import { hapticFeedback } from '../../utils/haptics';
 import { playOtpArrivedSound } from '../../utils/soundAlerts';
 
 export const ActiveOtpCard: React.FC = () => {
-  const { activeOtpSession, cancelActiveOtp, finishActiveOtp, addToast } = useApp();
+  const { activeOtpSession, cancelActiveOtp, finishActiveOtp, addToast, setActiveTab, theme } = useApp();
+  const isIvory = theme === 'ivory';
   const [copiedPhone, setCopiedPhone] = useState(false);
   const [copiedOtp, setCopiedOtp] = useState(false);
 
@@ -51,6 +52,81 @@ export const ActiveOtpCard: React.FC = () => {
   };
 
   const isReceived = status === 'received';
+
+  if (isIvory) {
+    const plat = serviceName.toLowerCase().includes('telegram')
+      ? 'tg'
+      : serviceName.toLowerCase().includes('whatsapp')
+      ? 'wa'
+      : serviceName.toLowerCase().includes('instagram')
+      ? 'ig'
+      : serviceName.toLowerCase().includes('google')
+      ? 'go'
+      : 'spam';
+
+    return (
+      <div className="my-3 p-3.5 rounded-2xl bg-[#ECFDF5] border border-[#BBF7D0] space-y-2.5 shadow-sm">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <PlatformIcon platform={plat} className="w-8 h-8 shrink-0" />
+            <div className="flex flex-col min-w-0">
+              <span className="text-xs font-extrabold text-[#111827] truncate">{serviceName}</span>
+              <span className="text-[11px] text-[#6B7280] truncate">Active order · {country}</span>
+            </div>
+          </div>
+
+          <div className="inline-flex items-center gap-1 text-xs font-bold text-[#14532D] shrink-0">
+            <Clock className="w-3.5 h-3.5" />
+            <span>{timeFormatted} left</span>
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between gap-2 pt-1">
+          <div className="min-w-0">
+            {isReceived && otpCode ? (
+              <button
+                type="button"
+                onClick={handleCopyOtp}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#FFFFFF] border border-[#BBF7D0] text-sm font-mono font-extrabold text-[#14532D] cursor-pointer"
+              >
+                <span>{otpCode}</span>
+                {copiedOtp ? <Check className="w-3.5 h-3.5 text-[#166534]" /> : <Copy className="w-3.5 h-3.5" />}
+              </button>
+            ) : (
+              <span className="text-xs font-extrabold text-[#111827]">Waiting for SMS</span>
+            )}
+          </div>
+
+          <div className="flex items-center gap-1.5 shrink-0">
+            {!isReceived && (
+              <button
+                type="button"
+                onClick={() => void cancelActiveOtp(orderId)}
+                className="px-2.5 py-1.5 rounded-lg bg-[#FFFFFF] border border-[#E8E6E0] text-[11px] font-bold text-[#6B7280] hover:text-red-600 cursor-pointer"
+              >
+                Cancel
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                if (isReceived) {
+                  finishActiveOtp(orderId);
+                } else {
+                  handleCopyPhone();
+                  setActiveTab('history');
+                }
+              }}
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#14532D] hover:bg-[#166534] text-white text-xs font-bold cursor-pointer transition-colors"
+            >
+              <span>{isReceived ? 'Done' : 'View order'}</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div

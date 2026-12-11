@@ -59,7 +59,7 @@ export interface AppContextType {
   user: UserProfile;
   transferableBalance: number;
   currency: CurrencyPreference;
-  activeTab: 'home' | 'store' | 'deposit' | 'history' | 'profile' | 'settings';
+  activeTab: 'home' | 'store' | 'deposit' | 'history' | 'profile' | 'settings' | 'appearance';
   selectedServer: 1 | 2 | 3 | 4 | 5;
   activeOtpSession: ActiveOtpSession | null;
   activeNumbers: ActiveNumberItem[];
@@ -109,7 +109,7 @@ export interface AppContextType {
   closeServer2Modal: () => void;
 
   // Actions
-  setActiveTab: (tab: 'home' | 'store' | 'deposit' | 'history' | 'profile' | 'settings') => void;
+  setActiveTab: (tab: 'home' | 'store' | 'deposit' | 'history' | 'profile' | 'settings' | 'appearance') => void;
   setSelectedServer: (server: 1 | 2 | 3 | 4 | 5) => void;
   toggleCurrency: () => void;
   formatPrice: (amountInr: number) => string;
@@ -153,9 +153,9 @@ export interface AppContextType {
   refreshActiveNumbers: () => Promise<void>;
 
   // Theme
-  theme: 'dark' | 'light';
+  theme: 'dark' | 'light' | 'ivory';
   toggleTheme: () => void;
-  setTheme: (theme: 'dark' | 'light') => void;
+  setTheme: (theme: 'dark' | 'light' | 'ivory') => void;
 
   // Data Refreshers
   refreshStore: () => Promise<void>;
@@ -184,10 +184,10 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     }
   };
 
-  const [theme, setThemeState] = useState<'dark' | 'light'>(() => {
+  const [theme, setThemeState] = useState<'dark' | 'light' | 'ivory'>(() => {
     try {
       const saved = localStorage.getItem('krish_theme');
-      if (saved === 'light' || saved === 'dark') return saved;
+      if (saved === 'light' || saved === 'dark' || saved === 'ivory') return saved;
       if (typeof window !== 'undefined' && window.Telegram?.WebApp?.colorScheme === 'light') {
         return 'light';
       }
@@ -200,27 +200,29 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   useEffect(() => {
     try {
       const root = document.documentElement;
-      if (theme === 'light') {
-        root.classList.remove('dark');
+      root.classList.remove('dark', 'light', 'ivory');
+      if (theme === 'ivory') {
+        root.classList.add('ivory');
+        root.style.colorScheme = 'light';
+      } else if (theme === 'light') {
         root.classList.add('light');
         root.style.colorScheme = 'light';
       } else {
-        root.classList.remove('light');
         root.classList.add('dark');
         root.style.colorScheme = 'dark';
       }
       localStorage.setItem('krish_theme', theme);
 
+      const themeBg = theme === 'ivory' ? '#F7F6F2' : theme === 'light' ? '#ffffff' : '#0b0b0e';
       const metaThemeColor = document.querySelector('meta[name="theme-color"]');
       if (metaThemeColor) {
-        metaThemeColor.setAttribute('content', theme === 'light' ? '#ffffff' : '#0b0b0e');
+        metaThemeColor.setAttribute('content', themeBg);
       }
 
       if (typeof window !== 'undefined' && window.Telegram?.WebApp) {
         const tg = window.Telegram.WebApp;
-        const color = theme === 'light' ? '#ffffff' : '#0b0b0e';
-        tg.setHeaderColor?.(color);
-        tg.setBackgroundColor?.(color);
+        tg.setHeaderColor?.(themeBg);
+        tg.setBackgroundColor?.(themeBg);
       }
     } catch {
       // Ignore
@@ -228,10 +230,10 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   }, [theme]);
 
   const toggleTheme = useCallback(() => {
-    setThemeState((prev) => (prev === 'dark' ? 'light' : 'dark'));
+    setThemeState((prev) => (prev === 'dark' ? 'light' : prev === 'light' ? 'ivory' : 'dark'));
   }, []);
 
-  const setTheme = useCallback((newTheme: 'dark' | 'light') => {
+  const setTheme = useCallback((newTheme: 'dark' | 'light' | 'ivory') => {
     setThemeState(newTheme);
   }, []);
 
@@ -269,7 +271,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       return getSavedState('currency', 'INR');
     }
   });
-  const [activeTab, setActiveTab] = useState<'home' | 'store' | 'deposit' | 'history' | 'profile' | 'settings'>(() =>
+  const [activeTab, setActiveTab] = useState<'home' | 'store' | 'deposit' | 'history' | 'profile' | 'settings' | 'appearance'>(() =>
     getSavedState('activeTab', 'home')
   );
   const [selectedServer, setSelectedServer] = useState<1 | 2 | 3 | 4 | 5>(() =>

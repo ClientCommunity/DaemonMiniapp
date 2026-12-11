@@ -23,7 +23,7 @@ import { isTelegramWebApp, setWebUserToken } from '../../api/client';
 import { useWebsiteNotifications } from '../../context/WebsiteNotificationsContext';
 
 export const ProfileView: React.FC = () => {
-  const { user, transferableBalance, formatPrice, addToast, theme, toggleTheme, setActiveTab } = useApp();
+  const { user, transferableBalance, formatPrice, addToast, theme, setActiveTab } = useApp();
   const {
     isEnabled: isWebNotificationsEnabled,
     unreadCount,
@@ -283,26 +283,22 @@ export const ProfileView: React.FC = () => {
           <div className="flex flex-col">
             <span className="text-xs font-bold text-white">Interface Theme</span>
             <span className="text-[10px] text-[#a1a1aa]">
-              {theme === 'dark' ? 'Dark Mode (OLED Optimized)' : 'Light Mode (Clean & Bright)'}
+              {theme === 'ivory'
+                ? 'Ivory Mode (Crisp Light & Drawer)'
+                : theme === 'dark'
+                ? 'Dark Mode (OLED Optimized)'
+                : 'Light Mode (Clean & Bright)'}
             </span>
           </div>
         </div>
 
         <button
-          onClick={toggleTheme}
+          type="button"
+          onClick={() => setActiveTab('appearance')}
           className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#1f1f2a] border border-[#262630] text-xs font-semibold text-white hover:border-[#7c3aed]/50 transition-all active:scale-95 cursor-pointer"
         >
-          {theme === 'dark' ? (
-            <>
-              <Sun className="w-3.5 h-3.5 text-[#f59e0b]" />
-              <span>Light Mode</span>
-            </>
-          ) : (
-            <>
-              <Moon className="w-3.5 h-3.5 text-[#8b5cf6]" />
-              <span>Dark Mode</span>
-            </>
-          )}
+          <span>Appearance</span>
+          <ArrowRight className="w-3.5 h-3.5 text-[#a78bfa]" />
         </button>
       </div>
 

@@ -14,8 +14,8 @@ import {
   Sun,
   Moon,
   Code,
+  Palette,
 } from 'lucide-react';
-import { hapticFeedback } from '../../utils/haptics';
 
 export interface ProfileDropdownCardProps {
   isOpen: boolean;
@@ -30,12 +30,14 @@ export const ProfileDropdownCard: React.FC<ProfileDropdownCardProps> = ({
   align = 'right',
   className = '',
 }) => {
-  const { user, activeTab, setActiveTab, formatPrice, addToast, theme, toggleTheme } = useApp();
+  const { user, activeTab, setActiveTab, formatPrice, addToast, theme } = useApp();
   const { isEnabled: isWebNotificationsEnabled, unreadCount } = useWebsiteNotifications();
   const cardRef = useRef<HTMLDivElement>(null);
   const [copiedId, setCopiedId] = React.useState(false);
 
   const isLight = theme === 'light';
+  const isIvory = theme === 'ivory';
+  const useLightCard = isLight || isIvory;
   const isTg = isTelegramWebApp();
 
   // Close on click outside or Escape key
@@ -75,7 +77,7 @@ export const ProfileDropdownCard: React.FC<ProfileDropdownCardProps> = ({
     setTimeout(() => setCopiedId(false), 2000);
   };
 
-  const handleNavigate = (tab: 'profile' | 'settings') => {
+  const handleNavigate = (tab: 'profile' | 'settings' | 'appearance') => {
     setActiveTab(tab);
     onClose();
   };
@@ -113,11 +115,13 @@ export const ProfileDropdownCard: React.FC<ProfileDropdownCardProps> = ({
       <div
         ref={cardRef}
         style={{
-          backgroundColor: isLight ? '#ffffff' : '#14141c',
+          backgroundColor: useLightCard ? '#ffffff' : '#14141c',
           opacity: 1,
         }}
         className={`absolute z-50 w-72 max-w-[calc(100vw-24px)] rounded-2xl p-3 border shadow-2xl transition-all animate-in fade-in zoom-in-95 duration-150 ${positionClasses} ${
-          isLight
+          isIvory
+            ? 'bg-white border-[#E8E6E0] text-[#111827] shadow-black/10'
+            : isLight
             ? 'bg-white border-[#E5DCF4] text-[#211536] shadow-purple-950/20'
             : 'bg-[#14141c] border-[#262635] text-white shadow-black/90'
         } ${className}`}
@@ -138,7 +142,7 @@ export const ProfileDropdownCard: React.FC<ProfileDropdownCardProps> = ({
 
         <div className="flex flex-col min-w-0 flex-1">
           <div className="flex items-center gap-1">
-            <span className={`font-bold text-xs sm:text-sm truncate ${isLight ? 'text-[#211536]' : 'text-white'}`}>
+          <span className={`font-bold text-xs sm:text-sm truncate ${useLightCard ? 'text-[#111827]' : 'text-white'}`}>
               {user.firstName}
             </span>
             <BadgeCheck className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
@@ -172,16 +176,20 @@ export const ProfileDropdownCard: React.FC<ProfileDropdownCardProps> = ({
       {/* Wallet Balance Strip */}
       <div
         className={`px-3 py-2 rounded-xl mb-2 flex items-center justify-between border ${
-          isLight ? 'bg-[#FAF8FF] border-[#E5DCF4]' : 'bg-[#181822] border-[#262635]'
+          isIvory
+            ? 'bg-[#F7F6F2] border-[#E8E6E0]'
+            : isLight
+            ? 'bg-[#FAF8FF] border-[#E5DCF4]'
+            : 'bg-[#181822] border-[#262635]'
         }`}
       >
         <div className="flex items-center gap-1.5">
-          <Wallet className="w-3.5 h-3.5 text-violet-500" />
-          <span className={`text-[11px] font-semibold ${isLight ? 'text-[#74638B]' : 'text-zinc-400'}`}>
+          <Wallet className={`w-3.5 h-3.5 ${isIvory ? 'text-[#14532D]' : 'text-violet-500'}`} />
+          <span className={`text-[11px] font-semibold ${useLightCard ? 'text-[#6B7280]' : 'text-zinc-400'}`}>
             Wallet Balance
           </span>
         </div>
-        <span className="text-xs font-black font-mono text-emerald-500">
+        <span className={`text-xs font-black font-mono ${isIvory ? 'text-[#14532D]' : 'text-emerald-500'}`}>
           {formatPrice(user.balance)}
         </span>
       </div>
@@ -319,15 +327,14 @@ export const ProfileDropdownCard: React.FC<ProfileDropdownCardProps> = ({
           <ChevronRight className="w-4 h-4 opacity-60 shrink-0 ml-1" />
         </button>
 
-        {/* OPTION 3: Theme Toggle */}
+        {/* OPTION 4: Dedicated Appearance Page */}
         <button
           type="button"
-          onClick={() => {
-            hapticFeedback.selection();
-            toggleTheme();
-          }}
+          onClick={() => handleNavigate('appearance')}
           className={`w-full flex items-center justify-between p-2.5 rounded-xl transition-all cursor-pointer text-left ${
-            isLight
+            activeTab === 'appearance'
+              ? 'bg-[#7C3AED] text-white shadow-md shadow-violet-500/25 font-bold'
+              : isLight
               ? 'hover:bg-violet-50 text-[#514364] hover:text-[#211536]'
               : 'hover:bg-[#1f1f2b] text-zinc-300 hover:text-white'
           }`}
@@ -335,10 +342,16 @@ export const ProfileDropdownCard: React.FC<ProfileDropdownCardProps> = ({
           <div className="flex items-center gap-2.5 min-w-0">
             <div
               className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
-                isLight ? 'bg-amber-100 text-amber-600' : 'bg-[#252536] text-amber-400'
+                activeTab === 'appearance'
+                  ? 'bg-white/20 text-white'
+                  : isLight
+                  ? 'bg-amber-100 text-amber-600'
+                  : 'bg-[#252536] text-amber-400'
               }`}
             >
-              {theme === 'dark' ? (
+              {theme === 'ivory' ? (
+                <Palette className="w-4 h-4 text-[#14532D]" />
+              ) : theme === 'dark' ? (
                 <Sun className="w-4 h-4 text-[#f59e0b]" />
               ) : (
                 <Moon className="w-4 h-4 text-[#7c3aed]" />
@@ -346,18 +359,29 @@ export const ProfileDropdownCard: React.FC<ProfileDropdownCardProps> = ({
             </div>
             <div className="flex flex-col min-w-0">
               <span className="text-xs font-bold leading-tight">Appearance</span>
-              <span className={`text-[10px] leading-tight ${isLight ? 'text-[#74638B]' : 'text-zinc-500'}`}>
-                {theme === 'dark' ? 'Dark Theme' : 'Light Theme'}
+              <span
+                className={`text-[10px] leading-tight ${
+                  activeTab === 'appearance' ? 'text-white/80' : isLight ? 'text-[#74638B]' : 'text-zinc-500'
+                }`}
+              >
+                {theme === 'ivory' ? 'Ivory Mode' : theme === 'dark' ? 'Dark Theme' : 'Light Theme'}
               </span>
             </div>
           </div>
-          <span
-            className={`text-[10px] font-bold px-2 py-0.5 rounded-md ${
-              isLight ? 'bg-violet-100 text-[#7c3aed]' : 'bg-[#252536] text-zinc-300'
-            }`}
-          >
-            {theme === 'dark' ? 'Dark' : 'Light'}
-          </span>
+          <div className="flex items-center gap-1 shrink-0">
+            <span
+              className={`text-[10px] font-bold px-2 py-0.5 rounded-md ${
+                activeTab === 'appearance'
+                  ? 'bg-white/20 text-white'
+                  : isLight
+                  ? 'bg-violet-100 text-[#7c3aed]'
+                  : 'bg-[#252536] text-zinc-300'
+              }`}
+            >
+              {theme === 'ivory' ? 'Ivory' : theme === 'dark' ? 'Dark' : 'Light'}
+            </span>
+            <ChevronRight className="w-4 h-4 opacity-60" />
+          </div>
         </button>
 
         {/* OPTION 3: Logout (ONLY shown on Website version, NEVER on Mini App!) */}

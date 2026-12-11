@@ -11,6 +11,8 @@ import { DepositHub } from '../deposit/DepositHub';
 import { HistoryView } from '../history/HistoryView';
 import { ProfileView } from '../profile/ProfileView';
 import { SettingsView } from '../settings/SettingsView';
+import { AppearanceView } from '../settings/AppearanceView';
+import { HamburgerDrawer } from '../common/HamburgerDrawer';
 import { P2PTransferModal } from '../profile/P2PTransferModal';
 import { TermsAcceptanceModal } from '../common/TermsAcceptanceModal';
 
@@ -36,6 +38,7 @@ export const TelegramShell: React.FC<TelegramShellProps> = ({
   const {
     activeTab,
     setActiveTab,
+    theme,
     purchasedCredentialsModal,
     purchasedServer2Modal,
     selectedReceiptItem,
@@ -45,8 +48,11 @@ export const TelegramShell: React.FC<TelegramShellProps> = ({
   } = useApp();
 
   const { isAdminMode } = useAdmin();
+  const [isDrawerOpen, setIsDrawerOpen] = React.useState(false);
+  const isIvory = theme === 'ivory';
 
   const hasOpenModal = !!(
+    isDrawerOpen ||
     purchasedCredentialsModal?.isOpen ||
     purchasedServer2Modal?.isOpen ||
     selectedReceiptItem ||
@@ -61,6 +67,10 @@ export const TelegramShell: React.FC<TelegramShellProps> = ({
         if ((activeTab !== 'home' || hasOpenModal) && !isAdminMode) {
           backButton.show();
           const handleBack = () => {
+            if (isDrawerOpen) {
+              setIsDrawerOpen(false);
+              return;
+            }
             if (purchasedCredentialsModal?.isOpen) {
               closeCredentialsModal();
               return;
@@ -97,6 +107,7 @@ export const TelegramShell: React.FC<TelegramShellProps> = ({
     setActiveTab,
     isAdminMode,
     hasOpenModal,
+    isDrawerOpen,
     purchasedCredentialsModal?.isOpen,
     purchasedServer2Modal?.isOpen,
     selectedReceiptItem,
@@ -108,18 +119,29 @@ export const TelegramShell: React.FC<TelegramShellProps> = ({
   ]);
 
   return (
-    <div className="relative w-full max-w-[430px] mx-auto border-x border-[#181820]/40 min-h-screen bg-[#0b0b0e] text-white flex flex-col shadow-2xl">
+    <div
+      className={`relative w-full max-w-[430px] mx-auto border-x min-h-screen flex flex-col shadow-2xl ${
+        isIvory
+          ? 'border-[#E8E6E0] bg-[#F7F6F2] text-[#111827]'
+          : 'border-[#181820]/40 bg-[#0b0b0e] text-white'
+      }`}
+    >
       {/* Toast Notifications */}
       <ToastContainer />
 
       {/* Persistent Sticky Header with Telegram profile & testing switcher for admins */}
-      <Header />
+      <Header onOpenDrawer={() => setIsDrawerOpen(true)} />
+
+      {/* Ivory Mode Left Slide-Out Navigation Drawer */}
+      {isIvory && (
+        <HamburgerDrawer isOpen={isDrawerOpen} onClose={() => setIsDrawerOpen(false)} />
+      )}
 
       {/* Persistent Seamless Recovery Banner (Restores ongoing OTP or Deposit action) */}
       <GlobalRecoveryBanner />
 
       {/* Main View Container */}
-      <main className="flex-1 px-4 pb-28 pt-2 overflow-y-auto no-scrollbar">
+      <main className={`flex-1 px-4 pt-2 overflow-y-auto no-scrollbar ${isIvory ? 'pb-8' : 'pb-28'}`}>
         {activeTab === 'home' && (
           <DashboardView onOpenTransferModal={onOpenTransferModal} />
         )}
@@ -128,10 +150,11 @@ export const TelegramShell: React.FC<TelegramShellProps> = ({
         {activeTab === 'history' && <HistoryView />}
         {activeTab === 'profile' && <ProfileView />}
         {activeTab === 'settings' && <SettingsView />}
+        {activeTab === 'appearance' && <AppearanceView />}
       </main>
 
-      {/* Persistent Sticky Bottom Navigation Bar */}
-      <BottomNav />
+      {/* Persistent Sticky Bottom Navigation Bar (Dark & Light modes only) */}
+      {!isIvory && <BottomNav />}
 
       {/* Global P2P Transfer Modal */}
       <P2PTransferModal

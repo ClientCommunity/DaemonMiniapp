@@ -10,6 +10,8 @@ import { DepositHub } from '../deposit/DepositHub';
 import { HistoryView } from '../history/HistoryView';
 import { ProfileView } from '../profile/ProfileView';
 import { SettingsView } from '../settings/SettingsView';
+import { AppearanceView } from '../settings/AppearanceView';
+import { HamburgerDrawer } from '../common/HamburgerDrawer';
 import { P2PTransferModal } from '../profile/P2PTransferModal';
 import { TermsAcceptanceModal } from '../common/TermsAcceptanceModal';
 import {
@@ -51,57 +53,70 @@ export const WebShell: React.FC<WebShellProps> = ({
   onAcceptTerms,
 }) => {
   const { activeTab, setActiveTab, theme } = useApp();
+  const [isDrawerOpen, setIsDrawerOpen] = React.useState(false);
   const isLight = theme === 'light';
+  const isIvory = theme === 'ivory';
 
   return (
     <div
       className={`relative w-full px-3 sm:px-6 lg:px-8 min-h-screen flex flex-col transition-colors duration-200 ${
-        isLight ? 'bg-[#FAF8FF] text-[#211536]' : 'bg-[#0b0b0e] text-white'
+        isIvory
+          ? 'bg-[#F7F6F2] text-[#111827]'
+          : isLight
+          ? 'bg-[#FAF8FF] text-[#211536]'
+          : 'bg-[#0b0b0e] text-white'
       }`}
     >
       {/* Toast Notifications */}
       <ToastContainer />
 
       {/* Header with Website layout (Brand on left, Profile & Balance on right) */}
-      <Header isWeb={true} />
+      <Header isWeb={true} onOpenDrawer={() => setIsDrawerOpen(true)} />
 
-      {/* Desktop Top Navigation Bar (Visible only on md+ screens) */}
-      <nav
-        className={`hidden md:flex items-center justify-between gap-2 p-1.5 mt-3 mb-2 backdrop-blur-md border rounded-2xl transition-all ${
-          isLight
-            ? 'bg-white/95 border-[#E5DCF4] shadow-sm'
-            : 'bg-[#121217]/90 border-[#262630] shadow-sm'
-        }`}
-      >
-        <div className="flex items-center gap-1.5 flex-1">
-          {navTabs.map((tab) => {
-            const Icon = tab.icon;
-            const isActive = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                  isActive
-                    ? 'btn-25d-primary font-bold'
-                    : isLight
-                    ? 'text-[#514364] hover:text-[#211536] hover:bg-[#F3EEFF]'
-                    : 'text-[#a1a1aa] hover:text-white hover:bg-[#181820]'
-                }`}
-              >
-                <Icon className="w-4 h-4" />
-                <span>{tab.label}</span>
-              </button>
-            );
-          })}
-        </div>
-      </nav>
+      {/* Ivory Mode Left Slide-Out Navigation Drawer */}
+      {isIvory && (
+        <HamburgerDrawer isOpen={isDrawerOpen} onClose={() => setIsDrawerOpen(false)} />
+      )}
+
+      {/* Desktop Top Navigation Bar (Dark & Light modes on md+ screens) */}
+      {!isIvory && (
+        <nav
+          className={`hidden md:flex items-center justify-between gap-2 p-1.5 mt-3 mb-2 backdrop-blur-md border rounded-2xl transition-all ${
+            isLight
+              ? 'bg-white/95 border-[#E5DCF4] shadow-sm'
+              : 'bg-[#121217]/90 border-[#262630] shadow-sm'
+          }`}
+        >
+          <div className="flex items-center gap-1.5 flex-1">
+            {navTabs.map((tab) => {
+              const Icon = tab.icon;
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                    isActive
+                      ? 'btn-25d-primary font-bold'
+                      : isLight
+                      ? 'text-[#514364] hover:text-[#211536] hover:bg-[#F3EEFF]'
+                      : 'text-[#a1a1aa] hover:text-white hover:bg-[#181820]'
+                  }`}
+                >
+                  <Icon className="w-4 h-4" />
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </nav>
+      )}
 
       {/* Recovery Banner */}
       <GlobalRecoveryBanner />
 
       {/* Main View Container: responsive pb-24 on mobile vs pb-8 on desktop */}
-      <main className="flex-1 w-full pb-24 md:pb-8 pt-2 overflow-y-auto no-scrollbar">
+      <main className={`flex-1 w-full pt-2 overflow-y-auto no-scrollbar ${isIvory ? 'pb-8' : 'pb-24 md:pb-8'}`}>
         {activeTab === 'home' && (
           <DashboardView onOpenTransferModal={onOpenTransferModal} />
         )}
@@ -110,12 +125,15 @@ export const WebShell: React.FC<WebShellProps> = ({
         {activeTab === 'history' && <HistoryView />}
         {activeTab === 'profile' && <ProfileView />}
         {activeTab === 'settings' && <SettingsView />}
+        {activeTab === 'appearance' && <AppearanceView />}
       </main>
 
-      {/* Bottom Navigation (Only visible on mobile viewports, hidden on desktop md+) */}
-      <div className="md:hidden">
-        <BottomNav />
-      </div>
+      {/* Bottom Navigation (Dark & Light modes on mobile viewports) */}
+      {!isIvory && (
+        <div className="md:hidden">
+          <BottomNav />
+        </div>
+      )}
 
       {/* Global P2P Transfer Modal */}
       <P2PTransferModal
