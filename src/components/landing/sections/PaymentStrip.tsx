@@ -73,9 +73,9 @@ export const PaymentStrip: React.FC = () => {
               </span>
               <span className="text-xs text-[#211536]/60 font-medium">Auto-credited in seconds</span>
             </div>
-            <h3 className="text-lg sm:text-xl font-bold text-[#211536]">
+            <h2 className="text-lg sm:text-xl font-bold text-[#211536]">
               Instant Payment Gateways &amp; Crypto Settlement
-            </h3>
+            </h2>
           </div>
 
           <div className="flex flex-wrap items-center gap-3 text-xs text-[#211536]/75">

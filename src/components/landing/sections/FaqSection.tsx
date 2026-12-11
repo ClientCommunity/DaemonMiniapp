@@ -72,7 +72,7 @@ export const FaqSection: React.FC = () => {
               <MessageSquare className="w-5 h-5" />
             </div>
             <div>
-              <h4 className="text-sm font-bold text-[#211536]">Have a specific integration question?</h4>
+              <h3 className="text-sm font-bold text-[#211536]">Have a specific integration question?</h3>
               <p className="text-xs text-[#211536]/60">Our technical support team is online 24/7 on Telegram &amp; email.</p>
             </div>
           </div>

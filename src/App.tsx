@@ -1,13 +1,17 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { AppProvider, useApp } from './context/AppContext';
 import { AdminProvider, useAdmin } from './context/AdminContext';
 import { ToastContainer } from './components/common/Toast';
 import { InitialLoadingScreen } from './components/common/InitialLoadingScreen';
 import { MaintenanceScreen } from './components/common/MaintenanceScreen';
-import { TelegramShell } from './components/shells/TelegramShell';
-import { WebShell } from './components/shells/WebShell';
 
-// Code-split heavy non-customer components
+// Code-split shells and heavy non-customer / route components
+const TelegramShell = React.lazy(() =>
+  import('./components/shells/TelegramShell').then((m) => ({ default: m.TelegramShell }))
+);
+const WebShell = React.lazy(() =>
+  import('./components/shells/WebShell').then((m) => ({ default: m.WebShell }))
+);
 const AdminDashboard = React.lazy(() => import('./components/admin/AdminDashboard'));
 const LandingPage = React.lazy(() =>
   import('./components/landing/LandingPage').then((m) => ({ default: m.LandingPage }))
@@ -15,6 +19,38 @@ const LandingPage = React.lazy(() =>
 const ApiDocsPage = React.lazy(() =>
   import('./components/docs/ApiDocsPage').then((m) => ({ default: m.ApiDocsPage }))
 );
+const VirtualOtpPage = React.lazy(() =>
+  import('./components/landing/pages').then((m) => ({ default: m.VirtualOtpPage }))
+);
+const TelegramAccountsPage = React.lazy(() =>
+  import('./components/landing/pages').then((m) => ({ default: m.TelegramAccountsPage }))
+);
+const TelegramMembersPage = React.lazy(() =>
+  import('./components/landing/pages').then((m) => ({ default: m.TelegramMembersPage }))
+);
+const RefundPolicyPage = React.lazy(() =>
+  import('./components/landing/pages').then((m) => ({ default: m.RefundPolicyPage }))
+);
+const TermsPage = React.lazy(() =>
+  import('./components/landing/pages').then((m) => ({ default: m.TermsPage }))
+);
+
+function getBasePath(): string {
+  const rawBase =
+    ((import.meta as unknown as { env?: Record<string, string | undefined> })?.env?.BASE_URL || '/').trim();
+  return rawBase.replace(/\/+$/, '');
+}
+
+function getNormalizedRoute(): string {
+  if (typeof window === 'undefined') return '/';
+  const base = getBasePath();
+  let path = window.location.pathname || '/';
+  if (base && path.startsWith(base)) {
+    path = path.slice(base.length) || '/';
+  }
+  const normalized = path.replace(/\/+$/, '') || '/';
+  return normalized.startsWith('/') ? normalized : `/${normalized}`;
+}
 import { isTelegramWebApp, getWebUserToken, setWebUserToken } from './api/client';
 import { downloadApi, webAuthApi } from './api/endpoints';
 import { MergeCelebrationModal } from './components/common/MergeCelebrationModal';
@@ -23,7 +59,12 @@ import { WebsiteBroadcastPopup } from './components/common/WebsiteBroadcastPopup
 import { NotificationInboxModal } from './components/common/NotificationInboxModal';
 import { AccountBackupPromptModal } from './components/common/AccountBackupPromptModal';
 
-const AppContent: React.FC = () => {
+interface AppContentProps {
+  currentRoute: string;
+  onNavigate: (path: string) => void;
+}
+
+const AppContent: React.FC<AppContentProps> = ({ currentRoute, onNavigate }) => {
   const {
     activeTab,
     setActiveTab,
@@ -253,14 +294,29 @@ const AppContent: React.FC = () => {
     }
   }, []);
 
-  // 1. When accessed via website without an authenticated web session, present full responsive Landing Page directly
+  // 1. When accessed via website without an authenticated web session, present full responsive Landing Page or dedicated SEO route
   if (!isTg && !webToken) {
+    const renderPublicPage = () => {
+      switch (currentRoute) {
+        case '/virtual-otp':
+          return <VirtualOtpPage onLoginSuccess={handleLoginSuccess} onNavigate={onNavigate} />;
+        case '/telegram-accounts':
+          return <TelegramAccountsPage onLoginSuccess={handleLoginSuccess} onNavigate={onNavigate} />;
+        case '/telegram-members':
+          return <TelegramMembersPage onLoginSuccess={handleLoginSuccess} onNavigate={onNavigate} />;
+        case '/refund-policy':
+          return <RefundPolicyPage onLoginSuccess={handleLoginSuccess} onNavigate={onNavigate} />;
+        case '/terms':
+          return <TermsPage onLoginSuccess={handleLoginSuccess} onNavigate={onNavigate} />;
+        default:
+          return <LandingPage onLoginSuccess={handleLoginSuccess} />;
+      }
+    };
+
     return (
       <div className="relative w-full min-h-screen flex flex-col">
         <ToastContainer />
-        <React.Suspense fallback={null}>
-          <LandingPage onLoginSuccess={handleLoginSuccess} />
-        </React.Suspense>
+        <React.Suspense fallback={null}>{renderPublicPage()}</React.Suspense>
       </div>
     );
   }
@@ -322,13 +378,22 @@ const AppContent: React.FC = () => {
     return (
       <>
         <AccountBackupPromptModal suppressed={!hasAcceptedTerms} />
-        <TelegramShell
-          isTransferModalOpen={isTransferModalOpen}
-          onOpenTransferModal={() => setIsTransferModalOpen(true)}
-          onCloseTransferModal={() => setIsTransferModalOpen(false)}
-          hasAcceptedTerms={hasAcceptedTerms}
-          onAcceptTerms={handleAcceptTerms}
-        />
+        <React.Suspense
+          fallback={
+            <InitialLoadingScreen
+              step={initialLoadingStep}
+              statusMessage={initialLoadingMessage}
+            />
+          }
+        >
+          <TelegramShell
+            isTransferModalOpen={isTransferModalOpen}
+            onOpenTransferModal={() => setIsTransferModalOpen(true)}
+            onCloseTransferModal={() => setIsTransferModalOpen(false)}
+            hasAcceptedTerms={hasAcceptedTerms}
+            onAcceptTerms={handleAcceptTerms}
+          />
+        </React.Suspense>
       </>
     );
   }
@@ -346,27 +411,53 @@ const AppContent: React.FC = () => {
       />
       <WebsiteBroadcastPopup />
       <NotificationInboxModal />
-      <WebShell
-        isTransferModalOpen={isTransferModalOpen}
-        onOpenTransferModal={() => setIsTransferModalOpen(true)}
-        onCloseTransferModal={() => setIsTransferModalOpen(false)}
-        hasAcceptedTerms={hasAcceptedTerms}
-        onAcceptTerms={handleAcceptTerms}
-      />
+      <React.Suspense
+        fallback={
+          <InitialLoadingScreen
+            step={initialLoadingStep}
+            statusMessage={initialLoadingMessage}
+          />
+        }
+      >
+        <WebShell
+          isTransferModalOpen={isTransferModalOpen}
+          onOpenTransferModal={() => setIsTransferModalOpen(true)}
+          onCloseTransferModal={() => setIsTransferModalOpen(false)}
+          hasAcceptedTerms={hasAcceptedTerms}
+          onAcceptTerms={handleAcceptTerms}
+        />
+      </React.Suspense>
     </WebsiteNotificationsProvider>
   );
 };
 
 export const App: React.FC = () => {
-  const isDocsRoute = (() => {
-    if (typeof window === 'undefined') return false;
-    const path = window.location.pathname.replace(/\/+$/, '') || '/';
-    if (path === '/docs') return true;
-    const base = ((import.meta as unknown as { env?: Record<string, string | undefined> })?.env?.BASE_URL || '/').replace(/\/+$/, '');
-    return Boolean(base) && path === `${base}/docs`;
-  })();
+  const [currentRoute, setCurrentRoute] = useState<string>(() => getNormalizedRoute());
 
-  if (isDocsRoute) {
+  useEffect(() => {
+    const handlePopState = () => {
+      setCurrentRoute(getNormalizedRoute());
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  const handleNavigate = useCallback((targetPath: string) => {
+    const normalized = (targetPath.replace(/\/+$/, '') || '/').startsWith('/')
+      ? targetPath.replace(/\/+$/, '') || '/'
+      : `/${targetPath.replace(/\/+$/, '')}`;
+    const base = getBasePath();
+    const fullUrl = `${base}${normalized === '/' ? '/' : normalized}`;
+    if (typeof window !== 'undefined' && window.location.pathname !== fullUrl) {
+      window.history.pushState({}, '', fullUrl);
+    }
+    setCurrentRoute(normalized);
+    if (typeof window !== 'undefined') {
+      window.scrollTo(0, 0);
+    }
+  }, []);
+
+  if (currentRoute === '/docs') {
     return (
       <React.Suspense
         fallback={
@@ -383,7 +474,7 @@ export const App: React.FC = () => {
   return (
     <AdminProvider>
       <AppProvider>
-        <AppContent />
+        <AppContent currentRoute={currentRoute} onNavigate={handleNavigate} />
       </AppProvider>
     </AdminProvider>
   );

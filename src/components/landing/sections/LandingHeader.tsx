@@ -7,13 +7,16 @@ import {
 } from 'lucide-react';
 import { DEAMON_BRAND_LOGO } from '../../../assets/brandLogo';
 
-const LOGO_FALLBACK = `${((import.meta as unknown as { env?: { BASE_URL?: string } })?.env?.BASE_URL || '/').replace(/\/$/, '')}/deamon-logo.png`;
+const BASE_PATH = ((import.meta as unknown as { env?: { BASE_URL?: string } })?.env?.BASE_URL || '/').replace(/\/$/, '');
+const LOGO_FALLBACK = `${BASE_PATH}/deamon-logo.png`;
+const buildHref = (path: string) => (path === '/' ? `${BASE_PATH}/` || '/' : `${BASE_PATH}${path}`);
 
 interface LandingHeaderProps {
   onOpenSignIn?: () => void;
   onOpenRegister?: () => void;
   onOpenAuth?: (mode?: 'signin' | 'register') => void;
   onOpenTerms?: () => void;
+  onNavigate?: (path: string) => void;
 }
 
 export const LandingHeader: React.FC<LandingHeaderProps> = ({
@@ -21,6 +24,7 @@ export const LandingHeader: React.FC<LandingHeaderProps> = ({
   onOpenRegister,
   onOpenAuth,
   onOpenTerms: _onOpenTerms,
+  onNavigate,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -35,12 +39,19 @@ export const LandingHeader: React.FC<LandingHeaderProps> = ({
   };
 
   const navLinks = [
-    { label: 'Live Sandbox', href: '#sandbox' },
-    { label: 'How It Works', href: '#how-it-works' },
-    { label: 'Live Rates', href: '#rates' },
-    { label: 'Servers', href: '#infrastructure' },
-    { label: 'FAQ', href: '#faq' },
+    { label: 'Virtual OTP', path: '/virtual-otp', href: buildHref('/virtual-otp') },
+    { label: 'TG Accounts', path: '/telegram-accounts', href: buildHref('/telegram-accounts') },
+    { label: 'TG Members', path: '/telegram-members', href: buildHref('/telegram-members') },
+    { label: 'API Docs', path: '/docs', href: buildHref('/docs') },
   ];
+
+  const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
+    if (onNavigate) {
+      e.preventDefault();
+      onNavigate(path);
+    }
+    setMobileMenuOpen(false);
+  };
 
   return (
     <header
@@ -52,7 +63,11 @@ export const LandingHeader: React.FC<LandingHeaderProps> = ({
     >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
         {/* Brand Logo & Title */}
-        <a href="#" className="flex items-center gap-2.5 group">
+        <a
+          href={buildHref('/')}
+          onClick={(e) => handleLinkClick(e, '/')}
+          className="flex items-center gap-2.5 group"
+        >
           <div
             className="w-9 h-9 rounded-xl flex items-center justify-center p-1 shadow-sm group-hover:scale-105 transition-transform overflow-hidden"
             style={{
@@ -83,11 +98,12 @@ export const LandingHeader: React.FC<LandingHeaderProps> = ({
         </a>
 
         {/* Desktop Navigation Links */}
-        <nav className="hidden md:flex items-center gap-6">
+        <nav className="hidden md:flex items-center gap-5">
           {navLinks.map((link) => (
             <a
-              key={link.label}
+              key={link.path}
               href={link.href}
+              onClick={(e) => handleLinkClick(e, link.path)}
               className="text-xs font-semibold hover:text-[#6D28D9] transition-colors"
               style={{ color: '#514364' }}
             >
@@ -153,9 +169,9 @@ export const LandingHeader: React.FC<LandingHeaderProps> = ({
           <div className="flex flex-col space-y-2">
             {navLinks.map((link) => (
               <a
-                key={link.label}
+                key={link.path}
                 href={link.href}
-                onClick={() => setMobileMenuOpen(false)}
+                onClick={(e) => handleLinkClick(e, link.path)}
                 className="px-3 py-2 rounded-lg text-xs font-semibold hover:bg-violet-50 transition-colors"
                 style={{ color: '#211536' }}
               >

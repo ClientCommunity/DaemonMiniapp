@@ -2,19 +2,29 @@ import React from 'react';
 import { ShieldCheck, Mail, Send } from 'lucide-react';
 import { DEAMON_BRAND_LOGO } from '../../../assets/brandLogo';
 
-const LOGO_FALLBACK = `${((import.meta as unknown as { env?: { BASE_URL?: string } })?.env?.BASE_URL || '/').replace(/\/$/, '')}/deamon-logo.png`;
+const BASE_PATH = ((import.meta as unknown as { env?: { BASE_URL?: string } })?.env?.BASE_URL || '/').replace(/\/$/, '');
+const LOGO_FALLBACK = `${BASE_PATH}/deamon-logo.png`;
+const buildHref = (path: string) => (path === '/' ? `${BASE_PATH}/` || '/' : `${BASE_PATH}${path}`);
 
 interface LandingFooterProps {
   onOpenTermsModal: () => void;
   onExploreRates: () => void;
   onExploreServer: (serverId: number) => void;
+  onNavigate?: (path: string) => void;
 }
 
 export const LandingFooter: React.FC<LandingFooterProps> = ({
   onOpenTermsModal,
   onExploreRates,
   onExploreServer,
+  onNavigate,
 }) => {
+  const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
+    if (onNavigate) {
+      e.preventDefault();
+      onNavigate(path);
+    }
+  };
   return (
     <footer className="bg-[#FAF8FF] border-t border-[#E5DCF4] pt-16 pb-12 text-[#211536]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -56,51 +66,60 @@ export const LandingFooter: React.FC<LandingFooterProps> = ({
 
           {/* Column 2: Products & Servers (3 cols) */}
           <div className="lg:col-span-3 space-y-3">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-[#6D28D9]">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[#6D28D9]">
               Products &amp; Infrastructure
-            </h4>
+            </h3>
             <ul className="space-y-2 text-xs sm:text-sm text-[#211536]/75 font-medium">
+              <li>
+                <a
+                  href={buildHref('/virtual-otp')}
+                  onClick={(e) => handleLinkClick(e, '/virtual-otp')}
+                  className="hover:text-[#6D28D9] transition-colors"
+                >
+                  Virtual SMS OTP Numbers (Servers 3 &amp; 4)
+                </a>
+              </li>
+              <li>
+                <a
+                  href={buildHref('/telegram-accounts')}
+                  onClick={(e) => handleLinkClick(e, '/telegram-accounts')}
+                  className="hover:text-[#6D28D9] transition-colors"
+                >
+                  Aged Telegram Accounts (.session &amp; TData)
+                </a>
+              </li>
+              <li>
+                <a
+                  href={buildHref('/telegram-members')}
+                  onClick={(e) => handleLinkClick(e, '/telegram-members')}
+                  className="hover:text-[#6D28D9] transition-colors"
+                >
+                  Non-Drop Telegram Members &amp; SMM
+                </a>
+              </li>
+              <li>
+                <a
+                  href={buildHref('/docs')}
+                  onClick={(e) => handleLinkClick(e, '/docs')}
+                  className="hover:text-[#6D28D9] transition-colors"
+                >
+                  Developer REST API v1 Docs
+                </a>
+              </li>
               <li>
                 <button
                   type="button"
                   onClick={() => onExploreServer(1)}
-                  className="hover:text-[#6D28D9] transition-colors"
+                  className="hover:text-[#6D28D9] transition-colors cursor-pointer"
                 >
-                  Server 1 · Global 2FA Accounts
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onExploreServer(2)}
-                  className="hover:text-[#6D28D9] transition-colors"
-                >
-                  Server 2 · Aged Local Sessions (.session)
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onExploreServer(3)}
-                  className="hover:text-[#6D28D9] transition-colors"
-                >
-                  Server 3 &amp; 4 · Carrier SMS OTPs
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onExploreServer(5)}
-                  className="hover:text-[#6D28D9] transition-colors"
-                >
-                  Server 5 · SMM Social Growth
+                  Live Server Status
                 </button>
               </li>
               <li>
                 <button
                   type="button"
                   onClick={onExploreRates}
-                  className="hover:text-[#6D28D9] transition-colors"
+                  className="hover:text-[#6D28D9] transition-colors cursor-pointer"
                 >
                   Live Rate Calculator &amp; Catalog
                 </button>
@@ -110,9 +129,9 @@ export const LandingFooter: React.FC<LandingFooterProps> = ({
 
           {/* Column 3: Trust & Ecosystem (2 cols) */}
           <div className="lg:col-span-2 space-y-3">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-[#6D28D9]">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[#6D28D9]">
               Ecosystem
-            </h4>
+            </h3>
             <ul className="space-y-2 text-xs sm:text-sm text-[#211536]/75 font-medium">
               <li>
                 <a
@@ -147,35 +166,35 @@ export const LandingFooter: React.FC<LandingFooterProps> = ({
 
           {/* Column 4: Legal & Official Inboxes (3 cols) */}
           <div className="lg:col-span-3 space-y-3">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-[#6D28D9]">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[#6D28D9]">
               Legal &amp; Support Inboxes
-            </h4>
+            </h3>
             <ul className="space-y-2 text-xs sm:text-sm text-[#211536]/75 font-medium">
               <li>
-                <button
-                  type="button"
-                  onClick={onOpenTermsModal}
+                <a
+                  href={buildHref('/terms')}
+                  onClick={(e) => handleLinkClick(e, '/terms')}
                   className="hover:text-[#6D28D9] transition-colors"
                 >
                   Terms of Service &amp; Fair Use
-                </button>
+                </a>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={onOpenTermsModal}
+                <a
+                  href={buildHref('/refund-policy')}
+                  onClick={(e) => handleLinkClick(e, '/refund-policy')}
                   className="hover:text-[#6D28D9] transition-colors"
                 >
                   Automated Refund Guarantee Policy
-                </button>
+                </a>
               </li>
               <li>
                 <button
                   type="button"
                   onClick={onOpenTermsModal}
-                  className="hover:text-[#6D28D9] transition-colors"
+                  className="hover:text-[#6D28D9] transition-colors cursor-pointer"
                 >
-                  Privacy &amp; Data Security
+                  Quick Policy Summary
                 </button>
               </li>
               <li className="pt-2">
