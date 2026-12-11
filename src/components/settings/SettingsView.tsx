@@ -37,7 +37,7 @@ export const SettingsView: React.FC = () => {
     formatPrice,
     refreshUser,
     theme,
-    toggleTheme,
+    setTheme,
     currency,
     toggleCurrency,
     setActiveTab: setGlobalActiveTab,
@@ -1314,33 +1314,57 @@ export const SettingsView: React.FC = () => {
                 </div>
 
                 {/* Theme Selector */}
-                <div className={`p-4 rounded-2xl border flex items-center justify-between ${
-                  isLight ? 'bg-[#FAF8FF] border-[#E5DCF4]' : 'bg-[#1a1a24] border-[#2a2a38]'
+                <div className={`p-4 rounded-2xl border space-y-3 ${
+                  theme === 'ivory'
+                    ? 'bg-[#FFFFFF] border-[#E8E6E0]'
+                    : isLight
+                    ? 'bg-[#FAF8FF] border-[#E5DCF4]'
+                    : 'bg-[#1a1a24] border-[#2a2a38]'
                 }`}>
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-500 flex items-center justify-center">
-                      {isLight ? <Sun className="w-5 h-5 text-amber-500" /> : <Moon className="w-5 h-5 text-violet-400" />}
-                    </div>
-                    <div>
-                      <div className={`text-sm font-bold ${isLight ? 'text-[#211536]' : 'text-white'}`}>
-                        Color Theme
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-500 flex items-center justify-center">
+                        {isLight ? <Sun className="w-5 h-5 text-amber-500" /> : <Moon className="w-5 h-5 text-violet-400" />}
                       </div>
-                      <div className={`text-xs ${isLight ? 'text-[#74638B]' : 'text-zinc-400'}`}>
-                        Currently in {isLight ? 'Lavender Dream (Light Mode)' : 'Obsidian Zinc (Dark Mode)'}
+                      <div>
+                        <div className={`text-sm font-bold ${isLight ? 'text-[#211536]' : 'text-white'}`}>
+                          Color Theme
+                        </div>
+                        <div className={`text-xs ${isLight ? 'text-[#74638B]' : 'text-zinc-400'}`}>
+                          Currently in {theme === 'ivory' ? 'Ivory Mode (Crisp Light)' : isLight ? 'Lavender Dream (Light Mode)' : 'Obsidian Zinc (Dark Mode)'}
+                        </div>
                       </div>
                     </div>
+
+                    <button
+                      type="button"
+                      onClick={() => setGlobalActiveTab('appearance')}
+                      className="btn-25d-secondary px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer"
+                    >
+                      Theme Previews
+                    </button>
                   </div>
 
-                  <button
-                    onClick={toggleTheme}
-                    className={`px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-sm ${
-                      isLight
-                        ? 'bg-white text-[#7C3AED] border border-[#E5DCF4] hover:bg-violet-50'
-                        : 'bg-[#242432] text-white border border-[#2a2a38] hover:bg-[#2c2c3e]'
-                    }`}
-                  >
-                    Switch to {isLight ? 'Dark Mode' : 'Light Mode'}
-                  </button>
+                  <div className="grid grid-cols-3 gap-2">
+                    {([
+                      { id: 'ivory', label: 'Ivory' },
+                      { id: 'dark', label: 'Dark' },
+                      { id: 'light', label: 'Light' },
+                    ] as const).map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => setTheme(opt.id)}
+                        className={`py-2 px-3 rounded-xl text-xs font-bold border cursor-pointer transition-all ${
+                          theme === opt.id
+                            ? 'btn-25d-primary'
+                            : 'btn-25d-secondary'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
                 </div>
 
                 {/* Currency Selector */}

@@ -775,5 +775,212 @@ html.light .pinned-deal-pill .pinned-hot-text {
   color: #d97706 !important;
 }
 
+/* ==========================================================================
+   Ivory Mode Theme Styling (3rd Optional Crisp Light Theme)
+   Activates when <html class="ivory"> is applied by AppContext
+   ========================================================================== */
+
+html.ivory {
+  color-scheme: light;
+}
+
+html.ivory body {
+  background-color: #F7F6F2 !important;
+  color: #111827 !important;
+}
+
+/* Base Surfaces */
+html.ivory .bg-\[\#0b0b0e\],
+html.ivory .bg-\[\#09090d\],
+html.ivory .bg-\[\#0f0f15\],
+html.ivory .bg-\[\#101016\],
+html.ivory .bg-\[\#101017\],
+html.ivory .bg-\[\#111118\] {
+  background-color: #F7F6F2 !important;
+}
+
+html.ivory .bg-\[\#121217\],
+html.ivory .bg-\[\#121218\],
+html.ivory .bg-\[\#12121a\],
+html.ivory .bg-\[\#14141a\],
+html.ivory .bg-\[\#14141b\],
+html.ivory .bg-\[\#14141c\],
+html.ivory .bg-\[\#14141d\],
+html.ivory .bg-\[\#15151c\],
+html.ivory .bg-\[\#16161f\],
+html.ivory .bg-\[\#161622\],
+html.ivory .bg-\[\#171722\],
+html.ivory .bg-\[\#181820\],
+html.ivory .bg-\[\#181822\],
+html.ivory .bg-\[\#181823\],
+html.ivory .bg-\[\#181824\],
+html.ivory .bg-\[\#181826\],
+html.ivory .bg-\[\#191924\],
+html.ivory .bg-\[\#1a1829\],
+html.ivory .bg-\[\#1a1a24\],
+html.ivory .bg-\[\#1b1b26\],
+html.ivory .bg-\[\#1e1b2e\] {
+  background-color: #FFFFFF !important;
+}
+
+html.ivory .bg-\[\#1e1e2a\],
+html.ivory .bg-\[\#1f1f2a\],
+html.ivory .bg-\[\#1f1f2b\],
+html.ivory .bg-\[\#20202a\],
+html.ivory .bg-\[\#20202c\],
+html.ivory .bg-\[\#22222b\],
+html.ivory .bg-\[\#222230\],
+html.ivory .bg-\[\#232330\],
+html.ivory .bg-\[\#232332\],
+html.ivory .bg-\[\#242432\],
+html.ivory .bg-\[\#252536\],
+html.ivory .bg-\[\#252538\],
+html.ivory .bg-\[\#262630\],
+html.ivory .bg-\[\#262632\],
+html.ivory .bg-\[\#262635\],
+html.ivory .bg-\[\#272730\],
+html.ivory .bg-\[\#2a2a3c\] {
+  background-color: #F1EFE9 !important;
+}
+
+html.ivory .hover\:bg-\[\#1f1f2a\]:hover,
+html.ivory .hover\:bg-\[\#1f1f2b\]:hover,
+html.ivory .hover\:bg-\[\#262630\]:hover,
+html.ivory .hover\:bg-\[\#2c2c3e\]:hover,
+html.ivory .hover\:bg-\[\#181820\]:hover {
+  background-color: #F7F6F2 !important;
+}
+
+html.ivory .bg-\[\#121217\]\/90,
+html.ivory .bg-\[\#121217\]\/95,
+html.ivory .bg-\[\#0b0b0e\]\/95,
+html.ivory .bg-\[\#0b0b0e\]\/70 {
+  background-color: rgba(255, 255, 255, 0.96) !important;
+}
+
+html.ivory .glass-panel,
+html.ivory .glass-card {
+  background: #FFFFFF !important;
+  border: 1px solid #E8E6E0 !important;
+  box-shadow: 0 1px 2px rgba(17, 24, 39, 0.04) !important;
+}
+
+/* Hairline Borders */
+html.ivory .border-\[\#262630\],
+html.ivory .border-\[\#262632\],
+html.ivory .border-\[\#262635\],
+html.ivory .border-\[\#1f1f2a\],
+html.ivory .border-\[\#232332\],
+html.ivory .border-\[\#2a2a38\],
+html.ivory .border-\[\#2a2a3c\],
+html.ivory .border-\[\#323244\] {
+  border-color: #E8E6E0 !important;
+}
+
+/* Typography & Muted Text */
+html.ivory .text-white:not(.bg-\[\#7c3aed\]):not(.bg-\[\#14532D\]):not(.bg-\[\#166534\]):not(.bg-emerald-600):not(.bg-red-600):not(.bg-rose-600):not(.bg-amber-600):not(.btn-25d-primary):not(.btn-25d-emerald):not(.btn-25d-amber) {
+  color: #111827 !important;
+}
+
+html.ivory .text-\[\#a1a1aa\],
+html.ivory .text-\[\#71717a\],
+html.ivory .text-zinc-300,
+html.ivory .text-zinc-400,
+html.ivory .text-zinc-500 {
+  color: #6B7280 !important;
+}
+
+/* Inputs */
+html.ivory input:not([type="checkbox"]):not([type="radio"]),
+html.ivory textarea,
+html.ivory select {
+  background-color: #F7F6F2 !important;
+  border-color: #E8E6E0 !important;
+  color: #111827 !important;
+}
+
+html.ivory input::placeholder,
+html.ivory textarea::placeholder {
+  color: #9CA3AF !important;
+}
+
+/* Forest Green Accent Mapping (replaces neon purple/violet in Ivory mode) */
+html.ivory .text-\[\#8b5cf6\],
+html.ivory .text-\[\#a78bfa\],
+html.ivory .text-\[\#c084fc\],
+html.ivory .text-\[\#c4b5fd\],
+html.ivory .text-violet-400 {
+  color: #14532D !important;
+}
+
+html.ivory .bg-\[\#7c3aed\] {
+  background-color: #14532D !important;
+  color: #FFFFFF !important;
+}
+
+html.ivory .bg-\[\#7c3aed\]\/15,
+html.ivory .bg-\[\#7c3aed\]\/20,
+html.ivory .bg-\[\#7c3aed\]\/10 {
+  background-color: #ECFDF5 !important;
+}
+
+html.ivory .border-\[\#7c3aed\]\/30,
+html.ivory .border-\[\#7c3aed\]\/40 {
+  border-color: #BBF7D0 !important;
+}
+
+/* Crisp Flat Buttons (override 2.5D heavy shadows in Ivory mode) */
+html.ivory .btn-25d-primary,
+html.ivory .btn-25d-emerald {
+  background: #14532D !important;
+  color: #FFFFFF !important;
+  border: 1px solid #14532D !important;
+  box-shadow: 0 1px 2px rgba(20, 83, 45, 0.14) !important;
+}
+
+html.ivory .btn-25d-primary:hover:not(:disabled),
+html.ivory .btn-25d-emerald:hover:not(:disabled) {
+  background: #166534 !important;
+  transform: none !important;
+  box-shadow: 0 2px 4px rgba(20, 83, 45, 0.18) !important;
+}
+
+html.ivory .btn-25d-secondary {
+  background: #FFFFFF !important;
+  color: #111827 !important;
+  border: 1px solid #E8E6E0 !important;
+  box-shadow: 0 1px 2px rgba(17, 24, 39, 0.04) !important;
+}
+
+html.ivory .btn-25d-secondary:hover:not(:disabled) {
+  background: #F7F6F2 !important;
+  transform: none !important;
+}
+
+/* Crisp Hairline Store & Pinned Cards */
+html.ivory .store-server-card,
+html.ivory .pinned-deal-pill {
+  background: #FFFFFF !important;
+  border: 1px solid #E8E6E0 !important;
+  box-shadow: 0 1px 2px rgba(17, 24, 39, 0.04) !important;
+}
+
+html.ivory .store-server-card:hover,
+html.ivory .pinned-deal-pill:hover {
+  background: #FAF9F6 !important;
+  border-color: #D6D3CB !important;
+  transform: none !important;
+  box-shadow: 0 2px 6px rgba(17, 24, 39, 0.06) !important;
+}
+
+html.ivory .pinned-deal-pill .pinned-s-badge {
+  background-color: #ECFDF5 !important;
+  color: #14532D !important;
+}
+
+html.ivory .pinned-deal-pill .pinned-hot-text {
+  color: #166534 !important;
+}
+
 
 

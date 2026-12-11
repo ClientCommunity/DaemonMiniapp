@@ -223,7 +223,7 @@ const AppContent: React.FC = () => {
         tg.ready();
         tg.expand();
         tg.enableClosingConfirmation?.();
-        const headerColor = theme === 'light' ? '#ffffff' : '#0b0b0e';
+        const headerColor = theme === 'ivory' ? '#F7F6F2' : theme === 'light' ? '#ffffff' : '#0b0b0e';
         tg.setHeaderColor?.(headerColor);
         tg.setBackgroundColor?.(headerColor);
       }
