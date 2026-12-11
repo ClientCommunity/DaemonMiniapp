@@ -44,6 +44,7 @@ const RELATED_LINKS = [
   { label: 'Virtual SMS OTP', path: '/virtual-otp', desc: 'Servers 3 & 4 · 500+ Apps' },
   { label: 'Telegram Accounts', path: '/telegram-accounts', desc: 'Servers 1 & 2 · .session & TData' },
   { label: 'Telegram Members', path: '/telegram-members', desc: 'Server 5 · Non-Drop Growth' },
+  { label: 'SMM Panel API', path: '/smm-api', desc: 'Reseller REST v1 & INR Billing' },
   { label: 'Refund Policy', path: '/refund-policy', desc: '100% Auto-Refund Guard' },
   { label: 'Terms of Service', path: '/terms', desc: 'Fair Use & Compliance' },
   { label: 'API Docs', path: '/docs', desc: 'Developer REST API v1' },

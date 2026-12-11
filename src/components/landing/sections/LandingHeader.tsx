@@ -42,6 +42,7 @@ export const LandingHeader: React.FC<LandingHeaderProps> = ({
     { label: 'Virtual OTP', path: '/virtual-otp', href: buildHref('/virtual-otp') },
     { label: 'TG Accounts', path: '/telegram-accounts', href: buildHref('/telegram-accounts') },
     { label: 'TG Members', path: '/telegram-members', href: buildHref('/telegram-members') },
+    { label: 'SMM API', path: '/smm-api', href: buildHref('/smm-api') },
     { label: 'API Docs', path: '/docs', href: buildHref('/docs') },
   ];
 

@@ -99,6 +99,15 @@ export const LandingFooter: React.FC<LandingFooterProps> = ({
               </li>
               <li>
                 <a
+                  href={buildHref('/smm-api')}
+                  onClick={(e) => handleLinkClick(e, '/smm-api')}
+                  className="hover:text-[#6D28D9] transition-colors"
+                >
+                  SMM Panel API (India Resellers)
+                </a>
+              </li>
+              <li>
+                <a
                   href={buildHref('/docs')}
                   onClick={(e) => handleLinkClick(e, '/docs')}
                   className="hover:text-[#6D28D9] transition-colors"

@@ -28,12 +28,16 @@ const TelegramAccountsPage = React.lazy(() =>
 const TelegramMembersPage = React.lazy(() =>
   import('./components/landing/pages').then((m) => ({ default: m.TelegramMembersPage }))
 );
+const SmmApiPage = React.lazy(() =>
+  import('./components/landing/pages').then((m) => ({ default: m.SmmApiPage }))
+);
 const RefundPolicyPage = React.lazy(() =>
   import('./components/landing/pages').then((m) => ({ default: m.RefundPolicyPage }))
 );
 const TermsPage = React.lazy(() =>
   import('./components/landing/pages').then((m) => ({ default: m.TermsPage }))
 );
+import { syncDocumentSeo } from './components/landing/data/routeSeo';
 
 function getBasePath(): string {
   const rawBase =
@@ -304,6 +308,8 @@ const AppContent: React.FC<AppContentProps> = ({ currentRoute, onNavigate }) => 
           return <TelegramAccountsPage onLoginSuccess={handleLoginSuccess} onNavigate={onNavigate} />;
         case '/telegram-members':
           return <TelegramMembersPage onLoginSuccess={handleLoginSuccess} onNavigate={onNavigate} />;
+        case '/smm-api':
+          return <SmmApiPage onLoginSuccess={handleLoginSuccess} onNavigate={onNavigate} />;
         case '/refund-policy':
           return <RefundPolicyPage onLoginSuccess={handleLoginSuccess} onNavigate={onNavigate} />;
         case '/terms':
@@ -433,6 +439,10 @@ const AppContent: React.FC<AppContentProps> = ({ currentRoute, onNavigate }) => 
 
 export const App: React.FC = () => {
   const [currentRoute, setCurrentRoute] = useState<string>(() => getNormalizedRoute());
+
+  useEffect(() => {
+    syncDocumentSeo(currentRoute);
+  }, [currentRoute]);
 
   useEffect(() => {
     const handlePopState = () => {

@@ -20,7 +20,7 @@ const STEPS: Step[] = [
   {
     step: '02',
     title: 'Select Platform & Country',
-    description: 'Choose from 500+ supported apps (Telegram, WhatsApp, OpenAI) and pick your target country from 180+ regions.',
+    description: 'Choose from 500+ supported apps (Telegram, WhatsApp, OpenAI) and pick your target country from 150+ countries.',
     icon: Globe,
     highlight: 'Live rates & stock',
   },
