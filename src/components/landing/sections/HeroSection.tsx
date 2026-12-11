@@ -109,7 +109,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
             {/* Main Headline */}
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#211536] tracking-tight leading-[1.15] mb-5">
-              Real Virtual Numbers &amp; 2FA Sessions.{' '}
+              Virtual SMS OTP Numbers &amp; Telegram Accounts (.session / 2FA).{' '}
               <span className="text-[#6D28D9] relative inline-block">
                 Instant Delivery.
                 <svg
