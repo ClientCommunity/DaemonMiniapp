@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   AlertCircle,
   ArrowLeft,
@@ -356,6 +356,21 @@ export const ApiDocsPage: React.FC = () => {
   const [listServer, setListServer] = useState<ServerTab>(3);
   const [buyServer, setBuyServer] = useState<ServerTab>(3);
 
+  useEffect(() => {
+    document.title = 'DaemonX API v1 — Virtual OTP & Telegram API Docs';
+    const desc = document.querySelector('meta[name="description"]');
+    if (desc) {
+      desc.setAttribute(
+        'content',
+        'REST API v1 and Webhooks documentation for Daemon OTP: virtual SMS OTPs, aged Telegram .session/TData accounts, and SMM orders.'
+      );
+    }
+    const canonical = document.querySelector('link[rel="canonical"]');
+    if (canonical) {
+      canonical.setAttribute('href', 'https://daemonx.in/docs');
+    }
+  }, []);
+
   const pageBg = isDark ? '#09090d' : '#f8fafc';
   const cardBg = isDark ? '#12121a' : '#ffffff';
   const cardBorder = isDark ? '#232332' : '#e2e8f0';
@@ -491,6 +506,14 @@ export const ApiDocsPage: React.FC = () => {
 
         {/* Content Column */}
         <main className="lg:col-span-9 min-w-0 space-y-10 pb-14">
+          <div style={{ borderColor: cardBorder }} className="pb-6 border-b space-y-2">
+            <h1 style={{ color: headingColor }} className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+              DaemonX API v1 Documentation
+            </h1>
+            <p style={{ color: bodyColor }} className="text-xs sm:text-sm leading-relaxed">
+              Automate virtual SMS OTP verification, aged Telegram .session/TData purchases, and SMM orders with REST endpoints and signed webhooks.
+            </p>
+          </div>
           {/* 1. Authentication & Rate Limits */}
           <section id="auth" className="scroll-mt-28 lg:scroll-mt-20 space-y-4">
             <div className="flex flex-wrap items-center gap-2">
