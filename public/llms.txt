@@ -1,0 +1,127 @@
+# Daemon OTP (DaemonX)
+
+> Enterprise-grade virtual phone numbers for instant SMS OTP verification (500+ platforms), aged Telegram 2FA/.session/TData accounts, and Telegram channel/group member growth with 100% automated refund protection.
+
+- Website: https://daemonx.in/
+- API Documentation (Web): https://daemonx.in/docs
+- Telegram Bot: https://t.me/DeamonOTPbot
+- Official Channel: https://t.me/DeamonOTP
+- API Base URL: https://api.daemonx.in/api/v1
+
+## Overview & Server Pipelines
+
+- **Server 1 (Economy TG / Global 2FA Accounts):** Ready-to-login Telegram accounts across 100+ countries with instant phone + 2FA password delivery and automated pre-screening.
+- **Server 2 (Aged Local Sessions):** Vintage 2021–2025 Telegram accounts in `good` and `cheap` tiers. Delivered as `.session` (Pyrogram/Telethon), `TData` + 2FA ZIP archives, or Telethon `session_string`.
+- **Server 3 (Fast OTP):** High-speed 1–3s virtual SMS OTP numbers for Telegram, WhatsApp, OpenAI/ChatGPT, Google/Gmail, Instagram, and 500+ platforms.
+- **Server 4 (Fresh SIM):** Private carrier SIM numbers with country and operator selection for high-delivery SMS verification.
+- **Server 5 (SMM Boost):** Social media growth services including non-drop Telegram channel members, group members, views, and reactions (zero password required).
+
+## Key Guarantees & Payments
+
+- **100% Automated Refund Guard:** Unreceived SMS codes are automatically cancelled and refunded to the wallet balance at the end of the countdown window.
+- **Payments:** Zero-fee UPI (INR) and USDT TRC-20 / BEP-20 (USD).
+- **Unified Account:** Standalone web app (Google Sign-In or Email/Password) syncs wallet balance and order history with `@DeamonOTPbot`.
+
+---
+
+## DaemonX API v1 Reference
+
+### Authentication & Rate Limits
+
+- **Base URL:** `https://api.daemonx.in/api/v1`
+- **Headers:** Include your API key (generated in `Settings -> Developer API`) on every request:
+  - `X-API-Key: dk_live_YOUR_API_KEY`
+  - or `Authorization: Bearer dk_live_YOUR_API_KEY`
+- **Rate Limit:** `60 req/min` enforced both per API key and per IP address.
+- **Rate Limit Headers:** `X-RateLimit-Limit`, `X-RateLimit-Remaining`.
+
+### 1. Account Balance
+
+`GET /balance`
+
+Returns Main Balance, Promo Balance, and active INR/USDT exchange rate. No query parameters or body.
+
+```json
+{
+  "success": true,
+  "user_id": 123456789,
+  "balance": 540,
+  "promo_balance": 20,
+  "currency": "INR",
+  "exchange_rate_usdt": 87
+}
+```
+
+### 2. List Services (Servers 1–5)
+
+`GET /services?server=1..5`
+
+Pass all parameters in the URL query string (do not send a JSON body):
+- `server` (int, required): `1` (TG Economy), `2` (Sessions), `3` (Fast OTP), `4` (Fresh SIM), or `5` (SMM).
+- `search` (string, optional): Keyword filter (country on S1/S2; service/country on S3/S4; name/category/id on S5).
+- `tier` (string, optional, Server 2 only): `"good"` (default) or `"cheap"`.
+- `platform` (string, optional, Server 5 only): Platform slug filter (e.g., `tg`, `ig`, `yt`, `tt`, `fb`).
+- `page` (int, optional, Server 5 only): Page number starting at `1` (default `1`).
+- `limit` (int, optional): Max items returned (`1–200` for S1–S4, `1–100` for S5; default `50`).
+
+Example queries:
+- S1: `/services?server=1&search=India&limit=20`
+- S2: `/services?server=2&tier=good&search=India&limit=20`
+- S3: `/services?server=3&search=whatsapp&limit=20`
+- S4: `/services?server=4&search=telegram&limit=20`
+- S5: `/services?server=5&platform=tg&page=1&limit=20`
+
+### 3. Place Order (Servers 1–5)
+
+`POST /orders/buy` (`Content-Type: application/json`)
+
+JSON Body Fields:
+- `server` (int, required): `1`, `2`, `3`, `4`, or `5`.
+- `item` (object, required): Service item fields copied from `GET /services?server=...`.
+  - Server 1: `{ "country": "India", "price": 55 }`
+  - Server 2: `{ "country": "India", "year": 2025, "price": 60 }`
+  - Server 3: `{ "service_code": "wa", "server_code": "0", "name": "WhatsApp", "price": 45 }`
+  - Server 4: `{ "service_code": "tg", "country_code": "22", "operator_code": "1", "name": "Telegram", "price": 82 }`
+  - Server 5: `{ "service_id": 1234, "link": "https://t.me/yourchannel", "price": 15 }`
+- `qty` (int, optional): Quantity (default `1`). Used for Server 2 bulk orders and Server 5 SMM quantity.
+- `tier` (string, optional, Server 2 only): `"good"` (default) or `"cheap"`.
+- `session_format` (string, optional, Server 2 only): `"session"` (default for `qty=1`), `"zip"` (default for `qty>1`), or `"string"` (returns Telethon `session_string` / `session_strings`).
+- `webhook` (boolean, optional, Servers 3 & 4): Force enable/disable webhook callback for this order.
+
+#### Server 2 Session Download Endpoints
+`download_url` returned by Server 2 (e.g. `/api/session/download/{phone}` or `/api/session/download_zip/{order_id}`) is relative to the root host `https://api.daemonx.in` (not `/api/v1`). Pass `X-API-Key` or `Authorization: Bearer dk_live_...`. Logged-out sessions return `410 Gone`.
+
+### 4. Order Status & Cancel
+
+- `GET /orders/{order_id}` — Poll live OTP delivery (`status`, `otp`, `phone`, `server`) or Server 5 SMM order status (`status`, `quantity`, `link`, `charge`, `start_count`, `remains` for `SMM_<id>`).
+- `POST /orders/{order_id}/cancel` — Cancel a waiting Server 3/4 order for an instant atomic wallet refund (`refund_amount`, `refunded_amount`, `new_balance`).
+
+### 5. Real-Time Webhooks
+
+Configure a Webhook URL on your API key to receive signed `POST` callbacks (`otp.received`, `order.cancelled`) routed strictly to the key used to place the order.
+- Verify the `X-Daemon-Signature` header (`sha256=<hmac_sha256_hex>`) using the key's Webhook Secret against the raw request body.
+
+```json
+{
+  "event": "otp.received",
+  "timestamp": "2026-11-30T13:45:00Z",
+  "data": {
+    "order_id": "998120",
+    "server": 3,
+    "phone": "+919876543210",
+    "otp": "482910",
+    "status": "completed"
+  }
+}
+```
+
+### 6. HTTP Error Codes
+
+- `200`: Success — request completed.
+- `400`: Bad Request — invalid payload or out of stock (auto-refunded).
+- `401`: Unauthorized — missing, invalid, or revoked API key.
+- `402`: Payment Required — insufficient wallet balance.
+- `403`: Forbidden — IP not in key allowlist or account suspended.
+- `404`: Not Found — order ID does not exist or belongs to another user.
+- `410`: Gone — Server 2 bot session has already been logged out and removed (download endpoints).
+- `429`: Rate Limit Exceeded — wait `Retry-After` seconds before retrying.
