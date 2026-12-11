@@ -824,7 +824,16 @@ export const SettingsView: React.FC = () => {
                   )}
 
                   {/* Details Grid */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div className={`p-4 rounded-2xl border ${isIvory ? 'bg-[#F7F6F2] border-[#E8E6E0]' : isLight ? 'bg-[#FAF8FF] border-[#E5DCF4]' : 'bg-[#1a1a24] border-[#2a2a38]'}`}>
+                      <span className={`text-[11px] uppercase font-mono ${isIvory ? 'text-[#6B7280]' : isLight ? 'text-[#74638B]' : 'text-zinc-400'}`}>
+                        Account Name
+                      </span>
+                      <div className={`text-sm font-semibold mt-1 truncate ${isIvory ? 'text-[#111827]' : isLight ? 'text-[#211536]' : 'text-white'}`}>
+                        {settingsData?.name || user.firstName || 'Not set'}
+                      </div>
+                    </div>
+
                     <div className={`p-4 rounded-2xl border ${isIvory ? 'bg-[#F7F6F2] border-[#E8E6E0]' : isLight ? 'bg-[#FAF8FF] border-[#E5DCF4]' : 'bg-[#1a1a24] border-[#2a2a38]'}`}>
                       <span className={`text-[11px] uppercase font-mono ${isIvory ? 'text-[#6B7280]' : isLight ? 'text-[#74638B]' : 'text-zinc-400'}`}>
                         Email Address

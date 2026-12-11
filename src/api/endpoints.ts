@@ -401,6 +401,9 @@ export interface WebAuthResponse {
 export interface WebSettingsResponse {
   success: boolean;
   user_id: number;
+  web_user_id?: number | null;
+  telegram_user_id?: number | null;
+  name?: string;
   email: string;
   whatsapp_number: string;
   telegram_username: string;
