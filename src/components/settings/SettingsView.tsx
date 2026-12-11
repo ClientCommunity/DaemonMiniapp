@@ -505,16 +505,16 @@ export const SettingsView: React.FC = () => {
           <span>{isTg ? 'Back to Account' : 'Back to Store'}</span>
         </button>
 
-        <span
-          className={
-            isIvory
-              ? 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#ECFDF5] border border-[#BBF7D0] text-[#14532D]'
-              : 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/15 text-[#22c55e]'
-          }
-        >
-          <CheckCircle2 className="w-3.5 h-3.5" />
-          <span>Active &amp; Verified</span>
-        </span>
+        {isIvory ? (
+          <span className="text-xs font-medium text-[#6B7280] truncate">
+            {user.firstName} &middot; <span className="font-mono">ID {user.telegramId}</span>
+          </span>
+        ) : (
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/15 text-[#22c55e]">
+            <CheckCircle2 className="w-3.5 h-3.5" />
+            <span>Active &amp; Verified</span>
+          </span>
+        )}
       </div>
 
       {/* Compact Settings Title */}

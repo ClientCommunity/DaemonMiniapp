@@ -14,6 +14,13 @@ import {
 } from 'lucide-react';
 import { HistoryItem } from '../../types';
 import { PlatformIcon } from '../common/PlatformIcon';
+import {
+  IvoryBuyOtpIcon,
+  IvoryAccountsIcon,
+  IvorySmmBoostIcon,
+  IvoryDepositIcon,
+  IvoryTransferIcon,
+} from '../common/IvoryIcons';
 
 export const RecentActivity: React.FC = () => {
   const { history, formatPrice, setActiveTab, openReceiptDrawer, theme } = useApp();
@@ -86,6 +93,21 @@ export const RecentActivity: React.FC = () => {
     }
   };
 
+  const getIvoryActivityIcon = (item: HistoryItem) => {
+    switch (item.category) {
+      case 'otp_activation':
+        return <IvoryBuyOtpIcon className="w-6 h-6" />;
+      case 'account_purchase':
+        return <IvoryAccountsIcon className="w-6 h-6" />;
+      case 'smm_order':
+        return <IvorySmmBoostIcon className="w-6 h-6" />;
+      case 'deposit':
+        return <IvoryDepositIcon className="w-6 h-6" />;
+      case 'transfer':
+        return <IvoryTransferIcon className="w-6 h-6" />;
+    }
+  };
+
   const recentItems = history.filter((item) => item.source !== 'api').slice(0, 4);
 
   if (isIvory) {
@@ -147,8 +169,8 @@ export const RecentActivity: React.FC = () => {
                   className="flex items-center justify-between px-3.5 py-3 hover:bg-[#FAF9F6] transition-colors cursor-pointer"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-9 h-9 rounded-xl bg-[#ECFDF5] border border-[#D1FAE5] flex items-center justify-center shrink-0">
-                      {getTitleIcon(item)}
+                    <div className="w-9 h-9 rounded-xl bg-[#F7F6F2] border border-[#E8E6E0] flex items-center justify-center shrink-0">
+                      {getIvoryActivityIcon(item)}
                     </div>
                     <div className="flex flex-col min-w-0">
                       <span className="text-xs font-bold text-[#111827] truncate">
@@ -221,104 +243,7 @@ export const RecentActivity: React.FC = () => {
               (isRefunded && item.amountInr > 0)
             );
 
-            if (isIvory) {
-    return (
-      <div className="mt-2 mb-6">
-        <div className="flex items-center justify-between mb-2.5">
-          <h3 className="text-sm font-extrabold text-[#111827] tracking-tight">Recent activity</h3>
-          <button
-            type="button"
-            onClick={() => setActiveTab('history')}
-            className="flex items-center gap-0.5 text-xs font-bold text-[#14532D] hover:text-[#166534] cursor-pointer transition-colors"
-          >
-            <span>View all</span>
-            <ChevronRight className="w-3.5 h-3.5" />
-          </button>
-        </div>
-
-        <div className="rounded-2xl bg-[#FFFFFF] border border-[#E8E6E0] divide-y divide-[#E8E6E0] overflow-hidden shadow-sm">
-          {recentItems.length === 0 ? (
-            <div className="p-5 text-center text-xs text-[#6B7280]">No recent activity yet.</div>
-          ) : (
-            recentItems.map((item) => {
-              const isRejected = item.status === 'rejected';
-              const isCancelled = item.status === 'cancelled';
-              const isFailed = item.status === 'failed';
-              const isSuccess = item.status === 'success';
-              const isWaiting = item.status === 'waiting';
-              const isInProgress = item.status === 'in_progress';
-              const isRefunded = item.status === 'refunded';
-              const isDeclined = isRejected || isFailed || isCancelled;
-              const isCredited =
-                !isDeclined &&
-                ((item.category === 'deposit' && isSuccess) ||
-                  (item.category === 'transfer' && item.amountInr > 0) ||
-                  (isRefunded && item.amountInr > 0));
-
-              const statusLabel = isRejected
-                ? 'Rejected'
-                : isFailed
-                ? 'Failed'
-                : isCancelled
-                ? 'Cancelled'
-                : isRefunded
-                ? 'Refunded'
-                : isWaiting
-                ? item.category === 'deposit' || item.category === 'smm_order'
-                  ? 'Pending'
-                  : 'Active'
-                : isInProgress
-                ? item.category === 'deposit'
-                  ? 'Verifying'
-                  : 'In Progress'
-                : 'Completed';
-
-              return (
-                <div
-                  key={item.id}
-                  onClick={() => openReceiptDrawer(item)}
-                  className="flex items-center justify-between px-3.5 py-3 hover:bg-[#FAF9F6] transition-colors cursor-pointer"
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-9 h-9 rounded-xl bg-[#ECFDF5] border border-[#D1FAE5] flex items-center justify-center shrink-0">
-                      {getTitleIcon(item)}
-                    </div>
-                    <div className="flex flex-col min-w-0">
-                      <span className="text-xs font-bold text-[#111827] truncate">
-                        {getCleanTitle(item.title)}
-                      </span>
-                      <span className="inline-flex items-center gap-1.5 text-[11px] text-[#6B7280] mt-0.5">
-                        <span
-                          className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                            isDeclined
-                              ? 'bg-red-500'
-                              : isWaiting || isInProgress
-                              ? 'bg-amber-500'
-                              : 'bg-[#16A34A]'
-                          }`}
-                        />
-                        <span className="truncate">{statusLabel}</span>
-                      </span>
-                    </div>
-                  </div>
-
-                  <span
-                    className={`text-xs font-extrabold font-serif shrink-0 ml-3 ${
-                      isDeclined ? 'text-[#9CA3AF]' : isCredited ? 'text-[#14532D]' : 'text-[#111827]'
-                    }`}
-                  >
-                    {isCredited ? `+${formatPrice(item.amountInr)}` : formatPrice(item.amountInr)}
-                  </span>
-                </div>
-              );
-            })
-          )}
-        </div>
-      </div>
-    );
-  }
-
-  return (
+            return (
               <div
                 key={item.id}
                 onClick={() => openReceiptDrawer(item)}

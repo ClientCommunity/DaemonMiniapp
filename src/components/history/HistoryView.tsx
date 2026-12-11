@@ -22,6 +22,13 @@ import {
   User,
 } from 'lucide-react';
 import { PlatformIcon } from '../common/PlatformIcon';
+import {
+  IvoryBuyOtpIcon,
+  IvoryAccountsIcon,
+  IvorySmmBoostIcon,
+  IvoryDepositIcon,
+  IvoryTransferIcon,
+} from '../common/IvoryIcons';
 import { ReceiptDrawer } from './ReceiptDrawer';
 import { ActiveNumbersSection } from '../common/ActiveNumbersSection';
 import { hapticFeedback } from '../../utils/haptics';
@@ -181,6 +188,21 @@ export const HistoryView: React.FC = () => {
       }
       case 'transfer':
         return <Send className="w-4 h-4 text-purple-400" />;
+    }
+  };
+
+  const getIvoryItemIcon = (item: HistoryItem) => {
+    switch (item.category) {
+      case 'otp_activation':
+        return <IvoryBuyOtpIcon className="w-6 h-6" />;
+      case 'account_purchase':
+        return <IvoryAccountsIcon className="w-6 h-6" />;
+      case 'smm_order':
+        return <IvorySmmBoostIcon className="w-6 h-6" />;
+      case 'deposit':
+        return <IvoryDepositIcon className="w-6 h-6" />;
+      case 'transfer':
+        return <IvoryTransferIcon className="w-6 h-6" />;
     }
   };
 
@@ -507,11 +529,11 @@ export const HistoryView: React.FC = () => {
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <div className={isIvory ? 'w-9 h-9 rounded-xl bg-[#F7F6F2] border border-[#E8E6E0] flex items-center justify-center shrink-0' : 'w-10 h-10 rounded-xl bg-[#121217] flex items-center justify-center shrink-0'}>
-                        {getItemIcon(item)}
+                        {isIvory ? getIvoryItemIcon(item) : getItemIcon(item)}
                       </div>
                       <div className="flex flex-col min-w-0">
                         <div className="flex items-center gap-1.5 min-w-0">
-                          {getTitleIcon(item)}
+                          {!isIvory && getTitleIcon(item)}
                           <span className={`text-xs font-bold truncate ${isIvory ? 'text-[#111827]' : 'text-white'}`}>
                             {getCleanTitle(item.title)}
                           </span>

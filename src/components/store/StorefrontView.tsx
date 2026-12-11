@@ -10,12 +10,7 @@ import { hapticFeedback } from '../../utils/haptics';
 import {
   ArrowLeft,
   ArrowRight,
-  Package,
-  Radio,
-  Rocket,
   ShieldCheck,
-  Smartphone,
-  UserCheck,
   Zap,
 } from 'lucide-react';
 
@@ -119,21 +114,6 @@ export const StorefrontView: React.FC = () => {
   const isLight = theme === 'light';
   const isIvory = theme === 'ivory';
 
-  const [lastOtpServer, setLastOtpServer] = useState<3 | 4>(() =>
-    selectedServer === 4 ? 4 : 3
-  );
-  const [lastAccountsServer, setLastAccountsServer] = useState<1 | 2>(() =>
-    selectedServer === 2 ? 2 : 1
-  );
-
-  useEffect(() => {
-    if (selectedServer === 3 || selectedServer === 4) {
-      setLastOtpServer(selectedServer);
-    } else if (selectedServer === 1 || selectedServer === 2) {
-      setLastAccountsServer(selectedServer);
-    }
-  }, [selectedServer]);
-
   const [viewMode, setViewMode] = useState<'hub' | 'server'>(() => {
     try {
       if (sessionStorage.getItem('krish_store_open_server') === '1') {
@@ -209,263 +189,175 @@ export const StorefrontView: React.FC = () => {
   const activeMeta = SERVERS.find((s) => s.id === selectedServer) || SERVERS[0];
 
   // ============================================================================
-  // IVORY MODE: CATEGORY-FIRST STORE UX (No heavy 2.5D server-card hub)
+  // IVORY MODE: EXPLICIT PILL-FREE 5-SERVER DIRECTORY + DEDICATED SERVER VIEW
   // ============================================================================
   if (isIvory) {
-    type IvoryCategory = 'otp' | 'accounts' | 'smm';
-    const activeCategory: IvoryCategory =
-      selectedServer === 3 || selectedServer === 4
-        ? 'otp'
-        : selectedServer === 1 || selectedServer === 2
-        ? 'accounts'
-        : 'smm';
-
-    const handleSelectCategory = (cat: IvoryCategory) => {
-      hapticFeedback.light();
-      if (cat === 'otp') {
-        const target =
-          serverStatuses[lastOtpServer] !== false
-            ? lastOtpServer
-            : lastOtpServer === 3 && serverStatuses[4] !== false
-            ? 4
-            : lastOtpServer === 4 && serverStatuses[3] !== false
-            ? 3
-            : lastOtpServer;
-        setSelectedServer(target);
-      } else if (cat === 'accounts') {
-        const target =
-          serverStatuses[lastAccountsServer] !== false
-            ? lastAccountsServer
-            : lastAccountsServer === 1 && serverStatuses[2] !== false
-            ? 2
-            : lastAccountsServer === 2 && serverStatuses[1] !== false
-            ? 1
-            : lastAccountsServer;
-        setSelectedServer(target);
-      } else {
-        setSelectedServer(5);
-      }
-    };
-
-    const handleSelectSubServer = (serverId: 1 | 2 | 3 | 4 | 5) => {
-      if (serverStatuses[serverId] === false) {
-        hapticFeedback.error();
-        return;
-      }
-      hapticFeedback.light();
-      setSelectedServer(serverId);
-    };
-
-    const categories: {
-      id: IvoryCategory;
-      label: string;
-      hint: string;
-      icon: React.ComponentType<{ className?: string }>;
+    const ivoryServers: {
+      id: 1 | 2 | 3 | 4 | 5;
+      title: string;
+      description: string;
+      platform: string;
+      fallbackPrice: string;
     }[] = [
-      { id: 'otp', label: 'Virtual OTP', hint: 'S3 · S4', icon: Smartphone },
-      { id: 'accounts', label: 'Accounts', hint: 'S1 · S2', icon: UserCheck },
-      { id: 'smm', label: 'SMM Boost', hint: 'S5', icon: Rocket },
+      {
+        id: 1,
+        title: 'Server 1 · Economy TG',
+        description: 'Ready-to-login accounts with instant OTP fetch',
+        platform: 'tg',
+        fallbackPrice: 'Check Stock',
+      },
+      {
+        id: 2,
+        title: 'Server 2 · Sessions',
+        description: 'High-survival aged accounts & bulk .session ZIPs',
+        platform: 'tg',
+        fallbackPrice: 'Check Stock',
+      },
+      {
+        id: 3,
+        title: 'Server 3 · Fast OTP',
+        description: 'Fastest 1–3s SMS codes · 100% auto-refund',
+        platform: 'tg',
+        fallbackPrice: 'From ₹10',
+      },
+      {
+        id: 4,
+        title: 'Server 4 · Fresh SIM',
+        description: 'Private carrier SIM pool · 100% auto-refund',
+        platform: 'wa',
+        fallbackPrice: 'From ₹12',
+      },
+      {
+        id: 5,
+        title: 'Server 5 · SMM Boost',
+        description: 'Members, Post Views, Followers & Likes',
+        platform: 'ig',
+        fallbackPrice: 'From ₹1 / 1k',
+      },
     ];
 
-    const subServers: {
-      id: 1 | 2 | 3 | 4;
-      title: string;
-      subtitle: string;
-      icon: React.ComponentType<{ className?: string }>;
-      fallback: string;
-    }[] =
-      activeCategory === 'otp'
-        ? [
-            {
-              id: 3,
-              title: 'Fast OTP (S3)',
-              subtitle: '1–3s SMS codes',
-              icon: Zap,
-              fallback: 'From ₹10',
-            },
-            {
-              id: 4,
-              title: 'Fresh SIM (S4)',
-              subtitle: 'Private carrier pool',
-              icon: Radio,
-              fallback: 'From ₹12',
-            },
-          ]
-        : [
-            {
-              id: 1,
-              title: 'Economy (S1)',
-              subtitle: 'Instant login',
-              icon: Zap,
-              fallback: 'Live stock',
-            },
-            {
-              id: 2,
-              title: 'Sessions (S2)',
-              subtitle: 'Aged 2021–25',
-              icon: Package,
-              fallback: 'Aged stock',
-            },
-          ];
+    const activeIvoryServer =
+      ivoryServers.find((s) => s.id === selectedServer) || ivoryServers[0];
 
-    const fallbackEnabledServer = ([3, 4, 1, 2, 5] as const).find(
-      (id) => id !== selectedServer && serverStatuses[id] !== false
-    );
+    if (viewMode === 'hub') {
+      return (
+        <div className="w-full flex flex-col pt-1.5 pb-10 gap-3">
+          <PinnedDealsSection title="Hot Pinned Deals" />
 
-    return (
-      <div className="w-full flex flex-col pt-1.5 pb-10 gap-2.5">
-        {/* Clean Ivory Store Header */}
-        <div className="flex items-center justify-between gap-2 px-0.5">
-          <div className="min-w-0">
+          <div className="px-0.5">
             <h2 className="text-base font-extrabold text-[#111827] tracking-tight leading-tight">
-              Store
+              Choose a Server
             </h2>
-            <p className="text-[11px] text-[#6B7280] truncate">
-              {activeCategory === 'otp'
-                ? 'Instant virtual numbers for SMS verification'
-                : activeCategory === 'accounts'
-                ? 'Ready-to-login & aged Telegram accounts'
-                : 'Wholesale social media growth services'}
+            <p className="text-xs text-[#6B7280] mt-0.5">
+              Select a server below to browse &amp; buy
             </p>
           </div>
-          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#14532D] bg-[#ECFDF5] border border-[#BBF7D0] px-2.5 py-1 rounded-full shrink-0">
-            <ShieldCheck className="w-3.5 h-3.5" />
-            <span>Auto-Refund Guard</span>
-          </span>
-        </div>
 
-        {/* Top Segmented Category Switcher */}
-        <div
-          role="tablist"
-          aria-label="Store categories"
-          className="grid grid-cols-3 gap-1 p-1 rounded-2xl bg-[#F1EFE9] border border-[#E8E6E0]"
-        >
-          {categories.map((cat) => {
-            const Icon = cat.icon;
-            const isActive = activeCategory === cat.id;
-            return (
-              <button
-                key={cat.id}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                onClick={() => handleSelectCategory(cat.id)}
-                className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                  isActive
-                    ? 'bg-[#14532D] text-[#FFFFFF] shadow-sm'
-                    : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#FFFFFF]/60'
-                }`}
-              >
-                <Icon className="w-3.5 h-3.5 shrink-0" />
-                <span className="truncate">{cat.label}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Contextual Server Sub-Pills */}
-        {activeCategory === 'smm' ? (
-          <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#FFFFFF] border border-[#E8E6E0]">
-            <div className="flex items-center gap-2 min-w-0">
-              <div className="w-7 h-7 rounded-lg bg-[#ECFDF5] text-[#14532D] flex items-center justify-center shrink-0">
-                <Rocket className="w-3.5 h-3.5" />
-              </div>
-              <div className="flex flex-col min-w-0">
-                <span className="text-xs font-bold text-[#111827] truncate">
-                  Wholesale SMM (S5)
-                </span>
-                <span className="text-[10px] text-[#6B7280] truncate">
-                  Members, Post Views, Followers &amp; Likes
-                </span>
-              </div>
-            </div>
-            <span className="text-[10px] font-bold text-[#14532D] bg-[#ECFDF5] border border-[#BBF7D0] px-2 py-0.5 rounded-full shrink-0">
-              9,000+ services
-            </span>
-          </div>
-        ) : (
-          <div className="grid grid-cols-2 gap-2">
-            {subServers.map((sub) => {
-              const Icon = sub.icon;
-              const isActive = selectedServer === sub.id;
-              const isEnabled = serverStatuses[sub.id] !== false;
-              const stat = serverStats[sub.id];
-              const priceLabel =
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5">
+            {ivoryServers.map((srv) => {
+              const stat = serverStats[srv.id];
+              const isEnabled = serverStatuses[srv.id] !== false;
+              const priceText =
                 stat?.minPrice !== null && stat?.minPrice !== undefined
                   ? `From ${formatPrice(stat.minPrice)}`
-                  : sub.fallback;
+                  : srv.fallbackPrice;
 
               return (
                 <button
-                  key={sub.id}
+                  key={srv.id}
                   type="button"
                   disabled={!isEnabled}
-                  onClick={() => handleSelectSubServer(sub.id)}
-                  className={`flex items-center justify-between gap-2 p-2.5 rounded-xl border text-left transition-all ${
-                    !isEnabled
-                      ? 'bg-[#F7F6F2] border-[#E8E6E0] opacity-55 cursor-not-allowed'
-                      : isActive
-                      ? 'bg-[#FFFFFF] border-[#14532D] ring-1 ring-[#14532D]/15 shadow-sm cursor-pointer'
-                      : 'bg-[#FFFFFF] border-[#E8E6E0] hover:border-[#D6D3CB] cursor-pointer'
+                  onClick={() => handleOpenServer(srv.id)}
+                  className={`group w-full text-left p-3.5 rounded-2xl bg-[#FFFFFF] border border-[#E8E6E0] flex items-center justify-between gap-3 transition-all ${
+                    isEnabled
+                      ? 'hover:border-[#14532D]/40 hover:shadow-sm cursor-pointer active:scale-[0.99]'
+                      : 'opacity-55 cursor-not-allowed'
                   }`}
                 >
-                  <div className="flex items-center gap-2 min-w-0">
-                    <div
-                      className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
-                        isActive
-                          ? 'bg-[#14532D] text-[#FFFFFF]'
-                          : 'bg-[#ECFDF5] text-[#14532D]'
-                      }`}
-                    >
-                      <Icon className="w-3.5 h-3.5" />
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-10 h-10 rounded-xl bg-[#F7F6F2] border border-[#E8E6E0] flex items-center justify-center shrink-0">
+                      <PlatformIcon platform={srv.platform} className="w-5 h-5" />
                     </div>
                     <div className="flex flex-col min-w-0">
-                      <span className="text-xs font-extrabold text-[#111827] truncate leading-tight">
-                        {sub.title}
-                      </span>
-                      <span className="text-[10px] text-[#6B7280] truncate">
-                        {isEnabled ? sub.subtitle : 'Maintenance'}
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="text-[11px] font-bold font-mono text-[#14532D] shrink-0">
+                          S{srv.id}
+                        </span>
+                        <span className="text-xs sm:text-[13px] font-extrabold text-[#111827] truncate">
+                          {srv.title}
+                        </span>
+                      </div>
+                      <span className="text-[11px] text-[#6B7280] truncate mt-0.5">
+                        {isEnabled ? srv.description : 'Temporarily disabled for maintenance'}
                       </span>
                     </div>
                   </div>
-                  <span
-                    className={`text-[10px] font-extrabold font-mono tabular-nums px-2 py-0.5 rounded-full shrink-0 ${
-                      !isEnabled
-                        ? 'bg-amber-50 text-amber-700 border border-amber-200'
-                        : isActive
-                        ? 'bg-[#ECFDF5] text-[#14532D] border border-[#BBF7D0]'
-                        : 'bg-[#F7F6F2] text-[#374151]'
-                    }`}
-                  >
-                    {isEnabled ? priceLabel : 'Offline'}
-                  </span>
+
+                  <div className="flex items-center gap-2.5 shrink-0">
+                    <div className="flex flex-col items-end leading-tight">
+                      <span
+                        className={`text-xs font-extrabold font-mono tabular-nums ${
+                          isEnabled ? 'text-[#14532D]' : 'text-[#6B7280]'
+                        }`}
+                      >
+                        {isEnabled ? priceText : 'Offline'}
+                      </span>
+                      <span className="text-[10px] text-[#6B7280] tabular-nums">
+                        {isEnabled ? stat.countLabel : 'Maintenance'}
+                      </span>
+                    </div>
+                    <ArrowRight className="w-4 h-4 text-[#6B7280] group-hover:text-[#14532D] group-hover:translate-x-0.5 transition-all shrink-0" />
+                  </div>
                 </button>
               );
             })}
           </div>
-        )}
+        </div>
+      );
+    }
 
-        {/* Active Server Workspace or Ivory Maintenance Card */}
+    return (
+      <div className="w-full flex flex-col pb-8 pt-1.5">
+        {/* Clean Ivory <- Back to Servers Header Bar */}
+        <div className="flex items-center justify-between gap-2 mb-3 pb-2.5 border-b border-[#E8E6E0]">
+          <button
+            type="button"
+            onClick={handleBackToHub}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FFFFFF] border border-[#E8E6E0] hover:border-[#14532D]/40 text-xs font-bold text-[#111827] transition-colors cursor-pointer shrink-0"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Back to Servers</span>
+          </button>
+
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="text-[11px] font-bold font-mono text-[#14532D] shrink-0">
+              S{activeIvoryServer.id}
+            </span>
+            <span className="text-xs sm:text-sm font-extrabold text-[#111827] truncate">
+              {activeIvoryServer.title}
+            </span>
+          </div>
+        </div>
+
+        {/* Render Active Server Component (or Maintenance Card if disabled) */}
         {serverStatuses[selectedServer] === false ? (
-          <div className="mt-2 p-6 rounded-2xl bg-[#FFFFFF] border border-[#E8E6E0] text-center flex flex-col items-center gap-3 shadow-sm">
-            <span className="text-[11px] font-extrabold uppercase px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
+          <div className="mt-2 p-6 rounded-2xl bg-[#FFFFFF] border border-[#E8E6E0] text-center flex flex-col items-center gap-3">
+            <span className="text-xs font-extrabold uppercase tracking-wide text-amber-700">
               Under Maintenance
             </span>
             <h3 className="text-sm font-bold text-[#111827]">
               Server {selectedServer} is temporarily disabled
             </h3>
             <p className="text-xs text-[#6B7280] max-w-md">
-              This server has been temporarily turned off by the administrator. Please switch to another category or server above.
+              This server has been temporarily turned off by the administrator. Please choose another server from the directory.
             </p>
-            {fallbackEnabledServer && (
-              <button
-                type="button"
-                onClick={() => handleSelectSubServer(fallbackEnabledServer)}
-                className="px-4 py-2 rounded-xl bg-[#14532D] hover:bg-[#166534] text-[#FFFFFF] text-xs font-bold cursor-pointer transition-colors"
-              >
-                Switch to Server {fallbackEnabledServer}
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={handleBackToHub}
+              className="px-4 py-2 rounded-xl bg-[#14532D] hover:bg-[#166534] text-[#FFFFFF] text-xs font-bold cursor-pointer transition-colors"
+            >
+              Back to Servers
+            </button>
           </div>
         ) : (
           <>

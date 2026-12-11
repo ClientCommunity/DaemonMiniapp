@@ -73,3 +73,53 @@ export const IvorySmmBoostIcon: React.FC<{ className?: string }> = ({ className 
     <rect x="38.5" y="16" width="3.5" height="16" rx="1.2" fill="#FB923C" stroke="#431407" strokeWidth="1.75" />
   </svg>
 );
+
+export const IvoryDepositIcon: React.FC<{ className?: string }> = ({ className = 'w-11 h-11' }) => (
+  <svg viewBox="0 0 48 48" fill="none" className={className} aria-hidden="true">
+    {/* Wallet Body */}
+    <rect
+      x="7"
+      y="15"
+      width="31"
+      height="23"
+      rx="4.5"
+      fill="#A7F3D0"
+      stroke="#14532D"
+      strokeWidth="2"
+      strokeLinejoin="round"
+    />
+    {/* Wallet Clasp */}
+    <path
+      d="M27 23H38V31H27C24.7909 31 23 29.2091 23 27C23 24.7909 24.7909 23 27 23Z"
+      fill="#34D399"
+      stroke="#14532D"
+      strokeWidth="2"
+      strokeLinejoin="round"
+    />
+    <circle cx="27.5" cy="27" r="1.5" fill="#14532D" />
+    {/* Gold Deposit Coin */}
+    <circle cx="34" cy="14" r="7" fill="#FDE68A" stroke="#14532D" strokeWidth="2" />
+    <path d="M34 11V17M31 14H37" stroke="#14532D" strokeWidth="1.8" strokeLinecap="round" />
+  </svg>
+);
+
+export const IvoryTransferIcon: React.FC<{ className?: string }> = ({ className = 'w-11 h-11' }) => (
+  <svg viewBox="0 0 48 48" fill="none" className={className} aria-hidden="true">
+    {/* Top Right Arrow */}
+    <path
+      d="M10 15.5H29V11.2C29 10.3 30.1 9.8 30.8 10.4L38.5 17.2C39 17.6 39 18.4 38.5 18.8L30.8 25.6C30.1 26.2 29 25.7 29 24.8V20.5H10C8.9 20.5 8 19.6 8 18.5V17.5C8 16.4 8.9 15.5 10 15.5Z"
+      fill="#C084FC"
+      stroke="#3B0764"
+      strokeWidth="2"
+      strokeLinejoin="round"
+    />
+    {/* Bottom Left Arrow */}
+    <path
+      d="M38 32.5H19V36.8C19 37.7 17.9 38.2 17.2 37.6L9.5 30.8C9 30.4 9 29.6 9.5 29.2L17.2 22.4C17.9 21.8 19 22.3 19 23.2V27.5H38C39.1 27.5 40 28.4 40 29.5V30.5C40 31.6 39.1 32.5 38 32.5Z"
+      fill="#E9D5FF"
+      stroke="#3B0764"
+      strokeWidth="2"
+      strokeLinejoin="round"
+    />
+  </svg>
+);

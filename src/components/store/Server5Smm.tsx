@@ -29,7 +29,8 @@ import {
 } from 'lucide-react';
 
 export const Server5Smm: React.FC = () => {
-  const { currency, formatPrice, submitSmmOrder, user, setActiveTab, addToast } = useApp();
+  const { currency, formatPrice, submitSmmOrder, user, theme, setActiveTab, addToast } = useApp();
+  const isIvory = theme === 'ivory';
   const [minPrice, setMinPrice] = useState<string>('');
   const [maxPrice, setMaxPrice] = useState<string>('');
 
@@ -526,11 +527,11 @@ export const Server5Smm: React.FC = () => {
       {isLoadingPage && paginatedServices.length === 0 ? (
         <Server5SkeletonList count={6} />
       ) : !isLoadingPage && paginatedServices.length === 0 && !search && activePlatform === 'all' ? (
-        <div className="p-10 text-center bg-[#181820] border border-[#262630] rounded-2xl flex flex-col items-center justify-center gap-3">
-          <Rocket className="w-8 h-8 text-[#71717a]" />
+        <div className={`p-10 text-center border rounded-2xl flex flex-col items-center justify-center gap-3 ${isIvory ? 'bg-[#FFFFFF] border-[#E8E6E0]' : 'bg-[#181820] border-[#262630]'}`}>
+          <Rocket className={`w-8 h-8 ${isIvory ? 'text-[#6B7280]' : 'text-[#71717a]'}`} />
           <div className="flex flex-col gap-1">
-            <span className="text-sm font-semibold text-white">No SMM Services Configured</span>
-            <span className="text-xs text-[#a1a1aa]">
+            <span className={`text-sm font-semibold ${isIvory ? 'text-[#111827]' : 'text-white'}`}>No SMM Services Configured</span>
+            <span className={`text-xs ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>
               The backend currently has no active SMM provider packages loaded. Check back soon.
             </span>
           </div>
@@ -540,19 +541,27 @@ export const Server5Smm: React.FC = () => {
           {/* Search Bar & Price Sort Filter */}
           <div className="flex items-center gap-2 mb-3">
             <div className="relative flex-1">
-              <Search className="w-4 h-4 text-[#a1a1aa] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className={`w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`} />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search all SMM services (Followers, Likes, Views, Members, Subscribers...)"
-                className="w-full bg-[#181820] rounded-xl pl-10 pr-10 py-2.5 text-xs text-white placeholder-[#71717a] focus:outline-none focus:ring-2 focus:ring-[#7c3aed]/50 transition-all shadow-sm"
+                className={
+                  isIvory
+                    ? 'w-full bg-[#F7F6F2] border border-[#E8E6E0] rounded-xl pl-10 pr-10 py-2.5 text-xs text-[#111827] placeholder-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#14532D]/20 focus:border-[#14532D] transition-all'
+                    : 'w-full bg-[#181820] rounded-xl pl-10 pr-10 py-2.5 text-xs text-white placeholder-[#71717a] focus:outline-none focus:ring-2 focus:ring-[#7c3aed]/50 transition-all shadow-sm'
+                }
               />
               {search && (
                 <button
                   type="button"
                   onClick={() => setSearch('')}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-[#262632] hover:bg-[#323244] text-[#a1a1aa] hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+                  className={`absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
+                    isIvory
+                      ? 'bg-[#E8E6E0] hover:bg-[#D6D3CB] text-[#6B7280] hover:text-[#111827]'
+                      : 'bg-[#262632] hover:bg-[#323244] text-[#a1a1aa] hover:text-white'
+                  }`}
                   title="Clear search"
                 >
                   <X className="w-3 h-3" />
@@ -573,7 +582,7 @@ export const Server5Smm: React.FC = () => {
 
           {/* Social Media Platform Selector Tabs */}
           <div className="mb-3">
-            <div className="text-[11px] font-bold text-[#a1a1aa] mb-2 px-0.5 uppercase tracking-wider">
+            <div className={`text-[11px] font-bold mb-2 px-0.5 uppercase tracking-wider ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>
               1. Select Platform
             </div>
             <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 -mx-4 px-4">
@@ -590,7 +599,11 @@ export const Server5Smm: React.FC = () => {
                     }}
                     className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold shrink-0 transition-all duration-150 cursor-pointer ${
                       isActive
-                        ? 'btn-25d-primary'
+                        ? isIvory
+                          ? 'bg-[#14532D] text-white border border-[#14532D]'
+                          : 'btn-25d-primary'
+                        : isIvory
+                        ? 'bg-[#FFFFFF] border border-[#E8E6E0] text-[#6B7280] hover:text-[#111827]'
                         : 'btn-25d-secondary text-[#a1a1aa] hover:text-white'
                     }`}
                   >
@@ -598,7 +611,7 @@ export const Server5Smm: React.FC = () => {
                       <PlatformIcon platform={p.id} className="w-5 h-5" />
                     </div>
                     <span>{p.label} {platformCounts[p.id] !== undefined ? `(${platformCounts[p.id].toLocaleString()})` : ''}</span>
-                    {p.badge && (
+                    {!isIvory && p.badge && (
                       <span
                         className={`text-[9px] px-1.5 py-0.2 rounded font-extrabold uppercase ${
                           isActive
@@ -618,7 +631,7 @@ export const Server5Smm: React.FC = () => {
           {/* 2. Dynamic Sub-Category Tabs (e.g. Telegram -> Members, Post Views, Reactions, Bot Start) */}
           {activeSubList.length > 0 && (
             <div className="mb-3.5 animate-in fade-in duration-150">
-              <div className="text-[11px] font-bold text-[#a1a1aa] mb-1.5 px-0.5 uppercase tracking-wider">
+              <div className={`text-[11px] font-bold mb-1.5 px-0.5 uppercase tracking-wider ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>
                 2. Choose {activePlatform.charAt(0).toUpperCase() + activePlatform.slice(1)} Category
               </div>
               <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 -mx-4 px-4">
@@ -634,7 +647,11 @@ export const Server5Smm: React.FC = () => {
                       }}
                       className={`px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 transition-all cursor-pointer ${
                         isSubActive
-                          ? 'btn-25d-primary'
+                          ? isIvory
+                            ? 'bg-[#14532D] text-white border border-[#14532D]'
+                            : 'btn-25d-primary'
+                          : isIvory
+                          ? 'bg-[#FFFFFF] border border-[#E8E6E0] text-[#6B7280] hover:text-[#111827]'
                           : 'btn-25d-secondary text-[#a1a1aa] hover:text-white'
                       }`}
                     >
@@ -648,19 +665,19 @@ export const Server5Smm: React.FC = () => {
 
           {/* Service Packages List */}
           <div className="mb-3">
-            <div className="text-[11px] font-bold text-[#a1a1aa] mb-2 px-0.5 uppercase tracking-wider flex items-center justify-between">
+            <div className={`text-[11px] font-bold mb-2 px-0.5 uppercase tracking-wider flex items-center justify-between ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>
               <span>Choose Package</span>
-              <span className="text-[10px] text-[#8b5cf6] font-normal">
+              <span className={`text-[10px] font-normal ${isIvory ? 'text-[#14532D]' : 'text-[#8b5cf6]'}`}>
                 {totalCount > 0 ? `${totalCount.toLocaleString()} options available` : `${sortedServices.length} options`}
               </span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 w-full">
               {sortedServices.length === 0 ? (
-                <div className="p-8 text-center bg-[#181820] rounded-2xl flex flex-col items-center justify-center gap-2 shadow-sm col-span-full">
-                  <Rocket className="w-6 h-6 text-[#71717a]" />
-                  <span className="text-xs font-semibold text-white">No services found</span>
-                  <span className="text-[11px] text-[#a1a1aa]">
+                <div className={`p-8 text-center rounded-2xl flex flex-col items-center justify-center gap-2 shadow-sm col-span-full ${isIvory ? 'bg-[#FFFFFF] border border-[#E8E6E0]' : 'bg-[#181820]'}`}>
+                  <Rocket className={`w-6 h-6 ${isIvory ? 'text-[#6B7280]' : 'text-[#71717a]'}`} />
+                  <span className={`text-xs font-semibold ${isIvory ? 'text-[#111827]' : 'text-white'}`}>No services found</span>
+                  <span className={`text-[11px] ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>
                     No packages matching &quot;{search || activeSubKeyword}&quot;
                     {activePlatform !== 'all' ? ` in ${activePlatform.toUpperCase()}` : ''}.
                   </span>
@@ -671,7 +688,11 @@ export const Server5Smm: React.FC = () => {
                       setActivePlatform('all');
                       setActiveSubCategory('all');
                     }}
-                    className="btn-25d-secondary mt-2 px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer"
+                    className={`mt-2 px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer ${
+                      isIvory
+                        ? 'bg-[#F7F6F2] border border-[#E8E6E0] text-[#111827] hover:bg-[#EFECE4]'
+                        : 'btn-25d-secondary'
+                    }`}
                   >
                     Reset Filters &amp; View All
                   </button>
@@ -681,20 +702,24 @@ export const Server5Smm: React.FC = () => {
                 <div
                   key={service.id}
                   onClick={() => handleOpenBuyModal(service)}
-                  className="p-3.5 rounded-2xl bg-[#181820] hover:bg-[#1f1f2a] cursor-pointer transition-all active:scale-[0.99] shadow-sm flex flex-col justify-between gap-2.5"
+                  className={`p-3.5 rounded-2xl cursor-pointer transition-all active:scale-[0.99] shadow-sm flex flex-col justify-between gap-2.5 ${
+                    isIvory
+                      ? 'bg-[#FFFFFF] border border-[#E8E6E0] hover:border-[#14532D]/40'
+                      : 'bg-[#181820] hover:bg-[#1f1f2a]'
+                  }`}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-start gap-2.5 min-w-0">
-                      <div className="mt-0.5 p-1.5 rounded-xl bg-[#101016] shrink-0">
+                      <div className={`mt-0.5 p-1.5 rounded-xl shrink-0 ${isIvory ? 'bg-[#F7F6F2] border border-[#E8E6E0]' : 'bg-[#101016]'}`}>
                         <PlatformIcon platform={service.platform} className="w-5 h-5" />
                       </div>
                       <div className="flex flex-col min-w-0">
                         <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className="text-xs font-bold text-white leading-tight">
+                          <span className={`text-xs font-bold leading-tight ${isIvory ? 'text-[#111827]' : 'text-white'}`}>
                             {service.name}
                           </span>
                           {service.refillDays > 0 && (
-                            <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-[#22c55e] flex items-center gap-1">
+                            <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-full flex items-center gap-1 ${isIvory ? 'bg-[#ECFDF5] border border-[#BBF7D0] text-[#14532D]' : 'bg-emerald-500/15 text-[#22c55e]'}`}>
                               <ShieldCheck className="w-2.5 h-2.5" />
                               Auto-Refill
                             </span>
@@ -705,31 +730,39 @@ export const Server5Smm: React.FC = () => {
                             {expandedDescIds.has(service.id) ? (
                               <div
                                 onClick={(e) => toggleExpandDesc(service.id, e)}
-                                className="p-2.5 rounded-xl bg-[#121217] border border-[#262630] text-[11px] text-[#d4d4d8] leading-relaxed cursor-pointer hover:border-[#8b5cf6]/50 transition-all flex flex-col gap-1 shadow-inner mt-1"
+                                className={`p-2.5 rounded-xl border text-[11px] leading-relaxed cursor-pointer transition-all flex flex-col gap-1 mt-1 ${
+                                  isIvory
+                                    ? 'bg-[#F7F6F2] border-[#E8E6E0] text-[#374151] hover:border-[#14532D]/40'
+                                    : 'bg-[#121217] border-[#262630] text-[#d4d4d8] hover:border-[#8b5cf6]/50 shadow-inner'
+                                }`}
                               >
-                                <div className="flex items-center justify-between text-[10px] text-[#8b5cf6] font-bold">
+                                <div className={`flex items-center justify-between text-[10px] font-bold ${isIvory ? 'text-[#14532D]' : 'text-[#8b5cf6]'}`}>
                                   <span className="flex items-center gap-1">
-                                    <Info className="w-3 h-3 text-[#8b5cf6]" />
+                                    <Info className={`w-3 h-3 ${isIvory ? 'text-[#14532D]' : 'text-[#8b5cf6]'}`} />
                                     Full Description
                                   </span>
-                                  <span className="hover:underline text-[9px] bg-[#8b5cf6]/10 px-1.5 py-0.5 rounded">
+                                  <span className={`hover:underline text-[9px] px-1.5 py-0.5 rounded ${isIvory ? 'bg-[#FFFFFF] border border-[#E8E6E0]' : 'bg-[#8b5cf6]/10'}`}>
                                     Collapse ▴
                                   </span>
                                 </div>
-                                <p className="whitespace-pre-wrap break-words text-[11px] text-white/95 leading-relaxed">
+                                <p className={`whitespace-pre-wrap break-words text-[11px] leading-relaxed ${isIvory ? 'text-[#111827]' : 'text-white/95'}`}>
                                   {service.description}
                                 </p>
                               </div>
                             ) : (
                               <div
                                 onClick={(e) => toggleExpandDesc(service.id, e)}
-                                className="flex items-center gap-1.5 text-[10px] text-[#a1a1aa] cursor-pointer group/desc hover:text-white"
+                                className={`flex items-center gap-1.5 text-[10px] cursor-pointer group/desc ${isIvory ? 'text-[#6B7280] hover:text-[#111827]' : 'text-[#a1a1aa] hover:text-white'}`}
                                 title="Click to read full description"
                               >
                                 <span className="line-clamp-1 truncate flex-1 min-w-0">
                                   {service.description}
                                 </span>
-                                <span className="shrink-0 font-bold text-[#8b5cf6] group-hover/desc:text-[#a78bfa] bg-[#8b5cf6]/15 group-hover/desc:bg-[#8b5cf6]/25 border border-[#8b5cf6]/30 px-1.5 py-0.2 rounded-md flex items-center gap-0.5 transition-colors">
+                                <span className={`shrink-0 font-bold border px-1.5 py-0.2 rounded-md flex items-center gap-0.5 transition-colors ${
+                                  isIvory
+                                    ? 'text-[#14532D] bg-[#ECFDF5] border-[#BBF7D0]'
+                                    : 'text-[#8b5cf6] group-hover/desc:text-[#a78bfa] bg-[#8b5cf6]/15 group-hover/desc:bg-[#8b5cf6]/25 border-[#8b5cf6]/30'
+                                }`}>
                                   <span>...</span>
                                   <span className="text-[9px]">more</span>
                                 </span>
@@ -742,18 +775,18 @@ export const Server5Smm: React.FC = () => {
 
                     {/* Rate & Buy Button */}
                     <div className="flex flex-col items-end shrink-0 pl-1 gap-1">
-                      <span className="text-sm font-extrabold text-[#22c55e] font-mono">
+                      <span className={`text-sm font-extrabold font-mono ${isIvory ? 'text-[#14532D]' : 'text-[#22c55e]'}`}>
                         {formatPrice(service.ratePer1000)}
                       </span>
-                      <span className="text-[9px] text-[#a1a1aa]">per 1,000</span>
+                      <span className={`text-[9px] ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>per 1,000</span>
                     </div>
                   </div>
 
                   {/* Sub-info bar + Direct Action Button */}
-                  <div className="flex items-center justify-between pt-2 border-t border-[#262630]/60 text-[10px] text-[#a1a1aa]">
+                  <div className={`flex items-center justify-between pt-2 border-t text-[10px] ${isIvory ? 'border-[#E8E6E0] text-[#6B7280]' : 'border-[#262630]/60 text-[#a1a1aa]'}`}>
                     <div className="flex items-center gap-2">
                       <span className="flex items-center gap-1">
-                        <Clock className="w-3 h-3 text-[#8b5cf6]" />
+                        <Clock className={`w-3 h-3 ${isIvory ? 'text-[#14532D]' : 'text-[#8b5cf6]'}`} />
                         {service.avgSpeed}
                       </span>
                       <span>•</span>
@@ -766,7 +799,11 @@ export const Server5Smm: React.FC = () => {
                         e.stopPropagation();
                         handleOpenBuyModal(service);
                       }}
-                      className="btn-25d-primary flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-xl cursor-pointer"
+                      className={`flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-xl cursor-pointer transition-all active:scale-95 ${
+                        isIvory
+                          ? 'bg-[#14532D] hover:bg-[#166534] text-white'
+                          : 'btn-25d-primary'
+                      }`}
                     >
                       <ShoppingBag className="w-3 h-3" />
                       <span>Order</span>
@@ -779,13 +816,13 @@ export const Server5Smm: React.FC = () => {
 
             {/* Infinite Scroll Sentinel & Dynamic Status */}
             {hasMore ? (
-              <div ref={observerRef} className="py-5 flex items-center justify-center gap-2 text-xs text-[#a1a1aa]">
-                <div className="w-4 h-4 border-2 border-[#7c3aed] border-t-transparent rounded-full animate-spin" />
+              <div ref={observerRef} className={`py-5 flex items-center justify-center gap-2 text-xs ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>
+                <div className={`w-4 h-4 border-2 border-t-transparent rounded-full animate-spin ${isIvory ? 'border-[#14532D]' : 'border-[#7c3aed]'}`} />
                 <span>Loading more services ({paginatedServices.length} of {totalCount.toLocaleString()})...</span>
               </div>
             ) : paginatedServices.length > 0 ? (
-              <div className="py-5 text-center text-[11px] text-[#71717a] flex items-center justify-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-[#8b5cf6]" />
+              <div className={`py-5 text-center text-[11px] flex items-center justify-center gap-1.5 ${isIvory ? 'text-[#6B7280]' : 'text-[#71717a]'}`}>
+                <Sparkles className={`w-3.5 h-3.5 ${isIvory ? 'text-[#14532D]' : 'text-[#8b5cf6]'}`} />
                 <span>All {totalCount.toLocaleString()} services directly displayed</span>
               </div>
             ) : null}
@@ -808,40 +845,40 @@ export const Server5Smm: React.FC = () => {
         {modalService && (
           <form onSubmit={handleModalSubmit} noValidate className="flex flex-col gap-3.5 pt-1">
             {/* Service Summary Header Card */}
-            <div className="p-3 rounded-xl bg-[#0b0b0e] border border-[#262630] flex items-center justify-between">
+            <div className={`p-3 rounded-xl border flex items-center justify-between ${isIvory ? 'bg-[#F7F6F2] border-[#E8E6E0]' : 'bg-[#0b0b0e] border-[#262630]'}`}>
               <div className="flex items-center gap-2.5">
-                <div className="p-2 rounded-xl bg-[#181820] border border-[#262630]">
+                <div className={`p-2 rounded-xl border ${isIvory ? 'bg-[#FFFFFF] border-[#E8E6E0]' : 'bg-[#181820] border-[#262630]'}`}>
                   <PlatformIcon platform={modalService.platform} className="w-5 h-5" />
                 </div>
                 <div className="flex flex-col">
-                  <span className="text-xs font-bold text-white">{modalService.name}</span>
-                  <div className="flex items-center gap-2 text-[10px] text-[#a1a1aa] mt-0.5">
-                    <span className="text-[#8b5cf6] font-medium">{modalService.avgSpeed}</span>
+                  <span className={`text-xs font-bold ${isIvory ? 'text-[#111827]' : 'text-white'}`}>{modalService.name}</span>
+                  <div className={`flex items-center gap-2 text-[10px] mt-0.5 ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>
+                    <span className={`font-medium ${isIvory ? 'text-[#14532D]' : 'text-[#8b5cf6]'}`}>{modalService.avgSpeed}</span>
                     {modalService.refillDays > 0 && (
                       <>
                         <span>•</span>
-                        <span className="text-[#22c55e]">{modalService.refillDays}d Warranty</span>
+                        <span className={isIvory ? 'text-[#15803D]' : 'text-[#22c55e]'}>{modalService.refillDays}d Warranty</span>
                       </>
                     )}
                   </div>
                 </div>
               </div>
               <div className="flex flex-col items-end">
-                <span className="text-xs font-extrabold text-[#22c55e] font-mono">
+                <span className={`text-xs font-extrabold font-mono ${isIvory ? 'text-[#14532D]' : 'text-[#22c55e]'}`}>
                   {formatPrice(modalService.ratePer1000)}
                 </span>
-                <span className="text-[9px] text-[#a1a1aa]">per 1,000</span>
+                <span className={`text-[9px] ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>per 1,000</span>
               </div>
             </div>
 
             {/* Full Service Description in Modal */}
             {modalService.description && (
-              <div className="p-2.5 rounded-xl bg-[#0b0b0e] border border-[#262630] text-xs flex flex-col gap-1">
-                <span className="text-[10px] font-bold text-[#8b5cf6] uppercase tracking-wider flex items-center gap-1">
-                  <Info className="w-3 h-3 text-[#8b5cf6]" />
+              <div className={`p-2.5 rounded-xl border text-xs flex flex-col gap-1 ${isIvory ? 'bg-[#F7F6F2] border-[#E8E6E0]' : 'bg-[#0b0b0e] border-[#262630]'}`}>
+                <span className={`text-[10px] font-bold uppercase tracking-wider flex items-center gap-1 ${isIvory ? 'text-[#14532D]' : 'text-[#8b5cf6]'}`}>
+                  <Info className={`w-3 h-3 ${isIvory ? 'text-[#14532D]' : 'text-[#8b5cf6]'}`} />
                   Service Details & Description
                 </span>
-                <p className="text-[11px] text-[#d4d4d8] leading-relaxed whitespace-pre-wrap">
+                <p className={`text-[11px] leading-relaxed whitespace-pre-wrap ${isIvory ? 'text-[#374151]' : 'text-[#d4d4d8]'}`}>
                   {modalService.description}
                 </p>
               </div>
@@ -849,12 +886,12 @@ export const Server5Smm: React.FC = () => {
 
             {/* Target Link Input */}
             <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-bold text-white flex items-center justify-between">
+              <label className={`text-xs font-bold flex items-center justify-between ${isIvory ? 'text-[#111827]' : 'text-white'}`}>
                 <span className="flex items-center gap-1.5">
-                  <LinkIcon className="w-3.5 h-3.5 text-[#8b5cf6]" />
+                  <LinkIcon className={`w-3.5 h-3.5 ${isIvory ? 'text-[#14532D]' : 'text-[#8b5cf6]'}`} />
                   Target URL or Public Username
                 </span>
-                <span className="text-[10px] font-normal text-[#a1a1aa]">Must be public</span>
+                <span className={`text-[10px] font-normal ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>Must be public</span>
               </label>
               <div className="relative">
                 <input
@@ -862,20 +899,28 @@ export const Server5Smm: React.FC = () => {
                   value={modalTargetLink}
                   onChange={(e) => setModalTargetLink(e.target.value)}
                   placeholder={getUrlPlaceholder(modalService.platform)}
-                  className="w-full bg-[#0b0b0e] border border-[#262630] rounded-xl pl-3.5 pr-20 py-2.5 text-xs text-white placeholder-[#71717a] focus:outline-none focus:border-[#7c3aed] transition-colors"
+                  className={
+                    isIvory
+                      ? 'w-full bg-[#F7F6F2] border border-[#E8E6E0] rounded-xl pl-3.5 pr-20 py-2.5 text-xs text-[#111827] placeholder-[#9CA3AF] focus:outline-none focus:border-[#14532D] transition-colors'
+                      : 'w-full bg-[#0b0b0e] border border-[#262630] rounded-xl pl-3.5 pr-20 py-2.5 text-xs text-white placeholder-[#71717a] focus:outline-none focus:border-[#7c3aed] transition-colors'
+                  }
                   required
                 />
                 <button
                   type="button"
                   onClick={handlePasteLink}
-                  className="absolute right-1.5 top-1/2 -translate-y-1/2 px-2.5 py-1.5 rounded-lg bg-[#1f1f2a] hover:bg-[#2a2a3a] border border-[#262630] text-xs font-semibold text-zinc-300 hover:text-white flex items-center gap-1 transition-all active:scale-95"
+                  className={`absolute right-1.5 top-1/2 -translate-y-1/2 px-2.5 py-1.5 rounded-lg border text-xs font-semibold flex items-center gap-1 transition-all active:scale-95 ${
+                    isIvory
+                      ? 'bg-[#FFFFFF] hover:bg-[#EFECE4] border-[#E8E6E0] text-[#374151] hover:text-[#111827]'
+                      : 'bg-[#1f1f2a] hover:bg-[#2a2a3a] border-[#262630] text-zinc-300 hover:text-white'
+                  }`}
                   title="Paste from clipboard"
                 >
-                  <Clipboard className="w-3.5 h-3.5 text-[#8b5cf6]" />
+                  <Clipboard className={`w-3.5 h-3.5 ${isIvory ? 'text-[#14532D]' : 'text-[#8b5cf6]'}`} />
                   <span>Paste</span>
                 </button>
               </div>
-              <span className="text-[10px] text-[#a1a1aa]">
+              <span className={`text-[10px] ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>
                 Ensure your channel, page, or account is public with zero privacy restrictions.
               </span>
             </div>
@@ -883,8 +928,8 @@ export const Server5Smm: React.FC = () => {
             {/* Quantity Stepper & Chips */}
             <div className="flex flex-col gap-1.5">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-bold text-white">Order Quantity</span>
-                <span className="text-[#a1a1aa] text-[10px]">
+                <span className={`font-bold ${isIvory ? 'text-[#111827]' : 'text-white'}`}>Order Quantity</span>
+                <span className={`text-[10px] ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>
                   Min: {modalService.minQuantity.toLocaleString()} | Max: {modalService.maxQuantity.toLocaleString()}
                 </span>
               </div>
@@ -893,7 +938,11 @@ export const Server5Smm: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => handleModalDecrement(500)}
-                  className="p-2.5 rounded-xl bg-[#181820] border border-[#262630] text-[#a1a1aa] hover:text-white active:scale-95 transition-all"
+                  className={`p-2.5 rounded-xl border active:scale-95 transition-all ${
+                    isIvory
+                      ? 'bg-[#F7F6F2] border-[#E8E6E0] text-[#374151] hover:text-[#111827] hover:bg-[#EFECE4]'
+                      : 'bg-[#181820] border-[#262630] text-[#a1a1aa] hover:text-white'
+                  }`}
                 >
                   <Minus className="w-4 h-4" />
                 </button>
@@ -906,12 +955,20 @@ export const Server5Smm: React.FC = () => {
                   max={modalService.maxQuantity}
                   step={1}
                   placeholder={String(modalService.minQuantity || 100)}
-                  className="flex-1 bg-[#0b0b0e] border border-[#262630] rounded-xl px-3 py-2 text-xs text-center font-mono font-bold text-white focus:outline-none focus:border-[#7c3aed]"
+                  className={
+                    isIvory
+                      ? 'flex-1 bg-[#F7F6F2] border border-[#E8E6E0] rounded-xl px-3 py-2 text-xs text-center font-mono font-bold text-[#111827] focus:outline-none focus:border-[#14532D]'
+                      : 'flex-1 bg-[#0b0b0e] border border-[#262630] rounded-xl px-3 py-2 text-xs text-center font-mono font-bold text-white focus:outline-none focus:border-[#7c3aed]'
+                  }
                 />
                 <button
                   type="button"
                   onClick={() => handleModalIncrement(500)}
-                  className="p-2.5 rounded-xl bg-[#181820] border border-[#262630] text-[#a1a1aa] hover:text-white active:scale-95 transition-all"
+                  className={`p-2.5 rounded-xl border active:scale-95 transition-all ${
+                    isIvory
+                      ? 'bg-[#F7F6F2] border-[#E8E6E0] text-[#374151] hover:text-[#111827] hover:bg-[#EFECE4]'
+                      : 'bg-[#181820] border-[#262630] text-[#a1a1aa] hover:text-white'
+                  }`}
                 >
                   <Plus className="w-4 h-4" />
                 </button>
@@ -919,12 +976,12 @@ export const Server5Smm: React.FC = () => {
 
               {/* Range helper note */}
               {modalQuantity > 0 && modalQuantity < modalService.minQuantity && (
-                <span className="text-[10px] text-amber-400 font-medium">
+                <span className={`text-[10px] font-medium ${isIvory ? 'text-amber-700' : 'text-amber-400'}`}>
                   Minimum quantity for this service is {modalService.minQuantity.toLocaleString()}
                 </span>
               )}
               {modalQuantity > modalService.maxQuantity && (
-                <span className="text-[10px] text-amber-400 font-medium">
+                <span className={`text-[10px] font-medium ${isIvory ? 'text-amber-700' : 'text-amber-400'}`}>
                   Maximum quantity for this service is {modalService.maxQuantity.toLocaleString()}
                 </span>
               )}
@@ -938,7 +995,11 @@ export const Server5Smm: React.FC = () => {
                     onClick={() => handleSelectPreset(inc)}
                     className={`py-1 rounded-lg text-[10px] font-bold border transition-colors ${
                       modalQuantity === inc
-                        ? 'bg-[#7c3aed]/30 border-[#7c3aed] text-white'
+                        ? isIvory
+                          ? 'bg-[#14532D] border-[#14532D] text-white'
+                          : 'bg-[#7c3aed]/30 border-[#7c3aed] text-white'
+                        : isIvory
+                        ? 'bg-[#F7F6F2] border-[#E8E6E0] text-[#6B7280] hover:text-[#111827]'
                         : 'bg-[#0b0b0e] border-[#262630] text-[#a1a1aa] hover:text-white'
                     }`}
                   >
@@ -949,22 +1010,22 @@ export const Server5Smm: React.FC = () => {
             </div>
 
             {/* Total Cost & Wallet Verification Card */}
-            <div className="p-3 rounded-xl bg-[#0b0b0e] border border-[#262630] flex items-center justify-between">
+            <div className={`p-3 rounded-xl border flex items-center justify-between ${isIvory ? 'bg-[#F7F6F2] border-[#E8E6E0]' : 'bg-[#0b0b0e] border-[#262630]'}`}>
               <div className="flex flex-col">
-                <span className="text-[10px] text-[#a1a1aa] uppercase font-bold tracking-wider">
+                <span className={`text-[10px] uppercase font-bold tracking-wider ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>
                   Total Order Amount
                 </span>
-                <span className="text-[11px] text-[#a1a1aa] mt-0.5">
-                  Wallet Balance: <span className="text-white font-mono">{formatPrice(user.balance)}</span>
+                <span className={`text-[11px] mt-0.5 ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>
+                  Wallet Balance: <span className={`font-mono ${isIvory ? 'text-[#111827] font-semibold' : 'text-white'}`}>{formatPrice(user.balance)}</span>
                 </span>
               </div>
-              <div className="text-xl font-extrabold text-[#22c55e] font-mono">
+              <div className={`text-xl font-extrabold font-mono ${isIvory ? 'text-[#14532D]' : 'text-[#22c55e]'}`}>
                 {formatPrice(modalTotalCost)}
               </div>
             </div>
 
             {user.balance < modalTotalCost && (
-              <div className="p-2.5 bg-amber-500/10 border border-amber-500/30 rounded-xl text-[11px] text-amber-400 flex items-center justify-between">
+              <div className={`p-2.5 border rounded-xl text-[11px] flex items-center justify-between ${isIvory ? 'bg-amber-50 border-amber-200 text-amber-800' : 'bg-amber-500/10 border-amber-500/30 text-amber-400'}`}>
                 <span>Insufficient balance for this order.</span>
                 <button
                   type="button"
@@ -972,7 +1033,7 @@ export const Server5Smm: React.FC = () => {
                     setModalService(null);
                     setActiveTab('deposit');
                   }}
-                  className="font-bold underline text-white"
+                  className={`font-bold underline ${isIvory ? 'text-[#14532D]' : 'text-white'}`}
                 >
                   Top Up
                 </button>
@@ -980,14 +1041,14 @@ export const Server5Smm: React.FC = () => {
             )}
 
             {modalError && (
-              <div className="p-2.5 bg-red-500/10 border border-red-500/30 rounded-xl text-[11px] text-red-400 flex items-start gap-2">
-                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-red-400" />
+              <div className={`p-2.5 border rounded-xl text-[11px] flex items-start gap-2 ${isIvory ? 'bg-red-50 border-red-200 text-red-700' : 'bg-red-500/10 border-red-500/30 text-red-400'}`}>
+                <AlertCircle className={`w-4 h-4 shrink-0 mt-0.5 ${isIvory ? 'text-red-600' : 'text-red-400'}`} />
                 <span>{modalError}</span>
               </div>
             )}
 
             {/* Submit & Cancel Buttons */}
-            <div className="sticky bottom-0 bg-[#15151c] pt-3 pb-1 border-t border-[#262630]/80 -mx-4 px-4 mt-2 grid grid-cols-2 gap-2">
+            <div className={`sticky bottom-0 pt-3 pb-1 border-t -mx-4 px-4 mt-2 grid grid-cols-2 gap-2 ${isIvory ? 'bg-[#FFFFFF] border-[#E8E6E0]' : 'bg-[#15151c] border-[#262630]/80'}`}>
               <button
                 type="button"
                 disabled={isSubmitting}
@@ -995,7 +1056,11 @@ export const Server5Smm: React.FC = () => {
                   setModalError(null);
                   setModalService(null);
                 }}
-                className="py-3 rounded-xl bg-[#1f1f2a] border border-[#262630] text-xs font-semibold text-[#a1a1aa] hover:text-white disabled:opacity-50"
+                className={`py-3 rounded-xl border text-xs font-semibold disabled:opacity-50 ${
+                  isIvory
+                    ? 'bg-[#F7F6F2] border-[#E8E6E0] text-[#374151] hover:bg-[#EFECE4]'
+                    : 'bg-[#1f1f2a] border-[#262630] text-[#a1a1aa] hover:text-white'
+                }`}
               >
                 Cancel
               </button>
@@ -1009,7 +1074,11 @@ export const Server5Smm: React.FC = () => {
                   modalTotalCost <= 0 ||
                   user.balance < modalTotalCost
                 }
-                className="py-3 rounded-xl bg-[#7c3aed] hover:bg-[#6d28d9] text-xs font-bold text-white shadow-violet-glow-sm active:scale-95 transition-all disabled:opacity-50 flex items-center justify-center gap-1.5"
+                className={`py-3 rounded-xl text-xs font-bold text-white active:scale-95 transition-all disabled:opacity-50 flex items-center justify-center gap-1.5 ${
+                  isIvory
+                    ? 'bg-[#14532D] hover:bg-[#166534] shadow-sm'
+                    : 'bg-[#7c3aed] hover:bg-[#6d28d9] shadow-violet-glow-sm'
+                }`}
               >
                 {isSubmitting ? (
                   <>
@@ -1039,7 +1108,11 @@ export const Server5Smm: React.FC = () => {
             <button
               type="button"
               onClick={() => setPlacedOrder(null)}
-              className="py-3 rounded-xl bg-[#1f1f2a] border border-[#262630] text-xs font-semibold text-[#a1a1aa] hover:text-white"
+              className={`py-3 rounded-xl border text-xs font-semibold ${
+                isIvory
+                  ? 'bg-[#F7F6F2] border-[#E8E6E0] text-[#374151] hover:bg-[#EFECE4]'
+                  : 'bg-[#1f1f2a] border-[#262630] text-[#a1a1aa] hover:text-white'
+              }`}
             >
               Continue
             </button>
@@ -1049,7 +1122,11 @@ export const Server5Smm: React.FC = () => {
                 setPlacedOrder(null);
                 setActiveTab('history');
               }}
-              className="py-3 rounded-xl bg-[#7c3aed] hover:bg-[#6d28d9] text-xs font-bold text-white shadow-violet-glow-sm active:scale-95 transition-all flex items-center justify-center gap-1.5"
+              className={`py-3 rounded-xl text-xs font-bold text-white active:scale-95 transition-all flex items-center justify-center gap-1.5 ${
+                isIvory
+                  ? 'bg-[#14532D] hover:bg-[#166534] shadow-sm'
+                  : 'bg-[#7c3aed] hover:bg-[#6d28d9] shadow-violet-glow-sm'
+              }`}
             >
               <span>View History</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -1059,33 +1136,33 @@ export const Server5Smm: React.FC = () => {
       >
         {placedOrder && (
           <div className="flex flex-col gap-3.5 pt-1">
-            <div className="p-3 bg-[#22c55e]/10 border border-[#22c55e]/30 rounded-xl flex items-center gap-2.5 text-xs text-[#22c55e] font-semibold">
+            <div className={`p-3 border rounded-xl flex items-center gap-2.5 text-xs font-semibold ${isIvory ? 'bg-[#ECFDF5] border-[#BBF7D0] text-[#14532D]' : 'bg-[#22c55e]/10 border-[#22c55e]/30 text-[#22c55e]'}`}>
               <CheckCircle2 className="w-5 h-5 shrink-0" />
               <span>Order has been queued and sent to high-speed delivery node!</span>
             </div>
 
-            <div className="p-3 bg-[#0b0b0e] border border-[#262630] rounded-xl flex flex-col gap-2 text-xs">
-              <div className="flex items-center justify-between pb-1.5 border-b border-[#262630]">
-                <span className="text-[#a1a1aa]">Package</span>
-                <span className="font-bold text-white">{placedOrder.serviceName}</span>
+            <div className={`p-3 border rounded-xl flex flex-col gap-2 text-xs ${isIvory ? 'bg-[#F7F6F2] border-[#E8E6E0]' : 'bg-[#0b0b0e] border-[#262630]'}`}>
+              <div className={`flex items-center justify-between pb-1.5 border-b ${isIvory ? 'border-[#E8E6E0]' : 'border-[#262630]'}`}>
+                <span className={isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}>Package</span>
+                <span className={`font-bold ${isIvory ? 'text-[#111827]' : 'text-white'}`}>{placedOrder.serviceName}</span>
               </div>
-              <div className="flex items-center justify-between pb-1.5 border-b border-[#262630]">
-                <span className="text-[#a1a1aa]">Target Destination</span>
-                <span className="font-mono text-white truncate max-w-[180px]">{placedOrder.link}</span>
+              <div className={`flex items-center justify-between pb-1.5 border-b ${isIvory ? 'border-[#E8E6E0]' : 'border-[#262630]'}`}>
+                <span className={isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}>Target Destination</span>
+                <span className={`font-mono truncate max-w-[180px] ${isIvory ? 'text-[#111827]' : 'text-white'}`}>{placedOrder.link}</span>
               </div>
-              <div className="flex items-center justify-between pb-1.5 border-b border-[#262630]">
-                <span className="text-[#a1a1aa]">Quantity</span>
-                <span className="font-mono font-bold text-white">{placedOrder.quantity.toLocaleString()}</span>
+              <div className={`flex items-center justify-between pb-1.5 border-b ${isIvory ? 'border-[#E8E6E0]' : 'border-[#262630]'}`}>
+                <span className={isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}>Quantity</span>
+                <span className={`font-mono font-bold ${isIvory ? 'text-[#111827]' : 'text-white'}`}>{placedOrder.quantity.toLocaleString()}</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-[#a1a1aa]">Amount Deducted</span>
-                <span className="font-mono font-bold text-[#22c55e]">{formatPrice(placedOrder.cost)}</span>
+                <span className={isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}>Amount Deducted</span>
+                <span className={`font-mono font-bold ${isIvory ? 'text-[#14532D]' : 'text-[#22c55e]'}`}>{formatPrice(placedOrder.cost)}</span>
               </div>
             </div>
 
-            <div className="p-3 bg-[#181820] border border-[#262630] rounded-xl text-[11px] text-[#a1a1aa] flex items-center gap-2">
-              <Clock className="w-4 h-4 text-[#8b5cf6] shrink-0" />
-              <span>Status: <strong className="text-white">In Progress</strong> · Live tracking available in Order History.</span>
+            <div className={`p-3 border rounded-xl text-[11px] flex items-center gap-2 ${isIvory ? 'bg-[#F7F6F2] border-[#E8E6E0] text-[#6B7280]' : 'bg-[#181820] border-[#262630] text-[#a1a1aa]'}`}>
+              <Clock className={`w-4 h-4 shrink-0 ${isIvory ? 'text-[#14532D]' : 'text-[#8b5cf6]'}`} />
+              <span>Status: <strong className={isIvory ? 'text-[#111827]' : 'text-white'}>In Progress</strong> · Live tracking available in Order History.</span>
             </div>
           </div>
         )}

@@ -11,6 +11,7 @@ import { Server1SkeletonList } from '../common/GlassSkeleton';
 export const Server2Sessions: React.FC = () => {
   const {
     user,
+    theme,
     currency,
     setActiveTab,
     formatPrice,
@@ -21,6 +22,7 @@ export const Server2Sessions: React.FC = () => {
     addToast,
     isServerLoading
   } = useApp();
+  const isIvory = theme === 'ivory';
 
   const [qualityTier, setQualityTier] = useState<Server2QualityTier>(() => {
     try {
@@ -158,12 +160,16 @@ export const Server2Sessions: React.FC = () => {
   return (
     <div className="w-full flex flex-col pt-2">
       {/* Quality Tier Segmented Pill Control (Account Quality Split) */}
-      <div className="grid grid-cols-2 gap-1.5 p-1 bg-[#121217] rounded-xl mb-2">
+      <div className={`grid grid-cols-2 gap-1.5 p-1 rounded-xl mb-2 ${isIvory ? 'bg-[#F7F6F2] border border-[#E8E6E0]' : 'bg-[#121217]'}`}>
         <button
           onClick={() => setQualityTier('good')}
           className={`flex items-center justify-center gap-1 py-1.5 px-2 rounded-lg text-[11px] font-semibold transition-all cursor-pointer ${
             qualityTier === 'good'
-              ? 'btn-25d-emerald'
+              ? isIvory
+                ? 'bg-[#14532D] text-white shadow-sm'
+                : 'btn-25d-emerald'
+              : isIvory
+              ? 'text-[#6B7280] hover:text-[#111827]'
               : 'text-[#a1a1aa] hover:text-white'
           }`}
         >
@@ -175,7 +181,11 @@ export const Server2Sessions: React.FC = () => {
           onClick={() => setQualityTier('cheap')}
           className={`flex items-center justify-center gap-1 py-1.5 px-2 rounded-lg text-[11px] font-semibold transition-all cursor-pointer ${
             qualityTier === 'cheap'
-              ? 'btn-25d-amber'
+              ? isIvory
+                ? 'bg-amber-100 border border-amber-300 text-amber-900'
+                : 'btn-25d-amber'
+              : isIvory
+              ? 'text-[#6B7280] hover:text-[#111827]'
               : 'text-[#a1a1aa] hover:text-white'
           }`}
         >
@@ -185,13 +195,17 @@ export const Server2Sessions: React.FC = () => {
       </div>
 
       {/* Delivery Format Selector */}
-      <div className="flex items-center gap-1.5 mb-2 bg-[#181820] p-1 rounded-xl shadow-sm">
-        <span className="text-[9px] font-semibold text-[#71717a] uppercase px-1.5 shrink-0 tracking-wider">Delivery:</span>
+      <div className={`flex items-center gap-1.5 mb-2 p-1 rounded-xl ${isIvory ? 'bg-[#FFFFFF] border border-[#E8E6E0]' : 'bg-[#181820] shadow-sm'}`}>
+        <span className={`text-[9px] font-semibold uppercase px-1.5 shrink-0 tracking-wider ${isIvory ? 'text-[#6B7280]' : 'text-[#71717a]'}`}>Delivery:</span>
         <button
           onClick={() => setDeliveryFormat('account')}
           className={`flex-1 py-1 px-2 rounded-lg text-[10px] font-semibold transition-all cursor-pointer ${
             deliveryFormat === 'account'
-              ? 'btn-25d-primary'
+              ? isIvory
+                ? 'bg-[#14532D] text-white'
+                : 'btn-25d-primary'
+              : isIvory
+              ? 'text-[#6B7280] hover:text-[#111827]'
               : 'text-[#a1a1aa] hover:text-white'
           }`}
         >
@@ -204,7 +218,11 @@ export const Server2Sessions: React.FC = () => {
           onClick={() => setDeliveryFormat('session')}
           className={`flex-1 py-1 px-2 rounded-lg text-[10px] font-semibold transition-all cursor-pointer ${
             deliveryFormat === 'session'
-              ? 'btn-25d-primary'
+              ? isIvory
+                ? 'bg-[#14532D] text-white'
+                : 'btn-25d-primary'
+              : isIvory
+              ? 'text-[#6B7280] hover:text-[#111827]'
               : 'text-[#a1a1aa] hover:text-white'
           }`}
         >
@@ -217,14 +235,18 @@ export const Server2Sessions: React.FC = () => {
 
       {/* Year Filter Chips */}
       <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2 mb-2">
-        <span className="text-[10px] text-[#a1a1aa] uppercase font-bold shrink-0 mr-1">Year:</span>
+        <span className={`text-[10px] uppercase font-bold shrink-0 mr-1 ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>Year:</span>
         {years.map((y) => (
           <button
             key={String(y)}
             onClick={() => setSelectedYear(y)}
             className={`px-3 py-1 rounded-lg text-xs font-bold shrink-0 transition-all cursor-pointer ${
               selectedYear === y
-                ? 'btn-25d-primary'
+                ? isIvory
+                  ? 'bg-[#14532D] text-white border border-[#14532D]'
+                  : 'btn-25d-primary'
+                : isIvory
+                ? 'bg-[#FFFFFF] border border-[#E8E6E0] text-[#6B7280] hover:text-[#111827]'
                 : 'btn-25d-secondary text-[#a1a1aa] hover:text-white'
             }`}
           >
@@ -236,19 +258,27 @@ export const Server2Sessions: React.FC = () => {
       {/* Country Search & Price Sort Filter */}
       <div className="flex items-center gap-2 mb-3">
         <div className="relative flex-1">
-          <Search className="w-4 h-4 text-[#a1a1aa] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search className={`w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`} />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Filter country (India, Vietnam, etc.)..."
-            className="w-full bg-[#181820] rounded-xl pl-10 pr-9 py-2.5 text-xs text-white placeholder-[#a1a1aa] focus:outline-none focus:ring-2 focus:ring-[#7c3aed]/50 transition-all shadow-sm"
+            className={
+              isIvory
+                ? 'w-full bg-[#F7F6F2] border border-[#E8E6E0] rounded-xl pl-10 pr-9 py-2.5 text-xs text-[#111827] placeholder-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#14532D]/20 focus:border-[#14532D] transition-all'
+                : 'w-full bg-[#181820] rounded-xl pl-10 pr-9 py-2.5 text-xs text-white placeholder-[#a1a1aa] focus:outline-none focus:ring-2 focus:ring-[#7c3aed]/50 transition-all shadow-sm'
+            }
           />
           {search && (
             <button
               type="button"
               onClick={handleClearSearch}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-[#262632] hover:bg-[#323244] text-[#a1a1aa] hover:text-white flex items-center justify-center transition-colors active:scale-95"
+              className={`absolute right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full flex items-center justify-center transition-colors active:scale-95 ${
+                isIvory
+                  ? 'bg-[#E8E6E0] hover:bg-[#D6D3CB] text-[#6B7280] hover:text-[#111827]'
+                  : 'bg-[#262632] hover:bg-[#323244] text-[#a1a1aa] hover:text-white'
+              }`}
               title="Clear search and reset filters"
             >
               <X className="w-3 h-3" />
@@ -273,21 +303,25 @@ export const Server2Sessions: React.FC = () => {
           <div
             key={item.id}
             onClick={() => handleOpenPurchase(item)}
-            className="flex items-center justify-between p-3.5 rounded-2xl bg-[#181820] border border-[#262630] hover:border-[#7c3aed]/50 transition-all cursor-pointer active:scale-[0.99]"
+            className={`flex items-center justify-between p-3.5 rounded-2xl border transition-all cursor-pointer active:scale-[0.99] ${
+              isIvory
+                ? 'bg-[#FFFFFF] border-[#E8E6E0] hover:border-[#14532D]/40 shadow-sm'
+                : 'bg-[#181820] border-[#262630] hover:border-[#7c3aed]/50'
+            }`}
           >
             <div className="flex items-center gap-3">
               <span className="text-2xl">{item.icon}</span>
               <div className="flex flex-col">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-sm font-bold text-white">{item.country}</span>
-                  <span className="text-[9px] px-1.5 py-0.5 rounded bg-[#262630] text-[#a1a1aa] font-mono">
+                  <span className={`text-sm font-bold ${isIvory ? 'text-[#111827]' : 'text-white'}`}>{item.country}</span>
+                  <span className={`text-[9px] px-1.5 py-0.5 rounded font-mono ${isIvory ? 'bg-[#F7F6F2] border border-[#E8E6E0] text-[#6B7280]' : 'bg-[#262630] text-[#a1a1aa]'}`}>
                     {item.accountYear}
                   </span>
                 </div>
-                <div className="flex items-center gap-1.5 text-[11px] text-[#a1a1aa] mt-0.5">
+                <div className={`flex items-center gap-1.5 text-[11px] mt-0.5 ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>
                   <span>Stock: {item.stockCount}</span>
                   <span>•</span>
-                  <span className={item.qualityTier === 'good' ? 'text-[#22c55e]' : 'text-amber-400'}>
+                  <span className={item.qualityTier === 'good' ? (isIvory ? 'text-[#15803D]' : 'text-[#22c55e]') : (isIvory ? 'text-amber-700' : 'text-amber-400')}>
                     {item.subtitle}
                   </span>
                 </div>
@@ -295,7 +329,7 @@ export const Server2Sessions: React.FC = () => {
             </div>
 
             <div className="flex flex-col items-end gap-1.5">
-              <span className="text-sm font-extrabold text-[#22c55e] font-mono">
+              <span className={`text-sm font-extrabold font-mono ${isIvory ? 'text-[#14532D]' : 'text-[#22c55e]'}`}>
                 {formatPrice(item.priceInr)}
               </span>
               <button
@@ -303,7 +337,11 @@ export const Server2Sessions: React.FC = () => {
                   e.stopPropagation();
                   handleOpenPurchase(item);
                 }}
-                className="flex items-center gap-1 bg-[#7c3aed] hover:bg-[#6d28d9] text-white text-xs font-semibold px-3 py-1.5 rounded-xl shadow-sm transition-all active:scale-95"
+                className={`flex items-center gap-1 text-white text-xs font-semibold px-3 py-1.5 rounded-xl shadow-sm transition-all active:scale-95 ${
+                  isIvory
+                    ? 'bg-[#14532D] hover:bg-[#166534]'
+                    : 'bg-[#7c3aed] hover:bg-[#6d28d9]'
+                }`}
               >
                 <ShoppingBag className="w-3.5 h-3.5" />
                 <span>Buy</span>
@@ -315,21 +353,25 @@ export const Server2Sessions: React.FC = () => {
         {isServerLoading[2] && server2Items.length === 0 ? (
           <Server1SkeletonList count={6} />
         ) : server2Items.length === 0 ? (
-          <div className="p-8 text-center bg-[#181820] border border-[#262630] rounded-2xl flex flex-col items-center gap-2 text-[#a1a1aa]">
-            <Package className="w-8 h-8 text-[#8b5cf6]/50 mb-1" />
-            <span className="text-sm font-bold text-white">No Server 2 accounts in stock</span>
+          <div className={`p-8 text-center border rounded-2xl flex flex-col items-center gap-2 ${isIvory ? 'bg-[#FFFFFF] border-[#E8E6E0] text-[#6B7280]' : 'bg-[#181820] border-[#262630] text-[#a1a1aa]'}`}>
+            <Package className={`w-8 h-8 mb-1 ${isIvory ? 'text-[#14532D]/50' : 'text-[#8b5cf6]/50'}`} />
+            <span className={`text-sm font-bold ${isIvory ? 'text-[#111827]' : 'text-white'}`}>No Server 2 accounts in stock</span>
             <span className="text-xs">Stock is uploaded periodically by administrators. Check back soon.</span>
           </div>
         ) : sorted.length === 0 ? (
-          <div className="p-8 text-center bg-[#181820] border border-[#262630] rounded-2xl text-xs text-[#a1a1aa] flex flex-col items-center gap-2.5">
+          <div className={`p-8 text-center border rounded-2xl text-xs flex flex-col items-center gap-2.5 ${isIvory ? 'bg-[#FFFFFF] border-[#E8E6E0] text-[#6B7280]' : 'bg-[#181820] border-[#262630] text-[#a1a1aa]'}`}>
             <span>No accounts match current filters.</span>
             {(search || selectedYear !== 'all' || priceSort !== 'default') && (
               <button
                 type="button"
                 onClick={handleClearSearch}
-                className="px-3.5 py-1.5 rounded-xl bg-[#262632] hover:bg-[#323244] text-xs font-bold text-white transition-all active:scale-95 flex items-center gap-1.5"
+                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all active:scale-95 flex items-center gap-1.5 ${
+                  isIvory
+                    ? 'bg-[#F7F6F2] hover:bg-[#EFECE4] border border-[#E8E6E0] text-[#111827]'
+                    : 'bg-[#262632] hover:bg-[#323244] text-white'
+                }`}
               >
-                <RotateCcw className="w-3 h-3 text-[#a78bfa]" />
+                <RotateCcw className={`w-3 h-3 ${isIvory ? 'text-[#14532D]' : 'text-[#a78bfa]'}`} />
                 <span>Reset to Default</span>
               </button>
             )}
@@ -350,7 +392,11 @@ export const Server2Sessions: React.FC = () => {
                 type="button"
                 onClick={() => !isPurchasing && setItemForPurchase(null)}
                 disabled={isPurchasing}
-                className="py-3.5 rounded-xl bg-[#1f1f2a] border border-[#262630] text-xs font-bold text-[#a1a1aa] hover:text-white active:scale-95 transition-all disabled:opacity-50"
+                className={`py-3.5 rounded-xl border text-xs font-bold active:scale-95 transition-all disabled:opacity-50 ${
+                  isIvory
+                    ? 'bg-[#F7F6F2] border-[#E8E6E0] text-[#374151] hover:bg-[#EFECE4]'
+                    : 'bg-[#1f1f2a] border-[#262630] text-[#a1a1aa] hover:text-white'
+                }`}
               >
                 Cancel
               </button>
@@ -358,16 +404,20 @@ export const Server2Sessions: React.FC = () => {
                 type="button"
                 onClick={handleConfirmPurchase}
                 disabled={isPurchasing || user.balance < itemForPurchase.priceInr * quantity}
-                className="py-3.5 rounded-xl bg-gradient-to-r from-[#22c55e] to-[#16a34a] hover:from-[#16a34a] hover:to-[#15803d] text-black font-extrabold text-xs shadow-green-glow active:scale-95 transition-all flex items-center justify-center gap-1.5 disabled:opacity-40 disabled:grayscale"
+                className={`py-3.5 rounded-xl font-extrabold text-xs active:scale-95 transition-all flex items-center justify-center gap-1.5 disabled:opacity-40 disabled:grayscale ${
+                  isIvory
+                    ? 'bg-[#14532D] hover:bg-[#166534] text-white shadow-sm'
+                    : 'bg-gradient-to-r from-[#22c55e] to-[#16a34a] hover:from-[#16a34a] hover:to-[#15803d] text-black shadow-green-glow'
+                }`}
               >
                 {isPurchasing ? (
-                  <span className="flex items-center gap-1.5 text-black">
+                  <span className={`flex items-center gap-1.5 ${isIvory ? 'text-white' : 'text-black'}`}>
                     <RefreshCw className="w-3.5 h-3.5 animate-spin" />
                     <span>Allocating Session...</span>
                   </span>
                 ) : (
                   <>
-                    <Check className="w-4 h-4 text-black stroke-[3]" />
+                    <Check className={`w-4 h-4 stroke-[3] ${isIvory ? 'text-white' : 'text-black'}`} />
                     <span>Confirm & Pay ({formatPrice(itemForPurchase.priceInr * quantity)})</span>
                   </>
                 )}
@@ -379,49 +429,57 @@ export const Server2Sessions: React.FC = () => {
         {itemForPurchase && (
           <div className="flex flex-col gap-3.5">
             {/* Summary card */}
-            <div className="p-3.5 bg-[#0b0b0e] border border-[#262630] rounded-2xl flex items-center justify-between">
+            <div className={`p-3.5 border rounded-2xl flex items-center justify-between ${isIvory ? 'bg-[#F7F6F2] border-[#E8E6E0]' : 'bg-[#0b0b0e] border-[#262630]'}`}>
               <div className="flex items-center gap-3">
                 <span className="text-3xl">{itemForPurchase.icon}</span>
                 <div className="flex flex-col">
-                  <span className="text-sm font-bold text-white">
+                  <span className={`text-sm font-bold ${isIvory ? 'text-[#111827]' : 'text-white'}`}>
                     {itemForPurchase.country} Telegram
                   </span>
-                  <span className="text-[11px] text-[#a1a1aa] flex items-center gap-1">
+                  <span className={`text-[11px] flex items-center gap-1 ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>
                     <span>Tier:</span>
-                    <span className="font-semibold text-white flex items-center gap-1">
-                      <span className={`w-1.5 h-1.5 rounded-full ${itemForPurchase.qualityTier === 'good' ? 'bg-emerald-400' : 'bg-amber-400'}`} />
+                    <span className={`font-semibold flex items-center gap-1 ${isIvory ? 'text-[#111827]' : 'text-white'}`}>
+                      <span className={`w-1.5 h-1.5 rounded-full ${itemForPurchase.qualityTier === 'good' ? 'bg-emerald-500' : 'bg-amber-500'}`} />
                       {itemForPurchase.qualityTier === 'good' ? 'Good Quality' : 'Cheap Quality'}
                     </span>
                   </span>
                 </div>
               </div>
-              <div className="text-base font-mono font-extrabold text-[#22c55e]">
+              <div className={`text-base font-mono font-extrabold ${isIvory ? 'text-[#14532D]' : 'text-[#22c55e]'}`}>
                 {formatPrice(itemForPurchase.priceInr)} / unit
               </div>
             </div>
 
             {/* Quantity Stepper (Especially for bulk sessions) */}
-            <div className="flex items-center justify-between p-3.5 rounded-xl bg-[#181820] border border-[#262630]">
+            <div className={`flex items-center justify-between p-3.5 rounded-xl border ${isIvory ? 'bg-[#FFFFFF] border-[#E8E6E0]' : 'bg-[#181820] border-[#262630]'}`}>
               <div className="flex flex-col">
-                <span className="text-xs font-bold text-white">Order Quantity</span>
-                <span className="text-[10px] text-[#a1a1aa]">Select number of accounts</span>
+                <span className={`text-xs font-bold ${isIvory ? 'text-[#111827]' : 'text-white'}`}>Order Quantity</span>
+                <span className={`text-[10px] ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>Select number of accounts</span>
               </div>
 
               <div className="flex items-center gap-3">
                 <button
                   type="button"
                   onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                  className="w-8 h-8 rounded-lg bg-[#1f1f2a] border border-[#262630] flex items-center justify-center text-white hover:bg-[#262630] active:scale-95"
+                  className={`w-8 h-8 rounded-lg border flex items-center justify-center active:scale-95 ${
+                    isIvory
+                      ? 'bg-[#F7F6F2] border-[#E8E6E0] text-[#111827] hover:bg-[#EFECE4]'
+                      : 'bg-[#1f1f2a] border-[#262630] text-white hover:bg-[#262630]'
+                  }`}
                 >
                   <Minus className="w-3.5 h-3.5" />
                 </button>
-                <span className="text-sm font-mono font-bold text-white w-6 text-center">
+                <span className={`text-sm font-mono font-bold w-6 text-center ${isIvory ? 'text-[#111827]' : 'text-white'}`}>
                   {quantity}
                 </span>
                 <button
                   type="button"
                   onClick={() => setQuantity((q) => Math.min(itemForPurchase.stockCount, q + 1))}
-                  className="w-8 h-8 rounded-lg bg-[#1f1f2a] border border-[#262630] flex items-center justify-center text-white hover:bg-[#262630] active:scale-95"
+                  className={`w-8 h-8 rounded-lg border flex items-center justify-center active:scale-95 ${
+                    isIvory
+                      ? 'bg-[#F7F6F2] border-[#E8E6E0] text-[#111827] hover:bg-[#EFECE4]'
+                      : 'bg-[#1f1f2a] border-[#262630] text-white hover:bg-[#262630]'
+                  }`}
                 >
                   <Plus className="w-3.5 h-3.5" />
                 </button>
@@ -430,46 +488,46 @@ export const Server2Sessions: React.FC = () => {
 
             {/* Bulk ZIP package badge */}
             {quantity > 1 ? (
-              <div className="p-3 bg-[#7c3aed]/15 border border-[#7c3aed]/40 rounded-xl flex items-center gap-2.5">
-                <Package className="w-5 h-5 text-[#8b5cf6] shrink-0" />
+              <div className={`p-3 border rounded-xl flex items-center gap-2.5 ${isIvory ? 'bg-[#ECFDF5] border-[#BBF7D0]' : 'bg-[#7c3aed]/15 border-[#7c3aed]/40'}`}>
+                <Package className={`w-5 h-5 shrink-0 ${isIvory ? 'text-[#14532D]' : 'text-[#8b5cf6]'}`} />
                 <div className="flex flex-col">
-                  <span className="text-xs font-bold text-white">
+                  <span className={`text-xs font-bold ${isIvory ? 'text-[#111827]' : 'text-white'}`}>
                     Bulk ZIP Archive Delivery (No OTP Login)
                   </span>
-                  <span className="text-[10px] text-[#d1d5db]">
+                  <span className={`text-[10px] ${isIvory ? 'text-[#374151]' : 'text-[#d1d5db]'}`}>
                     Bundled .ZIP archive containing {quantity} .session files + 2FA keys. OTP login is only available for Qty 1.
                   </span>
                 </div>
               </div>
             ) : (
-              <div className="p-3 bg-[#1f1f2a]/60 border border-[#262630] rounded-xl flex items-center gap-2 text-xs text-[#a1a1aa]">
-                <Download className="w-4 h-4 text-[#22c55e] shrink-0" />
+              <div className={`p-3 border rounded-xl flex items-center gap-2 text-xs ${isIvory ? 'bg-[#F7F6F2] border-[#E8E6E0] text-[#6B7280]' : 'bg-[#1f1f2a]/60 border-[#262630] text-[#a1a1aa]'}`}>
+                <Download className={`w-4 h-4 shrink-0 ${isIvory ? 'text-[#14532D]' : 'text-[#22c55e]'}`} />
                 <span>Instant single session file delivery after purchase.</span>
               </div>
             )}
 
             {/* Wallet Balance & Cost Breakdown */}
-            <div className="p-3 bg-[#181820] border border-[#262630] rounded-xl flex flex-col gap-2 text-xs">
-              <div className="flex items-center justify-between text-[#a1a1aa]">
+            <div className={`p-3 border rounded-xl flex flex-col gap-2 text-xs ${isIvory ? 'bg-[#F7F6F2] border-[#E8E6E0]' : 'bg-[#181820] border-[#262630]'}`}>
+              <div className={`flex items-center justify-between ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>
                 <span>Your Wallet Balance:</span>
-                <span className="text-white font-mono font-bold">{formatPrice(user.balance)}</span>
+                <span className={`font-mono font-bold ${isIvory ? 'text-[#111827]' : 'text-white'}`}>{formatPrice(user.balance)}</span>
               </div>
-              <div className="flex items-center justify-between text-[#a1a1aa]">
+              <div className={`flex items-center justify-between ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>
                 <span>Total Amount ({quantity} accounts):</span>
                 <span className="text-[#ef4444] font-mono font-bold">-{formatPrice(itemForPurchase.priceInr * quantity)}</span>
               </div>
-              <div className="flex items-center justify-between pt-1.5 border-t border-[#262630] text-[#a1a1aa]">
+              <div className={`flex items-center justify-between pt-1.5 border-t ${isIvory ? 'border-[#E8E6E0] text-[#6B7280]' : 'border-[#262630] text-[#a1a1aa]'}`}>
                 <span>Balance After Purchase:</span>
-                <span className="text-[#22c55e] font-mono font-bold">
+                <span className={`font-mono font-bold ${isIvory ? 'text-[#15803D]' : 'text-[#22c55e]'}`}>
                   {formatPrice(Math.max(0, user.balance - itemForPurchase.priceInr * quantity))}
                 </span>
               </div>
             </div>
 
             {user.balance < itemForPurchase.priceInr * quantity && (
-              <div className="p-3 bg-red-950/20 border border-red-500/40 rounded-xl text-xs text-[#ef4444] flex items-center justify-between">
+              <div className={`p-3 border rounded-xl text-xs flex items-center justify-between ${isIvory ? 'bg-red-50 border-red-200 text-red-700' : 'bg-red-950/20 border-red-500/40 text-[#ef4444]'}`}>
                 <span className="flex items-center gap-1.5">
-                  <AlertTriangle className="w-3.5 h-3.5 text-[#ef4444] shrink-0" />
+                  <AlertTriangle className={`w-3.5 h-3.5 shrink-0 ${isIvory ? 'text-red-600' : 'text-[#ef4444]'}`} />
                   <span>Insufficient balance for this order.</span>
                 </span>
                 <button
@@ -478,7 +536,7 @@ export const Server2Sessions: React.FC = () => {
                     setItemForPurchase(null);
                     setActiveTab('deposit');
                   }}
-                  className="font-bold underline text-white ml-2 shrink-0"
+                  className={`font-bold underline ml-2 shrink-0 ${isIvory ? 'text-[#14532D]' : 'text-white'}`}
                 >
                   Deposit Now
                 </button>
@@ -497,7 +555,11 @@ export const Server2Sessions: React.FC = () => {
         footer={
           <button
             onClick={closeServer2Modal}
-            className="w-full py-3 rounded-xl bg-[#1f1f2a] border border-[#262630] text-xs font-semibold text-white hover:bg-[#262630] active:scale-95 transition-all"
+            className={`w-full py-3 rounded-xl border text-xs font-semibold active:scale-95 transition-all ${
+              isIvory
+                ? 'bg-[#F7F6F2] border-[#E8E6E0] text-[#111827] hover:bg-[#EFECE4]'
+                : 'bg-[#1f1f2a] border-[#262630] text-white hover:bg-[#262630]'
+            }`}
           >
             Done / Close
           </button>
@@ -505,8 +567,8 @@ export const Server2Sessions: React.FC = () => {
       >
         {purchasedServer2Modal?.stockItem && (
           <div className="flex flex-col gap-3.5">
-            <div className="p-3 bg-[#22c55e]/10 border border-[#22c55e]/30 rounded-xl flex items-center gap-2 text-xs text-[#22c55e] font-semibold">
-              <CheckCircle2 className="w-4 h-4 shrink-0 text-[#22c55e]" />
+            <div className={`p-3 border rounded-xl flex items-center gap-2 text-xs font-semibold ${isIvory ? 'bg-[#ECFDF5] border-[#BBF7D0] text-[#14532D]' : 'bg-[#22c55e]/10 border-[#22c55e]/30 text-[#22c55e]'}`}>
+              <CheckCircle2 className={`w-4 h-4 shrink-0 ${isIvory ? 'text-[#14532D]' : 'text-[#22c55e]'}`} />
               <span>
                 {purchasedServer2Modal.quantity && purchasedServer2Modal.quantity > 1
                   ? `${purchasedServer2Modal.quantity} sessions bundled and verified!`
@@ -515,19 +577,19 @@ export const Server2Sessions: React.FC = () => {
             </div>
 
             {/* Summary details */}
-            <div className="p-3 bg-[#0b0b0e] border border-[#262630] rounded-xl flex items-center justify-between">
+            <div className={`p-3 border rounded-xl flex items-center justify-between ${isIvory ? 'bg-[#F7F6F2] border-[#E8E6E0]' : 'bg-[#0b0b0e] border-[#262630]'}`}>
               <div className="flex items-center gap-3">
                 <span className="text-2xl">{purchasedServer2Modal.stockItem.icon}</span>
                 <div className="flex flex-col">
-                  <span className="text-sm font-bold text-white">
+                  <span className={`text-sm font-bold ${isIvory ? 'text-[#111827]' : 'text-white'}`}>
                     {purchasedServer2Modal.stockItem.country} Telegram
                   </span>
-                  <span className="text-[11px] text-[#a1a1aa]">
+                  <span className={`text-[11px] ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>
                     Vintage: {purchasedServer2Modal.stockItem.accountYear} · {purchasedServer2Modal.format === 'session' ? 'Session File (.session)' : 'Account (OTP)'}
                   </span>
                 </div>
               </div>
-              <span className="text-xs px-2 py-1 rounded bg-[#7c3aed]/20 text-[#8b5cf6] font-bold border border-[#7c3aed]/30">
+              <span className={`text-xs px-2 py-1 rounded font-bold border ${isIvory ? 'bg-[#ECFDF5] text-[#14532D] border-[#BBF7D0]' : 'bg-[#7c3aed]/20 text-[#8b5cf6] border-[#7c3aed]/30'}`}>
                 Qty: {purchasedServer2Modal.quantity || 1}
               </span>
             </div>
@@ -545,7 +607,11 @@ export const Server2Sessions: React.FC = () => {
                   );
                   addToast('Opening download link...', 'info');
                 }}
-                className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-[#22c55e] hover:bg-[#16a34a] text-black font-extrabold text-xs shadow-md transition-all active:scale-95 cursor-pointer"
+                className={`w-full flex items-center justify-center gap-2 py-3 rounded-xl font-extrabold text-xs shadow-md transition-all active:scale-95 cursor-pointer ${
+                  isIvory
+                    ? 'bg-[#14532D] hover:bg-[#166534] text-white'
+                    : 'bg-[#22c55e] hover:bg-[#16a34a] text-black'
+                }`}
               >
                 <Download className="w-4 h-4" />
                 <span>
@@ -557,9 +623,13 @@ export const Server2Sessions: React.FC = () => {
             ) : (
               <button
                 disabled
-                className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-[#1f1f2a] border border-[#262630] text-[#a1a1aa] font-bold text-xs cursor-not-allowed select-none transition-all"
+                className={`w-full flex items-center justify-center gap-2 py-3 rounded-xl border font-bold text-xs cursor-not-allowed select-none transition-all ${
+                  isIvory
+                    ? 'bg-[#F7F6F2] border-[#E8E6E0] text-[#6B7280]'
+                    : 'bg-[#1f1f2a] border-[#262630] text-[#a1a1aa]'
+                }`}
               >
-                <RefreshCw className="w-4 h-4 text-[#8b5cf6] animate-spin" />
+                <RefreshCw className={`w-4 h-4 animate-spin ${isIvory ? 'text-[#14532D]' : 'text-[#8b5cf6]'}`} />
                 <span>
                   {(purchasedServer2Modal.quantity || 1) > 1
                     ? 'Packaging bulk sessions (.ZIP)...'
@@ -571,23 +641,23 @@ export const Server2Sessions: React.FC = () => {
             )}
 
             {/* How to use instructions */}
-            <div className="p-3 bg-[#181820] border border-[#262630] rounded-xl text-xs text-[#a1a1aa]">
+            <div className={`p-3 border rounded-xl text-xs ${isIvory ? 'bg-[#F7F6F2] border-[#E8E6E0] text-[#6B7280]' : 'bg-[#181820] border-[#262630] text-[#a1a1aa]'}`}>
               {purchasedServer2Modal.format === 'account' ? (
                 <>
-                  <span className="font-semibold text-white block mb-1">Next Steps (Login &amp; Security):</span>
+                  <span className={`font-semibold block mb-1 ${isIvory ? 'text-[#111827]' : 'text-white'}`}>Next Steps (Login &amp; Security):</span>
                   <ol className="list-decimal list-inside space-y-1 text-[11px]">
-                    <li>Enter the allocated number in Telegram (available in <strong className="text-white">Active Numbers</strong>).</li>
-                    <li>Tap <strong className="text-white">Get OTP Code</strong> and enter your 2FA password if prompted.</li>
-                    <li>Once logged in, tap <strong className="text-amber-300">Logout Bot</strong> on your Active Card or History receipt to remove the bot session.</li>
+                    <li>Enter the allocated number in Telegram (available in <strong className={isIvory ? 'text-[#111827]' : 'text-white'}>Active Numbers</strong>).</li>
+                    <li>Tap <strong className={isIvory ? 'text-[#111827]' : 'text-white'}>Get OTP Code</strong> and enter your 2FA password if prompted.</li>
+                    <li>Once logged in, tap <strong className={isIvory ? 'text-amber-700' : 'text-amber-300'}>Logout Bot</strong> on your Active Card or History receipt to remove the bot session.</li>
                   </ol>
                 </>
               ) : (
                 <>
-                  <span className="font-semibold text-white block mb-1">How to Use Your Sessions:</span>
+                  <span className={`font-semibold block mb-1 ${isIvory ? 'text-[#111827]' : 'text-white'}`}>How to Use Your Sessions:</span>
                   <ol className="list-decimal list-inside space-y-1 text-[11px]">
-                    <li>Download your <strong className="text-white">.session</strong> or <strong className="text-white">.zip</strong> file above.</li>
+                    <li>Download your <strong className={isIvory ? 'text-[#111827]' : 'text-white'}>.session</strong> or <strong className={isIvory ? 'text-[#111827]' : 'text-white'}>.zip</strong> file above.</li>
                     <li>Import the .session file directly into your Telethon, Pyrogram, or Telegram client.</li>
-                    <li>You can re-download this session anytime from the <strong className="text-white">History</strong> tab.</li>
+                    <li>You can re-download this session anytime from the <strong className={isIvory ? 'text-[#111827]' : 'text-white'}>History</strong> tab.</li>
                   </ol>
                 </>
               )}

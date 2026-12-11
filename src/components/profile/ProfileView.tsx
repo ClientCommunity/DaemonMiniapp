@@ -107,27 +107,17 @@ export const ProfileView: React.FC = () => {
                   <BadgeCheck className="w-4 h-4 text-[#14532D] shrink-0" />
                 </div>
 
-                <div className="flex items-center gap-2 mt-0.5 flex-wrap">
+                <div className="flex items-center gap-1.5 mt-0.5 text-xs text-[#6B7280] flex-wrap">
                   {user.username ? (
-                    <span className="text-xs text-[#14532D] font-mono font-semibold">@{user.username}</span>
+                    <span className="text-[#14532D] font-mono font-semibold">@{user.username}</span>
                   ) : (
-                    <span className="text-xs text-[#6B7280]">No username</span>
+                    <span>No username</span>
                   )}
                   {user.telegramId && (
-                    <button
-                      type="button"
-                      onClick={handleCopyId}
-                      className="inline-flex items-center gap-1 text-[11px] font-mono bg-[#F7F6F2] hover:bg-[#ECFDF5] text-[#4B5563] hover:text-[#14532D] border border-[#E8E6E0] px-2 py-0.5 rounded-lg transition-colors cursor-pointer"
-                      title="Click to copy User ID"
-                    >
-                      <span className="text-[#6B7280]">ID:</span>
-                      <span className="font-bold text-[#111827]">{user.telegramId}</span>
-                      {copiedId ? (
-                        <Check className="w-3 h-3 text-[#14532D] ml-0.5" />
-                      ) : (
-                        <Copy className="w-3 h-3 text-[#6B7280] ml-0.5" />
-                      )}
-                    </button>
+                    <>
+                      <span>&middot;</span>
+                      <span className="font-mono text-[#4B5563]">ID {user.telegramId}</span>
+                    </>
                   )}
                 </div>
 
@@ -182,8 +172,8 @@ export const ProfileView: React.FC = () => {
             </div>
           </div>
 
-          {/* Wallet Summary & Stats */}
-          <div className="mt-4 pt-4 border-t border-[#E8E6E0] grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          {/* 2x2 Wallet Stats Grid */}
+          <div className="mt-4 pt-4 border-t border-[#E8E6E0] grid grid-cols-2 gap-2.5">
             <div className="p-3 rounded-xl bg-[#ECFDF5] border border-[#BBF7D0]">
               <div className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-[#14532D]">
                 <Wallet className="w-3 h-3" />
@@ -247,7 +237,7 @@ export const ProfileView: React.FC = () => {
               onClick={() => setIsTransferModalOpen(true)}
               className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#14532D] hover:bg-[#166534] text-white text-xs font-bold transition-colors cursor-pointer shrink-0"
             >
-              <span>P2P Transfer</span>
+              <span>Transfer Balance</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -312,7 +302,7 @@ export const ProfileView: React.FC = () => {
               </div>
             </div>
             <div className="flex items-center gap-2 shrink-0">
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#ECFDF5] text-[#14532D] border border-[#BBF7D0]">
+              <span className="text-[11px] font-semibold text-[#14532D]">
                 Ivory
               </span>
               <ChevronRight className="w-4 h-4 text-[#9CA3AF]" />

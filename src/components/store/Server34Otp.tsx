@@ -54,6 +54,7 @@ function matchesCategory(item: VirtualOtpServiceItem, cat: string): boolean {
 export const Server34Otp: React.FC<Server34OtpProps> = ({ serverId }) => {
   const {
     user,
+    theme,
     currency,
     formatPrice,
     requestVirtualOtp,
@@ -63,6 +64,7 @@ export const Server34Otp: React.FC<Server34OtpProps> = ({ serverId }) => {
     server34Items,
     isServerLoading,
   } = useApp();
+  const isIvory = theme === 'ivory';
   const [minPrice, setMinPrice] = useState<string>('');
   const [maxPrice, setMaxPrice] = useState<string>('');
   const [autoTarget, setAutoTarget] = useState<VirtualOtpServiceItem | null>(null);
@@ -461,16 +463,16 @@ export const Server34Otp: React.FC<Server34OtpProps> = ({ serverId }) => {
 
       {/* Active Auto Clicker Banner */}
       {autoTarget && (
-        <div className="mb-3 p-3 rounded-2xl bg-[#7c3aed]/15 border border-[#7c3aed]/40 flex items-center justify-between gap-2.5 animate-fadeIn">
+        <div className={`mb-3 p-3 rounded-2xl border flex items-center justify-between gap-2.5 animate-fadeIn ${isIvory ? 'bg-[#ECFDF5] border-[#BBF7D0]' : 'bg-[#7c3aed]/15 border-[#7c3aed]/40'}`}>
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-xl bg-[#7c3aed]/25 flex items-center justify-center shrink-0">
-              <Repeat className="w-4 h-4 text-[#a78bfa] animate-spin" />
+            <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${isIvory ? 'bg-[#14532D]/10' : 'bg-[#7c3aed]/25'}`}>
+              <Repeat className={`w-4 h-4 animate-spin ${isIvory ? 'text-[#14532D]' : 'text-[#a78bfa]'}`} />
             </div>
             <div className="flex flex-col min-w-0">
-              <span className="text-xs font-extrabold text-white truncate">
+              <span className={`text-xs font-extrabold truncate ${isIvory ? 'text-[#111827]' : 'text-white'}`}>
                 Auto Clicker: {autoTarget.serviceName} ({autoTarget.country})
               </span>
-              <span className="text-[11px] text-[#a1a1aa] truncate">
+              <span className={`text-[11px] truncate ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>
                 Attempt #{autoAttempts} · Retrying safely until number is allocated...
               </span>
             </div>
@@ -489,7 +491,7 @@ export const Server34Otp: React.FC<Server34OtpProps> = ({ serverId }) => {
       {/* Multi-Attribute Search Bar & Price Sort Filter */}
       <div className="flex items-center gap-2 mb-2.5">
         <div className="relative flex-1">
-          <Search className="w-4 h-4 text-[#a1a1aa] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search className={`w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`} />
           <input
             type="text"
             value={search}
@@ -501,13 +503,21 @@ export const Server34Otp: React.FC<Server34OtpProps> = ({ serverId }) => {
                 ? 'Search by country, dial code (+91, +1, +44), or app (WhatsApp, Telegram)...'
                 : 'Search 21,000+ carrier services (WhatsApp, Telegram, Steam, Netflix)...'
             }
-            className="w-full bg-[#181820] rounded-xl pl-10 pr-10 py-2.5 text-xs text-white placeholder-[#71717a] focus:outline-none focus:ring-2 focus:ring-[#7c3aed]/50 transition-all shadow-sm"
+            className={
+              isIvory
+                ? 'w-full bg-[#F7F6F2] border border-[#E8E6E0] rounded-xl pl-10 pr-10 py-2.5 text-xs text-[#111827] placeholder-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#14532D]/20 focus:border-[#14532D] transition-all'
+                : 'w-full bg-[#181820] rounded-xl pl-10 pr-10 py-2.5 text-xs text-white placeholder-[#71717a] focus:outline-none focus:ring-2 focus:ring-[#7c3aed]/50 transition-all shadow-sm'
+            }
           />
           {search && (
             <button
               type="button"
               onClick={() => setSearch('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-[#262632] hover:bg-[#323244] text-[#a1a1aa] hover:text-white flex items-center justify-center transition-colors"
+              className={`absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full flex items-center justify-center transition-colors ${
+                isIvory
+                  ? 'bg-[#E8E6E0] hover:bg-[#D6D3CB] text-[#6B7280] hover:text-[#111827]'
+                  : 'bg-[#262632] hover:bg-[#323244] text-[#a1a1aa] hover:text-white'
+              }`}
               title="Clear search"
             >
               <X className="w-3 h-3" />
@@ -528,7 +538,7 @@ export const Server34Otp: React.FC<Server34OtpProps> = ({ serverId }) => {
 
       {/* Quick Country Shortcut Navigation Pills */}
       <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2 mb-2 text-[11px]">
-        <span className="text-[#71717a] font-medium shrink-0 flex items-center gap-1 pl-0.5">
+        <span className={`font-medium shrink-0 flex items-center gap-1 pl-0.5 ${isIvory ? 'text-[#6B7280]' : 'text-[#71717a]'}`}>
           <Sparkles className="w-3 h-3 text-[#f59e0b]" />
           <span>Country:</span>
         </span>
@@ -547,12 +557,16 @@ export const Server34Otp: React.FC<Server34OtpProps> = ({ serverId }) => {
               }}
               className={`px-2.5 py-1 rounded-lg shrink-0 transition-all duration-150 cursor-pointer ${
                 isSelected
-                  ? 'btn-25d-primary font-bold'
+                  ? isIvory
+                    ? 'bg-[#14532D] text-white border border-[#14532D] font-bold'
+                    : 'btn-25d-primary font-bold'
+                  : isIvory
+                  ? 'bg-[#FFFFFF] border border-[#E8E6E0] text-[#6B7280] hover:text-[#111827]'
                   : 'btn-25d-secondary text-[#a1a1aa] hover:text-white'
               }`}
             >
               <span className="flex items-center gap-1.5 text-xs">
-                {qs.isServer ? <Server className="w-3 h-3" /> : <Globe className={`w-3 h-3 ${isSelected ? 'text-white' : 'text-[#8b5cf6]'}`} />}
+                {qs.isServer ? <Server className="w-3 h-3" /> : <Globe className={`w-3 h-3 ${isSelected ? 'text-white' : isIvory ? 'text-[#14532D]' : 'text-[#8b5cf6]'}`} />}
                 <span>{qs.label}</span>
               </span>
             </button>
@@ -562,17 +576,21 @@ export const Server34Otp: React.FC<Server34OtpProps> = ({ serverId }) => {
 
       {/* Quick-Filter App Chips with SVG Icons and Full App Selector */}
       <div className="mb-3">
-        <div className="text-[11px] font-bold text-[#a1a1aa] mb-2 px-0.5 uppercase tracking-wider flex items-center justify-between">
+        <div className={`text-[11px] font-bold mb-2 px-0.5 uppercase tracking-wider flex items-center justify-between ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>
           <div className="flex items-center gap-1.5">
             <span>Supported Platforms</span>
-            <span className="text-[10px] text-[#71717a] font-normal">
+            <span className={`text-[10px] font-normal ${isIvory ? 'text-[#6B7280]' : 'text-[#71717a]'}`}>
               ({allUniqueApps.length} apps)
             </span>
           </div>
           <button
             type="button"
             onClick={() => setIsAppPickerOpen(true)}
-            className="flex items-center gap-1 text-[11px] font-semibold text-[#a78bfa] hover:text-white transition-colors py-0.5 px-2.5 rounded-lg bg-[#7c3aed]/15 cursor-pointer"
+            className={`flex items-center gap-1 text-[11px] font-semibold transition-colors py-0.5 px-2.5 rounded-lg cursor-pointer ${
+              isIvory
+                ? 'text-[#14532D] bg-[#ECFDF5] border border-[#BBF7D0] hover:bg-[#D1FAE5]'
+                : 'text-[#a78bfa] hover:text-white bg-[#7c3aed]/15'
+            }`}
           >
             <Layers className="w-3 h-3" />
             <span>All Apps ({allUniqueApps.length}) ▾</span>
@@ -585,9 +603,13 @@ export const Server34Otp: React.FC<Server34OtpProps> = ({ serverId }) => {
           <button
             type="button"
             onClick={() => setIsAppPickerOpen(true)}
-            className="btn-25d-secondary flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold shrink-0 text-[#c4b5fd] cursor-pointer"
+            className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold shrink-0 cursor-pointer ${
+              isIvory
+                ? 'bg-[#FFFFFF] border border-[#E8E6E0] text-[#14532D] hover:bg-[#F7F6F2]'
+                : 'btn-25d-secondary text-[#c4b5fd]'
+            }`}
           >
-            <Layers className="w-3.5 h-3.5 text-[#8b5cf6]" />
+            <Layers className={`w-3.5 h-3.5 ${isIvory ? 'text-[#14532D]' : 'text-[#8b5cf6]'}`} />
             <span>Select App ▾</span>
           </button>
 
@@ -602,7 +624,11 @@ export const Server34Otp: React.FC<Server34OtpProps> = ({ serverId }) => {
                 }}
                 className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold shrink-0 transition-all duration-200 cursor-pointer ${
                   isActive
-                    ? 'btn-25d-primary'
+                    ? isIvory
+                      ? 'bg-[#14532D] text-white border border-[#14532D]'
+                      : 'btn-25d-primary'
+                    : isIvory
+                    ? 'bg-[#FFFFFF] border border-[#E8E6E0] text-[#6B7280] hover:text-[#111827]'
                     : 'btn-25d-secondary text-[#a1a1aa] hover:text-white'
                 }`}
               >
@@ -611,11 +637,11 @@ export const Server34Otp: React.FC<Server34OtpProps> = ({ serverId }) => {
                 </div>
                 <span>{chip.label}</span>
                 {chip.count !== undefined && chip.code !== 'all' && (
-                  <span className="text-[10px] font-mono text-[#71717a] font-normal">
+                  <span className={`text-[10px] font-mono font-normal ${isIvory ? (isActive ? 'text-white/80' : 'text-[#6B7280]') : 'text-[#71717a]'}`}>
                     {chip.count}
                   </span>
                 )}
-                {chip.badge && (
+                {!isIvory && chip.badge && (
                   <span
                     className={`text-[9px] px-1 py-0.2 rounded font-extrabold uppercase ${
                       isActive
@@ -627,7 +653,7 @@ export const Server34Otp: React.FC<Server34OtpProps> = ({ serverId }) => {
                   </span>
                 )}
                 {isActive && chip.code !== 'all' && (
-                  <X className="w-3 h-3 text-[#c4b5fd] ml-0.5 hover:text-white" />
+                  <X className={`w-3 h-3 ml-0.5 ${isIvory ? 'text-white/80 hover:text-white' : 'text-[#c4b5fd] hover:text-white'}`} />
                 )}
               </button>
             );
@@ -636,20 +662,24 @@ export const Server34Otp: React.FC<Server34OtpProps> = ({ serverId }) => {
 
         {/* Active Category Filter Status Indicator */}
         {activeCategory !== 'all' && (
-          <div className="flex items-center justify-between mt-2 px-2.5 py-1.5 rounded-xl bg-[#7c3aed]/15 border border-[#7c3aed]/30 text-xs">
+          <div className={`flex items-center justify-between mt-2 px-2.5 py-1.5 rounded-xl border text-xs ${isIvory ? 'bg-[#ECFDF5] border-[#BBF7D0]' : 'bg-[#7c3aed]/15 border-[#7c3aed]/30'}`}>
             <div className="flex items-center gap-2 min-w-0">
               <PlatformIcon platform={activeCategory} className="w-4 h-4 shrink-0" />
-              <span className="text-white font-semibold truncate">
-                Filtered to: <span className="text-[#c4b5fd]">{activeAppLabel}</span>
+              <span className={`font-semibold truncate ${isIvory ? 'text-[#111827]' : 'text-white'}`}>
+                Filtered to: <span className={isIvory ? 'text-[#14532D]' : 'text-[#c4b5fd]'}>{activeAppLabel}</span>
               </span>
-              <span className="text-[10px] text-[#a1a1aa] shrink-0 font-mono">
+              <span className={`text-[10px] shrink-0 font-mono ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>
                 ({filtered.length} {filtered.length === 1 ? 'number' : 'numbers'})
               </span>
             </div>
             <button
               type="button"
               onClick={() => setActiveCategory('all')}
-              className="flex items-center gap-1 text-[11px] text-[#c4b5fd] hover:text-white font-bold ml-2 shrink-0 px-2 py-0.5 rounded-lg bg-[#7c3aed]/20 hover:bg-[#7c3aed]/40 transition-colors"
+              className={`flex items-center gap-1 text-[11px] font-bold ml-2 shrink-0 px-2 py-0.5 rounded-lg transition-colors ${
+                isIvory
+                  ? 'text-[#14532D] hover:text-[#166534] bg-[#FFFFFF] border border-[#BBF7D0]'
+                  : 'text-[#c4b5fd] hover:text-white bg-[#7c3aed]/20 hover:bg-[#7c3aed]/40'
+              }`}
             >
               <X className="w-3 h-3" />
               <span>Clear Filter</span>
@@ -663,21 +693,21 @@ export const Server34Otp: React.FC<Server34OtpProps> = ({ serverId }) => {
         {isServerLoading[serverId] && serverItems.length === 0 ? (
           <Server34SkeletonList count={6} />
         ) : serverItems.length === 0 ? (
-          <div className="p-10 text-center bg-[#181820] border border-[#262630] rounded-2xl flex flex-col items-center justify-center gap-3">
-            <Radio className="w-8 h-8 text-[#71717a]" />
+          <div className={`p-10 text-center border rounded-2xl flex flex-col items-center justify-center gap-3 ${isIvory ? 'bg-[#FFFFFF] border-[#E8E6E0]' : 'bg-[#181820] border-[#262630]'}`}>
+            <Radio className={`w-8 h-8 ${isIvory ? 'text-[#6B7280]' : 'text-[#71717a]'}`} />
             <div className="flex flex-col gap-1">
-              <span className="text-sm font-semibold text-white">No OTP Services in Stock</span>
-              <span className="text-xs text-[#a1a1aa]">
+              <span className={`text-sm font-semibold ${isIvory ? 'text-[#111827]' : 'text-white'}`}>No OTP Services in Stock</span>
+              <span className={`text-xs ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>
                 Live pool is currently empty for Server {serverId}. Check back shortly.
               </span>
             </div>
           </div>
         ) : filtered.length === 0 ? (
-          <div className="p-8 text-center bg-[#181820] border border-[#262630] rounded-2xl flex flex-col items-center justify-center gap-3">
-            <Globe className="w-8 h-8 text-[#71717a]" />
+          <div className={`p-8 text-center border rounded-2xl flex flex-col items-center justify-center gap-3 ${isIvory ? 'bg-[#FFFFFF] border-[#E8E6E0]' : 'bg-[#181820] border-[#262630]'}`}>
+            <Globe className={`w-8 h-8 ${isIvory ? 'text-[#6B7280]' : 'text-[#71717a]'}`} />
             <div className="flex flex-col gap-1">
-              <span className="text-xs font-semibold text-white">No virtual services found</span>
-              <span className="text-[11px] text-[#a1a1aa]">
+              <span className={`text-xs font-semibold ${isIvory ? 'text-[#111827]' : 'text-white'}`}>No virtual services found</span>
+              <span className={`text-[11px] ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>
                 No services matching &quot;{search}&quot;
                 {activeCategory !== 'all' ? ` in ${activeAppLabel}` : ''}.
               </span>
@@ -688,7 +718,11 @@ export const Server34Otp: React.FC<Server34OtpProps> = ({ serverId }) => {
                 setSearch('');
                 setActiveCategory('all');
               }}
-              className="mt-1 px-3 py-1.5 rounded-lg bg-[#262632] hover:bg-[#323244] text-xs font-medium text-white transition-colors"
+              className={`mt-1 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                isIvory
+                  ? 'bg-[#F7F6F2] hover:bg-[#EFECE4] border border-[#E8E6E0] text-[#111827]'
+                  : 'bg-[#262632] hover:bg-[#323244] text-white'
+              }`}
             >
               Reset Filters &amp; View All
             </button>
@@ -697,42 +731,46 @@ export const Server34Otp: React.FC<Server34OtpProps> = ({ serverId }) => {
           visibleItems.map((service) => (
             <div
               key={service.id}
-              className="flex items-center justify-between p-3.5 rounded-2xl bg-[#181820] hover:bg-[#1f1f2a] transition-all shadow-sm"
+              className={`flex items-center justify-between p-3.5 rounded-2xl transition-all shadow-sm ${
+                isIvory
+                  ? 'bg-[#FFFFFF] border border-[#E8E6E0] hover:border-[#14532D]/40'
+                  : 'bg-[#181820] hover:bg-[#1f1f2a]'
+              }`}
             >
               <div className="flex items-center gap-3 min-w-0">
                 {/* Authentic Platform SVG Badge */}
-                <div className="w-10 h-10 rounded-xl bg-[#101016] flex items-center justify-center p-2 shrink-0">
+                <div className={`w-10 h-10 rounded-xl flex items-center justify-center p-2 shrink-0 ${isIvory ? 'bg-[#F7F6F2] border border-[#E8E6E0]' : 'bg-[#101016]'}`}>
                   <PlatformIcon platform={service.category || service.serviceCode} className="w-6 h-6" />
                 </div>
 
                 <div className="flex flex-col min-w-0">
                   <div className="flex items-center gap-1.5 flex-wrap">
-                    <span className="text-xs font-bold text-white truncate">
+                    <span className={`text-xs font-bold truncate ${isIvory ? 'text-[#111827]' : 'text-white'}`}>
                       {service.serviceName}
                     </span>
-                    <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#d4d4d8] px-2 py-0.5 rounded-md bg-[#101016]">
+                    <span className={isIvory ? 'inline-flex items-center gap-1 text-[11px] font-medium text-[#6B7280]' : 'inline-flex items-center gap-1 text-[10px] font-semibold text-[#d4d4d8] px-2 py-0.5 rounded-md bg-[#101016]'}>
                       {service.flag && <span className="text-xs leading-none">{service.flag}</span>}
                       <span>{service.country}</span>
                       {service.callingCode && (
-                        <span className="text-[#38bdf8] font-mono font-bold ml-0.5">
+                        <span className={`font-mono font-bold ml-0.5 ${isIvory ? 'text-[#14532D]' : 'text-[#38bdf8]'}`}>
                           {service.callingCode}
                         </span>
                       )}
                     </span>
                   </div>
-                  <div className="flex items-center gap-2 text-[10px] text-[#a1a1aa] mt-1">
-                    <span className="text-[#22c55e] font-semibold flex items-center gap-1">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#22c55e]" />
+                  <div className={`flex items-center gap-2 text-[10px] mt-1 ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>
+                    <span className={`font-semibold flex items-center gap-1 ${isIvory ? 'text-[#15803D]' : 'text-[#22c55e]'}`}>
+                      <span className={`w-1.5 h-1.5 rounded-full ${isIvory ? 'bg-[#15803D]' : 'bg-[#22c55e]'}`} />
                       {service.speed}
                     </span>
                     <span>•</span>
-                    <span className="font-mono text-[#a1a1aa]">{isServer3 || !service.availableCount || service.availableCount >= 999 ? "Available" : `${service.availableCount} stock`}</span>
+                    <span className={`font-mono ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>{isServer3 || !service.availableCount || service.availableCount >= 999 ? "Available" : `${service.availableCount} stock`}</span>
                   </div>
                 </div>
               </div>
 
               <div className="flex flex-col items-end gap-1.5 shrink-0 pl-2">
-                <span className="text-sm font-extrabold text-[#22c55e] font-mono">
+                <span className={`text-sm font-extrabold font-mono ${isIvory ? 'text-[#14532D]' : 'text-[#22c55e]'}`}>
                   {formatPrice(service.priceInr)}
                 </span>
                 <div className="flex items-center gap-1.5">
@@ -751,9 +789,13 @@ export const Server34Otp: React.FC<Server34OtpProps> = ({ serverId }) => {
                       onClick={() => startAutoClicker(service)}
                       disabled={Boolean(autoTarget)}
                       title="Auto-retry until a number is purchased"
-                      className="btn-25d-secondary flex items-center gap-1 text-xs font-semibold px-2.5 py-1.5 rounded-xl transition-all active:scale-95 disabled:opacity-40 cursor-pointer"
+                      className={`flex items-center gap-1 text-xs font-semibold px-2.5 py-1.5 rounded-xl transition-all active:scale-95 disabled:opacity-40 cursor-pointer ${
+                        isIvory
+                          ? 'bg-[#F7F6F2] border border-[#E8E6E0] text-[#374151] hover:bg-[#EFECE4]'
+                          : 'btn-25d-secondary'
+                      }`}
                     >
-                      <Repeat className="w-3 h-3 text-[#a78bfa]" />
+                      <Repeat className={`w-3 h-3 ${isIvory ? 'text-[#14532D]' : 'text-[#a78bfa]'}`} />
                       <span>Auto</span>
                     </button>
                   )}
@@ -761,7 +803,11 @@ export const Server34Otp: React.FC<Server34OtpProps> = ({ serverId }) => {
                     type="button"
                     onClick={() => requestVirtualOtp(service)}
                     disabled={Boolean(autoTarget)}
-                    className="flex items-center gap-1.5 bg-[#7c3aed] hover:bg-[#6d28d9] text-white text-xs font-semibold px-3 py-1.5 rounded-xl shadow-violet-glow-sm transition-all active:scale-95 disabled:opacity-40 cursor-pointer"
+                    className={`flex items-center gap-1.5 text-white text-xs font-semibold px-3 py-1.5 rounded-xl transition-all active:scale-95 disabled:opacity-40 cursor-pointer ${
+                      isIvory
+                        ? 'bg-[#14532D] hover:bg-[#166534] shadow-sm'
+                        : 'bg-[#7c3aed] hover:bg-[#6d28d9] shadow-violet-glow-sm'
+                    }`}
                   >
                     <ShoppingBag className="w-3.5 h-3.5" />
                     <span>Get OTP</span>
@@ -775,13 +821,13 @@ export const Server34Otp: React.FC<Server34OtpProps> = ({ serverId }) => {
 
       {/* Infinite Scroll Sentinel & Dynamic Status */}
       {visibleItems.length < sorted.length ? (
-        <div ref={observerRef} className="py-5 flex items-center justify-center gap-2 text-xs text-[#a1a1aa]">
-          <div className="w-4 h-4 border-2 border-[#7c3aed] border-t-transparent rounded-full animate-spin" />
+        <div ref={observerRef} className={`py-5 flex items-center justify-center gap-2 text-xs ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>
+          <div className={`w-4 h-4 border-2 border-t-transparent rounded-full animate-spin ${isIvory ? 'border-[#14532D]' : 'border-[#7c3aed]'}`} />
           <span>Loading more services ({visibleItems.length} of {sorted.length.toLocaleString()})...</span>
         </div>
       ) : sorted.length > 0 ? (
-        <div className="py-5 text-center text-[11px] text-[#71717a] flex items-center justify-center gap-1.5">
-          <Sparkles className="w-3.5 h-3.5 text-[#8b5cf6]" />
+        <div className={`py-5 text-center text-[11px] flex items-center justify-center gap-1.5 ${isIvory ? 'text-[#6B7280]' : 'text-[#71717a]'}`}>
+          <Sparkles className={`w-3.5 h-3.5 ${isIvory ? 'text-[#14532D]' : 'text-[#8b5cf6]'}`} />
           <span>All {sorted.length.toLocaleString()} services directly displayed</span>
         </div>
       ) : null}
@@ -789,24 +835,28 @@ export const Server34Otp: React.FC<Server34OtpProps> = ({ serverId }) => {
       {/* All Apps Search & Selection Bottom-Sheet Modal */}
       {isAppPickerOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/75 backdrop-blur-sm animate-fadeIn"
+          className={`fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fadeIn ${
+            isIvory ? 'bg-black/40 backdrop-blur-sm' : 'bg-black/75 backdrop-blur-sm'
+          }`}
           onClick={() => {
             setIsAppPickerOpen(false);
             setAppPickerSearch('');
           }}
         >
           <div
-            className="w-full sm:max-w-lg bg-[#14141b] border border-[#272736] rounded-t-3xl sm:rounded-2xl flex flex-col max-h-[85vh] sm:max-h-[80vh] shadow-2xl overflow-hidden animate-slideUp"
+            className={`w-full sm:max-w-lg border rounded-t-3xl sm:rounded-2xl flex flex-col max-h-[85vh] sm:max-h-[80vh] shadow-2xl overflow-hidden animate-slideUp ${
+              isIvory ? 'bg-[#FFFFFF] border-[#E8E6E0]' : 'bg-[#14141b] border-[#272736]'
+            }`}
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}
-            <div className="p-4 border-b border-[#232330] flex items-center justify-between bg-[#181822]">
+            <div className={`p-4 border-b flex items-center justify-between ${isIvory ? 'border-[#E8E6E0] bg-[#FFFFFF]' : 'border-[#232330] bg-[#181822]'}`}>
               <div className="flex flex-col">
-                <span className="text-sm font-bold text-white flex items-center gap-2">
-                  <Layers className="w-4 h-4 text-[#8b5cf6]" />
+                <span className={`text-sm font-bold flex items-center gap-2 ${isIvory ? 'text-[#111827]' : 'text-white'}`}>
+                  <Layers className={`w-4 h-4 ${isIvory ? 'text-[#14532D]' : 'text-[#8b5cf6]'}`} />
                   <span>All Supported Platforms</span>
                 </span>
-                <span className="text-[11px] text-[#a1a1aa]">
+                <span className={`text-[11px] ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>
                   Choose from {allUniqueApps.length} services available on Server {serverId}
                 </span>
               </div>
@@ -816,29 +866,41 @@ export const Server34Otp: React.FC<Server34OtpProps> = ({ serverId }) => {
                   setIsAppPickerOpen(false);
                   setAppPickerSearch('');
                 }}
-                className="w-8 h-8 rounded-full bg-[#232332] hover:bg-[#303044] text-[#a1a1aa] hover:text-white flex items-center justify-center transition-colors"
+                className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors ${
+                  isIvory
+                    ? 'bg-[#F7F6F2] border border-[#E8E6E0] text-[#6B7280] hover:text-[#111827] hover:bg-[#EFECE4]'
+                    : 'bg-[#232332] hover:bg-[#303044] text-[#a1a1aa] hover:text-white'
+                }`}
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             {/* Modal Search Bar */}
-            <div className="p-3 border-b border-[#232330] bg-[#14141b]">
+            <div className={`p-3 border-b ${isIvory ? 'border-[#E8E6E0] bg-[#FFFFFF]' : 'border-[#232330] bg-[#14141b]'}`}>
               <div className="relative">
-                <Search className="w-4 h-4 text-[#71717a] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Search className={`w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none ${isIvory ? 'text-[#6B7280]' : 'text-[#71717a]'}`} />
                 <input
                   type="text"
                   value={appPickerSearch}
                   onChange={(e) => setAppPickerSearch(e.target.value)}
                   placeholder={`Search ${allUniqueApps.length} platforms (e.g. Netflix, Steam, Tinder)...`}
-                  className="w-full bg-[#1b1b26] border border-[#2e2e40] focus:border-[#7c3aed] rounded-xl pl-9 pr-9 py-2 text-xs text-white placeholder-[#71717a] focus:outline-none"
+                  className={
+                    isIvory
+                      ? 'w-full bg-[#F7F6F2] border border-[#E8E6E0] focus:border-[#14532D] rounded-xl pl-9 pr-9 py-2 text-xs text-[#111827] placeholder-[#9CA3AF] focus:outline-none'
+                      : 'w-full bg-[#1b1b26] border border-[#2e2e40] focus:border-[#7c3aed] rounded-xl pl-9 pr-9 py-2 text-xs text-white placeholder-[#71717a] focus:outline-none'
+                  }
                   autoFocus
                 />
                 {appPickerSearch && (
                   <button
                     type="button"
                     onClick={() => setAppPickerSearch('')}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-[#2a2a3c] text-[#a1a1aa] hover:text-white flex items-center justify-center"
+                    className={`absolute right-2.5 top-1/2 -translate-y-1/2 w-4 h-4 rounded-full flex items-center justify-center ${
+                      isIvory
+                        ? 'bg-[#E8E6E0] text-[#6B7280] hover:text-[#111827]'
+                        : 'bg-[#2a2a3c] text-[#a1a1aa] hover:text-white'
+                    }`}
                   >
                     <X className="w-2.5 h-2.5" />
                   </button>
@@ -858,7 +920,11 @@ export const Server34Otp: React.FC<Server34OtpProps> = ({ serverId }) => {
                 }}
                 className={`w-full flex items-center justify-between p-2.5 rounded-xl border text-xs transition-all ${
                   activeCategory === 'all'
-                    ? 'bg-[#7c3aed]/25 border-[#8b5cf6] text-white font-bold'
+                    ? isIvory
+                      ? 'bg-[#ECFDF5] border-[#14532D] text-[#14532D] font-bold'
+                      : 'bg-[#7c3aed]/25 border-[#8b5cf6] text-white font-bold'
+                    : isIvory
+                    ? 'bg-[#FFFFFF] hover:bg-[#F7F6F2] border-[#E8E6E0] text-[#111827]'
                     : 'bg-[#181822] hover:bg-[#20202e] border-[#262634] text-[#d4d4d8]'
                 }`}
               >
@@ -867,21 +933,21 @@ export const Server34Otp: React.FC<Server34OtpProps> = ({ serverId }) => {
                     <PlatformIcon platform="all" className="w-5 h-5" />
                   </div>
                   <div className="flex flex-col text-left">
-                    <span className="font-bold text-white">All Services</span>
-                    <span className="text-[10px] text-[#a1a1aa]">View everything across all countries</span>
+                    <span className={`font-bold ${isIvory ? 'text-[#111827]' : 'text-white'}`}>All Services</span>
+                    <span className={`text-[10px] ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>View everything across all countries</span>
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-mono text-[#a1a1aa]">
+                  <span className={`text-[10px] font-mono ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>
                     {serverItems.length.toLocaleString()} routes
                   </span>
-                  {activeCategory === 'all' && <Check className="w-4 h-4 text-[#8b5cf6]" />}
+                  {activeCategory === 'all' && <Check className={`w-4 h-4 ${isIvory ? 'text-[#14532D]' : 'text-[#8b5cf6]'}`} />}
                 </div>
               </button>
 
               {/* Filtered App List */}
               {modalFilteredApps.length === 0 ? (
-                <div className="p-8 text-center text-xs text-[#71717a]">
+                <div className={`p-8 text-center text-xs ${isIvory ? 'text-[#6B7280]' : 'text-[#71717a]'}`}>
                   No platforms matching &quot;{appPickerSearch}&quot; found
                 </div>
               ) : (
@@ -898,7 +964,11 @@ export const Server34Otp: React.FC<Server34OtpProps> = ({ serverId }) => {
                       }}
                       className={`w-full flex items-center justify-between p-2.5 rounded-xl border text-xs transition-all active:scale-[0.99] ${
                         isSelected
-                          ? 'bg-[#7c3aed]/25 border-[#8b5cf6] text-white font-bold shadow-violet-glow-sm'
+                          ? isIvory
+                            ? 'bg-[#ECFDF5] border-[#14532D] text-[#14532D] font-bold'
+                            : 'bg-[#7c3aed]/25 border-[#8b5cf6] text-white font-bold shadow-violet-glow-sm'
+                          : isIvory
+                          ? 'bg-[#FFFFFF] hover:bg-[#F7F6F2] border-[#E8E6E0] text-[#111827]'
                           : 'bg-[#181822] hover:bg-[#20202e] border-[#262634] text-[#d4d4d8]'
                       }`}
                     >
@@ -906,20 +976,20 @@ export const Server34Otp: React.FC<Server34OtpProps> = ({ serverId }) => {
                         <div className="w-6 h-6 flex items-center justify-center shrink-0">
                           <PlatformIcon platform={app.code} className="w-5 h-5" />
                         </div>
-                        <span className="font-semibold text-white truncate text-left">
+                        <span className={`font-semibold truncate text-left ${isIvory ? 'text-[#111827]' : 'text-white'}`}>
                           {app.label}
                         </span>
-                        {app.badge && (
+                        {!isIvory && app.badge && (
                           <span className="text-[8px] px-1 py-0.2 rounded font-extrabold uppercase bg-[#7c3aed]/30 text-[#c4b5fd] border border-[#7c3aed]/40 shrink-0">
                             {app.badge}
                           </span>
                         )}
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
-                        <span className="text-[10px] font-mono text-[#a1a1aa]">
+                        <span className={`text-[10px] font-mono ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>
                           {app.count} {app.count === 1 ? 'route' : 'routes'}
                         </span>
-                        {isSelected && <Check className="w-4 h-4 text-[#8b5cf6]" />}
+                        {isSelected && <Check className={`w-4 h-4 ${isIvory ? 'text-[#14532D]' : 'text-[#8b5cf6]'}`} />}
                       </div>
                     </button>
                   );
