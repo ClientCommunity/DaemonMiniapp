@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { Zap } from 'lucide-react';
 import { DEAMON_BRAND_LOGO } from '../../assets/brandLogo';
 
+const IVORY_ICON_URL = `${((import.meta as unknown as { env?: { BASE_URL?: string } })?.env?.BASE_URL || '/').replace(/\/$/, '')}/ivory-icon.png`;
+
 interface InitialLoadingScreenProps {
   statusMessage?: string;
   step?: number;
@@ -11,6 +13,13 @@ export const InitialLoadingScreen: React.FC<InitialLoadingScreenProps> = ({
   step = 1,
 }) => {
   const [progress, setProgress] = useState(25);
+  const isIvory = (() => {
+    try {
+      return localStorage.getItem('krish_theme') === 'ivory';
+    } catch {
+      return false;
+    }
+  })();
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -39,6 +48,104 @@ export const InitialLoadingScreen: React.FC<InitialLoadingScreenProps> = ({
   const radius = 54;
   const circumference = 2 * Math.PI * radius;
   const strokeDashoffset = circumference - (Math.min(100, progress) / 100) * circumference;
+
+  if (isIvory) {
+    return (
+      <div className="relative w-full max-w-[430px] mx-auto min-h-screen bg-[#F7F6F2] text-[#111827] flex flex-col items-center justify-between py-12 px-6 shadow-2xl border-x border-[#E8E6E0] overflow-hidden select-none">
+        {/* Top Subtle Status Badge */}
+        <div className="w-full flex items-center justify-center pt-4">
+          <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#ECFDF5] border border-[#BBF7D0]">
+            <div className="w-2 h-2 rounded-full bg-[#16A34A] animate-pulse" />
+            <span className="text-[11px] font-bold text-[#14532D] tracking-wide">SYSTEM ONLINE</span>
+          </div>
+        </div>
+
+        {/* Center Stage: Circular Progress Meter & Ivory Emblem */}
+        <div className="flex flex-col items-center justify-center my-auto w-full">
+          <div className="relative flex items-center justify-center mb-8">
+            <svg className="w-36 h-36 -rotate-90 transform" viewBox="0 0 130 130">
+              <defs>
+                <linearGradient id="ivoryLoaderGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#14532D" />
+                  <stop offset="100%" stopColor="#16A34A" />
+                </linearGradient>
+              </defs>
+              <circle
+                cx="65"
+                cy="65"
+                r={radius}
+                stroke="#E8E6E0"
+                strokeWidth="5"
+                fill="transparent"
+              />
+              <circle
+                cx="65"
+                cy="65"
+                r={radius}
+                stroke="url(#ivoryLoaderGrad)"
+                strokeWidth="5"
+                strokeDasharray={circumference}
+                strokeDashoffset={strokeDashoffset}
+                strokeLinecap="round"
+                fill="transparent"
+                style={{ transition: 'stroke-dashoffset 150ms ease-out' }}
+              />
+            </svg>
+
+            <div className="absolute w-20 h-20 rounded-full bg-[#FFFFFF] border border-[#E8E6E0] flex items-center justify-center shadow-sm p-1.5 overflow-hidden">
+              <img
+                src={IVORY_ICON_URL}
+                alt="Daemon OTP"
+                className="w-full h-full object-contain rounded-full select-none pointer-events-none"
+              />
+            </div>
+          </div>
+
+          <div className="flex flex-col items-center text-center mb-8">
+            <h1 className="text-2xl font-extrabold font-serif tracking-tight text-[#14532D] flex items-center gap-2">
+              <span>Daemon</span>
+              <span className="px-2 py-0.5 rounded-lg bg-[#14532D] text-white text-base font-sans font-extrabold tracking-wide">
+                OTP
+              </span>
+            </h1>
+            <p className="text-xs text-[#6B7280] font-medium tracking-wider uppercase mt-1.5">
+              Virtual Numbers &amp; Services Hub
+            </p>
+          </div>
+
+          <div className="w-full max-w-[240px] flex flex-col items-center">
+            <div className="w-full flex items-center justify-between text-xs font-mono text-[#6B7280] mb-2 px-0.5">
+              <span className="flex items-center gap-1.5 text-[#111827] font-medium">
+                <span>Loading</span>
+                <span className="inline-flex gap-0.5">
+                  <span className="w-1 h-1 rounded-full bg-[#14532D] animate-bounce [animation-delay:0ms]" />
+                  <span className="w-1 h-1 rounded-full bg-[#14532D] animate-bounce [animation-delay:150ms]" />
+                  <span className="w-1 h-1 rounded-full bg-[#14532D] animate-bounce [animation-delay:300ms]" />
+                </span>
+              </span>
+              <span className="font-bold text-[#14532D] tracking-tight tabular-nums">
+                {Math.min(100, Math.round(progress))}%
+              </span>
+            </div>
+
+            <div className="w-full h-1.5 bg-[#E8E6E0] rounded-full overflow-hidden">
+              <div
+                className="h-full bg-[#14532D] rounded-full transition-all duration-150 ease-out"
+                style={{ width: `${Math.min(100, Math.round(progress))}%` }}
+              />
+            </div>
+          </div>
+        </div>
+
+        <div className="w-full flex items-center justify-center pb-2">
+          <div className="flex items-center gap-1.5 text-[11px] text-[#6B7280] font-mono">
+            <Zap className="w-3 h-3 text-[#166534]" />
+            <span>Telegram Mini App • Fast &amp; Encrypted</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="relative w-full max-w-[430px] mx-auto min-h-screen bg-[#0b0b0e] text-white flex flex-col items-center justify-between py-12 px-6 shadow-2xl border-x border-[#181820]/40 overflow-hidden select-none">
