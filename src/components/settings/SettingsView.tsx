@@ -23,6 +23,8 @@ import {
   Send,
   AlertCircle,
   LifeBuoy,
+  ChevronDown,
+  ChevronRight,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { webAuthApi, WebSettingsResponse } from '../../api/endpoints';
@@ -44,6 +46,8 @@ export const SettingsView: React.FC = () => {
   } = useApp();
 
   const isLight = theme === 'light';
+  const isIvory = theme === 'ivory';
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const [activeSubTab, setActiveSubTab] = useState<'telegram' | 'developer' | 'security' | 'profile' | 'preferences' | 'support'>(() => {
     try {
@@ -491,13 +495,23 @@ export const SettingsView: React.FC = () => {
       <div className="flex items-center justify-between gap-2 mb-3">
         <button
           onClick={() => setGlobalActiveTab(isTg ? 'profile' : 'store')}
-          className="btn-25d-secondary inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer"
+          className={
+            isIvory
+              ? 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-[#FFFFFF] border border-[#E8E6E0] text-[#111827] hover:bg-[#F7F6F2] shadow-sm transition-colors cursor-pointer'
+              : 'btn-25d-secondary inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer'
+          }
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>{isTg ? 'Back to Account' : 'Back to Store'}</span>
         </button>
 
-        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/15 text-[#22c55e]">
+        <span
+          className={
+            isIvory
+              ? 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#ECFDF5] border border-[#BBF7D0] text-[#14532D]'
+              : 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/15 text-[#22c55e]'
+          }
+        >
           <CheckCircle2 className="w-3.5 h-3.5" />
           <span>Active &amp; Verified</span>
         </span>
@@ -505,51 +519,175 @@ export const SettingsView: React.FC = () => {
 
       {/* Compact Settings Title */}
       <div className="mb-4 px-0.5">
-        <h1 className={`text-lg sm:text-xl font-extrabold tracking-tight ${isLight ? 'text-[#211536]' : 'text-white'}`}>
+        <h1
+          className={`text-lg sm:text-xl font-extrabold tracking-tight ${
+            isIvory ? 'text-[#111827]' : isLight ? 'text-[#211536]' : 'text-white'
+          }`}
+        >
           Account Settings
         </h1>
-        <p className={`text-xs mt-0.5 ${isLight ? 'text-[#74638B]' : 'text-[#a1a1aa]'}`}>
+        <p
+          className={`text-xs mt-0.5 ${
+            isIvory ? 'text-[#6B7280]' : isLight ? 'text-[#74638B]' : 'text-[#a1a1aa]'
+          }`}
+        >
           Backup &amp; sync, support tickets, theme, and account security
         </p>
       </div>
 
-      {/* Responsive Layout: Flat scrollable tabs on mobile, slim 3-col sidebar on desktop */}
+      {/* Responsive Layout */}
       <div className="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-6 items-start">
         {/* Navigation */}
         <div className="md:col-span-3 md:sticky md:top-20">
-          <div className="flex md:flex-col gap-1.5 overflow-x-auto no-scrollbar pb-1">
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              const isActive = activeSubTab === item.id;
-              const hasBadge = 'badge' in item && Boolean(item.badge);
-              return (
-                <button
-                  key={item.id}
-                  onClick={() => setActiveSubTab(item.id)}
-                  className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left transition-all shrink-0 md:w-full cursor-pointer ${
-                    isActive
-                      ? 'btn-25d-primary font-bold'
-                      : 'btn-25d-secondary text-[#a1a1aa] hover:text-white'
-                  }`}
-                >
-                  <Icon className="w-4 h-4 shrink-0" />
-                  <div className="flex flex-col min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-xs font-bold truncate">{item.label}</span>
-                      {hasBadge && (
-                        <span className="text-[9px] uppercase font-bold px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-400">
-                          {item.badge}
-                        </span>
-                      )}
-                    </div>
-                    <span className={`hidden md:block text-[10px] truncate ${isActive ? 'text-white/80' : 'text-[#71717a]'}`}>
-                      {item.desc}
-                    </span>
+          {isIvory ? (
+            <>
+              {/* Mobile Collapsible Sub-menu Selector (Ivory) */}
+              {(() => {
+                const activeItem = navItems.find((i) => i.id === activeSubTab) || navItems[0];
+                const ActiveIcon = activeItem.icon;
+                return (
+                  <div className="md:hidden">
+                    <button
+                      type="button"
+                      onClick={() => setIsMobileMenuOpen((prev) => !prev)}
+                      className="w-full p-3 rounded-2xl bg-[#FFFFFF] border border-[#E8E6E0] shadow-sm flex items-center justify-between gap-3 cursor-pointer"
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="w-8 h-8 rounded-xl bg-[#ECFDF5] border border-[#BBF7D0] text-[#14532D] flex items-center justify-center shrink-0">
+                          <ActiveIcon className="w-4 h-4" />
+                        </div>
+                        <div className="text-left min-w-0">
+                          <div className="text-xs font-bold text-[#111827] truncate">{activeItem.label}</div>
+                          <div className="text-[11px] text-[#6B7280] truncate">{activeItem.desc}</div>
+                        </div>
+                      </div>
+                      <ChevronDown
+                        className={`w-4 h-4 text-[#6B7280] shrink-0 transition-transform duration-200 ${
+                          isMobileMenuOpen ? 'rotate-180' : ''
+                        }`}
+                      />
+                    </button>
+
+                    {isMobileMenuOpen && (
+                      <div className="mt-2 rounded-2xl bg-[#FFFFFF] border border-[#E8E6E0] shadow-sm divide-y divide-[#E8E6E0] overflow-hidden">
+                        {navItems.map((item) => {
+                          const Icon = item.icon;
+                          const isActive = activeSubTab === item.id;
+                          return (
+                            <button
+                              key={item.id}
+                              type="button"
+                              onClick={() => {
+                                setActiveSubTab(item.id);
+                                setIsMobileMenuOpen(false);
+                              }}
+                              className={`w-full px-3.5 py-2.5 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer ${
+                                isActive
+                                  ? 'bg-[#ECFDF5] text-[#14532D]'
+                                  : 'bg-[#FFFFFF] hover:bg-[#F7F6F2] text-[#374151]'
+                              }`}
+                            >
+                              <div className="flex items-center gap-2.5 min-w-0">
+                                <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-[#14532D]' : 'text-[#6B7280]'}`} />
+                                <div className="min-w-0">
+                                  <div className={`text-xs font-bold truncate ${isActive ? 'text-[#14532D]' : 'text-[#111827]'}`}>
+                                    {item.label}
+                                  </div>
+                                  <div className="text-[10px] text-[#6B7280] truncate">{item.desc}</div>
+                                </div>
+                              </div>
+                              {isActive && <Check className="w-3.5 h-3.5 text-[#14532D] shrink-0" />}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
                   </div>
-                </button>
-              );
-            })}
-          </div>
+                );
+              })()}
+
+              {/* Desktop Vertical Settings Sidebar (Ivory) */}
+              <div className="hidden md:flex flex-col gap-1 p-2 rounded-2xl bg-[#FFFFFF] border border-[#E8E6E0] shadow-sm">
+                {navItems.map((item) => {
+                  const Icon = item.icon;
+                  const isActive = activeSubTab === item.id;
+                  const hasBadge = 'badge' in item && Boolean(item.badge);
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setActiveSubTab(item.id)}
+                      className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left transition-colors cursor-pointer border ${
+                        isActive
+                          ? 'bg-[#ECFDF5] border-[#BBF7D0] text-[#14532D]'
+                          : 'bg-transparent border-transparent text-[#374151] hover:bg-[#F7F6F2]'
+                      }`}
+                    >
+                      <div
+                        className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                          isActive
+                            ? 'bg-[#14532D] text-white'
+                            : 'bg-[#F7F6F2] text-[#6B7280]'
+                        }`}
+                      >
+                        <Icon className="w-4 h-4" />
+                      </div>
+                      <div className="flex flex-col min-w-0 flex-1">
+                        <div className="flex items-center gap-1.5">
+                          <span className={`text-xs font-bold truncate ${isActive ? 'text-[#14532D]' : 'text-[#111827]'}`}>
+                            {item.label}
+                          </span>
+                          {hasBadge && (
+                            <span className="text-[9px] uppercase font-bold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700">
+                              {item.badge}
+                            </span>
+                          )}
+                        </div>
+                        <span className={`text-[10px] truncate ${isActive ? 'text-[#166534]' : 'text-[#6B7280]'}`}>
+                          {item.desc}
+                        </span>
+                      </div>
+                      <ChevronRight className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-[#14532D]' : 'text-[#9CA3AF]'}`} />
+                    </button>
+                  );
+                })}
+              </div>
+            </>
+          ) : (
+            <div className="flex md:flex-col gap-1.5 overflow-x-auto no-scrollbar pb-1">
+              {navItems.map((item) => {
+                const Icon = item.icon;
+                const isActive = activeSubTab === item.id;
+                const hasBadge = 'badge' in item && Boolean(item.badge);
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => setActiveSubTab(item.id)}
+                    className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left transition-all shrink-0 md:w-full cursor-pointer ${
+                      isActive
+                        ? 'btn-25d-primary font-bold'
+                        : 'btn-25d-secondary text-[#a1a1aa] hover:text-white'
+                    }`}
+                  >
+                    <Icon className="w-4 h-4 shrink-0" />
+                    <div className="flex flex-col min-w-0 flex-1">
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-xs font-bold truncate">{item.label}</span>
+                        {hasBadge && (
+                          <span className="text-[9px] uppercase font-bold px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-400">
+                            {item.badge}
+                          </span>
+                        )}
+                      </div>
+                      <span className={`hidden md:block text-[10px] truncate ${isActive ? 'text-white/80' : 'text-[#71717a]'}`}>
+                        {item.desc}
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
 
         {/* Main Content Area (No outer giant card wrapper — avoids card-in-card-in-card!) */}
@@ -566,16 +704,16 @@ export const SettingsView: React.FC = () => {
             {activeSubTab === 'profile' && (
               isLoadingSettings ? (
                 <div className="flex flex-col items-center justify-center py-16 space-y-3">
-                  <RefreshCw className="w-7 h-7 animate-spin text-[#7C3AED]" />
-                  <span className={`text-xs ${isLight ? 'text-[#74638B]' : 'text-zinc-400'}`}>Loading profile settings...</span>
+                  <RefreshCw className={`w-7 h-7 animate-spin ${isIvory ? 'text-[#14532D]' : 'text-[#7C3AED]'}`} />
+                  <span className={`text-xs ${isIvory ? 'text-[#6B7280]' : isLight ? 'text-[#74638B]' : 'text-zinc-400'}`}>Loading profile settings...</span>
                 </div>
               ) : (
-                <div className="space-y-6">
+                <div className={isIvory ? 'p-5 rounded-2xl bg-[#FFFFFF] border border-[#E8E6E0] shadow-sm space-y-5' : 'space-y-6'}>
                   <div>
-                    <h3 className={`text-base font-bold ${isLight ? 'text-[#211536]' : 'text-white'}`}>
+                    <h3 className={`text-base font-bold ${isIvory ? 'text-[#111827]' : isLight ? 'text-[#211536]' : 'text-white'}`}>
                       Profile Overview
                     </h3>
-                    <p className={`text-xs mt-0.5 ${isLight ? 'text-[#74638B]' : 'text-zinc-400'}`}>
+                    <p className={`text-xs mt-0.5 ${isIvory ? 'text-[#6B7280]' : isLight ? 'text-[#74638B]' : 'text-zinc-400'}`}>
                       Your official account identifier and connected contact channels.
                     </p>
                   </div>
@@ -583,21 +721,27 @@ export const SettingsView: React.FC = () => {
                   {/* Account ID Banner */}
                   <div
                     className={`p-4 rounded-2xl border flex items-center justify-between ${
-                      isLight ? 'bg-[#FAF8FF] border-[#E5DCF4]' : 'bg-[#1a1a24] border-[#2a2a38]'
+                      isIvory
+                        ? 'bg-[#F7F6F2] border-[#E8E6E0]'
+                        : isLight
+                        ? 'bg-[#FAF8FF] border-[#E5DCF4]'
+                        : 'bg-[#1a1a24] border-[#2a2a38]'
                     }`}
                   >
                     <div>
-                      <span className={`text-[11px] uppercase font-mono tracking-wider ${isLight ? 'text-[#74638B]' : 'text-zinc-400'}`}>
+                      <span className={`text-[11px] uppercase font-mono tracking-wider ${isIvory ? 'text-[#6B7280]' : isLight ? 'text-[#74638B]' : 'text-zinc-400'}`}>
                         Platform Account ID
                       </span>
-                      <div className={`text-base font-bold font-mono mt-0.5 ${isLight ? 'text-[#211536]' : 'text-white'}`}>
+                      <div className={`text-base font-bold font-mono mt-0.5 ${isIvory ? 'text-[#111827]' : isLight ? 'text-[#211536]' : 'text-white'}`}>
                         {user.telegramId || 'N/A'}
                       </div>
                     </div>
                     <button
                       onClick={() => handleCopy(user.telegramId)}
-                      className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all ${
-                        isLight
+                      className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                        isIvory
+                          ? 'bg-[#FFFFFF] hover:bg-[#ECFDF5] text-[#14532D] border border-[#E8E6E0]'
+                          : isLight
                           ? 'bg-white hover:bg-violet-50 text-[#7C3AED] border border-[#E5DCF4] shadow-sm'
                           : 'bg-[#242432] hover:bg-[#2c2c3e] text-zinc-300'
                       }`}
@@ -609,21 +753,21 @@ export const SettingsView: React.FC = () => {
 
                   {/* Details Grid */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className={`p-4 rounded-2xl border ${isLight ? 'bg-[#FAF8FF] border-[#E5DCF4]' : 'bg-[#1a1a24] border-[#2a2a38]'}`}>
-                      <span className={`text-[11px] uppercase font-mono ${isLight ? 'text-[#74638B]' : 'text-zinc-400'}`}>
+                    <div className={`p-4 rounded-2xl border ${isIvory ? 'bg-[#F7F6F2] border-[#E8E6E0]' : isLight ? 'bg-[#FAF8FF] border-[#E5DCF4]' : 'bg-[#1a1a24] border-[#2a2a38]'}`}>
+                      <span className={`text-[11px] uppercase font-mono ${isIvory ? 'text-[#6B7280]' : isLight ? 'text-[#74638B]' : 'text-zinc-400'}`}>
                         Email Address
                       </span>
-                      <div className={`text-sm font-semibold mt-1 flex items-center gap-1.5 truncate ${isLight ? 'text-[#211536]' : 'text-white'}`}>
+                      <div className={`text-sm font-semibold mt-1 flex items-center gap-1.5 truncate ${isIvory ? 'text-[#111827]' : isLight ? 'text-[#211536]' : 'text-white'}`}>
                         <span className="truncate">{settingsData?.email || user.email || 'None registered'}</span>
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                        <CheckCircle2 className={`w-3.5 h-3.5 shrink-0 ${isIvory ? 'text-[#14532D]' : 'text-emerald-500'}`} />
                       </div>
                     </div>
 
-                    <div className={`p-4 rounded-2xl border ${isLight ? 'bg-[#FAF8FF] border-[#E5DCF4]' : 'bg-[#1a1a24] border-[#2a2a38]'}`}>
-                      <span className={`text-[11px] uppercase font-mono ${isLight ? 'text-[#74638B]' : 'text-zinc-400'}`}>
+                    <div className={`p-4 rounded-2xl border ${isIvory ? 'bg-[#F7F6F2] border-[#E8E6E0]' : isLight ? 'bg-[#FAF8FF] border-[#E5DCF4]' : 'bg-[#1a1a24] border-[#2a2a38]'}`}>
+                      <span className={`text-[11px] uppercase font-mono ${isIvory ? 'text-[#6B7280]' : isLight ? 'text-[#74638B]' : 'text-zinc-400'}`}>
                         WhatsApp Number
                       </span>
-                      <div className={`text-sm font-semibold mt-1 ${isLight ? 'text-[#211536]' : 'text-white'}`}>
+                      <div className={`text-sm font-semibold mt-1 ${isIvory ? 'text-[#111827]' : isLight ? 'text-[#211536]' : 'text-white'}`}>
                         {settingsData?.whatsapp_number || 'Not provided'}
                       </div>
                     </div>
@@ -632,22 +776,26 @@ export const SettingsView: React.FC = () => {
                   {/* Balance Summary Card */}
                   <div
                     className={`p-5 rounded-2xl border flex items-center justify-between ${
-                      isLight ? 'bg-[#FAF8FF] border-[#E5DCF4]' : 'bg-[#1a1a24] border-[#2a2a38]'
+                      isIvory
+                        ? 'bg-[#ECFDF5] border-[#BBF7D0]'
+                        : isLight
+                        ? 'bg-[#FAF8FF] border-[#E5DCF4]'
+                        : 'bg-[#1a1a24] border-[#2a2a38]'
                     }`}
                   >
                     <div>
-                      <span className={`text-[11px] uppercase font-mono ${isLight ? 'text-[#74638B]' : 'text-zinc-400'}`}>
+                      <span className={`text-[11px] uppercase font-mono ${isIvory ? 'text-[#14532D]' : isLight ? 'text-[#74638B]' : 'text-zinc-400'}`}>
                         Available Wallet Balance
                       </span>
-                      <div className="text-xl font-extrabold text-emerald-500 mt-0.5">
+                      <div className={`text-xl font-extrabold mt-0.5 tabular-nums ${isIvory ? 'text-[#14532D]' : 'text-emerald-500'}`}>
                         {formatPrice(user.balance)}
                       </div>
                     </div>
                     <div className="text-right">
-                      <span className={`text-[11px] uppercase font-mono ${isLight ? 'text-[#74638B]' : 'text-zinc-400'}`}>
+                      <span className={`text-[11px] uppercase font-mono ${isIvory ? 'text-[#6B7280]' : isLight ? 'text-[#74638B]' : 'text-zinc-400'}`}>
                         Promo / Locked
                       </span>
-                      <div className="text-base font-bold text-amber-500 mt-0.5">
+                      <div className="text-base font-bold text-amber-600 mt-0.5 tabular-nums">
                         {formatPrice(user.promoBalance)}
                       </div>
                     </div>
@@ -658,12 +806,15 @@ export const SettingsView: React.FC = () => {
 
             {/* TAB 2: CHANGE PASSWORD */}
             {activeSubTab === 'security' && (
-              <form onSubmit={handleChangePassword} className="space-y-5">
+              <form
+                onSubmit={handleChangePassword}
+                className={isIvory ? 'p-5 rounded-2xl bg-[#FFFFFF] border border-[#E8E6E0] shadow-sm space-y-5' : 'space-y-5'}
+              >
                 <div>
-                  <h3 className={`text-base font-bold ${isLight ? 'text-[#211536]' : 'text-white'}`}>
+                  <h3 className={`text-base font-bold ${isIvory ? 'text-[#111827]' : isLight ? 'text-[#211536]' : 'text-white'}`}>
                     Password &amp; Authentication
                   </h3>
-                  <p className={`text-xs mt-0.5 ${isLight ? 'text-[#74638B]' : 'text-zinc-400'}`}>
+                  <p className={`text-xs mt-0.5 ${isIvory ? 'text-[#6B7280]' : isLight ? 'text-[#74638B]' : 'text-zinc-400'}`}>
                     {hasPassword
                       ? 'Update your account password. Choose a strong combination of at least 6 characters.'
                       : 'Create a password for your account so you can also log in directly using your email and password.'}
@@ -674,7 +825,7 @@ export const SettingsView: React.FC = () => {
                   <div
                     className={`p-3.5 rounded-2xl text-xs font-semibold ${
                       passwordNotice.type === 'success'
-                        ? 'bg-emerald-500/10 border border-emerald-500/30 text-emerald-600'
+                        ? 'bg-emerald-500/10 border border-emerald-500/30 text-emerald-700'
                         : 'bg-rose-500/10 border border-rose-500/30 text-rose-600'
                     }`}
                   >
@@ -684,27 +835,29 @@ export const SettingsView: React.FC = () => {
 
                 {hasPassword && (
                   <div>
-                    <label className={`block text-xs font-semibold mb-1.5 ${isLight ? 'text-[#211536]' : 'text-zinc-300'}`}>
+                    <label className={`block text-xs font-semibold mb-1.5 ${isIvory ? 'text-[#111827]' : isLight ? 'text-[#211536]' : 'text-zinc-300'}`}>
                       Current Password
                     </label>
                     <div className="relative">
-                      <Lock className={`absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 ${isLight ? 'text-[#74638B]' : 'text-zinc-500'}`} />
+                      <Lock className={`absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 ${isIvory ? 'text-[#6B7280]' : isLight ? 'text-[#74638B]' : 'text-zinc-500'}`} />
                       <input
                         type={showPassword ? 'text' : 'password'}
                         required
                         value={currentPassword}
                         onChange={(e) => setCurrentPassword(e.target.value)}
-                        className={`w-full pl-10 pr-10 py-3 rounded-xl text-sm transition-all focus:outline-none focus:ring-2 focus:ring-violet-500/30 ${
-                          isLight
-                            ? 'bg-[#FAF8FF] border border-[#E5DCF4] text-[#211536] placeholder-[#A494B8] focus:border-[#7C3AED]'
-                            : 'bg-[#1a1a24] border border-[#2a2a38] text-white placeholder-zinc-500 focus:border-violet-500'
+                        className={`w-full pl-10 pr-10 py-3 rounded-xl text-sm transition-all focus:outline-none focus:ring-2 ${
+                          isIvory
+                            ? 'bg-[#F7F6F2] border border-[#E8E6E0] text-[#111827] placeholder-[#9CA3AF] focus:border-[#14532D] focus:ring-[#14532D]/15'
+                            : isLight
+                            ? 'bg-[#FAF8FF] border border-[#E5DCF4] text-[#211536] placeholder-[#A494B8] focus:border-[#7C3AED] focus:ring-violet-500/30'
+                            : 'bg-[#1a1a24] border border-[#2a2a38] text-white placeholder-zinc-500 focus:border-violet-500 focus:ring-violet-500/30'
                         }`}
                         placeholder="••••••••"
                       />
                       <button
                         type="button"
                         onClick={() => setShowPassword(!showPassword)}
-                        className={`absolute right-3.5 top-1/2 -translate-y-1/2 ${isLight ? 'text-[#74638B] hover:text-[#211536]' : 'text-zinc-500 hover:text-zinc-300'}`}
+                        className={`absolute right-3.5 top-1/2 -translate-y-1/2 ${isIvory ? 'text-[#6B7280] hover:text-[#111827]' : isLight ? 'text-[#74638B] hover:text-[#211536]' : 'text-zinc-500 hover:text-zinc-300'}`}
                       >
                         {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                       </button>
@@ -713,20 +866,22 @@ export const SettingsView: React.FC = () => {
                 )}
 
                 <div>
-                  <label className={`block text-xs font-semibold mb-1.5 ${isLight ? 'text-[#211536]' : 'text-zinc-300'}`}>
+                  <label className={`block text-xs font-semibold mb-1.5 ${isIvory ? 'text-[#111827]' : isLight ? 'text-[#211536]' : 'text-zinc-300'}`}>
                     {hasPassword ? 'New Password' : 'Create Password'}
                   </label>
                   <div className="relative">
-                    <Lock className={`absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 ${isLight ? 'text-[#74638B]' : 'text-zinc-500'}`} />
+                    <Lock className={`absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 ${isIvory ? 'text-[#6B7280]' : isLight ? 'text-[#74638B]' : 'text-zinc-500'}`} />
                     <input
                       type={showPassword ? 'text' : 'password'}
                       required
                       value={newPassword}
                       onChange={(e) => setNewPassword(e.target.value)}
-                      className={`w-full pl-10 pr-4 py-3 rounded-xl text-sm transition-all focus:outline-none focus:ring-2 focus:ring-violet-500/30 ${
-                        isLight
-                          ? 'bg-[#FAF8FF] border border-[#E5DCF4] text-[#211536] placeholder-[#A494B8] focus:border-[#7C3AED]'
-                          : 'bg-[#1a1a24] border border-[#2a2a38] text-white placeholder-zinc-500 focus:border-violet-500'
+                      className={`w-full pl-10 pr-4 py-3 rounded-xl text-sm transition-all focus:outline-none focus:ring-2 ${
+                        isIvory
+                          ? 'bg-[#F7F6F2] border border-[#E8E6E0] text-[#111827] placeholder-[#9CA3AF] focus:border-[#14532D] focus:ring-[#14532D]/15'
+                          : isLight
+                          ? 'bg-[#FAF8FF] border border-[#E5DCF4] text-[#211536] placeholder-[#A494B8] focus:border-[#7C3AED] focus:ring-violet-500/30'
+                          : 'bg-[#1a1a24] border border-[#2a2a38] text-white placeholder-zinc-500 focus:border-violet-500 focus:ring-violet-500/30'
                       }`}
                       placeholder="••••••••"
                     />
@@ -734,20 +889,22 @@ export const SettingsView: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className={`block text-xs font-semibold mb-1.5 ${isLight ? 'text-[#211536]' : 'text-zinc-300'}`}>
+                  <label className={`block text-xs font-semibold mb-1.5 ${isIvory ? 'text-[#111827]' : isLight ? 'text-[#211536]' : 'text-zinc-300'}`}>
                     {hasPassword ? 'Confirm New Password' : 'Confirm Password'}
                   </label>
                   <div className="relative">
-                    <Lock className={`absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 ${isLight ? 'text-[#74638B]' : 'text-zinc-500'}`} />
+                    <Lock className={`absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 ${isIvory ? 'text-[#6B7280]' : isLight ? 'text-[#74638B]' : 'text-zinc-500'}`} />
                     <input
                       type={showPassword ? 'text' : 'password'}
                       required
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
-                      className={`w-full pl-10 pr-4 py-3 rounded-xl text-sm transition-all focus:outline-none focus:ring-2 focus:ring-violet-500/30 ${
-                        isLight
-                          ? 'bg-[#FAF8FF] border border-[#E5DCF4] text-[#211536] placeholder-[#A494B8] focus:border-[#7C3AED]'
-                          : 'bg-[#1a1a24] border border-[#2a2a38] text-white placeholder-zinc-500 focus:border-violet-500'
+                      className={`w-full pl-10 pr-4 py-3 rounded-xl text-sm transition-all focus:outline-none focus:ring-2 ${
+                        isIvory
+                          ? 'bg-[#F7F6F2] border border-[#E8E6E0] text-[#111827] placeholder-[#9CA3AF] focus:border-[#14532D] focus:ring-[#14532D]/15'
+                          : isLight
+                          ? 'bg-[#FAF8FF] border border-[#E5DCF4] text-[#211536] placeholder-[#A494B8] focus:border-[#7C3AED] focus:ring-violet-500/30'
+                          : 'bg-[#1a1a24] border border-[#2a2a38] text-white placeholder-zinc-500 focus:border-violet-500 focus:ring-violet-500/30'
                       }`}
                       placeholder="••••••••"
                     />
@@ -757,7 +914,11 @@ export const SettingsView: React.FC = () => {
                 <button
                   type="submit"
                   disabled={isChangingPassword || !newPassword || !confirmPassword || (hasPassword && !currentPassword)}
-                  className="w-full py-3.5 px-4 rounded-xl font-bold text-xs text-white bg-[#7C3AED] hover:bg-[#6D28D9] active:scale-[0.99] transition-all shadow-md shadow-[#7C3AED]/30 flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+                  className={
+                    isIvory
+                      ? 'w-full py-3.5 px-4 rounded-xl font-bold text-xs text-white bg-[#14532D] hover:bg-[#166534] transition-colors flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer shadow-sm'
+                      : 'w-full py-3.5 px-4 rounded-xl font-bold text-xs text-white bg-[#7C3AED] hover:bg-[#6D28D9] active:scale-[0.99] transition-all shadow-md shadow-[#7C3AED]/30 flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer'
+                  }
                 >
                   {isChangingPassword ? (
                     <RefreshCw className="w-4 h-4 animate-spin" />
@@ -773,31 +934,41 @@ export const SettingsView: React.FC = () => {
               isTg ? (
                 <div className="space-y-6">
                   <div>
-                    <h3 className={`text-base font-bold ${isLight ? 'text-[#211536]' : 'text-white'}`}>
+                    <h3 className={`text-base font-bold ${isIvory ? 'text-[#111827]' : isLight ? 'text-[#211536]' : 'text-white'}`}>
                       Merge &amp; Backup Account to Website
                     </h3>
-                    <p className={`text-xs mt-0.5 ${isLight ? 'text-[#74638B]' : 'text-zinc-400'}`}>
+                    <p className={`text-xs mt-0.5 ${isIvory ? 'text-[#6B7280]' : isLight ? 'text-[#74638B]' : 'text-zinc-400'}`}>
                       Merge and backup your Telegram account to our website platform to access your balance, active OTPs, and purchase history anywhere.
                     </p>
                   </div>
 
                   {settingsData?.account_link ? (
                     <div className={`p-6 rounded-3xl flex flex-col items-center text-center space-y-3 ${
-                      isLight ? 'bg-emerald-50/70' : 'bg-emerald-500/[0.06]'
+                      isIvory
+                        ? 'bg-[#FFFFFF] border border-[#E8E6E0] shadow-sm'
+                        : isLight
+                        ? 'bg-emerald-50/70'
+                        : 'bg-emerald-500/[0.06]'
                     }`}>
-                      <div className="w-12 h-12 rounded-2xl bg-emerald-500/20 text-emerald-500 flex items-center justify-center">
+                      <div className={`w-12 h-12 rounded-2xl flex items-center justify-center ${
+                        isIvory ? 'bg-[#ECFDF5] border border-[#BBF7D0] text-[#14532D]' : 'bg-emerald-500/20 text-emerald-500'
+                      }`}>
                         <CheckCircle2 className="w-6 h-6" />
                       </div>
                       <div>
-                        <h4 className={`text-base font-bold ${isLight ? 'text-[#211536]' : 'text-white'}`}>
+                        <h4 className={`text-base font-bold ${isIvory ? 'text-[#111827]' : isLight ? 'text-[#211536]' : 'text-white'}`}>
                           Account Merged with Website
                         </h4>
-                        <p className={`text-xs mt-1 ${isLight ? 'text-[#74638B]' : 'text-zinc-400'}`}>
-                          Connected to Telegram User ID: <span className="font-mono text-emerald-600 font-bold">{settingsData.account_link.telegram_user_id}</span>
+                        <p className={`text-xs mt-1 ${isIvory ? 'text-[#6B7280]' : isLight ? 'text-[#74638B]' : 'text-zinc-400'}`}>
+                          Connected to Telegram User ID: <span className={`font-mono font-bold ${isIvory ? 'text-[#14532D]' : 'text-emerald-600'}`}>{settingsData.account_link.telegram_user_id}</span>
                         </p>
                       </div>
                       <div className={`p-4 rounded-2xl text-xs text-left w-full space-y-1.5 ${
-                        isLight ? 'bg-white text-[#514364] shadow-sm' : 'bg-[#14141b] text-zinc-400'
+                        isIvory
+                          ? 'bg-[#F7F6F2] border border-[#E8E6E0] text-[#374151]'
+                          : isLight
+                          ? 'bg-white text-[#514364] shadow-sm'
+                          : 'bg-[#14141b] text-zinc-400'
                       }`}>
                         <p>&bull; Wallet balances are merged across both website and Telegram bot.</p>
                         <p>&bull; Order history and active OTP orders are visible across both platforms in real-time.</p>
@@ -810,7 +981,7 @@ export const SettingsView: React.FC = () => {
                         <div
                           className={`p-3.5 rounded-2xl text-xs font-semibold flex items-center gap-2 ${
                             backupNotice.type === 'success'
-                              ? 'bg-emerald-500/10 border border-emerald-500/30 text-emerald-600'
+                              ? 'bg-emerald-500/10 border border-emerald-500/30 text-emerald-700'
                               : 'bg-rose-500/10 border border-rose-500/30 text-rose-600'
                           }`}
                         >
@@ -826,40 +997,54 @@ export const SettingsView: React.FC = () => {
                       {/* OPTION 1: 1-CLICK FAST CONNECT (RECOMMENDED) */}
                       <div
                         className={`p-5 rounded-3xl border transition-all space-y-3.5 ${
-                          isLight
+                          isIvory
+                            ? 'bg-[#FFFFFF] border-[#E8E6E0] shadow-sm'
+                            : isLight
                             ? 'bg-[#FAF8FF] border-[#E5DCF4] shadow-sm'
                             : 'bg-[#181824] border-[#2e2e40] shadow-md shadow-violet-500/5'
                         }`}
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div className="flex items-center gap-2.5">
-                            <div className="w-9 h-9 rounded-xl bg-[#7C3AED]/15 text-[#7C3AED] flex items-center justify-center shrink-0">
-                              <Zap className="w-5 h-5 fill-[#7C3AED]" />
+                            <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+                              isIvory
+                                ? 'bg-[#ECFDF5] border border-[#BBF7D0] text-[#14532D]'
+                                : 'bg-[#7C3AED]/15 text-[#7C3AED]'
+                            }`}>
+                              <Zap className={`w-5 h-5 ${isIvory ? 'fill-[#14532D]' : 'fill-[#7C3AED]'}`} />
                             </div>
                             <div>
                               <div className="flex items-center gap-2">
-                                <h4 className={`text-sm font-bold ${isLight ? 'text-[#211536]' : 'text-white'}`}>
+                                <h4 className={`text-sm font-bold ${isIvory ? 'text-[#111827]' : isLight ? 'text-[#211536]' : 'text-white'}`}>
                                   1-Click Fast Connect
                                 </h4>
-                                <span className="text-[9px] uppercase font-mono font-black px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">
+                                <span className={`text-[9px] uppercase font-mono font-black px-2 py-0.5 rounded-full border ${
+                                  isIvory
+                                    ? 'bg-[#ECFDF5] text-[#14532D] border-[#BBF7D0]'
+                                    : 'bg-emerald-500/15 text-emerald-500 border-emerald-500/30'
+                                }`}>
                                   Fastest
                                 </span>
                               </div>
-                              <p className={`text-[11px] mt-0.5 ${isLight ? 'text-[#74638B]' : 'text-zinc-400'}`}>
+                              <p className={`text-[11px] mt-0.5 ${isIvory ? 'text-[#6B7280]' : isLight ? 'text-[#74638B]' : 'text-zinc-400'}`}>
                                 Recommended for instant zero-typing account merge.
                               </p>
                             </div>
                           </div>
                         </div>
 
-                        <p className={`text-xs leading-relaxed ${isLight ? 'text-[#514364]' : 'text-zinc-300'}`}>
-                          Instantly launch <span className="font-bold text-[#7C3AED]">daemonx.in</span> in your browser with a secure single-use verification link. When you sign in or create an account, your balance and order history merge automatically.
+                        <p className={`text-xs leading-relaxed ${isIvory ? 'text-[#374151]' : isLight ? 'text-[#514364]' : 'text-zinc-300'}`}>
+                          Instantly launch <span className={`font-bold ${isIvory ? 'text-[#14532D]' : 'text-[#7C3AED]'}`}>daemonx.in</span> in your browser with a secure single-use verification link. When you sign in or create an account, your balance and order history merge automatically.
                         </p>
 
                         <button
                           onClick={handleGenerate1ClickLink}
                           disabled={isGeneratingMergeLink}
-                          className="w-full py-3.5 px-4 rounded-xl font-bold text-xs text-white bg-gradient-to-r from-[#7C3AED] to-[#6D28D9] hover:from-[#6D28D9] hover:to-[#5B21B6] active:scale-[0.99] transition-all flex items-center justify-center gap-2 shadow-md shadow-[#7C3AED]/30 cursor-pointer disabled:opacity-50"
+                          className={
+                            isIvory
+                              ? 'w-full py-3.5 px-4 rounded-xl font-bold text-xs text-white bg-[#14532D] hover:bg-[#166534] transition-colors flex items-center justify-center gap-2 shadow-sm cursor-pointer disabled:opacity-50'
+                              : 'w-full py-3.5 px-4 rounded-xl font-bold text-xs text-white bg-gradient-to-r from-[#7C3AED] to-[#6D28D9] hover:from-[#6D28D9] hover:to-[#5B21B6] active:scale-[0.99] transition-all flex items-center justify-center gap-2 shadow-md shadow-[#7C3AED]/30 cursor-pointer disabled:opacity-50'
+                          }
                         >
                           {isGeneratingMergeLink ? (
                             <>
@@ -877,9 +1062,9 @@ export const SettingsView: React.FC = () => {
 
                         {generatedMergeUrl && (
                           <div className={`p-3 rounded-2xl border text-xs flex items-center justify-between gap-2 ${
-                            isLight ? 'bg-white border-[#E5DCF4]' : 'bg-[#121218] border-[#262635]'
+                            isIvory ? 'bg-[#F7F6F2] border-[#E8E6E0]' : isLight ? 'bg-white border-[#E5DCF4]' : 'bg-[#121218] border-[#262635]'
                           }`}>
-                            <span className={`text-[11px] truncate font-mono ${isLight ? 'text-[#74638B]' : 'text-zinc-400'}`}>
+                            <span className={`text-[11px] truncate font-mono ${isIvory ? 'text-[#6B7280]' : isLight ? 'text-[#74638B]' : 'text-zinc-400'}`}>
                               Link active (valid 15m)
                             </span>
                             <div className="flex items-center gap-2 shrink-0">
@@ -887,7 +1072,11 @@ export const SettingsView: React.FC = () => {
                                 type="button"
                                 onClick={() => handleCopyLink(generatedMergeUrl)}
                                 className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold flex items-center gap-1 ${
-                                  isLight ? 'bg-violet-50 text-[#7C3AED]' : 'bg-[#222230] text-zinc-300'
+                                  isIvory
+                                    ? 'bg-[#FFFFFF] border border-[#E8E6E0] text-[#14532D]'
+                                    : isLight
+                                    ? 'bg-violet-50 text-[#7C3AED]'
+                                    : 'bg-[#222230] text-zinc-300'
                                 }`}
                               >
                                 {copiedLink ? <Check className="w-3 h-3 text-emerald-500" /> : <Copy className="w-3 h-3" />}
@@ -903,7 +1092,9 @@ export const SettingsView: React.FC = () => {
                                     window.Telegram.WebApp.openLink(generatedMergeUrl);
                                   }
                                 }}
-                                className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#7C3AED] text-white flex items-center gap-1"
+                                className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold text-white flex items-center gap-1 ${
+                                  isIvory ? 'bg-[#14532D]' : 'bg-[#7C3AED]'
+                                }`}
                               >
                                 <span>Open</span>
                                 <ExternalLink className="w-3 h-3" />
@@ -916,7 +1107,9 @@ export const SettingsView: React.FC = () => {
                       {/* OPTION 2: BACKUP WITH EMAIL (ASYNC / FUTURE MERGE) */}
                       <div
                         className={`p-5 rounded-3xl border transition-all space-y-3.5 ${
-                          isLight
+                          isIvory
+                            ? 'bg-[#FFFFFF] border-[#E8E6E0] shadow-sm'
+                            : isLight
                             ? 'bg-[#FAF8FF] border-[#E5DCF4] shadow-sm'
                             : 'bg-[#181824] border-[#2e2e40] shadow-md shadow-violet-500/5'
                         }`}
@@ -1000,7 +1193,11 @@ export const SettingsView: React.FC = () => {
                               <button
                                 type="submit"
                                 disabled={isSendingBackupOtp || !backupEmailInput.trim()}
-                                className="flex-1 py-3 px-4 rounded-xl font-bold text-xs text-white bg-blue-600 hover:bg-blue-700 active:scale-[0.99] transition-all flex items-center justify-center gap-2 shadow-md shadow-blue-600/30 cursor-pointer disabled:opacity-50"
+                                className={
+                                  isIvory
+                                    ? 'flex-1 py-3 px-4 rounded-xl font-bold text-xs text-white bg-[#14532D] hover:bg-[#166534] transition-colors flex items-center justify-center gap-2 shadow-sm cursor-pointer disabled:opacity-50'
+                                    : 'flex-1 py-3 px-4 rounded-xl font-bold text-xs text-white bg-blue-600 hover:bg-blue-700 active:scale-[0.99] transition-all flex items-center justify-center gap-2 shadow-md shadow-blue-600/30 cursor-pointer disabled:opacity-50'
+                                }
                               >
                                 {isSendingBackupOtp ? (
                                   <>
@@ -1091,7 +1288,9 @@ export const SettingsView: React.FC = () => {
                       {/* OPTION 3: MANUAL TELEGRAM ID (ADVANCED FALLBACK) */}
                       <div
                         className={`p-5 rounded-3xl border transition-all space-y-3.5 ${
-                          isLight
+                          isIvory
+                            ? 'bg-[#FFFFFF] border-[#E8E6E0] shadow-sm'
+                            : isLight
                             ? 'bg-[#FAF8FF] border-[#E5DCF4] shadow-sm'
                             : 'bg-[#181824] border-[#2e2e40] shadow-md shadow-violet-500/5'
                         }`}
@@ -1178,12 +1377,12 @@ export const SettingsView: React.FC = () => {
                   )}
                 </div>
               ) : (
-                <div className="space-y-6">
+                <div className={isIvory ? 'p-5 rounded-2xl bg-[#FFFFFF] border border-[#E8E6E0] shadow-sm space-y-5' : 'space-y-6'}>
                   <div>
-                    <h3 className={`text-base font-bold ${isLight ? 'text-[#211536]' : 'text-white'}`}>
+                    <h3 className={`text-base font-bold ${isIvory ? 'text-[#111827]' : isLight ? 'text-[#211536]' : 'text-white'}`}>
                       Telegram Bot Integration
                     </h3>
-                    <p className={`text-xs mt-0.5 ${isLight ? 'text-[#74638B]' : 'text-zinc-400'}`}>
+                    <p className={`text-xs mt-0.5 ${isIvory ? 'text-[#6B7280]' : isLight ? 'text-[#74638B]' : 'text-zinc-400'}`}>
                       Link your Telegram Bot account with this website account to merge your wallet balance and order history.
                     </p>
                   </div>
@@ -1192,7 +1391,7 @@ export const SettingsView: React.FC = () => {
                     <div
                       className={`p-3.5 rounded-2xl text-xs font-semibold ${
                         tgNotice.type === 'success'
-                          ? 'bg-emerald-500/10 border border-emerald-500/30 text-emerald-600'
+                          ? 'bg-emerald-500/10 border border-emerald-500/30 text-emerald-700'
                           : 'bg-rose-500/10 border border-rose-500/30 text-rose-600'
                       }`}
                     >
@@ -1202,21 +1401,31 @@ export const SettingsView: React.FC = () => {
 
                   {settingsData?.account_link ? (
                     <div className={`p-6 rounded-3xl border flex flex-col items-center text-center space-y-3 ${
-                      isLight ? 'bg-[#FAF8FF] border-emerald-500/30' : 'bg-[#1a1a24] border-emerald-500/30'
+                      isIvory
+                        ? 'bg-[#ECFDF5] border-[#BBF7D0]'
+                        : isLight
+                        ? 'bg-[#FAF8FF] border-emerald-500/30'
+                        : 'bg-[#1a1a24] border-emerald-500/30'
                     }`}>
-                      <div className="w-12 h-12 rounded-2xl bg-emerald-500/20 text-emerald-500 flex items-center justify-center">
+                      <div className={`w-12 h-12 rounded-2xl flex items-center justify-center ${
+                        isIvory ? 'bg-[#FFFFFF] border border-[#BBF7D0] text-[#14532D]' : 'bg-emerald-500/20 text-emerald-500'
+                      }`}>
                         <CheckCircle2 className="w-6 h-6" />
                       </div>
                       <div>
-                        <h4 className={`text-base font-bold ${isLight ? 'text-[#211536]' : 'text-white'}`}>
+                        <h4 className={`text-base font-bold ${isIvory ? 'text-[#111827]' : isLight ? 'text-[#211536]' : 'text-white'}`}>
                           Accounts Linked &amp; Synchronized
                         </h4>
-                        <p className={`text-xs mt-1 ${isLight ? 'text-[#74638B]' : 'text-zinc-400'}`}>
-                          Connected to Telegram User ID: <span className="font-mono text-emerald-600 font-bold">{settingsData.account_link.telegram_user_id}</span>
+                        <p className={`text-xs mt-1 ${isIvory ? 'text-[#4B5563]' : isLight ? 'text-[#74638B]' : 'text-zinc-400'}`}>
+                          Connected to Telegram User ID: <span className={`font-mono font-bold ${isIvory ? 'text-[#14532D]' : 'text-emerald-600'}`}>{settingsData.account_link.telegram_user_id}</span>
                         </p>
                       </div>
                       <div className={`p-4 rounded-2xl border text-xs text-left w-full space-y-1.5 ${
-                        isLight ? 'bg-white border-[#E5DCF4] text-[#514364]' : 'bg-[#14141b] border-[#2a2a38] text-zinc-400'
+                        isIvory
+                          ? 'bg-[#FFFFFF] border-[#E8E6E0] text-[#374151]'
+                          : isLight
+                          ? 'bg-white border-[#E5DCF4] text-[#514364]'
+                          : 'bg-[#14141b] border-[#2a2a38] text-zinc-400'
                       }`}>
                         <p>&bull; Wallet balances are merged across both website and Telegram bot.</p>
                         <p>&bull; Order history and active OTP orders are visible across both platforms in real-time.</p>
@@ -1226,7 +1435,7 @@ export const SettingsView: React.FC = () => {
                   ) : !telegramOtpSent ? (
                     <form onSubmit={handleSendTelegramOtp} className="space-y-4">
                       <div>
-                        <label className={`block text-xs font-semibold mb-1.5 ${isLight ? 'text-[#211536]' : 'text-zinc-300'}`}>
+                        <label className={`block text-xs font-semibold mb-1.5 ${isIvory ? 'text-[#111827]' : isLight ? 'text-[#211536]' : 'text-zinc-300'}`}>
                           Your Telegram Numeric User ID
                         </label>
                         <input
@@ -1235,13 +1444,15 @@ export const SettingsView: React.FC = () => {
                           value={telegramIdInput}
                           onChange={(e) => setTelegramIdInput(e.target.value)}
                           placeholder="e.g. 7507183871"
-                          className={`w-full px-4 py-3 rounded-xl text-sm font-mono transition-all focus:outline-none focus:ring-2 focus:ring-violet-500/30 ${
-                            isLight
-                              ? 'bg-[#FAF8FF] border border-[#E5DCF4] text-[#211536] placeholder-[#A494B8] focus:border-[#7C3AED]'
-                              : 'bg-[#1a1a24] border border-[#2a2a38] text-white placeholder-zinc-500 focus:border-violet-500'
+                          className={`w-full px-4 py-3 rounded-xl text-sm font-mono transition-all focus:outline-none focus:ring-2 ${
+                            isIvory
+                              ? 'bg-[#F7F6F2] border border-[#E8E6E0] text-[#111827] placeholder-[#9CA3AF] focus:border-[#14532D] focus:ring-[#14532D]/15'
+                              : isLight
+                              ? 'bg-[#FAF8FF] border border-[#E5DCF4] text-[#211536] placeholder-[#A494B8] focus:border-[#7C3AED] focus:ring-violet-500/30'
+                              : 'bg-[#1a1a24] border border-[#2a2a38] text-white placeholder-zinc-500 focus:border-violet-500 focus:ring-violet-500/30'
                           }`}
                         />
-                        <p className={`text-[11px] mt-1.5 ${isLight ? 'text-[#74638B]' : 'text-zinc-500'}`}>
+                        <p className={`text-[11px] mt-1.5 ${isIvory ? 'text-[#6B7280]' : isLight ? 'text-[#74638B]' : 'text-zinc-500'}`}>
                           Our bot will send a private 6-digit confirmation code directly to your Telegram chat to verify account ownership.
                         </p>
                       </div>
@@ -1249,7 +1460,11 @@ export const SettingsView: React.FC = () => {
                       <button
                         type="submit"
                         disabled={isSendingTgOtp || !telegramIdInput.trim()}
-                        className="w-full py-3.5 px-4 rounded-xl font-bold text-xs text-white bg-[#7C3AED] hover:bg-[#6D28D9] transition-all flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer shadow-md shadow-[#7C3AED]/30"
+                        className={
+                          isIvory
+                            ? 'w-full py-3.5 px-4 rounded-xl font-bold text-xs text-white bg-[#14532D] hover:bg-[#166534] transition-colors flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer shadow-sm'
+                            : 'w-full py-3.5 px-4 rounded-xl font-bold text-xs text-white bg-[#7C3AED] hover:bg-[#6D28D9] transition-all flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer shadow-md shadow-[#7C3AED]/30'
+                        }
                       >
                         {isSendingTgOtp ? <RefreshCw className="w-4 h-4 animate-spin" /> : <span>Send Telegram Verification Code</span>}
                       </button>
@@ -1303,34 +1518,42 @@ export const SettingsView: React.FC = () => {
 
             {/* TAB 4: PREFERENCES & APPEARANCE */}
             {activeSubTab === 'preferences' && (
-              <div className="space-y-6">
+              <div className="space-y-5">
                 <div>
-                  <h3 className={`text-base font-bold ${isLight ? 'text-[#211536]' : 'text-white'}`}>
+                  <h3 className={`text-base font-bold ${isIvory ? 'text-[#111827]' : isLight ? 'text-[#211536]' : 'text-white'}`}>
                     Appearance &amp; Currency Preferences
                   </h3>
-                  <p className={`text-xs mt-0.5 ${isLight ? 'text-[#74638B]' : 'text-zinc-400'}`}>
+                  <p className={`text-xs mt-0.5 ${isIvory ? 'text-[#6B7280]' : isLight ? 'text-[#74638B]' : 'text-zinc-400'}`}>
                     Customize your display theme and financial units.
                   </p>
                 </div>
 
                 {/* Theme Selector */}
                 <div className={`p-4 rounded-2xl border space-y-3 ${
-                  theme === 'ivory'
-                    ? 'bg-[#FFFFFF] border-[#E8E6E0]'
+                  isIvory
+                    ? 'bg-[#FFFFFF] border-[#E8E6E0] shadow-sm'
                     : isLight
                     ? 'bg-[#FAF8FF] border-[#E5DCF4]'
                     : 'bg-[#1a1a24] border-[#2a2a38]'
                 }`}>
                   <div className="flex items-center justify-between gap-2 flex-wrap">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-500 flex items-center justify-center">
-                        {isLight ? <Sun className="w-5 h-5 text-amber-500" /> : <Moon className="w-5 h-5 text-violet-400" />}
+                      <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${
+                        isIvory ? 'bg-[#ECFDF5] border border-[#BBF7D0] text-[#14532D]' : 'bg-amber-500/10 text-amber-500'
+                      }`}>
+                        {isIvory ? (
+                          <Sun className="w-5 h-5 text-[#14532D]" />
+                        ) : isLight ? (
+                          <Sun className="w-5 h-5 text-amber-500" />
+                        ) : (
+                          <Moon className="w-5 h-5 text-violet-400" />
+                        )}
                       </div>
                       <div>
-                        <div className={`text-sm font-bold ${isLight ? 'text-[#211536]' : 'text-white'}`}>
+                        <div className={`text-sm font-bold ${isIvory ? 'text-[#111827]' : isLight ? 'text-[#211536]' : 'text-white'}`}>
                           Color Theme
                         </div>
-                        <div className={`text-xs ${isLight ? 'text-[#74638B]' : 'text-zinc-400'}`}>
+                        <div className={`text-xs ${isIvory ? 'text-[#6B7280]' : isLight ? 'text-[#74638B]' : 'text-zinc-400'}`}>
                           Currently in {theme === 'ivory' ? 'Ivory Mode (Crisp Light)' : isLight ? 'Lavender Dream (Light Mode)' : 'Obsidian Zinc (Dark Mode)'}
                         </div>
                       </div>
@@ -1339,7 +1562,11 @@ export const SettingsView: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setGlobalActiveTab('appearance')}
-                      className="btn-25d-secondary px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer"
+                      className={
+                        isIvory
+                          ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-[#F7F6F2] hover:bg-[#ECFDF5] text-[#14532D] border border-[#E8E6E0] transition-colors cursor-pointer'
+                          : 'btn-25d-secondary px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer'
+                      }
                     >
                       Theme Previews
                     </button>
@@ -1356,7 +1583,11 @@ export const SettingsView: React.FC = () => {
                         type="button"
                         onClick={() => setTheme(opt.id)}
                         className={`py-2 px-3 rounded-xl text-xs font-bold border cursor-pointer transition-all ${
-                          theme === opt.id
+                          isIvory
+                            ? theme === opt.id
+                              ? 'bg-[#14532D] text-white border-[#14532D]'
+                              : 'bg-[#F7F6F2] text-[#374151] border-[#E8E6E0] hover:bg-[#ECFDF5] hover:text-[#14532D]'
+                            : theme === opt.id
                             ? 'btn-25d-primary'
                             : 'btn-25d-secondary'
                         }`}
@@ -1368,18 +1599,26 @@ export const SettingsView: React.FC = () => {
                 </div>
 
                 {/* Currency Selector */}
-                <div className={`p-4 rounded-2xl border flex items-center justify-between ${
-                  isLight ? 'bg-[#FAF8FF] border-[#E5DCF4]' : 'bg-[#1a1a24] border-[#2a2a38]'
+                <div className={`p-4 rounded-2xl border flex items-center justify-between gap-3 flex-wrap ${
+                  isIvory
+                    ? 'bg-[#FFFFFF] border-[#E8E6E0] shadow-sm'
+                    : isLight
+                    ? 'bg-[#FAF8FF] border-[#E5DCF4]'
+                    : 'bg-[#1a1a24] border-[#2a2a38]'
                 }`}>
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center font-bold text-base">
+                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center font-bold text-base ${
+                      isIvory
+                        ? 'bg-[#ECFDF5] border border-[#BBF7D0] text-[#14532D]'
+                        : 'bg-emerald-500/10 text-emerald-500'
+                    }`}>
                       {currency === 'INR' ? '₹' : '$'}
                     </div>
                     <div>
-                      <div className={`text-sm font-bold ${isLight ? 'text-[#211536]' : 'text-white'}`}>
+                      <div className={`text-sm font-bold ${isIvory ? 'text-[#111827]' : isLight ? 'text-[#211536]' : 'text-white'}`}>
                         Base Currency Preference
                       </div>
-                      <div className={`text-xs ${isLight ? 'text-[#74638B]' : 'text-zinc-400'}`}>
+                      <div className={`text-xs ${isIvory ? 'text-[#6B7280]' : isLight ? 'text-[#74638B]' : 'text-zinc-400'}`}>
                         Currently displaying all prices in {currency === 'INR' ? 'Indian Rupees (₹)' : 'USDT Dollars ($)'}
                       </div>
                     </div>
@@ -1387,8 +1626,10 @@ export const SettingsView: React.FC = () => {
 
                   <button
                     onClick={toggleCurrency}
-                    className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-sm ${
-                      isLight
+                    className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-sm cursor-pointer ${
+                      isIvory
+                        ? 'bg-[#14532D] hover:bg-[#166534] text-white'
+                        : isLight
                         ? 'bg-white text-[#7C3AED] border border-[#E5DCF4] hover:bg-violet-50'
                         : 'bg-[#242432] text-white border border-[#2a2a38] hover:bg-[#2c2c3e]'
                     }`}

@@ -18,6 +18,10 @@ import {
   Settings,
   Bell,
   LifeBuoy,
+  Code,
+  Palette,
+  ChevronRight,
+  Wallet,
 } from 'lucide-react';
 import { isTelegramWebApp, setWebUserToken } from '../../api/client';
 import { useWebsiteNotifications } from '../../context/WebsiteNotificationsContext';
@@ -32,6 +36,7 @@ export const ProfileView: React.FC = () => {
 
   const [isTransferModalOpen, setIsTransferModalOpen] = useState(false);
   const [copiedId, setCopiedId] = useState(false);
+  const isIvory = theme === 'ivory';
 
   const handleOpenTerms = () => {
     const url = 'https://profather.in/DeamonOTPbot';
@@ -59,6 +64,323 @@ export const ProfileView: React.FC = () => {
     setWebUserToken(null);
     window.location.reload();
   };
+
+  const handleOpenDeveloperApi = () => {
+    try {
+      sessionStorage.setItem('krish_open_developer_tab', '1');
+    } catch {}
+    window.dispatchEvent(new Event('krish_open_developer'));
+    setActiveTab('settings');
+  };
+
+  const handleOpenSupport = () => {
+    try {
+      sessionStorage.setItem('krish_open_support_tab', '1');
+    } catch {}
+    window.dispatchEvent(new Event('krish_open_support'));
+    setActiveTab('settings');
+  };
+
+  if (isIvory) {
+    return (
+      <div className="w-full max-w-4xl mx-auto flex flex-col pt-2 pb-12 gap-4">
+        {/* Ivory Profile Summary Card */}
+        <div className="p-5 rounded-2xl bg-[#FFFFFF] border border-[#E8E6E0] shadow-sm">
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex items-center gap-3.5 min-w-0">
+              <div className="relative shrink-0">
+                <div className="w-14 h-14 rounded-full bg-[#ECFDF5] border border-[#BBF7D0] flex items-center justify-center font-extrabold text-lg text-[#14532D]">
+                  {user.avatarUrl ? (
+                    <img src={user.avatarUrl} alt={user.firstName} className="w-full h-full rounded-full object-cover" />
+                  ) : (
+                    user.firstName.substring(0, 2).toUpperCase()
+                  )}
+                </div>
+                <div className="absolute -bottom-0.5 -right-0.5 w-4 h-4 bg-[#16A34A] rounded-full border-2 border-[#FFFFFF]" />
+              </div>
+
+              <div className="flex flex-col min-w-0">
+                <div className="flex items-center gap-1.5">
+                  <span className="font-extrabold text-base text-[#111827] truncate">
+                    {user.firstName}
+                  </span>
+                  <BadgeCheck className="w-4 h-4 text-[#14532D] shrink-0" />
+                </div>
+
+                <div className="flex items-center gap-2 mt-0.5 flex-wrap">
+                  {user.username ? (
+                    <span className="text-xs text-[#14532D] font-mono font-semibold">@{user.username}</span>
+                  ) : (
+                    <span className="text-xs text-[#6B7280]">No username</span>
+                  )}
+                  {user.telegramId && (
+                    <button
+                      type="button"
+                      onClick={handleCopyId}
+                      className="inline-flex items-center gap-1 text-[11px] font-mono bg-[#F7F6F2] hover:bg-[#ECFDF5] text-[#4B5563] hover:text-[#14532D] border border-[#E8E6E0] px-2 py-0.5 rounded-lg transition-colors cursor-pointer"
+                      title="Click to copy User ID"
+                    >
+                      <span className="text-[#6B7280]">ID:</span>
+                      <span className="font-bold text-[#111827]">{user.telegramId}</span>
+                      {copiedId ? (
+                        <Check className="w-3 h-3 text-[#14532D] ml-0.5" />
+                      ) : (
+                        <Copy className="w-3 h-3 text-[#6B7280] ml-0.5" />
+                      )}
+                    </button>
+                  )}
+                </div>
+
+                {user.email && (
+                  <div className="flex items-center gap-1 text-[11px] text-[#4B5563] mt-1 truncate">
+                    <Mail className="w-3 h-3 text-[#14532D] shrink-0" />
+                    <span className="truncate">{user.email}</span>
+                  </div>
+                )}
+                <div className="text-[11px] text-[#6B7280] mt-0.5">
+                  Member since {user.joinedDate}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              {!isTelegramWebApp() && isWebNotificationsEnabled && (
+                <button
+                  type="button"
+                  onClick={openInbox}
+                  className="relative flex items-center justify-center w-9 h-9 rounded-xl bg-[#F7F6F2] border border-[#E8E6E0] text-[#374151] hover:text-[#14532D] hover:bg-[#ECFDF5] transition-colors cursor-pointer"
+                  title={unreadCount > 0 ? `${unreadCount} unread notifications` : 'Notifications'}
+                  aria-label="Open notifications"
+                >
+                  <Bell className="w-4 h-4" />
+                  {unreadCount > 0 && (
+                    <span className="absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 rounded-full bg-rose-600 text-white text-[9px] font-extrabold flex items-center justify-center ring-2 ring-[#FFFFFF]">
+                      {unreadCount > 9 ? '9+' : unreadCount}
+                    </span>
+                  )}
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={handleCopyId}
+                className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#F7F6F2] border border-[#E8E6E0] text-[#111827] hover:bg-[#ECFDF5] hover:text-[#14532D] transition-colors cursor-pointer"
+                title="Copy User ID"
+              >
+                {copiedId ? (
+                  <>
+                    <Check className="w-3.5 h-3.5 text-[#14532D]" />
+                    <span className="text-[11px] font-bold text-[#14532D]">Copied</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-3.5 h-3.5 text-[#6B7280]" />
+                    <span className="text-[11px] font-mono font-bold">Copy ID</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+
+          {/* Wallet Summary & Stats */}
+          <div className="mt-4 pt-4 border-t border-[#E8E6E0] grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div className="p-3 rounded-xl bg-[#ECFDF5] border border-[#BBF7D0]">
+              <div className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-[#14532D]">
+                <Wallet className="w-3 h-3" />
+                <span>Wallet Balance</span>
+              </div>
+              <div className="text-sm font-extrabold font-mono tabular-nums text-[#14532D] mt-1">
+                {formatPrice(user.balance)}
+              </div>
+            </div>
+
+            <div className="p-3 rounded-xl bg-[#F7F6F2] border border-[#E8E6E0]">
+              <span className="text-[10px] font-semibold uppercase tracking-wide text-[#6B7280]">
+                Total Deposited
+              </span>
+              <div className="text-sm font-bold font-mono tabular-nums text-[#111827] mt-1">
+                {formatPrice(user.totalDeposited)}
+              </div>
+            </div>
+
+            <div className="p-3 rounded-xl bg-[#F7F6F2] border border-[#E8E6E0]">
+              <span className="text-[10px] font-semibold uppercase tracking-wide text-[#6B7280]">
+                Total Saved
+              </span>
+              <div className="text-sm font-bold font-mono tabular-nums text-[#14532D] mt-1">
+                {formatPrice(user.totalSaved)}
+              </div>
+            </div>
+
+            <div className="p-3 rounded-xl bg-[#F7F6F2] border border-[#E8E6E0]">
+              <span className="text-[10px] font-semibold uppercase tracking-wide text-[#6B7280]">
+                Sales Profit
+              </span>
+              <div className="text-sm font-bold font-mono tabular-nums text-[#111827] mt-1">
+                {formatPrice(user.salesBalance)}
+              </div>
+            </div>
+          </div>
+
+          {/* P2P Transfer CTA Bar */}
+          <div className="mt-3 p-3.5 rounded-xl bg-[#F7F6F2] border border-[#E8E6E0] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-9 h-9 rounded-xl bg-[#ECFDF5] border border-[#BBF7D0] flex items-center justify-center shrink-0">
+                <Send className="w-4 h-4 text-[#14532D]" />
+              </div>
+              <div className="min-w-0">
+                <div className="text-xs font-bold text-[#111827]">P2P Balance Transfer</div>
+                <div className="flex items-center gap-3 text-[11px] font-mono mt-0.5 flex-wrap">
+                  <span className="text-[#4B5563]">
+                    Transferable: <strong className="text-[#14532D]">{formatPrice(transferableBalance)}</strong>
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-amber-700">
+                    <Lock className="w-3 h-3" />
+                    <span>Locked: {formatPrice(user.promoBalance)}</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setIsTransferModalOpen(true)}
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#14532D] hover:bg-[#166534] text-white text-xs font-bold transition-colors cursor-pointer shrink-0"
+            >
+              <span>P2P Transfer</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+
+        {/* Quick Links Card */}
+        <div className="rounded-2xl bg-[#FFFFFF] border border-[#E8E6E0] shadow-sm divide-y divide-[#E8E6E0] overflow-hidden">
+          <button
+            type="button"
+            onClick={() => setActiveTab('settings')}
+            className="w-full px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-[#F7F6F2] transition-colors text-left cursor-pointer"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-9 h-9 rounded-xl bg-[#ECFDF5] border border-[#BBF7D0] flex items-center justify-center shrink-0">
+                <Settings className="w-4 h-4 text-[#14532D]" />
+              </div>
+              <div className="min-w-0">
+                <div className="text-xs font-bold text-[#111827]">Settings &amp; Security</div>
+                <div className="text-[11px] text-[#6B7280] truncate">
+                  {isTelegramWebApp()
+                    ? 'Merge with website, security & preferences'
+                    : 'Password, Telegram sync & preferences'}
+                </div>
+              </div>
+            </div>
+            <ChevronRight className="w-4 h-4 text-[#9CA3AF] shrink-0" />
+          </button>
+
+          <button
+            type="button"
+            onClick={handleOpenDeveloperApi}
+            className="w-full px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-[#F7F6F2] transition-colors text-left cursor-pointer"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-9 h-9 rounded-xl bg-[#ECFDF5] border border-[#BBF7D0] flex items-center justify-center shrink-0">
+                <Code className="w-4 h-4 text-[#14532D]" />
+              </div>
+              <div className="min-w-0">
+                <div className="text-xs font-bold text-[#111827]">Developer API</div>
+                <div className="text-[11px] text-[#6B7280] truncate">
+                  REST API keys, docs &amp; webhook integration
+                </div>
+              </div>
+            </div>
+            <ChevronRight className="w-4 h-4 text-[#9CA3AF] shrink-0" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('appearance')}
+            className="w-full px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-[#F7F6F2] transition-colors text-left cursor-pointer"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-9 h-9 rounded-xl bg-[#ECFDF5] border border-[#BBF7D0] flex items-center justify-center shrink-0">
+                <Palette className="w-4 h-4 text-[#14532D]" />
+              </div>
+              <div className="min-w-0">
+                <div className="text-xs font-bold text-[#111827]">Appearance</div>
+                <div className="text-[11px] text-[#6B7280] truncate">
+                  Ivory Mode (Crisp Light &amp; Drawer)
+                </div>
+              </div>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#ECFDF5] text-[#14532D] border border-[#BBF7D0]">
+                Ivory
+              </span>
+              <ChevronRight className="w-4 h-4 text-[#9CA3AF]" />
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleOpenSupport}
+            className="w-full px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-[#F7F6F2] transition-colors text-left cursor-pointer"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-9 h-9 rounded-xl bg-[#ECFDF5] border border-[#BBF7D0] flex items-center justify-center shrink-0">
+                <LifeBuoy className="w-4 h-4 text-[#14532D]" />
+              </div>
+              <div className="min-w-0">
+                <div className="text-xs font-bold text-[#111827]">Support Tickets</div>
+                <div className="text-[11px] text-[#6B7280] truncate">
+                  Report order issues or chat with support
+                </div>
+              </div>
+            </div>
+            <ChevronRight className="w-4 h-4 text-[#9CA3AF] shrink-0" />
+          </button>
+
+          <button
+            type="button"
+            onClick={handleOpenTerms}
+            className="w-full px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-[#F7F6F2] transition-colors text-left cursor-pointer"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-9 h-9 rounded-xl bg-[#ECFDF5] border border-[#BBF7D0] flex items-center justify-center shrink-0">
+                <ShieldCheck className="w-4 h-4 text-[#14532D]" />
+              </div>
+              <div className="min-w-0">
+                <div className="text-xs font-bold text-[#111827]">Terms &amp; Conditions</div>
+                <div className="text-[11px] text-[#6B7280] truncate">
+                  Usage policies, refund rules &amp; warranties
+                </div>
+              </div>
+            </div>
+            <ExternalLink className="w-4 h-4 text-[#9CA3AF] shrink-0" />
+          </button>
+        </div>
+
+        {/* Embedded Reseller Custom Margin Engine */}
+        <ResellerEngine />
+
+        {/* Sign Out Button for Web Users */}
+        {!isTelegramWebApp() && (
+          <button
+            type="button"
+            onClick={handleWebLogout}
+            className="w-full py-3 px-4 rounded-2xl bg-[#FFFFFF] hover:bg-rose-50 border border-rose-200 text-rose-600 font-semibold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-sm"
+          >
+            <LogOut className="w-4 h-4" />
+            <span>Sign Out of Account</span>
+          </button>
+        )}
+
+        {/* Modals */}
+        <P2PTransferModal
+          isOpen={isTransferModalOpen}
+          onClose={() => setIsTransferModalOpen(false)}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="w-full max-w-4xl mx-auto flex flex-col pt-2 pb-12">
@@ -283,9 +605,7 @@ export const ProfileView: React.FC = () => {
           <div className="flex flex-col">
             <span className="text-xs font-bold text-white">Interface Theme</span>
             <span className="text-[10px] text-[#a1a1aa]">
-              {theme === 'ivory'
-                ? 'Ivory Mode (Crisp Light & Drawer)'
-                : theme === 'dark'
+              {theme === 'dark'
                 ? 'Dark Mode (OLED Optimized)'
                 : 'Light Mode (Clean & Bright)'}
             </span>

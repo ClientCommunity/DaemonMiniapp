@@ -54,11 +54,11 @@ export const DualBalanceCard: React.FC<DualBalanceCardProps> = ({ onOpenTransfer
 
   if (isIvory) {
     return (
-      <div className="py-2 space-y-3 select-none">
-        <div className="flex items-center justify-between gap-2">
+      <div className="rounded-2xl bg-[#FFFFFF] border border-[#E8E6E0] p-4 shadow-sm space-y-3 select-none">
+        <div className="flex items-center justify-between gap-3">
           <div className="space-y-1 min-w-0">
             <div className="flex items-center gap-1.5">
-              <span className="text-xs font-bold text-[#374151]">Wallet balance</span>
+              <span className="text-xs font-semibold text-[#6B7280]">Wallet balance</span>
               <button
                 type="button"
                 onClick={togglePrivacy}
@@ -69,7 +69,7 @@ export const DualBalanceCard: React.FC<DualBalanceCardProps> = ({ onOpenTransfer
                 {isPrivate ? <EyeOff className="w-3.5 h-3.5 text-[#14532D]" /> : <Eye className="w-3.5 h-3.5" />}
               </button>
             </div>
-            <div className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#14532D] font-serif leading-none">
+            <div className="text-[28px] sm:text-[32px] font-sans font-extrabold tracking-tight tabular-nums text-[#14532D] leading-none">
               {isPrivate ? '••••••' : formatPrice(user.balance)}
             </div>
           </div>
@@ -80,25 +80,25 @@ export const DualBalanceCard: React.FC<DualBalanceCardProps> = ({ onOpenTransfer
               hapticFeedback.light();
               setActiveTab('deposit');
             }}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FFFFFF] border border-[#E8E6E0] hover:border-[#14532D]/40 text-xs font-bold text-[#14532D] shadow-sm active:scale-95 transition-all cursor-pointer shrink-0"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#14532D] hover:bg-[#166534] text-xs font-bold text-white shadow-sm active:scale-95 transition-all cursor-pointer shrink-0"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Add funds</span>
           </button>
         </div>
 
-        <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#E8E6E0]">
-          <div className="flex items-center gap-3 text-xs text-[#6B7280] min-w-0 flex-wrap">
+        <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-[#E8E6E0]">
+          <div className="flex items-center gap-2.5 text-xs text-[#6B7280] min-w-0 flex-wrap">
             <span>
               Transferable{' '}
-              <strong className="text-[#111827] font-bold">
+              <strong className="text-[#111827] font-bold font-sans tabular-nums">
                 {isPrivate ? '••••' : formatPrice(transferableBalance)}
               </strong>
             </span>
-            <span className="text-[#D6D3CB]">|</span>
+            <span className="text-[#D6D3CB]">•</span>
             <span>
               Promo{' '}
-              <strong className="text-[#111827] font-bold">
+              <strong className="text-[#111827] font-bold font-sans tabular-nums">
                 {isPrivate ? '••••' : formatPrice(user.promoBalance || 0)}
               </strong>
             </span>
@@ -110,7 +110,7 @@ export const DualBalanceCard: React.FC<DualBalanceCardProps> = ({ onOpenTransfer
               hapticFeedback.light();
               onOpenTransferModal();
             }}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FFFFFF] border border-[#E8E6E0] hover:border-[#14532D]/40 text-xs font-bold text-[#14532D] shadow-sm active:scale-95 transition-all cursor-pointer shrink-0"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FAF9F6] border border-[#E8E6E0] hover:border-[#14532D]/40 text-xs font-bold text-[#14532D] active:scale-95 transition-all cursor-pointer shrink-0"
           >
             <ArrowLeftRight className="w-3.5 h-3.5" />
             <span>Transfer</span>

@@ -244,7 +244,8 @@ function parseCryptoPaymentNetworks(raw: string, isCwalletMethod = false): Parse
 }
 
 export const DepositHub: React.FC = () => {
-  const { user, currency, submitDeposit, addToast, activeInvoice, setActiveInvoice, refreshUser, refreshHistory } = useApp();
+  const { user, currency, submitDeposit, addToast, activeInvoice, setActiveInvoice, refreshUser, refreshHistory, theme } = useApp();
+  const isIvory = theme === 'ivory';
   const bscStorageKey = user?.id ? `krish_bsc_invoice_${user.id}` : 'krish_bsc_invoice';
 
   const [selectedMethod, setSelectedMethod] = useState<PaymentMethodType>(() => {
@@ -1218,39 +1219,75 @@ export const DepositHub: React.FC = () => {
   const renderUpiVerificationSection = (isDynamicInvoice: boolean) => {
     const buttonPayAmount = isDynamicInvoice && activeInvoice ? activeInvoice.amount : amount;
     return (
-      <div className="w-full bg-[#121217] border border-[#262630] rounded-xl p-3 sm:p-3.5 text-left mb-3">
+      <div
+        className={
+          isIvory
+            ? 'w-full bg-[#F7F6F2] border border-[#E8E6E0] rounded-xl p-3 sm:p-3.5 text-left mb-3'
+            : 'w-full bg-[#121217] border border-[#262630] rounded-xl p-3 sm:p-3.5 text-left mb-3'
+        }
+      >
         <div className="flex items-center justify-between mb-2">
-          <span className="text-[11px] font-bold text-[#22c55e] uppercase tracking-wider flex items-center gap-1.5">
-            <span className="w-4 h-4 rounded-full bg-[#22c55e] text-black flex items-center justify-center text-[10px] font-bold">2</span>
+          <span
+            className={`text-[11px] font-bold uppercase tracking-wider flex items-center gap-1.5 ${
+              isIvory ? 'text-[#14532D]' : 'text-[#22c55e]'
+            }`}
+          >
+            <span
+              className={`w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold ${
+                isIvory ? 'bg-[#14532D] text-white' : 'bg-[#22c55e] text-black'
+              }`}
+            >
+              2
+            </span>
             <span>Step 2: Enter FamPay Txn ID or 12-Digit UTR</span>
           </span>
-          <span className="text-[10px] font-mono text-[#a1a1aa]">Auto-Verify (≤60s)</span>
+          <span className={`text-[10px] font-mono ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>
+            Auto-Verify (≤60s)
+          </span>
         </div>
 
         {verifyingDeposit ? (
-          <div className="bg-[#0b0b0e] border border-[#7c3aed]/50 rounded-xl p-3.5 space-y-2.5">
+          <div
+            className={
+              isIvory
+                ? 'bg-[#FFFFFF] border border-[#BBF7D0] rounded-xl p-3.5 space-y-2.5'
+                : 'bg-[#0b0b0e] border border-[#7c3aed]/50 rounded-xl p-3.5 space-y-2.5'
+            }
+          >
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
-                <Loader2 className="w-4 h-4 text-[#a78bfa] animate-spin shrink-0" />
-                <span className="text-xs font-bold text-white truncate">
+                <Loader2 className={`w-4 h-4 animate-spin shrink-0 ${isIvory ? 'text-[#14532D]' : 'text-[#a78bfa]'}`} />
+                <span className={`text-xs font-bold truncate ${isIvory ? 'text-[#111827]' : 'text-white'}`}>
                   Trying to Verify Payment...
                 </span>
               </div>
-              <span className="text-xs font-mono font-extrabold text-[#a78bfa] bg-[#7c3aed]/15 border border-[#7c3aed]/30 px-2 py-0.5 rounded-full shrink-0">
+              <span
+                className={
+                  isIvory
+                    ? 'text-xs font-mono font-extrabold text-[#14532D] bg-[#ECFDF5] border border-[#BBF7D0] px-2 py-0.5 rounded-full shrink-0'
+                    : 'text-xs font-mono font-extrabold text-[#a78bfa] bg-[#7c3aed]/15 border border-[#7c3aed]/30 px-2 py-0.5 rounded-full shrink-0'
+                }
+              >
                 {verifySecondsLeft}s
               </span>
             </div>
 
-            <div className="flex items-center justify-between text-[11px] bg-[#14141b] border border-[#262630] rounded-lg px-2.5 py-1.5">
-              <span className="text-[#a1a1aa] truncate">
-                Ref: <code className="text-white font-mono">{verifyingDeposit.utr}</code>
+            <div
+              className={
+                isIvory
+                  ? 'flex items-center justify-between text-[11px] bg-[#F7F6F2] border border-[#E8E6E0] rounded-lg px-2.5 py-1.5'
+                  : 'flex items-center justify-between text-[11px] bg-[#14141b] border border-[#262630] rounded-lg px-2.5 py-1.5'
+              }
+            >
+              <span className={`truncate ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>
+                Ref: <code className={`font-mono ${isIvory ? 'text-[#111827]' : 'text-white'}`}>{verifyingDeposit.utr}</code>
               </span>
-              <span className="font-mono font-bold text-[#22c55e] shrink-0">
+              <span className={`font-mono font-bold shrink-0 ${isIvory ? 'text-[#14532D]' : 'text-[#22c55e]'}`}>
                 ₹{verifyingDeposit.amount}
               </span>
             </div>
 
-            <p className="text-[11px] text-[#a1a1aa] leading-relaxed">
+            <p className={`text-[11px] leading-relaxed ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>
               Checking bank / FamPay confirmation email automatically every 5 seconds. Please do not re-submit.
             </p>
 
@@ -1258,7 +1295,11 @@ export const DepositHub: React.FC = () => {
               type="button"
               onClick={handleCancelVerifying}
               disabled={isCancellingVerify}
-              className="w-full min-h-[36px] py-1.5 px-3 rounded-lg bg-[#181820] hover:bg-[#22222d] border border-[#2e2e3d] text-[11px] font-semibold text-[#e4e4e7] transition-colors cursor-pointer disabled:opacity-50"
+              className={
+                isIvory
+                  ? 'w-full min-h-[36px] py-1.5 px-3 rounded-lg bg-[#F7F6F2] hover:bg-[#ECEAE3] border border-[#E8E6E0] text-[11px] font-semibold text-[#111827] transition-colors cursor-pointer disabled:opacity-50'
+                  : 'w-full min-h-[36px] py-1.5 px-3 rounded-lg bg-[#181820] hover:bg-[#22222d] border border-[#2e2e3d] text-[11px] font-semibold text-[#e4e4e7] transition-colors cursor-pointer disabled:opacity-50'
+              }
             >
               {isCancellingVerify ? 'Releasing...' : 'Wrong ID? Edit & Retry'}
             </button>
@@ -1266,12 +1307,18 @@ export const DepositHub: React.FC = () => {
         ) : (
           <form onSubmit={handleUtrSubmit} className="flex flex-col gap-2.5">
             {escalatedNotice && (
-              <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl p-2.5 text-[11px] text-amber-200 flex items-start justify-between gap-2">
+              <div
+                className={
+                  isIvory
+                    ? 'bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-[11px] text-amber-900 flex items-start justify-between gap-2'
+                    : 'bg-amber-500/10 border border-amber-500/30 rounded-xl p-2.5 text-[11px] text-amber-200 flex items-start justify-between gap-2'
+                }
+              >
                 <div className="space-y-0.5">
-                  <div className="font-bold text-amber-300">
+                  <div className={`font-bold ${isIvory ? 'text-amber-800' : 'text-amber-300'}`}>
                     Priority Verification Queued (#{escalatedNotice.depositId})
                   </div>
-                  <div className="text-amber-100/80 leading-relaxed">
+                  <div className={`leading-relaxed ${isIvory ? 'text-amber-800/90' : 'text-amber-100/80'}`}>
                     Email hasn&apos;t arrived within 60s for ₹{escalatedNotice.amount} (
                     <code className="font-mono">{escalatedNotice.utr}</code>). Still checking automatically &amp; queued for admin review.
                   </div>
@@ -1279,7 +1326,7 @@ export const DepositHub: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setEscalatedNotice(null)}
-                  className="text-amber-300 hover:text-white p-0.5 shrink-0 cursor-pointer"
+                  className={`p-0.5 shrink-0 cursor-pointer ${isIvory ? 'text-amber-700 hover:text-amber-900' : 'text-amber-300 hover:text-white'}`}
                   aria-label="Dismiss notice"
                 >
                   <X className="w-3.5 h-3.5" />
@@ -1294,13 +1341,21 @@ export const DepositHub: React.FC = () => {
                 onChange={(e) => setUtrNumber(e.target.value)}
                 placeholder="FamPay Txn ID (FMP...) or 12-digit UTR"
                 maxLength={48}
-                className="w-full bg-[#0b0b0e] border border-[#262630] focus:border-[#7c3aed] rounded-xl pl-3.5 pr-20 py-3 text-xs font-mono text-white placeholder-[#71717a] focus:outline-none transition-colors"
+                className={
+                  isIvory
+                    ? 'w-full bg-[#FFFFFF] border border-[#E8E6E0] focus:border-[#14532D] rounded-xl pl-3.5 pr-20 py-3 text-xs font-mono text-[#111827] placeholder-[#9CA3AF] focus:outline-none transition-colors'
+                    : 'w-full bg-[#0b0b0e] border border-[#262630] focus:border-[#7c3aed] rounded-xl pl-3.5 pr-20 py-3 text-xs font-mono text-white placeholder-[#71717a] focus:outline-none transition-colors'
+                }
                 required
               />
               <button
                 type="button"
                 onClick={handlePasteUtr}
-                className="absolute right-2 min-h-[34px] px-2.5 py-1 rounded-lg bg-[#1f1f2a] hover:bg-[#2a2a38] active:scale-95 text-[11px] font-semibold text-[#a78bfa] border border-[#38384a] flex items-center gap-1 transition-all cursor-pointer"
+                className={
+                  isIvory
+                    ? 'absolute right-2 min-h-[34px] px-2.5 py-1 rounded-lg bg-[#ECFDF5] hover:bg-[#D1FAE5] active:scale-95 text-[11px] font-semibold text-[#14532D] border border-[#BBF7D0] flex items-center gap-1 transition-all cursor-pointer'
+                    : 'absolute right-2 min-h-[34px] px-2.5 py-1 rounded-lg bg-[#1f1f2a] hover:bg-[#2a2a38] active:scale-95 text-[11px] font-semibold text-[#a78bfa] border border-[#38384a] flex items-center gap-1 transition-all cursor-pointer'
+                }
                 title="Paste FamPay Txn ID or UTR from clipboard"
               >
                 <Clipboard className="w-3.5 h-3.5" />
@@ -1312,9 +1367,15 @@ export const DepositHub: React.FC = () => {
               <div
                 className={`text-[10px] font-medium flex items-center gap-1.5 ${
                   currentRefInspection.isWarning
-                    ? 'text-amber-400'
+                    ? isIvory
+                      ? 'text-amber-700'
+                      : 'text-amber-400'
                     : currentRefInspection.kind === 'fampay_txn' || currentRefInspection.kind === 'upi_utr'
-                    ? 'text-[#22c55e]'
+                    ? isIvory
+                      ? 'text-[#14532D]'
+                      : 'text-[#22c55e]'
+                    : isIvory
+                    ? 'text-[#6B7280]'
                     : 'text-[#a1a1aa]'
                 }`}
               >
@@ -1326,17 +1387,21 @@ export const DepositHub: React.FC = () => {
                 <span>{currentRefInspection.hint}</span>
               </div>
             ) : (
-              <div className="text-[10px] text-[#71717a]">
-                Paid via FamPay? Paste <span className="text-[#a1a1aa] font-mono">FMP...</span> Txn ID. Used GPay/PhonePe/Paytm? Paste 12-digit UTR.
+              <div className={`text-[10px] ${isIvory ? 'text-[#6B7280]' : 'text-[#71717a]'}`}>
+                Paid via FamPay? Paste <span className={`font-mono ${isIvory ? 'text-[#111827]' : 'text-[#a1a1aa]'}`}>FMP...</span> Txn ID. Used GPay/PhonePe/Paytm? Paste 12-digit UTR.
               </div>
             )}
 
             <button
               type="submit"
               disabled={isVerifying || !utrNumber.trim()}
-              className="w-full min-h-[46px] flex items-center justify-center gap-2 py-3 rounded-xl bg-gradient-to-r from-[#22c55e] to-[#16a34a] hover:from-[#16a34a] hover:to-[#15803d] text-black font-extrabold text-xs shadow-green-glow transition-all active:scale-[0.98] disabled:opacity-50 cursor-pointer"
+              className={
+                isIvory
+                  ? 'w-full min-h-[46px] flex items-center justify-center gap-2 py-3 rounded-xl bg-[#14532D] hover:bg-[#166534] text-white font-extrabold text-xs transition-colors disabled:opacity-50 cursor-pointer'
+                  : 'w-full min-h-[46px] flex items-center justify-center gap-2 py-3 rounded-xl bg-gradient-to-r from-[#22c55e] to-[#16a34a] hover:from-[#16a34a] hover:to-[#15803d] text-black font-extrabold text-xs shadow-green-glow transition-all active:scale-[0.98] disabled:opacity-50 cursor-pointer'
+              }
             >
-              <Zap className="w-4 h-4 fill-black" />
+              <Zap className={`w-4 h-4 ${isIvory ? 'fill-white' : 'fill-black'}`} />
               <span>
                 {isVerifying
                   ? 'Verifying with Bank...'
@@ -1358,13 +1423,29 @@ export const DepositHub: React.FC = () => {
     const methodName = isCrypto ? (activeManualMethod?.name || 'Crypto') : 'UPI Direct';
 
     return (
-      <div className="w-full bg-[#121217] border border-[#262630] rounded-xl p-3 sm:p-3.5 text-left mb-3 space-y-3">
+      <div
+        className={
+          isIvory
+            ? 'w-full bg-[#F7F6F2] border border-[#E8E6E0] rounded-xl p-3 sm:p-3.5 text-left mb-3 space-y-3'
+            : 'w-full bg-[#121217] border border-[#262630] rounded-xl p-3 sm:p-3.5 text-left mb-3 space-y-3'
+        }
+      >
         <div className="flex items-center justify-between gap-2 flex-wrap">
-          <span className="text-[11px] font-bold text-[#22c55e] uppercase tracking-wider flex items-center gap-1.5">
-            <span className="w-4 h-4 rounded-full bg-[#22c55e] text-black flex items-center justify-center text-[10px] font-bold">2</span>
+          <span
+            className={`text-[11px] font-bold uppercase tracking-wider flex items-center gap-1.5 ${
+              isIvory ? 'text-[#14532D]' : 'text-[#22c55e]'
+            }`}
+          >
+            <span
+              className={`w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold ${
+                isIvory ? 'bg-[#14532D] text-white' : 'bg-[#22c55e] text-black'
+              }`}
+            >
+              2
+            </span>
             <span>Step 2: Submit Payment Screenshot</span>
           </span>
-          <span className="text-[10px] font-mono text-[#a1a1aa]">
+          <span className={`text-[10px] font-mono ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>
             Manual Admin Review
           </span>
         </div>
@@ -1372,11 +1453,17 @@ export const DepositHub: React.FC = () => {
         {/* Payment Screenshot Submission (Website direct upload & Mini App bot handoff) */}
         <div className="space-y-3">
           {!isValid ? (
-            <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl p-3 text-xs text-amber-200 flex items-start gap-2.5">
-              <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+            <div
+              className={
+                isIvory
+                  ? 'bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900 flex items-start gap-2.5'
+                  : 'bg-amber-500/10 border border-amber-500/30 rounded-xl p-3 text-xs text-amber-200 flex items-start gap-2.5'
+              }
+            >
+              <AlertTriangle className={`w-4 h-4 shrink-0 mt-0.5 ${isIvory ? 'text-amber-600' : 'text-amber-400'}`} />
               <div className="space-y-0.5">
-                <div className="font-bold text-amber-300">Enter Deposit Amount First</div>
-                <p className="text-[11px] text-amber-100/80 leading-relaxed">
+                <div className={`font-bold ${isIvory ? 'text-amber-800' : 'text-amber-300'}`}>Enter Deposit Amount First</div>
+                <p className={`text-[11px] leading-relaxed ${isIvory ? 'text-amber-800/90' : 'text-amber-100/80'}`}>
                   Please select or type a deposit amount of at least <b>₹{minRequired}</b> above to unlock Screenshot submission.
                 </p>
               </div>
@@ -1384,15 +1471,21 @@ export const DepositHub: React.FC = () => {
           ) : isTg ? (
             /* Telegram Mini App: Handoff to Bot Chat with Temporary Close Confirmation */
             <div className="space-y-2.5">
-              <div className="bg-[#0b0b0e] border border-[#262630] rounded-xl p-3 space-y-1.5">
+              <div
+                className={
+                  isIvory
+                    ? 'bg-[#FFFFFF] border border-[#E8E6E0] rounded-xl p-3 space-y-1.5'
+                    : 'bg-[#0b0b0e] border border-[#262630] rounded-xl p-3 space-y-1.5'
+                }
+              >
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-bold text-white flex items-center gap-1.5">
-                    <ImageIcon className="w-3.5 h-3.5 text-[#a78bfa]" />
+                  <span className={`font-bold flex items-center gap-1.5 ${isIvory ? 'text-[#111827]' : 'text-white'}`}>
+                    <ImageIcon className={`w-3.5 h-3.5 ${isIvory ? 'text-[#14532D]' : 'text-[#a78bfa]'}`} />
                     <span>Upload Payment Screenshot via Bot</span>
                   </span>
-                  <span className="font-mono font-extrabold text-[#22c55e]">₹{cleanAmt}</span>
+                  <span className={`font-mono font-extrabold ${isIvory ? 'text-[#14532D]' : 'text-[#22c55e]'}`}>₹{cleanAmt}</span>
                 </div>
-                <p className="text-[11px] text-[#a1a1aa] leading-relaxed">
+                <p className={`text-[11px] leading-relaxed ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>
                   No need to type any Txn ID or Hash. Tap below to temporarily close the Mini App and send your {methodName} payment screenshot directly to the bot chat.
                 </p>
               </div>
@@ -1401,7 +1494,11 @@ export const DepositHub: React.FC = () => {
                 type="button"
                 onClick={handleRequestScreenshotSubmit}
                 disabled={isSubmittingScreenshot}
-                className="w-full min-h-[46px] flex items-center justify-center gap-2 py-3 rounded-xl bg-gradient-to-r from-[#7c3aed] to-[#6366f1] hover:from-[#6d28d9] hover:to-[#4f46e5] text-white font-extrabold text-xs shadow-violet-glow transition-all active:scale-[0.98] disabled:opacity-50 cursor-pointer"
+                className={
+                  isIvory
+                    ? 'w-full min-h-[46px] flex items-center justify-center gap-2 py-3 rounded-xl bg-[#14532D] hover:bg-[#166534] text-white font-extrabold text-xs transition-colors disabled:opacity-50 cursor-pointer'
+                    : 'w-full min-h-[46px] flex items-center justify-center gap-2 py-3 rounded-xl bg-gradient-to-r from-[#7c3aed] to-[#6366f1] hover:from-[#6d28d9] hover:to-[#4f46e5] text-white font-extrabold text-xs shadow-violet-glow transition-all active:scale-[0.98] disabled:opacity-50 cursor-pointer'
+                }
               >
                 <Send className="w-4 h-4" />
                 <span>Submit Payment Screenshot (₹{cleanAmt})</span>
@@ -1422,22 +1519,38 @@ export const DepositHub: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => screenshotInputRef.current?.click()}
-                  className="w-full border-2 border-dashed border-[#343448] hover:border-[#7c3aed] bg-[#0b0b0e] hover:bg-[#14141f] rounded-xl p-5 flex flex-col items-center justify-center gap-2 transition-all cursor-pointer"
+                  className={
+                    isIvory
+                      ? 'w-full border-2 border-dashed border-[#D6D3CB] hover:border-[#14532D] bg-[#FFFFFF] hover:bg-[#FAF9F6] rounded-xl p-5 flex flex-col items-center justify-center gap-2 transition-all cursor-pointer'
+                      : 'w-full border-2 border-dashed border-[#343448] hover:border-[#7c3aed] bg-[#0b0b0e] hover:bg-[#14141f] rounded-xl p-5 flex flex-col items-center justify-center gap-2 transition-all cursor-pointer'
+                  }
                 >
-                  <div className="w-10 h-10 rounded-xl bg-[#7c3aed]/15 border border-[#7c3aed]/30 flex items-center justify-center text-[#a78bfa]">
+                  <div
+                    className={
+                      isIvory
+                        ? 'w-10 h-10 rounded-xl bg-[#ECFDF5] border border-[#BBF7D0] flex items-center justify-center text-[#14532D]'
+                        : 'w-10 h-10 rounded-xl bg-[#7c3aed]/15 border border-[#7c3aed]/30 flex items-center justify-center text-[#a78bfa]'
+                    }
+                  >
                     <Upload className="w-5 h-5" />
                   </div>
-                  <div className="text-xs font-bold text-white">
+                  <div className={`text-xs font-bold ${isIvory ? 'text-[#111827]' : 'text-white'}`}>
                     Tap to Select {methodName} Payment Screenshot
                   </div>
-                  <span className="text-[10px] text-[#71717a]">
+                  <span className={`text-[10px] ${isIvory ? 'text-[#6B7280]' : 'text-[#71717a]'}`}>
                     JPG, PNG or WebP • Max 5 MB • Skip typing Txn Hash
                   </span>
                 </button>
               ) : (
-                <div className="bg-[#0b0b0e] border border-[#7c3aed]/40 rounded-xl p-3 space-y-2.5">
+                <div
+                  className={
+                    isIvory
+                      ? 'bg-[#FFFFFF] border border-[#BBF7D0] rounded-xl p-3 space-y-2.5'
+                      : 'bg-[#0b0b0e] border border-[#7c3aed]/40 rounded-xl p-3 space-y-2.5'
+                  }
+                >
                   {screenshotPreviewUrl && (
-                    <div className="relative rounded-lg overflow-hidden bg-black/40 border border-[#262630] max-h-56 flex items-center justify-center">
+                    <div className={`relative rounded-lg overflow-hidden max-h-56 flex items-center justify-center ${isIvory ? 'bg-[#F7F6F2] border border-[#E8E6E0]' : 'bg-black/40 border border-[#262630]'}`}>
                       <img
                         src={screenshotPreviewUrl}
                         alt="Payment screenshot preview"
@@ -1447,8 +1560,8 @@ export const DepositHub: React.FC = () => {
                   )}
                   <div className="flex items-center justify-between gap-2 text-[11px]">
                     <div className="min-w-0">
-                      <div className="font-semibold text-white truncate">{screenshotFile.name}</div>
-                      <div className="text-[10px] text-[#71717a]">
+                      <div className={`font-semibold truncate ${isIvory ? 'text-[#111827]' : 'text-white'}`}>{screenshotFile.name}</div>
+                      <div className={`text-[10px] ${isIvory ? 'text-[#6B7280]' : 'text-[#71717a]'}`}>
                         {(screenshotFile.size / 1024).toFixed(0)} KB • Ready to submit for ₹{cleanAmt}
                       </div>
                     </div>
@@ -1456,7 +1569,11 @@ export const DepositHub: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => screenshotInputRef.current?.click()}
-                        className="px-2.5 py-1 rounded-lg bg-[#181820] hover:bg-[#232332] border border-[#2e2e3d] text-[10px] font-semibold text-[#e4e4e7] cursor-pointer"
+                        className={
+                          isIvory
+                            ? 'px-2.5 py-1 rounded-lg bg-[#F7F6F2] hover:bg-[#ECEAE3] border border-[#E8E6E0] text-[10px] font-semibold text-[#111827] cursor-pointer'
+                            : 'px-2.5 py-1 rounded-lg bg-[#181820] hover:bg-[#232332] border border-[#2e2e3d] text-[10px] font-semibold text-[#e4e4e7] cursor-pointer'
+                        }
                       >
                         Change
                       </button>
@@ -1466,7 +1583,11 @@ export const DepositHub: React.FC = () => {
                           setScreenshotFile(null);
                           if (screenshotInputRef.current) screenshotInputRef.current.value = '';
                         }}
-                        className="p-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 cursor-pointer"
+                        className={
+                          isIvory
+                            ? 'p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 cursor-pointer'
+                            : 'p-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 cursor-pointer'
+                        }
                         title="Remove screenshot"
                       >
                         <X className="w-3.5 h-3.5" />
@@ -1480,7 +1601,11 @@ export const DepositHub: React.FC = () => {
                 type="button"
                 onClick={handleRequestScreenshotSubmit}
                 disabled={!screenshotFile || isSubmittingScreenshot}
-                className="w-full min-h-[46px] flex items-center justify-center gap-2 py-3 rounded-xl bg-gradient-to-r from-[#7c3aed] to-[#6366f1] hover:from-[#6d28d9] hover:to-[#4f46e5] text-white font-extrabold text-xs shadow-violet-glow transition-all active:scale-[0.98] disabled:opacity-50 cursor-pointer"
+                className={
+                  isIvory
+                    ? 'w-full min-h-[46px] flex items-center justify-center gap-2 py-3 rounded-xl bg-[#14532D] hover:bg-[#166534] text-white font-extrabold text-xs transition-colors disabled:opacity-50 cursor-pointer'
+                    : 'w-full min-h-[46px] flex items-center justify-center gap-2 py-3 rounded-xl bg-gradient-to-r from-[#7c3aed] to-[#6366f1] hover:from-[#6d28d9] hover:to-[#4f46e5] text-white font-extrabold text-xs shadow-violet-glow transition-all active:scale-[0.98] disabled:opacity-50 cursor-pointer'
+                }
               >
                 <Upload className="w-4 h-4" />
                 <span>Submit Payment Screenshot (₹{cleanAmt})</span>
@@ -1495,20 +1620,157 @@ export const DepositHub: React.FC = () => {
   return (
     <div className="w-full max-w-4xl mx-auto flex flex-col pt-2 pb-10">
       {/* Header Banner */}
-      <div className="p-4 mb-4 rounded-2xl bg-gradient-to-r from-[#181820] to-[#121217] relative overflow-hidden shadow-md">
-        <span className="text-[10px] font-bold text-[#22c55e] uppercase tracking-wider block mb-1">
-          Zero Fee Gateway
-        </span>
-        <h2 className="text-base font-extrabold text-white tracking-tight">
-          Wallet Top-Up Hub
-        </h2>
-        <p className="text-xs text-[#a1a1aa] mt-0.5">
-          Fast automated balance credit via UPI & Instant QR.
-        </p>
-      </div>
+      {isIvory ? (
+        <div className="p-4 mb-4 rounded-2xl bg-[#FFFFFF] border border-[#E8E6E0]">
+          <span className="text-[10px] font-bold text-[#14532D] uppercase tracking-wider block mb-1">
+            Zero Fee Gateway
+          </span>
+          <h2 className="text-base font-extrabold text-[#111827] tracking-tight">
+            Wallet Top-Up Hub
+          </h2>
+          <p className="text-xs text-[#6B7280] mt-0.5">
+            Fast automated balance credit via UPI &amp; Instant QR.
+          </p>
+        </div>
+      ) : (
+        <div className="p-4 mb-4 rounded-2xl bg-gradient-to-r from-[#181820] to-[#121217] relative overflow-hidden shadow-md">
+          <span className="text-[10px] font-bold text-[#22c55e] uppercase tracking-wider block mb-1">
+            Zero Fee Gateway
+          </span>
+          <h2 className="text-base font-extrabold text-white tracking-tight">
+            Wallet Top-Up Hub
+          </h2>
+          <p className="text-xs text-[#a1a1aa] mt-0.5">
+            Fast automated balance credit via UPI & Instant QR.
+          </p>
+        </div>
+      )}
 
-      {/* Payment Method Selection List OR Active Method Top Bar */}
-      {!(hasPickedMethod || activeInvoice || verifyingDeposit) ? (
+      {/* Payment Method Selection: Ivory Horizontal Method Pills OR Dark/Light Card List */}
+      {isIvory ? (
+        !(activeInvoice || verifyingDeposit || bscInvoice) ? (
+          <div className="mb-4 bg-[#FFFFFF] border border-[#E8E6E0] rounded-2xl p-1.5">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+              <button
+                type="button"
+                onClick={() => {
+                  if (!fampayEnabled) {
+                    addToast('FamPay instant automatic QR is currently disabled by administrator. Please use UPI Direct.', 'warning');
+                    return;
+                  }
+                  hapticFeedback.selection();
+                  setSelectedMethod('fampay');
+                  setHasPickedMethod(true);
+                }}
+                className={`px-3 py-2.5 rounded-xl text-left transition-all flex items-center gap-2 border ${
+                  !fampayEnabled
+                    ? 'opacity-50 cursor-not-allowed border-transparent text-[#9CA3AF]'
+                    : selectedMethod === 'fampay'
+                    ? 'bg-[#ECFDF5] border-[#14532D]/30 text-[#14532D] cursor-pointer'
+                    : 'bg-[#FFFFFF] border-transparent text-[#374151] hover:bg-[#F7F6F2] cursor-pointer'
+                }`}
+              >
+                <Zap className={`w-4 h-4 shrink-0 ${selectedMethod === 'fampay' && fampayEnabled ? 'text-[#14532D]' : 'text-[#6B7280]'}`} />
+                <div className="min-w-0">
+                  <div className="text-xs font-extrabold truncate">UPI Auto</div>
+                  <div className="text-[10px] opacity-75 truncate">{!fampayEnabled ? 'Disabled' : 'Instant QR'}</div>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  if (!upiEnabled) {
+                    addToast('UPI Direct manual deposits are currently disabled by administrator.', 'warning');
+                    return;
+                  }
+                  hapticFeedback.selection();
+                  setSelectedMethod('upi_direct');
+                  setHasPickedMethod(true);
+                }}
+                className={`px-3 py-2.5 rounded-xl text-left transition-all flex items-center gap-2 border ${
+                  !upiEnabled
+                    ? 'opacity-50 cursor-not-allowed border-transparent text-[#9CA3AF]'
+                    : selectedMethod === 'upi_direct'
+                    ? 'bg-[#ECFDF5] border-[#14532D]/30 text-[#14532D] cursor-pointer'
+                    : 'bg-[#FFFFFF] border-transparent text-[#374151] hover:bg-[#F7F6F2] cursor-pointer'
+                }`}
+              >
+                <Building className={`w-4 h-4 shrink-0 ${selectedMethod === 'upi_direct' && upiEnabled ? 'text-[#14532D]' : 'text-[#6B7280]'}`} />
+                <div className="min-w-0">
+                  <div className="text-xs font-extrabold truncate">UPI Direct</div>
+                  <div className="text-[10px] opacity-75 truncate">{!upiEnabled ? 'Disabled' : 'Any UPI App'}</div>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  if (!bscUsdtEnabled) {
+                    addToast('USDT (BEP-20) auto-deposit is currently disabled by administrator.', 'warning');
+                    return;
+                  }
+                  hapticFeedback.selection();
+                  setSelectedMethod('usdt_bep20_auto');
+                  setHasPickedMethod(true);
+                }}
+                className={`px-3 py-2.5 rounded-xl text-left transition-all flex items-center gap-2 border ${
+                  !bscUsdtEnabled
+                    ? 'opacity-50 cursor-not-allowed border-transparent text-[#9CA3AF]'
+                    : selectedMethod === 'usdt_bep20_auto'
+                    ? 'bg-[#ECFDF5] border-[#14532D]/30 text-[#14532D] cursor-pointer'
+                    : 'bg-[#FFFFFF] border-transparent text-[#374151] hover:bg-[#F7F6F2] cursor-pointer'
+                }`}
+              >
+                <Zap className={`w-4 h-4 shrink-0 ${selectedMethod === 'usdt_bep20_auto' && bscUsdtEnabled ? 'text-[#14532D]' : 'text-[#6B7280]'}`} />
+                <div className="min-w-0">
+                  <div className="text-xs font-extrabold truncate">USDT Auto</div>
+                  <div className="text-[10px] opacity-75 truncate">{!bscUsdtEnabled ? 'Disabled' : 'BEP-20'}</div>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  if (!cwalletEnabled) {
+                    addToast('Crypto deposits are currently disabled by administrator.', 'warning');
+                    return;
+                  }
+                  hapticFeedback.selection();
+                  setSelectedMethod('usdt_bep20');
+                  setHasPickedMethod(true);
+                }}
+                className={`px-3 py-2.5 rounded-xl text-left transition-all flex items-center gap-2 border ${
+                  !cwalletEnabled
+                    ? 'opacity-50 cursor-not-allowed border-transparent text-[#9CA3AF]'
+                    : selectedMethod === 'usdt_bep20'
+                    ? 'bg-[#ECFDF5] border-[#14532D]/30 text-[#14532D] cursor-pointer'
+                    : 'bg-[#FFFFFF] border-transparent text-[#374151] hover:bg-[#F7F6F2] cursor-pointer'
+                }`}
+              >
+                <Coins className={`w-4 h-4 shrink-0 ${selectedMethod === 'usdt_bep20' && cwalletEnabled ? 'text-[#14532D]' : 'text-[#6B7280]'}`} />
+                <div className="min-w-0">
+                  <div className="text-xs font-extrabold truncate">Cwallet / Crypto</div>
+                  <div className="text-[10px] opacity-75 truncate">{!cwalletEnabled ? 'Disabled' : 'Manual'}</div>
+                </div>
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="flex items-center justify-between gap-2 mb-3 px-3.5 py-2.5 rounded-xl bg-[#FFFFFF] border border-[#E8E6E0]">
+            <span className="text-xs font-bold text-[#111827]">Active Payment Session</span>
+            <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#ECFDF5] text-[#14532D] border border-[#BBF7D0]">
+              {selectedMethod === 'fampay'
+                ? 'UPI Auto · Instant QR'
+                : selectedMethod === 'upi_direct'
+                ? 'UPI Direct (Manual)'
+                : selectedMethod === 'usdt_bep20_auto'
+                ? 'USDT (BEP-20) · AutoPay'
+                : activeManualMethod?.name || 'Cwallet / Crypto'}
+            </span>
+          </div>
+        )
+      ) : !(hasPickedMethod || activeInvoice || verifyingDeposit) ? (
         <div className="mb-4 space-y-2.5">
           <div className="flex items-center justify-between px-0.5">
             <div>
@@ -1763,7 +2025,7 @@ export const DepositHub: React.FC = () => {
         </div>
       )}
 
-      {(hasPickedMethod || activeInvoice || verifyingDeposit || bscInvoice) && (
+      {(isIvory || hasPickedMethod || activeInvoice || verifyingDeposit || bscInvoice) && (
       <>
       {/* METHOD 1: FAMPAY INSTANT QR INVOICE */}
       {selectedMethod === 'fampay' && (
@@ -1794,10 +2056,18 @@ export const DepositHub: React.FC = () => {
             ) : (
             <div className="flex flex-col gap-4">
               {/* Amount Selector Card */}
-              <div className="p-4 rounded-2xl bg-[#181820] border border-[#262630]">
-                <label className="text-xs font-bold text-white block mb-2">
-                  Select Deposit Amount (INR)
-                </label>
+              <div className={isIvory ? 'p-4 rounded-2xl bg-[#FFFFFF] border border-[#E8E6E0]' : 'p-4 rounded-2xl bg-[#181820] border border-[#262630]'}>
+                <div className="flex items-center justify-between mb-2.5">
+                  <label className={`text-xs font-bold flex items-center gap-1.5 ${isIvory ? 'text-[#111827]' : 'text-white'}`}>
+                    {isIvory && (
+                      <span className="w-4 h-4 rounded-full bg-[#ECFDF5] border border-[#BBF7D0] text-[#14532D] flex items-center justify-center text-[10px] font-bold">1</span>
+                    )}
+                    <span>Select Deposit Amount (INR)</span>
+                  </label>
+                  {isIvory && (
+                    <span className="text-[10px] font-medium text-[#6B7280]">Min ₹{fampayMinDeposit}</span>
+                  )}
+                </div>
 
                 {/* Quick Amount Chips */}
                 <div className="grid grid-cols-5 gap-1.5 mb-3">
@@ -1805,8 +2075,12 @@ export const DepositHub: React.FC = () => {
                     <button
                       key={q}
                       onClick={() => setAmount(q)}
-                      className={`py-2 rounded-xl text-xs font-bold font-mono transition-all ${
-                        amount === q
+                      className={`py-2 rounded-xl text-xs font-bold font-mono transition-all cursor-pointer ${
+                        isIvory
+                          ? amount === q
+                            ? 'bg-[#ECFDF5] text-[#14532D] border border-[#14532D]'
+                            : 'bg-[#F7F6F2] text-[#374151] border border-[#E8E6E0] hover:bg-[#ECEAE3]'
+                          : amount === q
                           ? 'bg-[#7c3aed] text-white shadow-violet-glow-sm'
                           : 'bg-[#121217] text-[#a1a1aa] border border-[#262630] hover:text-white'
                       }`}
@@ -1818,7 +2092,7 @@ export const DepositHub: React.FC = () => {
 
                 {/* Custom Amount Input */}
                 <div className="relative">
-                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-[#22c55e]">
+                  <span className={`absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold ${isIvory ? 'text-[#14532D]' : 'text-[#22c55e]'}`}>
                     ₹
                   </span>
                   <input
@@ -1826,23 +2100,27 @@ export const DepositHub: React.FC = () => {
                     value={amount || ''}
                     onChange={(e) => setAmount(Number(e.target.value))}
                     placeholder={`Custom amount (Min ₹${fampayMinDeposit})`}
-                    className={`w-full bg-[#0b0b0e] border rounded-xl pl-8 pr-4 py-2.5 text-sm font-bold font-mono text-white focus:outline-none transition-colors ${
-                      amount > 0 && amount < fampayMinDeposit
-                        ? 'border-rose-500/70 focus:border-rose-500 ring-1 ring-rose-500/20'
-                        : 'border-[#262630] focus:border-[#7c3aed]'
+                    className={`w-full rounded-xl pl-8 pr-4 py-2.5 text-sm font-bold font-mono focus:outline-none transition-colors border ${
+                      isIvory
+                        ? amount > 0 && amount < fampayMinDeposit
+                          ? 'bg-[#F7F6F2] text-[#111827] border-rose-400 focus:border-rose-500'
+                          : 'bg-[#F7F6F2] text-[#111827] border-[#E8E6E0] focus:border-[#14532D]'
+                        : amount > 0 && amount < fampayMinDeposit
+                        ? 'bg-[#0b0b0e] text-white border-rose-500/70 focus:border-rose-500 ring-1 ring-rose-500/20'
+                        : 'bg-[#0b0b0e] text-white border-[#262630] focus:border-[#7c3aed]'
                     }`}
                   />
                 </div>
 
                 {/* Minimum Amount Inline Notice */}
                 {amount > 0 && amount < fampayMinDeposit ? (
-                  <div className="mt-2.5 flex items-center gap-2 p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-300 text-xs font-semibold animate-pulse">
-                    <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0" />
+                  <div className={`mt-2.5 flex items-center gap-2 p-2.5 rounded-xl text-xs font-semibold animate-pulse ${isIvory ? 'bg-rose-50 border border-rose-200 text-rose-700' : 'bg-rose-500/10 border border-rose-500/20 text-rose-300'}`}>
+                    <AlertTriangle className={`w-4 h-4 shrink-0 ${isIvory ? 'text-rose-600' : 'text-rose-400'}`} />
                     <span>Please enter an amount of ₹{fampayMinDeposit} or greater.</span>
                   </div>
                 ) : amount >= fampayMinDeposit ? (
-                  <div className="mt-2 flex items-center gap-1.5 px-2 text-[11px] font-medium text-emerald-400">
-                    <Check className="w-3.5 h-3.5 text-emerald-400" />
+                  <div className={`mt-2 flex items-center gap-1.5 px-2 text-[11px] font-medium ${isIvory ? 'text-[#14532D]' : 'text-emerald-400'}`}>
+                    <Check className={`w-3.5 h-3.5 ${isIvory ? 'text-[#14532D]' : 'text-emerald-400'}`} />
                     <span>Valid deposit amount (₹{amount})</span>
                   </div>
                 ) : null}
@@ -1908,7 +2186,11 @@ export const DepositHub: React.FC = () => {
                   disabled={isGenerating || amount < fampayMinDeposit}
                   className={`w-full mt-4 flex items-center justify-center gap-2 py-3.5 rounded-xl font-extrabold text-sm transition-all active:scale-[0.98] ${
                     amount > 0 && amount < fampayMinDeposit
-                      ? 'bg-rose-500/15 border border-rose-500/30 text-rose-300 cursor-not-allowed opacity-90'
+                      ? isIvory
+                        ? 'bg-rose-50 border border-rose-200 text-rose-700 cursor-not-allowed'
+                        : 'bg-rose-500/15 border border-rose-500/30 text-rose-300 cursor-not-allowed opacity-90'
+                      : isIvory
+                      ? 'bg-[#14532D] hover:bg-[#166534] text-white disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer'
                       : 'bg-gradient-to-r from-[#7c3aed] to-[#6d28d9] hover:from-[#6d28d9] hover:to-[#5b21b6] text-white shadow-violet-glow disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer'
                   }`}
                 >
@@ -1934,22 +2216,40 @@ export const DepositHub: React.FC = () => {
             )
           ) : (
             /* STATE B: ACTIVE INVOICE VIEW (Prominent Step-by-Step FamPay Txn ID / UTR Verification Card) */
-            <div className="p-4 sm:p-5 rounded-2xl bg-[#181820] border border-[#262630] flex flex-col items-center shadow-xl relative overflow-hidden">
+            <div
+              className={
+                isIvory
+                  ? 'p-4 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#E8E6E0] flex flex-col items-center relative overflow-hidden'
+                  : 'p-4 sm:p-5 rounded-2xl bg-[#181820] border border-[#262630] flex flex-col items-center shadow-xl relative overflow-hidden'
+              }
+            >
               {/* Header with Title + 15-min countdown timer */}
-              <div className="w-full flex items-center justify-between pb-3 mb-3 border-b border-[#262630]">
+              <div className={`w-full flex items-center justify-between pb-3 mb-3 border-b ${isIvory ? 'border-[#E8E6E0]' : 'border-[#262630]'}`}>
                 <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-xl bg-[#22c55e]/15 border border-[#22c55e]/30 flex items-center justify-center">
-                    <QrCode className="w-4 h-4 text-[#22c55e]" />
+                  <div
+                    className={
+                      isIvory
+                        ? 'w-8 h-8 rounded-xl bg-[#ECFDF5] border border-[#BBF7D0] flex items-center justify-center'
+                        : 'w-8 h-8 rounded-xl bg-[#22c55e]/15 border border-[#22c55e]/30 flex items-center justify-center'
+                    }
+                  >
+                    <QrCode className={`w-4 h-4 ${isIvory ? 'text-[#14532D]' : 'text-[#22c55e]'}`} />
                   </div>
                   <div className="text-left">
-                    <span className="text-xs font-bold text-white block">UPI Instant Invoice</span>
-                    <span className="text-[10px] text-[#a1a1aa]">Auto-credited via Txn ID / UTR</span>
+                    <span className={`text-xs font-bold block ${isIvory ? 'text-[#111827]' : 'text-white'}`}>UPI Instant Invoice</span>
+                    <span className={`text-[10px] ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>Auto-credited via Txn ID / UTR</span>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/30">
-                  <Clock className="w-3.5 h-3.5 text-amber-400" />
-                  <span className="text-xs font-bold font-mono text-amber-300">
+                <div
+                  className={
+                    isIvory
+                      ? 'flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200'
+                      : 'flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/30'
+                  }
+                >
+                  <Clock className={`w-3.5 h-3.5 ${isIvory ? 'text-amber-600' : 'text-amber-400'}`} />
+                  <span className={`text-xs font-bold font-mono ${isIvory ? 'text-amber-800' : 'text-amber-300'}`}>
                     {timeLeft > 0 ? formatCountdown(timeLeft) : 'Expired'}
                   </span>
                 </div>
@@ -1958,23 +2258,37 @@ export const DepositHub: React.FC = () => {
               {/* Desktop 2-Column Checkout Layout (md+) vs Mobile Stacking (< md) */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full items-start mb-2">
                 {/* STEP 1: Pay exact amount via QR or UPI ID */}
-                <div className="w-full bg-[#121217] border border-[#262630] rounded-xl p-3 sm:p-3.5 text-left">
+                <div
+                  className={
+                    isIvory
+                      ? 'w-full bg-[#F7F6F2] border border-[#E8E6E0] rounded-xl p-3 sm:p-3.5 text-left'
+                      : 'w-full bg-[#121217] border border-[#262630] rounded-xl p-3 sm:p-3.5 text-left'
+                  }
+                >
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-[11px] font-bold text-[#a78bfa] uppercase tracking-wider flex items-center gap-1.5">
-                      <span className="w-4 h-4 rounded-full bg-[#7c3aed] text-white flex items-center justify-center text-[10px] font-bold">1</span>
+                    <span className={`text-[11px] font-bold uppercase tracking-wider flex items-center gap-1.5 ${isIvory ? 'text-[#14532D]' : 'text-[#a78bfa]'}`}>
+                      <span className={`w-4 h-4 rounded-full text-white flex items-center justify-center text-[10px] font-bold ${isIvory ? 'bg-[#14532D]' : 'bg-[#7c3aed]'}`}>1</span>
                       <span>Step 1: Transfer Exact Amount</span>
                     </span>
-                    <span className="text-[10px] font-mono text-[#a1a1aa]">Ref: <code className="text-[#8b5cf6]">{activeInvoice.reference}</code></span>
+                    <span className={`text-[10px] font-mono ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>
+                      Ref: <code className={isIvory ? 'text-[#14532D] font-bold' : 'text-[#8b5cf6]'}>{activeInvoice.reference}</code>
+                    </span>
                   </div>
 
                   {/* Amount Highlight */}
-                  <div className="flex items-center justify-between bg-[#181820] border border-[#262630] rounded-xl p-2.5 sm:p-3 mb-2.5">
-                    <span className="text-xs text-[#a1a1aa] font-medium">Amount to Transfer:</span>
-                    <span className="text-xl font-black font-mono text-[#22c55e]">₹{activeInvoice.amount}</span>
+                  <div
+                    className={
+                      isIvory
+                        ? 'flex items-center justify-between bg-[#FFFFFF] border border-[#E8E6E0] rounded-xl p-2.5 sm:p-3 mb-2.5'
+                        : 'flex items-center justify-between bg-[#181820] border border-[#262630] rounded-xl p-2.5 sm:p-3 mb-2.5'
+                    }
+                  >
+                    <span className={`text-xs font-medium ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>Amount to Transfer:</span>
+                    <span className={`text-xl font-black font-mono ${isIvory ? 'text-[#14532D]' : 'text-[#22c55e]'}`}>₹{activeInvoice.amount}</span>
                   </div>
 
                   {/* Dynamic QR Code (Dual Layer: Backend Base64 Data URI with Browser SVG Fallback) */}
-                  <div className="w-48 h-48 mx-auto bg-white p-2.5 rounded-2xl shadow-xl flex items-center justify-center my-2 relative">
+                  <div className={`w-48 h-48 mx-auto bg-white p-2.5 rounded-2xl flex items-center justify-center my-2 relative ${isIvory ? 'border border-[#E8E6E0]' : 'shadow-xl'}`}>
                     <div className="w-full h-full border-2 border-black flex flex-col items-center justify-center bg-white p-1">
                       {!qrImgError && activeInvoice.qrUrl ? (
                         <img
@@ -2002,17 +2316,31 @@ export const DepositHub: React.FC = () => {
 
                   {/* UPI ID Copy Box */}
                   {activeInvoice.upiId ? (
-                    <div className="w-full flex items-center justify-between bg-[#0b0b0e] border border-[#262630] rounded-xl px-3 py-2 mt-2">
+                    <div
+                      className={
+                        isIvory
+                          ? 'w-full flex items-center justify-between bg-[#FFFFFF] border border-[#E8E6E0] rounded-xl px-3 py-2 mt-2'
+                          : 'w-full flex items-center justify-between bg-[#0b0b0e] border border-[#262630] rounded-xl px-3 py-2 mt-2'
+                      }
+                    >
                       <div className="flex flex-col text-left min-w-0 pr-2">
-                        <span className="text-[9px] text-[#71717a] uppercase font-bold">UPI VPA</span>
-                        <span className="text-xs font-mono font-bold text-white truncate">{activeInvoice.upiId}</span>
+                        <span className={`text-[9px] uppercase font-bold ${isIvory ? 'text-[#6B7280]' : 'text-[#71717a]'}`}>UPI VPA</span>
+                        <span className={`text-xs font-mono font-bold truncate ${isIvory ? 'text-[#111827]' : 'text-white'}`}>{activeInvoice.upiId}</span>
                       </div>
                       <button
                         type="button"
                         onClick={handleCopyUpi}
-                        className="min-h-[36px] flex items-center gap-1.5 bg-[#1f1f2a] hover:bg-[#262630] active:scale-95 text-xs font-semibold px-3 py-1.5 rounded-lg border border-[#262630] text-white transition-all shrink-0 cursor-pointer"
+                        className={
+                          isIvory
+                            ? 'min-h-[36px] flex items-center gap-1.5 bg-[#ECFDF5] hover:bg-[#D1FAE5] active:scale-95 text-xs font-semibold px-3 py-1.5 rounded-lg border border-[#BBF7D0] text-[#14532D] transition-all shrink-0 cursor-pointer'
+                            : 'min-h-[36px] flex items-center gap-1.5 bg-[#1f1f2a] hover:bg-[#262630] active:scale-95 text-xs font-semibold px-3 py-1.5 rounded-lg border border-[#262630] text-white transition-all shrink-0 cursor-pointer'
+                        }
                       >
-                        {copiedUpi ? <Check className="w-3.5 h-3.5 text-[#22c55e]" /> : <Copy className="w-3.5 h-3.5 text-[#8b5cf6]" />}
+                        {copiedUpi ? (
+                          <Check className={`w-3.5 h-3.5 ${isIvory ? 'text-[#14532D]' : 'text-[#22c55e]'}`} />
+                        ) : (
+                          <Copy className={`w-3.5 h-3.5 ${isIvory ? 'text-[#14532D]' : 'text-[#8b5cf6]'}`} />
+                        )}
                         <span>{copiedUpi ? 'Copied' : 'Copy'}</span>
                       </button>
                     </div>
@@ -2063,17 +2391,29 @@ export const DepositHub: React.FC = () => {
         ) : (
         <div className="flex flex-col gap-4">
           {/* Amount Selector Card */}
-          <div className="p-4 rounded-2xl bg-[#181820] border border-[#262630]">
-            <label className="text-xs font-bold text-white block mb-2">
-              Select Deposit Amount (INR)
-            </label>
+          <div className={isIvory ? 'p-4 rounded-2xl bg-[#FFFFFF] border border-[#E8E6E0]' : 'p-4 rounded-2xl bg-[#181820] border border-[#262630]'}>
+            <div className="flex items-center justify-between mb-2.5">
+              <label className={`text-xs font-bold flex items-center gap-1.5 ${isIvory ? 'text-[#111827]' : 'text-white'}`}>
+                {isIvory && (
+                  <span className="w-4 h-4 rounded-full bg-[#ECFDF5] border border-[#BBF7D0] text-[#14532D] flex items-center justify-center text-[10px] font-bold">1</span>
+                )}
+                <span>Select Deposit Amount (INR)</span>
+              </label>
+              {isIvory && (
+                <span className="text-[10px] font-medium text-[#6B7280]">Min ₹{upiMinDeposit}</span>
+              )}
+            </div>
             <div className="grid grid-cols-5 gap-1.5 mb-3">
               {quickAmounts.map((q) => (
                 <button
                   key={q}
                   onClick={() => setAmount(q)}
-                  className={`py-2 rounded-xl text-xs font-bold font-mono transition-all ${
-                    amount === q
+                  className={`py-2 rounded-xl text-xs font-bold font-mono transition-all cursor-pointer ${
+                    isIvory
+                      ? amount === q
+                        ? 'bg-[#ECFDF5] text-[#14532D] border border-[#14532D]'
+                        : 'bg-[#F7F6F2] text-[#374151] border border-[#E8E6E0] hover:bg-[#ECEAE3]'
+                      : amount === q
                       ? 'bg-[#7c3aed] text-white shadow-violet-glow-sm'
                       : 'bg-[#121217] text-[#a1a1aa] border border-[#262630] hover:text-white'
                   }`}
@@ -2083,7 +2423,7 @@ export const DepositHub: React.FC = () => {
               ))}
             </div>
             <div className="relative">
-              <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-[#22c55e]">
+              <span className={`absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold ${isIvory ? 'text-[#14532D]' : 'text-[#22c55e]'}`}>
                 ₹
               </span>
               <input
@@ -2091,46 +2431,61 @@ export const DepositHub: React.FC = () => {
                 value={amount || ''}
                 onChange={(e) => setAmount(Number(e.target.value))}
                 placeholder={`Custom amount (Min ₹${upiMinDeposit})`}
-                className={`w-full bg-[#0b0b0e] border rounded-xl pl-8 pr-4 py-2.5 text-sm font-bold font-mono text-white focus:outline-none transition-colors ${
-                  amount > 0 && amount < upiMinDeposit
-                    ? 'border-rose-500/70 focus:border-rose-500 ring-1 ring-rose-500/20'
-                    : 'border-[#262630] focus:border-[#7c3aed]'
+                className={`w-full rounded-xl pl-8 pr-4 py-2.5 text-sm font-bold font-mono focus:outline-none transition-colors border ${
+                  isIvory
+                    ? amount > 0 && amount < upiMinDeposit
+                      ? 'bg-[#F7F6F2] text-[#111827] border-rose-400 focus:border-rose-500'
+                      : 'bg-[#F7F6F2] text-[#111827] border-[#E8E6E0] focus:border-[#14532D]'
+                    : amount > 0 && amount < upiMinDeposit
+                    ? 'bg-[#0b0b0e] text-white border-rose-500/70 focus:border-rose-500 ring-1 ring-rose-500/20'
+                    : 'bg-[#0b0b0e] text-white border-[#262630] focus:border-[#7c3aed]'
                 }`}
               />
             </div>
             {amount > 0 && amount < upiMinDeposit && (
-              <div className="mt-2.5 flex items-center gap-2 p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-300 text-xs font-semibold animate-pulse">
-                <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0" />
+              <div className={`mt-2.5 flex items-center gap-2 p-2.5 rounded-xl text-xs font-semibold animate-pulse ${isIvory ? 'bg-rose-50 border border-rose-200 text-rose-700' : 'bg-rose-500/10 border border-rose-500/20 text-rose-300'}`}>
+                <AlertTriangle className={`w-4 h-4 shrink-0 ${isIvory ? 'text-rose-600' : 'text-rose-400'}`} />
                 <span>Please enter an amount of ₹{upiMinDeposit} or greater.</span>
               </div>
             )}
           </div>
 
-          <div className="p-4 rounded-2xl bg-[#181820] border border-[#262630] flex flex-col text-left">
-            <span className="text-xs font-bold text-white mb-1">
-              Step 1: Send payment to Merchant UPI
+          <div className={isIvory ? 'p-4 rounded-2xl bg-[#FFFFFF] border border-[#E8E6E0] flex flex-col text-left' : 'p-4 rounded-2xl bg-[#181820] border border-[#262630] flex flex-col text-left'}>
+            <span className={`text-xs font-bold mb-1.5 flex items-center gap-1.5 ${isIvory ? 'text-[#111827]' : 'text-white'}`}>
+              {isIvory && (
+                <span className="w-4 h-4 rounded-full bg-[#14532D] text-white flex items-center justify-center text-[10px] font-bold">1</span>
+              )}
+              <span>Step 1: Send payment to Merchant UPI</span>
             </span>
-            <div className="w-full flex items-center justify-between bg-[#0b0b0e] border border-[#262630] rounded-xl px-3.5 py-2.5 mb-3">
+            <div className={isIvory ? 'w-full flex items-center justify-between bg-[#F7F6F2] border border-[#E8E6E0] rounded-xl px-3.5 py-2.5 mb-3' : 'w-full flex items-center justify-between bg-[#0b0b0e] border border-[#262630] rounded-xl px-3.5 py-2.5 mb-3'}>
               <div className="flex flex-col">
-                <span className="text-[10px] text-[#a1a1aa] uppercase font-semibold">Merchant UPI</span>
-                <span className="text-xs font-mono font-bold text-white">
+                <span className={`text-[10px] uppercase font-semibold ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>Merchant UPI</span>
+                <span className={`text-xs font-mono font-bold ${isIvory ? 'text-[#111827]' : 'text-white'}`}>
                   {manualUpi || merchantUpi || 'Contact @DeamonOTPbot for UPI'}
                 </span>
               </div>
               {manualUpi || merchantUpi ? (
                 <button
                   onClick={handleCopyUpi}
-                  className="flex items-center gap-1.5 bg-[#1f1f2a] text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-[#262630] text-white hover:bg-[#262630]"
+                  className={
+                    isIvory
+                      ? 'flex items-center gap-1.5 bg-[#ECFDF5] text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-[#BBF7D0] text-[#14532D] hover:bg-[#D1FAE5] cursor-pointer'
+                      : 'flex items-center gap-1.5 bg-[#1f1f2a] text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-[#262630] text-white hover:bg-[#262630]'
+                  }
                 >
-                  {copiedUpi ? <Check className="w-3.5 h-3.5 text-[#22c55e]" /> : <Copy className="w-3.5 h-3.5 text-[#8b5cf6]" />}
+                  {copiedUpi ? (
+                    <Check className={`w-3.5 h-3.5 ${isIvory ? 'text-[#14532D]' : 'text-[#22c55e]'}`} />
+                  ) : (
+                    <Copy className={`w-3.5 h-3.5 ${isIvory ? 'text-[#14532D]' : 'text-[#8b5cf6]'}`} />
+                  )}
                   <span>{copiedUpi ? 'Copied' : 'Copy'}</span>
                 </button>
               ) : null}
             </div>
 
             {manualUpi || merchantUpi ? (
-              <div className="flex flex-col items-center justify-center my-2 p-3 bg-[#121217] rounded-xl border border-[#262630]">
-                <div className="w-44 h-44 bg-white p-2.5 rounded-2xl shadow-xl flex items-center justify-center">
+              <div className={isIvory ? 'flex flex-col items-center justify-center my-2 p-3 bg-[#F7F6F2] rounded-xl border border-[#E8E6E0]' : 'flex flex-col items-center justify-center my-2 p-3 bg-[#121217] rounded-xl border border-[#262630]'}>
+                <div className={`w-44 h-44 bg-white p-2.5 rounded-2xl flex items-center justify-center ${isIvory ? 'border border-[#E8E6E0]' : 'shadow-xl'}`}>
                   <div className="w-full h-full border-2 border-black flex flex-col items-center justify-center bg-white p-1">
                     <QRCodeSVG
                       value={`upi://pay?pa=${manualUpi || merchantUpi}&pn=Payment${amount ? `&am=${amount}` : ''}&cu=INR`}
@@ -2139,8 +2494,8 @@ export const DepositHub: React.FC = () => {
                     />
                   </div>
                 </div>
-                <span className="text-[10px] text-[#a1a1aa] mt-2 flex items-center gap-1">
-                  <QrCode className="w-3 h-3 text-[#8b5cf6]" />
+                <span className={`text-[10px] mt-2 flex items-center gap-1 ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>
+                  <QrCode className={`w-3 h-3 ${isIvory ? 'text-[#14532D]' : 'text-[#8b5cf6]'}`} />
                   Scan with GPay, PhonePe, Paytm or any UPI app
                 </span>
               </div>
@@ -2804,8 +3159,14 @@ export const DepositHub: React.FC = () => {
       )}
 
       {/* Security Assurance */}
-      <div className="mt-4 p-3 bg-[#181820]/60 border border-[#262630] rounded-xl flex items-center gap-2.5 text-xs text-[#a1a1aa]">
-        <ShieldCheck className="w-4 h-4 text-[#22c55e] shrink-0" />
+      <div
+        className={
+          isIvory
+            ? 'mt-4 p-3 bg-[#FFFFFF] border border-[#E8E6E0] rounded-xl flex items-center gap-2.5 text-xs text-[#6B7280]'
+            : 'mt-4 p-3 bg-[#181820]/60 border border-[#262630] rounded-xl flex items-center gap-2.5 text-xs text-[#a1a1aa]'
+        }
+      >
+        <ShieldCheck className={`w-4 h-4 shrink-0 ${isIvory ? 'text-[#14532D]' : 'text-[#22c55e]'}`} />
         <span>
           Deposited funds are instantly credited to your Transferable Main Balance.
         </span>
@@ -2820,20 +3181,36 @@ export const DepositHub: React.FC = () => {
           }}
         >
           <div
-            style={{ backgroundColor: '#16161f', opacity: 1 }}
-            className="w-full max-w-md rounded-2xl border border-[#2e2e40] bg-[#16161f] shadow-2xl overflow-hidden"
+            style={{ backgroundColor: isIvory ? '#FFFFFF' : '#16161f', opacity: 1 }}
+            className={
+              isIvory
+                ? 'w-full max-w-md rounded-2xl border border-[#E8E6E0] bg-[#FFFFFF] shadow-xl overflow-hidden'
+                : 'w-full max-w-md rounded-2xl border border-[#2e2e40] bg-[#16161f] shadow-2xl overflow-hidden'
+            }
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="px-5 py-4 border-b border-[#262635] bg-[#12121a] flex items-center justify-between gap-2">
+            <div
+              className={
+                isIvory
+                  ? 'px-5 py-4 border-b border-[#E8E6E0] bg-[#F7F6F2] flex items-center justify-between gap-2'
+                  : 'px-5 py-4 border-b border-[#262635] bg-[#12121a] flex items-center justify-between gap-2'
+              }
+            >
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-[#7c3aed]/15 border border-[#7c3aed]/30 flex items-center justify-center text-[#a78bfa]">
+                <div
+                  className={
+                    isIvory
+                      ? 'w-9 h-9 rounded-xl bg-[#ECFDF5] border border-[#BBF7D0] flex items-center justify-center text-[#14532D]'
+                      : 'w-9 h-9 rounded-xl bg-[#7c3aed]/15 border border-[#7c3aed]/30 flex items-center justify-center text-[#a78bfa]'
+                  }
+                >
                   <ImageIcon className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-white">
+                  <h3 className={`text-sm font-bold ${isIvory ? 'text-[#111827]' : 'text-white'}`}>
                     {isTg ? 'Confirm Screenshot Upload via Bot' : 'Confirm Payment Screenshot'}
                   </h3>
-                  <p className="text-[11px] text-[#a1a1aa]">
+                  <p className={`text-[11px] ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>
                     {selectedMethod === 'usdt_bep20'
                       ? `${activeManualMethod?.name || 'Crypto'} Manual Verification`
                       : 'UPI Direct Manual Verification'}
@@ -2844,7 +3221,11 @@ export const DepositHub: React.FC = () => {
                 type="button"
                 disabled={isSubmittingScreenshot}
                 onClick={() => setScreenshotConfirmOpen(false)}
-                className="p-1.5 rounded-lg text-[#a1a1aa] hover:text-white hover:bg-[#20202c] cursor-pointer"
+                className={
+                  isIvory
+                    ? 'p-1.5 rounded-lg text-[#6B7280] hover:text-[#111827] hover:bg-[#ECEAE3] cursor-pointer'
+                    : 'p-1.5 rounded-lg text-[#a1a1aa] hover:text-white hover:bg-[#20202c] cursor-pointer'
+                }
                 aria-label="Close confirmation"
               >
                 <X className="w-4 h-4" />
@@ -2852,18 +3233,24 @@ export const DepositHub: React.FC = () => {
             </div>
 
             <div className="p-5 space-y-3 text-xs">
-              <div className="bg-[#121217] border border-[#262630] rounded-xl p-3 space-y-1.5">
+              <div
+                className={
+                  isIvory
+                    ? 'bg-[#F7F6F2] border border-[#E8E6E0] rounded-xl p-3 space-y-1.5'
+                    : 'bg-[#121217] border border-[#262630] rounded-xl p-3 space-y-1.5'
+                }
+              >
                 <div className="flex items-center justify-between">
-                  <span className="text-[#a1a1aa]">Deposit Amount</span>
-                  <span className="text-base font-black font-mono text-[#22c55e]">
+                  <span className={isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}>Deposit Amount</span>
+                  <span className={`text-base font-black font-mono ${isIvory ? 'text-[#14532D]' : 'text-[#22c55e]'}`}>
                     {selectedMethod === 'usdt_bep20' && isUsdPref
                       ? `${cryptoUsdtAmount > 0 ? cryptoUsdtAmount.toFixed(2) : '0.00'} USDT`
                       : `₹${Math.floor(effectiveProofAmount)}`}
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-[#a1a1aa]">Payment Method</span>
-                  <span className="font-bold text-white">
+                  <span className={isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}>Payment Method</span>
+                  <span className={`font-bold ${isIvory ? 'text-[#111827]' : 'text-white'}`}>
                     {selectedMethod === 'usdt_bep20'
                       ? activeManualMethod?.name || 'Crypto'
                       : 'UPI Direct (Manual)'}{' '}
@@ -2873,8 +3260,14 @@ export const DepositHub: React.FC = () => {
               </div>
 
               {isTg ? (
-                <div className="bg-[#7c3aed]/10 border border-[#7c3aed]/30 rounded-xl p-3 text-[11px] text-violet-200 leading-relaxed space-y-1">
-                  <div className="font-bold text-white">What happens next:</div>
+                <div
+                  className={
+                    isIvory
+                      ? 'bg-[#ECFDF5] border border-[#BBF7D0] rounded-xl p-3 text-[11px] text-[#14532D] leading-relaxed space-y-1'
+                      : 'bg-[#7c3aed]/10 border border-[#7c3aed]/30 rounded-xl p-3 text-[11px] text-violet-200 leading-relaxed space-y-1'
+                  }
+                >
+                  <div className={`font-bold ${isIvory ? 'text-[#111827]' : 'text-white'}`}>What happens next:</div>
                   <p>
                     1. The Mini App will <b>close temporarily</b>.
                   </p>
@@ -2896,7 +3289,7 @@ export const DepositHub: React.FC = () => {
                 </div>
               ) : (
                 screenshotPreviewUrl && (
-                  <div className="rounded-xl overflow-hidden bg-black/40 border border-[#262630] max-h-52 flex items-center justify-center">
+                  <div className={`rounded-xl overflow-hidden max-h-52 flex items-center justify-center ${isIvory ? 'bg-[#F7F6F2] border border-[#E8E6E0]' : 'bg-black/40 border border-[#262630]'}`}>
                     <img
                       src={screenshotPreviewUrl}
                       alt="Confirm screenshot"
@@ -2907,12 +3300,22 @@ export const DepositHub: React.FC = () => {
               )}
             </div>
 
-            <div className="px-5 py-3.5 border-t border-[#262635] bg-[#12121a] flex items-center justify-end gap-2">
+            <div
+              className={
+                isIvory
+                  ? 'px-5 py-3.5 border-t border-[#E8E6E0] bg-[#F7F6F2] flex items-center justify-end gap-2'
+                  : 'px-5 py-3.5 border-t border-[#262635] bg-[#12121a] flex items-center justify-end gap-2'
+              }
+            >
               <button
                 type="button"
                 disabled={isSubmittingScreenshot}
                 onClick={() => setScreenshotConfirmOpen(false)}
-                className="px-4 py-2 rounded-xl text-xs font-semibold text-[#a1a1aa] hover:text-white hover:bg-[#20202c] cursor-pointer"
+                className={
+                  isIvory
+                    ? 'px-4 py-2 rounded-xl text-xs font-semibold text-[#6B7280] hover:text-[#111827] hover:bg-[#ECEAE3] cursor-pointer'
+                    : 'px-4 py-2 rounded-xl text-xs font-semibold text-[#a1a1aa] hover:text-white hover:bg-[#20202c] cursor-pointer'
+                }
               >
                 Cancel
               </button>
@@ -2920,7 +3323,11 @@ export const DepositHub: React.FC = () => {
                 type="button"
                 disabled={isSubmittingScreenshot}
                 onClick={handleConfirmScreenshotAction}
-                className="px-5 py-2 rounded-xl bg-gradient-to-r from-[#7c3aed] to-[#6366f1] hover:from-[#6d28d9] hover:to-[#4f46e5] text-white text-xs font-extrabold shadow-md disabled:opacity-50 cursor-pointer flex items-center gap-1.5"
+                className={
+                  isIvory
+                    ? 'px-5 py-2 rounded-xl bg-[#14532D] hover:bg-[#166534] text-white text-xs font-extrabold disabled:opacity-50 cursor-pointer flex items-center gap-1.5'
+                    : 'px-5 py-2 rounded-xl bg-gradient-to-r from-[#7c3aed] to-[#6366f1] hover:from-[#6d28d9] hover:to-[#4f46e5] text-white text-xs font-extrabold shadow-md disabled:opacity-50 cursor-pointer flex items-center gap-1.5'
+                }
               >
                 {isSubmittingScreenshot ? (
                   <>

@@ -27,7 +27,8 @@ import { ActiveNumbersSection } from '../common/ActiveNumbersSection';
 import { hapticFeedback } from '../../utils/haptics';
 
 export const HistoryView: React.FC = () => {
-  const { history, activeNumbers, formatPrice, openReceiptDrawer, setActiveTab } = useApp();
+  const { history, activeNumbers, formatPrice, openReceiptDrawer, setActiveTab, theme } = useApp();
+  const isIvory = theme === 'ivory';
 
   const [historySection, setHistorySection] = useState<'active' | 'past'>(() => {
     try {
@@ -186,68 +187,149 @@ export const HistoryView: React.FC = () => {
   return (
     <div className="w-full max-w-5xl mx-auto flex flex-col pt-2 pb-10">
       {/* Header */}
-      <div className="p-3.5 mb-3 rounded-2xl bg-[#181820] flex items-center justify-between shadow-sm">
-        <div className="flex flex-col">
-          <span className="text-xs font-bold text-white">Order & Ledger History</span>
-          <span className="text-[11px] text-[#a1a1aa]">
-            All virtual numbers, account credentials, and top-ups
+      {isIvory ? (
+        <div className="p-3.5 mb-3 rounded-2xl bg-[#FFFFFF] border border-[#E8E6E0] flex items-center justify-between">
+          <div className="flex flex-col">
+            <span className="text-xs sm:text-sm font-bold text-[#111827]">Order &amp; Ledger History</span>
+            <span className="text-[11px] text-[#6B7280]">
+              All virtual numbers, account credentials, and top-ups
+            </span>
+          </div>
+          <span className="text-xs font-mono font-bold text-[#14532D] bg-[#ECFDF5] border border-[#BBF7D0] px-2.5 py-1 rounded-full">
+            {history.length} Records
           </span>
         </div>
-        <span className="text-xs font-mono font-bold text-[#a78bfa] bg-[#7c3aed]/15 px-2.5 py-1 rounded-full">
-          {history.length} Records
-        </span>
-      </div>
+      ) : (
+        <div className="p-3.5 mb-3 rounded-2xl bg-[#181820] flex items-center justify-between shadow-sm">
+          <div className="flex flex-col">
+            <span className="text-xs font-bold text-white">Order &amp; Ledger History</span>
+            <span className="text-[11px] text-[#a1a1aa]">
+              All virtual numbers, account credentials, and top-ups
+            </span>
+          </div>
+          <span className="text-xs font-mono font-bold text-[#a78bfa] bg-[#7c3aed]/15 px-2.5 py-1 rounded-full">
+            {history.length} Records
+          </span>
+        </div>
+      )}
 
-      {/* Dedicated Section Switcher: Active Numbers vs Past Orders */}
-      <div className="grid grid-cols-2 gap-2 p-1.5 bg-[#121217] rounded-2xl mb-3">
-        <button
-          onClick={() => {
-            hapticFeedback.selection();
-            setHistorySection('active');
-          }}
-          className={`py-2 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
-            historySection === 'active'
-              ? 'btn-25d-primary'
-              : 'text-[#a1a1aa] hover:text-white'
-          }`}
-        >
-          <Radio className={`w-3.5 h-3.5 ${activeNumbers.length > 0 ? 'text-[#22c55e] animate-pulse' : ''}`} />
-          <span>Active Numbers</span>
-          <span
-            className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${
+      {/* Unified 3-Tab Top Bar (Ivory) OR Dedicated Section Switcher (Dark/Light) */}
+      {isIvory ? (
+        <div className="grid grid-cols-3 gap-1.5 p-1 bg-[#FFFFFF] border border-[#E8E6E0] rounded-2xl mb-3">
+          <button
+            type="button"
+            onClick={() => {
+              hapticFeedback.selection();
+              setHistorySection('active');
+            }}
+            className={`py-2 px-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
               historySection === 'active'
-                ? 'bg-white/20 text-white'
-                : activeNumbers.length > 0
-                ? 'bg-[#22c55e]/20 text-[#22c55e] border border-[#22c55e]/30'
-                : 'bg-[#1f1f2a] text-[#71717a]'
+                ? 'bg-[#14532D] text-white'
+                : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F7F6F2]'
             }`}
           >
-            {activeNumbers.length}
-          </span>
-        </button>
+            <Radio className={`w-3.5 h-3.5 ${activeNumbers.length > 0 && historySection !== 'active' ? 'text-[#14532D] animate-pulse' : ''}`} />
+            <span>Active</span>
+            <span
+              className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${
+                historySection === 'active'
+                  ? 'bg-white/20 text-white'
+                  : activeNumbers.length > 0
+                  ? 'bg-[#ECFDF5] text-[#14532D] border border-[#BBF7D0]'
+                  : 'bg-[#F7F6F2] text-[#6B7280]'
+              }`}
+            >
+              {activeNumbers.length}
+            </span>
+          </button>
 
-        <button
-          onClick={() => {
-            hapticFeedback.selection();
-            setHistorySection('past');
-          }}
-          className={`py-2 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
-            historySection === 'past'
-              ? 'btn-25d-primary'
-              : 'text-[#a1a1aa] hover:text-white'
-          }`}
-        >
-          <Clock className="w-3.5 h-3.5" />
-          <span>Past Orders</span>
-          <span
-            className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${
-              historySection === 'past' ? 'bg-white/20 text-white' : 'bg-[#1f1f2a] text-[#71717a]'
+          <button
+            type="button"
+            onClick={() => {
+              hapticFeedback.selection();
+              setHistorySection('past');
+              setHistoryScope('personal');
+              setActiveCategory('all');
+            }}
+            className={`py-2 px-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+              historySection === 'past' && historyScope === 'personal'
+                ? 'bg-[#14532D] text-white'
+                : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F7F6F2]'
             }`}
           >
-            {history.length}
-          </span>
-        </button>
-      </div>
+            <User className="w-3.5 h-3.5" />
+            <span>Personal</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              hapticFeedback.selection();
+              setHistorySection('past');
+              setHistoryScope('api');
+              setActiveCategory('all');
+            }}
+            className={`py-2 px-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+              historySection === 'past' && historyScope === 'api'
+                ? 'bg-[#14532D] text-white'
+                : 'text-[#6B7280] hover:text-[#111827] hover:bg-[#F7F6F2]'
+            }`}
+          >
+            <Code className="w-3.5 h-3.5" />
+            <span>API Orders</span>
+          </button>
+        </div>
+      ) : (
+        <div className="grid grid-cols-2 gap-2 p-1.5 bg-[#121217] rounded-2xl mb-3">
+          <button
+            onClick={() => {
+              hapticFeedback.selection();
+              setHistorySection('active');
+            }}
+            className={`py-2 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
+              historySection === 'active'
+                ? 'btn-25d-primary'
+                : 'text-[#a1a1aa] hover:text-white'
+            }`}
+          >
+            <Radio className={`w-3.5 h-3.5 ${activeNumbers.length > 0 ? 'text-[#22c55e] animate-pulse' : ''}`} />
+            <span>Active Numbers</span>
+            <span
+              className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${
+                historySection === 'active'
+                  ? 'bg-white/20 text-white'
+                  : activeNumbers.length > 0
+                  ? 'bg-[#22c55e]/20 text-[#22c55e] border border-[#22c55e]/30'
+                  : 'bg-[#1f1f2a] text-[#71717a]'
+              }`}
+            >
+              {activeNumbers.length}
+            </span>
+          </button>
+
+          <button
+            onClick={() => {
+              hapticFeedback.selection();
+              setHistorySection('past');
+            }}
+            className={`py-2 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
+              historySection === 'past'
+                ? 'btn-25d-primary'
+                : 'text-[#a1a1aa] hover:text-white'
+            }`}
+          >
+            <Clock className="w-3.5 h-3.5" />
+            <span>Past Orders</span>
+            <span
+              className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${
+                historySection === 'past' ? 'bg-white/20 text-white' : 'bg-[#1f1f2a] text-[#71717a]'
+              }`}
+            >
+              {history.length}
+            </span>
+          </button>
+        </div>
+      )}
 
       {/* SECTION 1: Dedicated Active Numbers Section */}
       {historySection === 'active' && (
@@ -266,55 +348,61 @@ export const HistoryView: React.FC = () => {
                 hapticFeedback.selection();
                 setHistorySection('active');
               }}
-              className="p-3 mb-3 rounded-2xl bg-gradient-to-r from-[#7c3aed]/15 to-[#22c55e]/15 border border-[#7c3aed]/30 flex items-center justify-between cursor-pointer active:scale-[0.99] transition-all"
+              className={
+                isIvory
+                  ? 'p-3 mb-3 rounded-2xl bg-[#ECFDF5] border border-[#BBF7D0] flex items-center justify-between cursor-pointer active:scale-[0.99] transition-all'
+                  : 'p-3 mb-3 rounded-2xl bg-gradient-to-r from-[#7c3aed]/15 to-[#22c55e]/15 border border-[#7c3aed]/30 flex items-center justify-between cursor-pointer active:scale-[0.99] transition-all'
+              }
             >
               <div className="flex items-center gap-2.5">
-                <span className="w-2 h-2 rounded-full bg-[#22c55e] animate-pulse shrink-0" />
-                <span className="text-xs font-bold text-white">
+                <span className={`w-2 h-2 rounded-full animate-pulse shrink-0 ${isIvory ? 'bg-[#14532D]' : 'bg-[#22c55e]'}`} />
+                <span className={`text-xs font-bold ${isIvory ? 'text-[#14532D]' : 'text-white'}`}>
                   {activeNumbers.length} Active Number{activeNumbers.length > 1 ? 's' : ''} Awaiting OTP
                 </span>
               </div>
-              <span className="text-[11px] font-bold text-[#8b5cf6] flex items-center gap-1">
+              <span className={`text-[11px] font-bold flex items-center gap-1 ${isIvory ? 'text-[#14532D]' : 'text-[#8b5cf6]'}`}>
                 View Active <ChevronRight className="w-3.5 h-3.5" />
               </span>
             </div>
           )}
 
-          {/* Personal vs API Orders Switch */}
-          <div className="grid grid-cols-2 gap-1.5 p-1 mb-3 rounded-xl bg-[#121217] border border-[#262630]">
-            <button
-              type="button"
-              onClick={() => {
-                hapticFeedback.selection();
-                setHistoryScope('personal');
-                setActiveCategory('all');
-              }}
-              className={`py-1.5 px-3 rounded-lg text-[11px] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-all ${
-                historyScope === 'personal'
-                  ? 'bg-[#7c3aed] text-white shadow-sm'
-                  : 'text-[#a1a1aa] hover:text-white'
-              }`}
-            >
-              <User className="w-3.5 h-3.5" />
-              <span>Personal</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                hapticFeedback.selection();
-                setHistoryScope('api');
-                setActiveCategory('all');
-              }}
-              className={`py-1.5 px-3 rounded-lg text-[11px] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-all ${
-                historyScope === 'api'
-                  ? 'bg-[#7c3aed] text-white shadow-sm'
-                  : 'text-[#a1a1aa] hover:text-white'
-              }`}
-            >
-              <Code className="w-3.5 h-3.5" />
-              <span>API Orders</span>
-            </button>
-          </div>
+          {/* Personal vs API Orders Switch (Dark/Light only — Ivory uses unified 3-tab top bar) */}
+          {!isIvory && (
+            <div className="grid grid-cols-2 gap-1.5 p-1 mb-3 rounded-xl bg-[#121217] border border-[#262630]">
+              <button
+                type="button"
+                onClick={() => {
+                  hapticFeedback.selection();
+                  setHistoryScope('personal');
+                  setActiveCategory('all');
+                }}
+                className={`py-1.5 px-3 rounded-lg text-[11px] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-all ${
+                  historyScope === 'personal'
+                    ? 'bg-[#7c3aed] text-white shadow-sm'
+                    : 'text-[#a1a1aa] hover:text-white'
+                }`}
+              >
+                <User className="w-3.5 h-3.5" />
+                <span>Personal</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  hapticFeedback.selection();
+                  setHistoryScope('api');
+                  setActiveCategory('all');
+                }}
+                className={`py-1.5 px-3 rounded-lg text-[11px] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-all ${
+                  historyScope === 'api'
+                    ? 'bg-[#7c3aed] text-white shadow-sm'
+                    : 'text-[#a1a1aa] hover:text-white'
+                }`}
+              >
+                <Code className="w-3.5 h-3.5" />
+                <span>API Orders</span>
+              </button>
+            </div>
+          )}
 
           {/* Filterable Segmented Tabs */}
           <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2 mb-3 -mx-4 px-4">
@@ -324,11 +412,19 @@ export const HistoryView: React.FC = () => {
                 <button
                   key={tab.id}
                   onClick={() => setActiveCategory(tab.id)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 transition-all cursor-pointer ${
-                    isActive
-                      ? 'btn-25d-primary'
-                      : 'btn-25d-secondary text-[#a1a1aa] hover:text-white'
-                  }`}
+                  className={
+                    isIvory
+                      ? `px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 transition-all cursor-pointer ${
+                          isActive
+                            ? 'bg-[#14532D] text-white border border-[#14532D]'
+                            : 'bg-[#FFFFFF] border border-[#E8E6E0] text-[#6B7280] hover:text-[#111827] hover:bg-[#F7F6F2]'
+                        }`
+                      : `px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 transition-all cursor-pointer ${
+                          isActive
+                            ? 'btn-25d-primary'
+                            : 'btn-25d-secondary text-[#a1a1aa] hover:text-white'
+                        }`
+                  }
                 >
                   {tab.label}
                 </button>
@@ -338,35 +434,39 @@ export const HistoryView: React.FC = () => {
 
           {/* Search Bar */}
           <div className="relative mb-3">
-            <Search className="w-4 h-4 text-[#a1a1aa] absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Search className={`w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 ${isIvory ? 'text-[#9CA3AF]' : 'text-[#a1a1aa]'}`} />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by order ID or product..."
-              className="w-full bg-[#181820] rounded-xl pl-10 pr-4 py-2.5 text-xs text-white placeholder-[#a1a1aa] focus:outline-none focus:ring-2 focus:ring-[#7c3aed]/50 transition-all"
+              className={
+                isIvory
+                  ? 'w-full bg-[#FFFFFF] border border-[#E8E6E0] rounded-xl pl-10 pr-4 py-2.5 text-xs text-[#111827] placeholder-[#9CA3AF] focus:outline-none focus:border-[#14532D] transition-all'
+                  : 'w-full bg-[#181820] rounded-xl pl-10 pr-4 py-2.5 text-xs text-white placeholder-[#a1a1aa] focus:outline-none focus:ring-2 focus:ring-[#7c3aed]/50 transition-all'
+              }
             />
           </div>
 
           {/* History Items List */}
-          <div className="flex flex-col gap-2">
+          <div className={isIvory ? 'bg-[#FFFFFF] border border-[#E8E6E0] rounded-2xl divide-y divide-[#E8E6E0] overflow-hidden' : 'flex flex-col gap-2'}>
             {historyScope === 'api' && isLoadingApiHistory ? (
-              <div className="p-10 text-center bg-[#181820] rounded-2xl flex items-center justify-center gap-2 text-xs text-[#a1a1aa]">
-                <Loader2 className="w-4 h-4 animate-spin text-[#8b5cf6]" />
+              <div className={isIvory ? 'p-10 text-center flex items-center justify-center gap-2 text-xs text-[#6B7280]' : 'p-10 text-center bg-[#181820] rounded-2xl flex items-center justify-center gap-2 text-xs text-[#a1a1aa]'}>
+                <Loader2 className={`w-4 h-4 animate-spin ${isIvory ? 'text-[#14532D]' : 'text-[#8b5cf6]'}`} />
                 <span>Loading API order history...</span>
               </div>
             ) : activeHistoryList.length === 0 ? (
-              <div className="p-10 text-center bg-[#181820] rounded-2xl flex flex-col items-center justify-center gap-3">
+              <div className={isIvory ? 'p-10 text-center flex flex-col items-center justify-center gap-3' : 'p-10 text-center bg-[#181820] rounded-2xl flex flex-col items-center justify-center gap-3'}>
                 {historyScope === 'api' ? (
-                  <Code className="w-8 h-8 text-[#71717a]" />
+                  <Code className={`w-8 h-8 ${isIvory ? 'text-[#9CA3AF]' : 'text-[#71717a]'}`} />
                 ) : (
-                  <ShoppingBag className="w-8 h-8 text-[#71717a]" />
+                  <ShoppingBag className={`w-8 h-8 ${isIvory ? 'text-[#9CA3AF]' : 'text-[#71717a]'}`} />
                 )}
                 <div className="flex flex-col gap-1">
-                  <span className="text-sm font-semibold text-white">
+                  <span className={`text-sm font-semibold ${isIvory ? 'text-[#111827]' : 'text-white'}`}>
                     {historyScope === 'api' ? 'No API Orders Yet' : 'No Orders Placed Yet'}
                   </span>
-                  <span className="text-xs text-[#a1a1aa]">
+                  <span className={`text-xs ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>
                     {historyScope === 'api'
                       ? 'Orders placed using your Developer API keys will appear here separately from your personal orders.'
                       : 'Your personal transactions, accounts, and virtual OTP orders will appear here once placed.'}
@@ -374,7 +474,7 @@ export const HistoryView: React.FC = () => {
                 </div>
               </div>
             ) : filteredHistory.length === 0 ? (
-              <div className="p-8 text-center bg-[#181820] rounded-2xl text-xs text-[#a1a1aa]">
+              <div className={isIvory ? 'p-8 text-center text-xs text-[#6B7280]' : 'p-8 text-center bg-[#181820] rounded-2xl text-xs text-[#a1a1aa]'}>
                 No transactions found for the selected filter.
               </div>
             ) : (
@@ -399,25 +499,35 @@ export const HistoryView: React.FC = () => {
                   <div
                     key={item.id}
                     onClick={() => openReceiptDrawer(item)}
-                    className="flex items-center justify-between p-3.5 rounded-2xl bg-[#181820] hover:bg-[#1f1f2a] active:scale-[0.99] transition-all cursor-pointer shadow-sm"
+                    className={
+                      isIvory
+                        ? 'flex items-center justify-between px-3.5 py-3 bg-[#FFFFFF] hover:bg-[#FAF9F6] transition-colors cursor-pointer'
+                        : 'flex items-center justify-between p-3.5 rounded-2xl bg-[#181820] hover:bg-[#1f1f2a] active:scale-[0.99] transition-all cursor-pointer shadow-sm'
+                    }
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-10 h-10 rounded-xl bg-[#121217] flex items-center justify-center shrink-0">
+                      <div className={isIvory ? 'w-9 h-9 rounded-xl bg-[#F7F6F2] border border-[#E8E6E0] flex items-center justify-center shrink-0' : 'w-10 h-10 rounded-xl bg-[#121217] flex items-center justify-center shrink-0'}>
                         {getItemIcon(item)}
                       </div>
                       <div className="flex flex-col min-w-0">
                         <div className="flex items-center gap-1.5 min-w-0">
                           {getTitleIcon(item)}
-                          <span className="text-xs font-bold text-white truncate">
+                          <span className={`text-xs font-bold truncate ${isIvory ? 'text-[#111827]' : 'text-white'}`}>
                             {getCleanTitle(item.title)}
                           </span>
                           {item.source === 'api' && (
-                            <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-[#7c3aed]/20 text-[#c4b5fd] shrink-0">
+                            <span
+                              className={
+                                isIvory
+                                  ? 'text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-[#ECFDF5] text-[#14532D] border border-[#BBF7D0] shrink-0'
+                                  : 'text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-[#7c3aed]/20 text-[#c4b5fd] shrink-0'
+                              }
+                            >
                               API
                             </span>
                           )}
                         </div>
-                        <span className="text-[10px] text-[#a1a1aa] truncate mt-0.5">
+                        <span className={`text-[10px] truncate mt-0.5 ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>
                           {item.subtitle} • {item.date}
                         </span>
                       </div>
@@ -426,7 +536,17 @@ export const HistoryView: React.FC = () => {
                     <div className="flex flex-col items-end shrink-0 ml-3">
                       <span
                         className={`text-xs font-bold font-mono ${
-                          isDeclinedOrNotCredited
+                          isIvory
+                            ? isDeclinedOrNotCredited
+                              ? 'text-[#9CA3AF]'
+                              : isCredited
+                              ? 'text-[#14532D]'
+                              : isWaiting
+                              ? 'text-amber-700'
+                              : isInProgress
+                              ? 'text-blue-700'
+                              : 'text-[#111827]'
+                            : isDeclinedOrNotCredited
                             ? 'text-[#a1a1aa]'
                             : isCredited
                             ? 'text-[#22c55e]'
@@ -444,7 +564,19 @@ export const HistoryView: React.FC = () => {
                       <div className="flex items-center gap-1 mt-1">
                         <span
                           className={`text-[9px] px-2 py-0.5 rounded-full font-bold uppercase ${
-                            isRejected || isFailed || isCancelled
+                            isIvory
+                              ? isRejected || isFailed || isCancelled
+                                ? 'bg-red-50 text-red-700 border border-red-200'
+                                : isSuccess
+                                ? 'bg-[#ECFDF5] text-[#14532D] border border-[#BBF7D0]'
+                                : isWaiting
+                                ? 'bg-amber-50 text-amber-700 border border-amber-200'
+                                : isInProgress
+                                ? 'bg-blue-50 text-blue-700 border border-blue-200'
+                                : isRefunded
+                                ? 'bg-purple-50 text-purple-700 border border-purple-200'
+                                : 'bg-[#ECFDF5] text-[#14532D] border border-[#BBF7D0]'
+                              : isRejected || isFailed || isCancelled
                               ? 'bg-red-500/15 text-red-400'
                               : isSuccess
                               ? 'bg-[#22c55e]/15 text-[#22c55e]'
@@ -487,11 +619,15 @@ export const HistoryView: React.FC = () => {
                             setActiveTab('settings');
                           }}
                           title="Open support ticket for this order"
-                          className="text-[9px] px-2 py-0.5 rounded-full font-bold bg-[#7c3aed]/15 text-[#a78bfa] hover:bg-[#7c3aed]/25 transition-colors cursor-pointer"
+                          className={
+                            isIvory
+                              ? 'text-[9px] px-2 py-0.5 rounded-full font-bold bg-[#F7F6F2] border border-[#E8E6E0] text-[#374151] hover:bg-[#ECFDF5] hover:text-[#14532D] hover:border-[#BBF7D0] transition-colors cursor-pointer'
+                              : 'text-[9px] px-2 py-0.5 rounded-full font-bold bg-[#7c3aed]/15 text-[#a78bfa] hover:bg-[#7c3aed]/25 transition-colors cursor-pointer'
+                          }
                         >
                           Support
                         </button>
-                        <ChevronRight className="w-3.5 h-3.5 text-[#a1a1aa]" />
+                        <ChevronRight className={`w-3.5 h-3.5 ${isIvory ? 'text-[#9CA3AF]' : 'text-[#a1a1aa]'}`} />
                       </div>
                     </div>
                   </div>
