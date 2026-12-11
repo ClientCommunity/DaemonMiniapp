@@ -11,7 +11,9 @@ export const GlobalRecoveryBanner: React.FC = () => {
     setActiveTab,
     setSelectedServer,
     addToast,
+    theme,
   } = useApp();
+  const isIvory = theme === 'ivory';
 
   const [copiedOtp, setCopiedOtp] = useState(false);
   const [invoiceTimeLeft, setInvoiceTimeLeft] = useState<number>(() => {
@@ -73,7 +75,13 @@ export const GlobalRecoveryBanner: React.FC = () => {
   if (activeReceived && activeReceived.otpCode) {
     return (
       <div className="w-full px-4 pt-2 pb-1 z-30 animate-in fade-in slide-in-from-top-2 duration-200">
-        <div className="flex items-center justify-between gap-2.5 bg-gradient-to-r from-[#121217] via-[#102418] to-[#121217] border border-[#22c55e]/60 rounded-xl px-3.5 py-2.5 shadow-lg shadow-green-950/30">
+        <div
+          className={`flex items-center justify-between gap-2.5 rounded-xl px-3.5 py-2.5 ${
+            isIvory
+              ? 'bg-[#ECFDF5] border border-[#BBF7D0] shadow-sm'
+              : 'bg-gradient-to-r from-[#121217] via-[#102418] to-[#121217] border border-[#22c55e]/60 shadow-lg shadow-green-950/30'
+          }`}
+        >
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-7 h-7 rounded-lg bg-[#22c55e]/20 border border-[#22c55e]/40 flex items-center justify-center shrink-0">
               <CheckCircle2 className="w-4 h-4 text-[#22c55e]" />
@@ -153,7 +161,13 @@ export const GlobalRecoveryBanner: React.FC = () => {
 
     return (
       <div className="w-full px-4 pt-2 pb-1 z-30 animate-in fade-in slide-in-from-top-2 duration-200">
-        <div className="flex items-center justify-between gap-2 bg-gradient-to-r from-[#181820] via-[#1c172e] to-[#181820] border border-[#8b5cf6]/50 rounded-xl px-3 py-2 shadow-md shadow-purple-950/20">
+        <div
+          className={`flex items-center justify-between gap-2 rounded-xl px-3 py-2 ${
+            isIvory
+              ? 'bg-[#ECFDF5] border border-[#BBF7D0] shadow-sm'
+              : 'bg-gradient-to-r from-[#181820] via-[#1c172e] to-[#181820] border border-[#8b5cf6]/50 shadow-md shadow-purple-950/20'
+          }`}
+        >
           <div className="flex items-center gap-2 min-w-0">
             <QrCode className="w-4 h-4 text-[#a78bfa] shrink-0" />
             <div className="flex flex-col min-w-0">

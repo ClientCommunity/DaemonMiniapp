@@ -982,5 +982,78 @@ html.ivory .pinned-deal-pill .pinned-hot-text {
   color: #166534 !important;
 }
 
+/* Crisp Readable Status & Badge Text Colors on Light Ivory Surfaces */
+html.ivory .text-amber-300,
+html.ivory .text-amber-400 {
+  color: #B45309 !important;
+}
+
+html.ivory .text-purple-300,
+html.ivory .text-purple-400,
+html.ivory .bg-purple-500\/15 .text-purple-300 {
+  color: #14532D !important;
+}
+
+html.ivory .bg-purple-500\/15 {
+  background-color: #ECFDF5 !important;
+}
+
+html.ivory .border-purple-500\/30 {
+  border-color: #BBF7D0 !important;
+}
+
+html.ivory .text-sky-300,
+html.ivory .text-sky-400 {
+  color: #0369A1 !important;
+}
+
+html.ivory .text-emerald-300,
+html.ivory .text-emerald-400,
+html.ivory .text-\[\#22c55e\] {
+  color: #15803D !important;
+}
+
+html.ivory .text-rose-300,
+html.ivory .text-red-300,
+html.ivory .text-red-400 {
+  color: #B91C1C !important;
+}
+
+/* Amber & Gradient CTA Buttons in Store / Modals / Deposit */
+html.ivory .btn-25d-amber {
+  background: #FEF3C7 !important;
+  color: #92400E !important;
+  border: 1px solid #FDE68A !important;
+  box-shadow: 0 1px 2px rgba(146, 64, 14, 0.08) !important;
+}
+
+html.ivory .btn-25d-amber:hover:not(:disabled) {
+  background: #FDE68A !important;
+  transform: none !important;
+}
+
+html.ivory .bg-gradient-to-r.from-\[\#22c55e\],
+html.ivory .bg-gradient-to-r.from-\[\#7c3aed\],
+html.ivory .bg-\[\#8b5cf6\] {
+  background-image: none !important;
+  background-color: #14532D !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 1px 2px rgba(20, 83, 45, 0.16) !important;
+}
+
+html.ivory .bg-gradient-to-r.from-\[\#22c55e\]:hover:not(:disabled),
+html.ivory .bg-gradient-to-r.from-\[\#7c3aed\]:hover:not(:disabled),
+html.ivory .bg-\[\#8b5cf6\]:hover:not(:disabled) {
+  background-color: #166534 !important;
+}
+
+/* Dark Gradient Headers -> Clean White Card Headers */
+html.ivory .bg-gradient-to-r.from-\[\#181820\],
+html.ivory .bg-gradient-to-r.from-\[\#121217\] {
+  background-image: none !important;
+  background-color: #FFFFFF !important;
+  border: 1px solid #E8E6E0 !important;
+}
+
 
 
