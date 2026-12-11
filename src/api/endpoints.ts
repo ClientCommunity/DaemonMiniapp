@@ -731,9 +731,13 @@ export const historyApi = {
  */
 export const supportApi = {
   listTickets: () =>
-    api.get<{ success: boolean; tickets: import('../types').SupportTicket[]; error?: string }>(
-      '/api/support/tickets'
-    ),
+    api.get<{
+      success: boolean;
+      tickets: import('../types').SupportTicket[];
+      email_connected?: boolean;
+      connected_email?: string | null;
+      error?: string;
+    }>('/api/support/tickets'),
   getTicket: (ticketId: number) =>
     api.get<{
       success: boolean;
@@ -759,6 +763,7 @@ export const supportApi = {
         success: boolean;
         ticket?: import('../types').SupportTicket;
         messages?: import('../types').SupportMessage[];
+        code?: string;
         error?: string;
       }>('/api/support/tickets', { method: 'POST', body: fd });
     }
@@ -766,6 +771,7 @@ export const supportApi = {
       success: boolean;
       ticket?: import('../types').SupportTicket;
       messages?: import('../types').SupportMessage[];
+      code?: string;
       error?: string;
     }>('/api/support/tickets', {
       subject: payload.subject,
@@ -793,6 +799,13 @@ export const supportApi = {
       error?: string;
     }>(`/api/support/tickets/${ticketId}/messages`, { message: payload.message });
   },
+  closeTicket: (ticketId: number, status: 'closed' | 'resolved' = 'closed') =>
+    api.post<{
+      success: boolean;
+      ticket?: import('../types').SupportTicket;
+      messages?: import('../types').SupportMessage[];
+      error?: string;
+    }>(`/api/support/tickets/${ticketId}/close`, { status }),
   botHandoff: (ticketId: number) =>
     api.post<{
       success: boolean;

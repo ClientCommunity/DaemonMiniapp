@@ -234,7 +234,25 @@ export const SupportTicketsTab: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 flex-wrap">
+                  {selectedTicket.status !== 'resolved' && selectedTicket.status !== 'closed' && (
+                    <button
+                      type="button"
+                      onClick={() => void handleStatusChange('resolved')}
+                      className="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-emerald-600/20 hover:bg-emerald-600/30 text-[#22c55e] border border-emerald-500/30 cursor-pointer"
+                    >
+                      Resolve
+                    </button>
+                  )}
+                  {selectedTicket.status !== 'closed' && (
+                    <button
+                      type="button"
+                      onClick={() => void handleStatusChange('closed')}
+                      className="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-red-600/20 hover:bg-red-600/30 text-red-400 border border-red-500/30 cursor-pointer"
+                    >
+                      Close
+                    </button>
+                  )}
                   <select
                     value={selectedTicket.status}
                     onChange={(e) => void handleStatusChange(e.target.value as SupportTicketStatus)}

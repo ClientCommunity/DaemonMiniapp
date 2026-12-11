@@ -698,6 +698,7 @@ export const SettingsView: React.FC = () => {
               <SupportTicketsView
                 initialOrderId={supportOrderId}
                 onConsumedInitialOrder={() => setSupportOrderId(null)}
+                onConnectEmail={() => setActiveSubTab('telegram')}
               />
             )}
 

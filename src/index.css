@@ -882,6 +882,12 @@ html.ivory .text-white:not(.bg-\[\#7c3aed\]):not(.bg-\[\#14532D\]):not(.bg-\[\#1
   color: #111827 !important;
 }
 
+html.ivory .text-zinc-200,
+html.ivory .text-\[\#d1d5db\],
+html.ivory .text-\[\#e4e4e7\] {
+  color: #1F2937 !important;
+}
+
 html.ivory .text-\[\#a1a1aa\],
 html.ivory .text-\[\#71717a\],
 html.ivory .text-zinc-300,
@@ -983,11 +989,14 @@ html.ivory .pinned-deal-pill .pinned-hot-text {
 }
 
 /* Crisp Readable Status & Badge Text Colors on Light Ivory Surfaces */
+html.ivory .text-amber-200,
+html.ivory .text-amber-200\/90,
 html.ivory .text-amber-300,
 html.ivory .text-amber-400 {
   color: #B45309 !important;
 }
 
+html.ivory .text-violet-200,
 html.ivory .text-purple-300,
 html.ivory .text-purple-400,
 html.ivory .bg-purple-500\/15 .text-purple-300 {
@@ -1007,13 +1016,18 @@ html.ivory .text-sky-400 {
   color: #0369A1 !important;
 }
 
+html.ivory .text-emerald-200,
 html.ivory .text-emerald-300,
 html.ivory .text-emerald-400,
+html.ivory .text-green-300,
+html.ivory .text-green-400,
 html.ivory .text-\[\#22c55e\] {
   color: #15803D !important;
 }
 
+html.ivory .text-rose-200,
 html.ivory .text-rose-300,
+html.ivory .text-red-200,
 html.ivory .text-red-300,
 html.ivory .text-red-400 {
   color: #B91C1C !important;

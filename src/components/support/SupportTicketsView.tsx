@@ -7,6 +7,7 @@ import {
   Image as ImageIcon,
   LifeBuoy,
   Loader2,
+  Mail,
   MessageSquare,
   Plus,
   RefreshCw,
@@ -84,17 +85,22 @@ export const SupportAttachmentImage: React.FC<{
 interface SupportTicketsViewProps {
   initialOrderId?: string | null;
   onConsumedInitialOrder?: () => void;
+  onConnectEmail?: () => void;
 }
 
 export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
   initialOrderId,
   onConsumedInitialOrder,
+  onConnectEmail,
 }) => {
-  const { history, addToast, theme } = useApp();
+  const { history, addToast, theme, user } = useApp();
   const isLight = theme === 'light';
+  const isIvory = theme === 'ivory';
   const isTg = isTelegramWebApp();
 
   const [tickets, setTickets] = useState<SupportTicket[]>([]);
+  const [emailConnected, setEmailConnected] = useState<boolean>(Boolean(user?.email));
+  const [connectedEmail, setConnectedEmail] = useState<string | null>(user?.email || null);
   const [isLoadingList, setIsLoadingList] = useState(true);
   const [view, setView] = useState<'list' | 'create' | 'chat'>('list');
 
@@ -116,6 +122,8 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
   const [replyFile, setReplyFile] = useState<File | null>(null);
   const [isSendingReply, setIsSendingReply] = useState(false);
   const [isStartingBotHandoff, setIsStartingBotHandoff] = useState(false);
+  const [confirmClose, setConfirmClose] = useState(false);
+  const [isClosingTicket, setIsClosingTicket] = useState(false);
   const [zoomedImg, setZoomedImg] = useState<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -134,6 +142,12 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
       const res = await supportApi.listTickets();
       if (res?.success && Array.isArray(res.tickets)) {
         setTickets(res.tickets);
+        if (typeof res.email_connected === 'boolean') {
+          setEmailConnected(res.email_connected);
+        }
+        if (res.connected_email !== undefined) {
+          setConnectedEmail(res.connected_email);
+        }
       }
     } catch {
       // silent
@@ -165,6 +179,7 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
       if (res?.success && res.ticket) {
         setActiveTicket(res.ticket);
         setMessages(res.messages || []);
+        setConfirmClose(false);
         setView('chat');
       } else if (!silent) {
         addToast(res?.error || 'Could not load ticket.', 'error', 'Error');
@@ -255,9 +270,13 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
         setScreenshotPreview(null);
         setActiveTicket(res.ticket);
         setMessages(res.messages || []);
+        setConfirmClose(false);
         setView('chat');
         void loadTickets();
       } else {
+        if (res?.code === 'EMAIL_REQUIRED') {
+          setEmailConnected(false);
+        }
         addToast(res?.error || 'Failed to submit support ticket.', 'error', 'Submit Failed');
       }
     } catch (err: any) {
@@ -326,10 +345,72 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
     ? 'bg-white border border-slate-200 shadow-sm'
     : 'bg-[#14141d] border border-[#262630]';
 
+  const handleCloseTicket = async () => {
+    if (!activeTicket || isClosingTicket) return;
+    setIsClosingTicket(true);
+    try {
+      const res = await supportApi.closeTicket(activeTicket.id, 'closed');
+      if (res?.success && res.ticket) {
+        setActiveTicket(res.ticket);
+        if (res.messages) setMessages(res.messages);
+        setConfirmClose(false);
+        addToast(`Ticket #${activeTicket.id} closed.`, 'success', 'Ticket Closed');
+      } else {
+        addToast(res?.error || 'Failed to close ticket.', 'error', 'Error');
+      }
+    } catch (err: any) {
+      addToast(err?.message || 'Failed to close ticket.', 'error', 'Error');
+    } finally {
+      setIsClosingTicket(false);
+    }
+  };
+
   // --------------------------------------------------------------------------
   // VIEW: CREATE TICKET
   // --------------------------------------------------------------------------
   if (view === 'create') {
+    if (!emailConnected) {
+      return (
+        <div className="w-full flex flex-col gap-3">
+          <div className="flex items-center justify-between">
+            <button
+              type="button"
+              onClick={() => setView('list')}
+              className="btn-25d-secondary inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Back to Tickets</span>
+            </button>
+            <span className="text-xs font-extrabold text-white">Email Required</span>
+          </div>
+
+          <div className={`p-5 rounded-2xl text-center flex flex-col items-center gap-3 ${cardBg}`}>
+            <div className={`w-11 h-11 rounded-2xl flex items-center justify-center ${
+              isIvory ? 'bg-[#ECFDF5] text-[#14532D]' : isLight ? 'bg-violet-100 text-[#7c3aed]' : 'bg-[#7c3aed]/15 text-[#a78bfa]'
+            }`}>
+              <Mail className="w-5 h-5" />
+            </div>
+            <div className="space-y-1 max-w-xs">
+              <h4 className="text-sm font-extrabold text-white">Connect &amp; Verify Email First</h4>
+              <p className="text-[11px] text-[#a1a1aa] leading-relaxed">
+                To prevent spam and ensure you receive support updates, please connect and verify an email address on your account before creating a support ticket.
+              </p>
+            </div>
+            {onConnectEmail && (
+              <button
+                type="button"
+                onClick={onConnectEmail}
+                className="btn-25d-primary inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-extrabold cursor-pointer"
+              >
+                <Mail className="w-3.5 h-3.5" />
+                <span>Connect &amp; Verify Email</span>
+              </button>
+            )}
+          </div>
+        </div>
+      );
+    }
+
     return (
       <div className="w-full flex flex-col gap-3">
         <div className="flex items-center justify-between">
@@ -561,14 +642,46 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => void openTicketChat(activeTicket.id)}
-            className="btn-25d-secondary p-2 rounded-xl shrink-0 cursor-pointer"
-            title="Refresh messages"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${isLoadingThread ? 'animate-spin' : ''}`} />
-          </button>
+          <div className="flex items-center gap-1.5 shrink-0">
+            {!isClosed && (
+              confirmClose ? (
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    disabled={isClosingTicket}
+                    onClick={() => void handleCloseTicket()}
+                    className="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-red-600 hover:bg-red-700 text-white cursor-pointer disabled:opacity-50"
+                  >
+                    {isClosingTicket ? 'Closing...' : 'Confirm Close'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmClose(false)}
+                    className="btn-25d-secondary px-2 py-1.5 rounded-xl text-[11px] font-bold cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setConfirmClose(true)}
+                  className="btn-25d-secondary px-2.5 py-1.5 rounded-xl text-[11px] font-bold cursor-pointer"
+                  title="Close this ticket"
+                >
+                  Close
+                </button>
+              )
+            )}
+            <button
+              type="button"
+              onClick={() => void openTicketChat(activeTicket.id)}
+              className="btn-25d-secondary p-2 rounded-xl shrink-0 cursor-pointer"
+              title="Refresh messages"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${isLoadingThread ? 'animate-spin' : ''}`} />
+            </button>
+          </div>
         </div>
 
         {/* Mini App Optional Bot Screenshot Handoff Bar */}
@@ -689,7 +802,9 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
           <LifeBuoy className="w-4 h-4 text-[#a78bfa]" />
           <div>
             <h3 className="text-sm font-extrabold text-white">Support Tickets</h3>
-            <p className="text-[11px] text-[#a1a1aa]">Chat directly with our support team</p>
+            <p className="text-[11px] text-[#a1a1aa]">
+              {connectedEmail ? `Connected: ${connectedEmail}` : 'Connect & verify email to raise a ticket'}
+            </p>
           </div>
         </div>
         <button
