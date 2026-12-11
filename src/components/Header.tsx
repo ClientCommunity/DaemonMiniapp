@@ -97,7 +97,7 @@ export const Header: React.FC<HeaderProps> = ({ isWeb = false, onOpenDrawer }) =
                 onOpenDrawer?.();
               }}
               aria-label="Open navigation menu"
-              className="p-2 -ml-1 rounded-xl text-[#111827] hover:bg-black/5 active:scale-95 transition-all cursor-pointer shrink-0"
+              className={`${isWeb ? 'md:hidden ' : ''}p-2 -ml-1 rounded-xl text-[#111827] hover:bg-black/5 active:scale-95 transition-all cursor-pointer shrink-0`}
             >
               <Menu className="w-5 h-5" />
             </button>

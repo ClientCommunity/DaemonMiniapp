@@ -21,6 +21,7 @@ import {
   Clock,
   User,
   Settings,
+  LifeBuoy,
 } from 'lucide-react';
 
 export interface WebShellProps {
@@ -38,6 +39,7 @@ const navTabs = [
   { id: 'history', label: 'Order History', icon: Clock },
   { id: 'profile', label: 'My Account', icon: User },
   { id: 'settings', label: 'Settings', icon: Settings },
+  { id: 'support', label: 'Support Tickets', icon: LifeBuoy },
 ] as const;
 
 /**
@@ -78,39 +80,59 @@ export const WebShell: React.FC<WebShellProps> = ({
         <HamburgerDrawer isOpen={isDrawerOpen} onClose={() => setIsDrawerOpen(false)} />
       )}
 
-      {/* Desktop Top Navigation Bar (Dark & Light modes on md+ screens) */}
-      {!isIvory && (
-        <nav
-          className={`hidden md:flex items-center justify-between gap-2 p-1.5 mt-3 mb-2 backdrop-blur-md border rounded-2xl transition-all ${
-            isLight
-              ? 'bg-white/95 border-[#E5DCF4] shadow-sm'
-              : 'bg-[#121217]/90 border-[#262630] shadow-sm'
-          }`}
-        >
-          <div className="flex items-center gap-1.5 flex-1">
-            {navTabs.map((tab) => {
-              const Icon = tab.icon;
-              const isActive = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                    isActive
-                      ? 'btn-25d-primary font-bold'
-                      : isLight
-                      ? 'text-[#514364] hover:text-[#211536] hover:bg-[#F3EEFF]'
-                      : 'text-[#a1a1aa] hover:text-white hover:bg-[#181820]'
-                  }`}
-                >
-                  <Icon className="w-4 h-4" />
-                  <span>{tab.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </nav>
-      )}
+      {/* Desktop Top Navigation Bar (All themes on md+ screens) */}
+      <nav
+        className={`hidden md:flex items-center justify-between gap-2 p-1.5 mt-3 mb-2 backdrop-blur-md border rounded-2xl transition-all ${
+          isIvory
+            ? 'bg-[#FFFFFF] border-[#E8E6E0] shadow-sm'
+            : isLight
+            ? 'bg-white/95 border-[#E5DCF4] shadow-sm'
+            : 'bg-[#121217]/90 border-[#262630] shadow-sm'
+        }`}
+      >
+        <div className="flex items-center gap-1.5 flex-1">
+          {navTabs.map((tab) => {
+            const Icon = tab.icon;
+            const isActive = tab.id === 'support' ? false : activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                onClick={() => {
+                  if (tab.id === 'support') {
+                    try {
+                      sessionStorage.setItem('krish_open_support_tab', '1');
+                      window.dispatchEvent(new Event('krish_open_support'));
+                    } catch {}
+                    setActiveTab('settings');
+                  } else {
+                    if (tab.id === 'settings') {
+                      try {
+                        sessionStorage.setItem('krish_open_telegram_tab', '1');
+                        window.dispatchEvent(new Event('krish_open_telegram'));
+                      } catch {}
+                    }
+                    setActiveTab(tab.id);
+                  }
+                }}
+                className={`flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                  isActive
+                    ? isIvory
+                      ? 'bg-[#14532D] text-white font-bold shadow-sm'
+                      : 'btn-25d-primary font-bold'
+                    : isIvory
+                    ? 'text-[#374151] hover:text-[#111827] hover:bg-[#F7F6F2]'
+                    : isLight
+                    ? 'text-[#514364] hover:text-[#211536] hover:bg-[#F3EEFF]'
+                    : 'text-[#a1a1aa] hover:text-white hover:bg-[#181820]'
+                }`}
+              >
+                <Icon className="w-4 h-4 shrink-0" />
+                <span>{tab.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
 
       {/* Recovery Banner */}
       <GlobalRecoveryBanner />

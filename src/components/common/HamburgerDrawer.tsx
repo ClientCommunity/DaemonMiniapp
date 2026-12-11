@@ -3,6 +3,7 @@ import {
   Code,
   Clock,
   Home,
+  LifeBuoy,
   Palette,
   Settings,
   ShoppingBag,
@@ -178,6 +179,21 @@ export const HamburgerDrawer: React.FC<HamburgerDrawerProps> = ({ isOpen, onClos
               <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F7F6F2] border border-[#E8E6E0] text-[#14532D]">
                 Ivory
               </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                try {
+                  sessionStorage.setItem('krish_open_support_tab', '1');
+                  window.dispatchEvent(new Event('krish_open_support'));
+                } catch {}
+                handleNav('settings');
+              }}
+              className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-[#374151] hover:bg-[#F7F6F2] font-medium transition-colors cursor-pointer"
+            >
+              <LifeBuoy className="w-4 h-4 shrink-0 text-[#14532D]" />
+              <span>Support Tickets</span>
             </button>
           </div>
         </div>
