@@ -416,7 +416,8 @@ html.light button.bg-\[\#ef4444\] .text-white,
 html.light button.bg-emerald-600 .text-white,
 html.light button.bg-blue-600 .text-white,
 html.light .landing-primary-btn .text-white,
-html.light [data-theme-white] .text-white {
+html.light [data-theme-white] .text-white,
+html.light [data-theme-white].text-white {
   color: #ffffff !important;
 }
 

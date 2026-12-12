@@ -1731,7 +1731,10 @@ export const DepositHub: React.FC = () => {
                 }`}
               >
                 {bscUsdtEnabled && bscUsdtBonusEnabled && bscUsdtBonusPercent > 0 && (
-                  <span className="absolute -top-2 right-2 px-1.5 py-0.5 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 text-white text-[9px] font-extrabold tracking-wide shadow-sm">
+                  <span
+                    data-theme-white="true"
+                    className="absolute -top-2 right-2 px-1.5 py-0.5 rounded-full bg-amber-600 bg-gradient-to-r from-amber-500 to-orange-500 text-white text-[9px] font-extrabold tracking-wide shadow-sm"
+                  >
                     OFFER +{bscUsdtBonusPercent}%
                   </span>
                 )}
@@ -1896,7 +1899,10 @@ export const DepositHub: React.FC = () => {
               }`}
             >
               {bscUsdtEnabled && bscUsdtBonusEnabled && bscUsdtBonusPercent > 0 && (
-                <span className="absolute -top-2.5 right-3 px-2 py-0.5 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 text-white text-[9px] font-extrabold uppercase tracking-wider shadow-md">
+                <span
+                  data-theme-white="true"
+                  className="absolute -top-2.5 right-3 px-2 py-0.5 rounded-full bg-amber-600 bg-gradient-to-r from-amber-500 to-orange-500 text-white text-[9px] font-extrabold uppercase tracking-wider shadow-md"
+                >
                   Offer · +{bscUsdtBonusPercent}% Extra
                 </span>
               )}
