@@ -23,6 +23,7 @@ import {
   User,
   Settings,
   LifeBuoy,
+  Gift,
 } from 'lucide-react';
 
 export interface WebShellProps {
@@ -39,6 +40,7 @@ const navTabs = [
   { id: 'deposit', label: 'Deposit Funds', icon: Wallet },
   { id: 'history', label: 'Order History', icon: Clock },
   { id: 'profile', label: 'My Account', icon: User },
+  { id: 'refer', label: 'Refer & Earn', icon: Gift },
   { id: 'settings', label: 'Settings', icon: Settings },
   { id: 'support', label: 'Support Tickets', icon: LifeBuoy },
 ] as const;
