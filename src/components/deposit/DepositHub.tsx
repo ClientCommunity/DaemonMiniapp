@@ -1722,7 +1722,7 @@ export const DepositHub: React.FC = () => {
                   setSelectedMethod('usdt_bep20_auto');
                   setHasPickedMethod(true);
                 }}
-                className={`px-3 py-2.5 rounded-xl text-left transition-all flex items-center gap-2 border ${
+                className={`relative px-3 py-2.5 rounded-xl text-left transition-all flex items-center gap-2 border ${
                   !bscUsdtEnabled
                     ? 'opacity-50 cursor-not-allowed border-transparent text-[#9CA3AF]'
                     : selectedMethod === 'usdt_bep20_auto'
@@ -1730,16 +1730,14 @@ export const DepositHub: React.FC = () => {
                     : 'bg-[#FFFFFF] border-transparent text-[#374151] hover:bg-[#F7F6F2] cursor-pointer'
                 }`}
               >
+                {bscUsdtEnabled && bscUsdtBonusEnabled && bscUsdtBonusPercent > 0 && (
+                  <span className="absolute -top-2 right-2 px-1.5 py-0.5 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 text-white text-[9px] font-extrabold tracking-wide shadow-sm">
+                    OFFER +{bscUsdtBonusPercent}%
+                  </span>
+                )}
                 <Zap className={`w-4 h-4 shrink-0 ${selectedMethod === 'usdt_bep20_auto' && bscUsdtEnabled ? 'text-[#14532D]' : 'text-[#6B7280]'}`} />
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-1">
-                    <span className="text-xs font-extrabold truncate">USDT Auto</span>
-                    {bscUsdtEnabled && bscUsdtBonusEnabled && bscUsdtBonusPercent > 0 && (
-                      <span className="shrink-0 text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">
-                        +{bscUsdtBonusPercent}% Offer
-                      </span>
-                    )}
-                  </div>
+                  <div className="text-xs font-extrabold truncate">USDT Auto</div>
                   <div className="text-[10px] opacity-75 truncate">{!bscUsdtEnabled ? 'Disabled' : 'BEP-20'}</div>
                 </div>
               </button>
@@ -1893,10 +1891,15 @@ export const DepositHub: React.FC = () => {
                 setSelectedMethod('usdt_bep20_auto');
                 setHasPickedMethod(true);
               }}
-              className={`store-server-card p-3.5 rounded-2xl text-left flex items-center justify-between gap-3 transition-all ${
+              className={`relative store-server-card p-3.5 rounded-2xl text-left flex items-center justify-between gap-3 transition-all ${
                 !bscUsdtEnabled ? 'opacity-55 cursor-not-allowed' : 'cursor-pointer'
               }`}
             >
+              {bscUsdtEnabled && bscUsdtBonusEnabled && bscUsdtBonusPercent > 0 && (
+                <span className="absolute -top-2.5 right-3 px-2 py-0.5 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 text-white text-[9px] font-extrabold uppercase tracking-wider shadow-md">
+                  Offer · +{bscUsdtBonusPercent}% Extra
+                </span>
+              )}
               <div className="flex items-center gap-3 min-w-0">
                 <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
                   !bscUsdtEnabled ? 'bg-[#262630]/40' : 'bg-amber-500/20'
@@ -1904,7 +1907,7 @@ export const DepositHub: React.FC = () => {
                   <Zap className={`w-5 h-5 ${!bscUsdtEnabled ? 'text-[#71717a]' : 'text-amber-400'}`} />
                 </div>
                 <div className="flex flex-col min-w-0">
-                  <div className="flex items-center gap-1.5 flex-wrap">
+                  <div className="flex items-center gap-1.5">
                     <span className={`text-xs sm:text-sm font-extrabold text-white ${!bscUsdtEnabled ? 'line-through' : ''}`}>
                       USDT Auto (BEP-20)
                     </span>
@@ -1913,11 +1916,6 @@ export const DepositHub: React.FC = () => {
                     }`}>
                       {!bscUsdtEnabled ? 'Disabled' : 'Instant AutoPay'}
                     </span>
-                    {bscUsdtEnabled && bscUsdtBonusEnabled && bscUsdtBonusPercent > 0 && (
-                      <span className="text-[9px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">
-                        +{bscUsdtBonusPercent}% Extra Offer
-                      </span>
-                    )}
                   </div>
                   <span className="text-[11px] text-[#a1a1aa] truncate">
                     {isUsdPref
