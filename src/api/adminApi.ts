@@ -732,6 +732,8 @@ export const adminApi = {
     fampay_min_dep: number;
     usdt_inr_rate?: number;
     bsc_usdt_status?: string;
+    bsc_usdt_bonus_status?: string;
+    bsc_usdt_bonus_percent?: number;
   }> => {
     return api.get('/api/admin/settings/min-deposit');
   },

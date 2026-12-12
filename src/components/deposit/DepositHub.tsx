@@ -367,6 +367,8 @@ export const DepositHub: React.FC = () => {
   const [upiEnabled, setUpiEnabled] = useState<boolean>(true);
   const [cwalletEnabled, setCwalletEnabled] = useState<boolean>(true);
   const [bscUsdtEnabled, setBscUsdtEnabled] = useState<boolean>(true);
+  const [bscUsdtBonusEnabled, setBscUsdtBonusEnabled] = useState<boolean>(true);
+  const [bscUsdtBonusPercent, setBscUsdtBonusPercent] = useState<number>(1);
   const [usdtInrRate, setUsdtInrRate] = useState<number>(95);
   const [usdtInput, setUsdtInput] = useState<string>('5');
   const usdtAmount = parseFloat(usdtInput) || 0;
@@ -447,6 +449,12 @@ export const DepositHub: React.FC = () => {
           setUpiEnabled(isUpiOn);
           setCwalletEnabled(isCwOn);
           setBscUsdtEnabled(isBscOn);
+          if (res.bsc_usdt_bonus_enabled !== undefined) {
+            setBscUsdtBonusEnabled(Boolean(res.bsc_usdt_bonus_enabled));
+          }
+          if (res.bsc_usdt_bonus_percent !== undefined) {
+            setBscUsdtBonusPercent(Math.max(0, Number(res.bsc_usdt_bonus_percent) || 0));
+          }
           if (res.usdt_inr_rate && Number(res.usdt_inr_rate) > 0) {
             setUsdtInrRate(Number(res.usdt_inr_rate));
           }
@@ -1723,8 +1731,15 @@ export const DepositHub: React.FC = () => {
                 }`}
               >
                 <Zap className={`w-4 h-4 shrink-0 ${selectedMethod === 'usdt_bep20_auto' && bscUsdtEnabled ? 'text-[#14532D]' : 'text-[#6B7280]'}`} />
-                <div className="min-w-0">
-                  <div className="text-xs font-extrabold truncate">USDT Auto</div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1">
+                    <span className="text-xs font-extrabold truncate">USDT Auto</span>
+                    {bscUsdtEnabled && bscUsdtBonusEnabled && bscUsdtBonusPercent > 0 && (
+                      <span className="shrink-0 text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">
+                        +{bscUsdtBonusPercent}% Offer
+                      </span>
+                    )}
+                  </div>
                   <div className="text-[10px] opacity-75 truncate">{!bscUsdtEnabled ? 'Disabled' : 'BEP-20'}</div>
                 </div>
               </button>
@@ -1889,7 +1904,7 @@ export const DepositHub: React.FC = () => {
                   <Zap className={`w-5 h-5 ${!bscUsdtEnabled ? 'text-[#71717a]' : 'text-amber-400'}`} />
                 </div>
                 <div className="flex flex-col min-w-0">
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex items-center gap-1.5 flex-wrap">
                     <span className={`text-xs sm:text-sm font-extrabold text-white ${!bscUsdtEnabled ? 'line-through' : ''}`}>
                       USDT Auto (BEP-20)
                     </span>
@@ -1898,6 +1913,11 @@ export const DepositHub: React.FC = () => {
                     }`}>
                       {!bscUsdtEnabled ? 'Disabled' : 'Instant AutoPay'}
                     </span>
+                    {bscUsdtEnabled && bscUsdtBonusEnabled && bscUsdtBonusPercent > 0 && (
+                      <span className="text-[9px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                        +{bscUsdtBonusPercent}% Extra Offer
+                      </span>
+                    )}
                   </div>
                   <span className="text-[11px] text-[#a1a1aa] truncate">
                     {isUsdPref
@@ -2571,14 +2591,24 @@ export const DepositHub: React.FC = () => {
                 </div>
               </div>
 
-              <div className="p-3 rounded-xl bg-[#111118] border border-amber-500/20 flex items-center justify-between">
-                <span className="text-xs text-[#a1a1aa]">
-                  {isUsdPref ? 'You will receive:' : 'You will receive (approx.):'}
-                </span>
-                <span className="text-sm font-extrabold font-mono text-amber-400">
-                  {isUsdPref
-                    ? `≈ $${usdtAmount > 0 ? usdtAmount.toFixed(2) : '0.00'} USD`
-                    : `≈ ₹${usdtAmount > 0 ? Math.round(usdtAmount * usdtInrRate) : 0}`}
+              <div className="p-3 rounded-xl bg-[#111118] border border-amber-500/20 flex items-center justify-between gap-2">
+                <div className="flex flex-col">
+                  <span className="text-xs text-[#a1a1aa]">
+                    {isUsdPref ? 'You will receive:' : 'You will receive (approx.):'}
+                  </span>
+                  {bscUsdtBonusEnabled && bscUsdtBonusPercent > 0 && (
+                    <span className="text-[10px] font-bold text-[#22c55e]">
+                      Includes +{bscUsdtBonusPercent}% Auto-Deposit Offer Bonus
+                    </span>
+                  )}
+                </div>
+                <span className="text-sm font-extrabold font-mono text-amber-400 shrink-0">
+                  {(() => {
+                    const mult = bscUsdtBonusEnabled && bscUsdtBonusPercent > 0 ? 1 + bscUsdtBonusPercent / 100 : 1;
+                    return isUsdPref
+                      ? `≈ $${usdtAmount > 0 ? (usdtAmount * mult).toFixed(2) : '0.00'} USD`
+                      : `≈ ₹${usdtAmount > 0 ? Math.round(usdtAmount * usdtInrRate * mult) : 0}`;
+                  })()}
                 </span>
               </div>
 

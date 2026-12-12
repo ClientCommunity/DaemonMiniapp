@@ -541,6 +541,8 @@ export const PaymentsHubTab: React.FC = () => {
   // 5. BSC USDT (BEP-20) GATEWAY, WALLET BALANCE & WITHDRAWAL STATE
   // ============================================================================
   const [bscUsdtStatus, setBscUsdtStatus] = useState<string>('on');
+  const [bscBonusStatus, setBscBonusStatus] = useState<string>('on');
+  const [bscBonusPercent, setBscBonusPercent] = useState<string>('1');
   const [usdtInrRate, setUsdtInrRate] = useState<string>('95');
   const [bscWalletLoading, setBscWalletLoading] = useState<boolean>(false);
   const [bscWalletAddress, setBscWalletAddress] = useState<string>('0xcCcF24453F22f624Bda9A88E3fe5bB9877132caE');
@@ -562,6 +564,8 @@ export const PaymentsHubTab: React.FC = () => {
         if (res.fampay_min_dep !== undefined) setFampayMinDep(String(res.fampay_min_dep));
         if (res.usdt_inr_rate !== undefined) setUsdtInrRate(String(res.usdt_inr_rate));
         if (res.bsc_usdt_status !== undefined) setBscUsdtStatus(String(res.bsc_usdt_status));
+        if (res.bsc_usdt_bonus_status !== undefined) setBscBonusStatus(String(res.bsc_usdt_bonus_status));
+        if (res.bsc_usdt_bonus_percent !== undefined) setBscBonusPercent(String(res.bsc_usdt_bonus_percent));
       }
     } catch {
       addToast('Failed to load minimum deposit settings', 'error');
@@ -601,20 +605,39 @@ export const PaymentsHubTab: React.FC = () => {
     }
   };
 
+  const handleToggleBscBonusStatus = async () => {
+    const nextStatus = bscBonusStatus === 'on' ? 'off' : 'on';
+    try {
+      const res = await adminApi.updateSetting('bsc_usdt_bonus_status', nextStatus);
+      if (res?.success) {
+        setBscBonusStatus(nextStatus);
+        addToast(`USDT Auto-Deposit Offer switched ${nextStatus.toUpperCase()}!`, 'success');
+      }
+    } catch {
+      addToast('Failed to update USDT Auto-Deposit Offer status', 'error');
+    }
+  };
+
   const handleSaveBscSettings = async () => {
     const rate = parseFloat(usdtInrRate);
     const minCw = parseInt(minCwDep, 10);
+    const bonusPct = parseFloat(bscBonusPercent);
     if (!Number.isFinite(rate) || rate <= 0) {
       addToast('Please enter a valid positive USDT/INR exchange rate.', 'error');
+      return;
+    }
+    if (!Number.isFinite(bonusPct) || bonusPct < 0 || bonusPct > 100) {
+      addToast('Bonus offer percentage must be between 0% and 100%.', 'error');
       return;
     }
     try {
       const res = await adminApi.updateMinDepositSettings({
         usdt_inr_rate: rate,
         min_cw_dep: Number.isFinite(minCw) && minCw > 0 ? minCw : 50,
+        bsc_usdt_bonus_percent: Number(bonusPct.toFixed(2)),
       });
       if (res?.success) {
-        addToast('USDT (BEP-20) rate & minimum deposit saved!', 'success');
+        addToast('USDT (BEP-20) rate, min deposit & bonus offer saved!', 'success');
       }
     } catch {
       addToast('Failed to save USDT (BEP-20) settings', 'error');
@@ -1166,6 +1189,44 @@ export const PaymentsHubTab: React.FC = () => {
                     className="flex-1 bg-[#181820] border border-[#262630] rounded-lg px-3 py-1.5 text-sm font-bold text-white outline-none"
                   />
                 </div>
+              </div>
+
+              <div className="bg-[#121217] border border-[#262630] rounded-xl p-3.5 md:col-span-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex-1">
+                  <div className="flex items-center gap-2 mb-1.5">
+                    <label className="text-xs font-semibold text-[#a1a1aa]">
+                      USDT Auto-Deposit Extra Bonus Offer (%)
+                    </label>
+                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                      bscBonusStatus === 'on' ? 'bg-amber-500/15 text-amber-400' : 'bg-zinc-500/20 text-[#a1a1aa]'
+                    }`}>
+                      {bscBonusStatus === 'on' ? 'OFFER ON' : 'OFFER OFF'}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="number"
+                      step="0.5"
+                      min="0"
+                      max="100"
+                      value={bscBonusPercent}
+                      onChange={(e) => setBscBonusPercent(e.target.value)}
+                      className="w-32 bg-[#181820] border border-[#262630] rounded-lg px-3 py-1.5 text-sm font-bold text-white outline-none"
+                    />
+                    <span className="text-xs font-bold text-amber-400">% extra credit on verified USDT Auto deposits</span>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleToggleBscBonusStatus}
+                  className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0 ${
+                    bscBonusStatus === 'on'
+                      ? 'bg-[#ef4444]/15 text-[#ef4444] hover:bg-[#ef4444]/25 border border-[#ef4444]/30'
+                      : 'bg-[#22c55e]/15 text-[#22c55e] hover:bg-[#22c55e]/25 border border-[#22c55e]/30'
+                  }`}
+                >
+                  {bscBonusStatus === 'on' ? 'Disable Offer' : 'Enable Offer'}
+                </button>
               </div>
             </div>
 

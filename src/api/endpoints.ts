@@ -297,6 +297,8 @@ export interface ManualMethodsResponse {
   upi_enabled?: boolean;
   cwallet_enabled?: boolean;
   bsc_usdt_enabled?: boolean;
+  bsc_usdt_bonus_enabled?: boolean;
+  bsc_usdt_bonus_percent?: number;
   usdt_inr_rate?: number;
   min_deposit?: number;
   fampay_min_deposit?: number;
