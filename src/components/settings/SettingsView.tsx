@@ -915,9 +915,16 @@ export const SettingsView: React.FC = () => {
                         )}
                       </div>
                       {isEditingWhatsapp ? (
-                        <div className="mt-1.5 flex items-center gap-1.5">
+                        <form
+                          onSubmit={(e) => {
+                            e.preventDefault();
+                            void handleSaveWhatsapp();
+                          }}
+                          className="mt-1.5 flex items-center gap-1.5"
+                        >
                           <input
                             type="tel"
+                            autoFocus
                             value={whatsappInput}
                             onChange={(e) => setWhatsappInput(e.target.value)}
                             placeholder="+919876543210"
@@ -930,9 +937,8 @@ export const SettingsView: React.FC = () => {
                             }`}
                           />
                           <button
-                            type="button"
+                            type="submit"
                             disabled={isSavingWhatsapp}
-                            onClick={() => void handleSaveWhatsapp()}
                             className={`px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer disabled:opacity-50 ${
                               isIvory ? 'bg-[#14532D] text-white' : 'bg-[#7c3aed] text-white'
                             }`}
@@ -948,7 +954,7 @@ export const SettingsView: React.FC = () => {
                           >
                             Cancel
                           </button>
-                        </div>
+                        </form>
                       ) : (
                         <div className={`text-sm font-semibold mt-1 truncate ${isIvory ? 'text-[#111827]' : isLight ? 'text-[#211536]' : 'text-white'}`}>
                           {settingsData?.whatsapp_number || 'Not provided'}
