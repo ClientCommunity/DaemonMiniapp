@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { P2PTransferModal } from './P2PTransferModal';
-import { ResellerEngine } from '../reseller/ResellerEngine';
 import {
   BadgeCheck,
   Send,
@@ -22,6 +21,7 @@ import {
   Palette,
   ChevronRight,
   Wallet,
+  Gift,
 } from 'lucide-react';
 import { isTelegramWebApp, setWebUserToken } from '../../api/client';
 import { useWebsiteNotifications } from '../../context/WebsiteNotificationsContext';
@@ -330,6 +330,25 @@ export const ProfileView: React.FC = () => {
 
           <button
             type="button"
+            onClick={() => setActiveTab('refer')}
+            className="w-full px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-[#F7F6F2] transition-colors text-left cursor-pointer"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-9 h-9 rounded-xl bg-[#ECFDF5] border border-[#BBF7D0] flex items-center justify-center shrink-0">
+                <Gift className="w-4 h-4 text-[#14532D]" />
+              </div>
+              <div className="min-w-0">
+                <div className="text-xs font-bold text-[#111827]">Refer &amp; Earn</div>
+                <div className="text-[11px] text-[#6B7280] truncate">
+                  Invite friends, 10% lifetime commission &amp; reseller links
+                </div>
+              </div>
+            </div>
+            <ChevronRight className="w-4 h-4 text-[#9CA3AF] shrink-0" />
+          </button>
+
+          <button
+            type="button"
             onClick={handleOpenTerms}
             className="w-full px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-[#F7F6F2] transition-colors text-left cursor-pointer"
           >
@@ -347,9 +366,6 @@ export const ProfileView: React.FC = () => {
             <ExternalLink className="w-4 h-4 text-[#9CA3AF] shrink-0" />
           </button>
         </div>
-
-        {/* Embedded Reseller Custom Margin Engine */}
-        <ResellerEngine />
 
         {/* Sign Out Button for Web Users */}
         {!isTelegramWebApp() && (
@@ -635,9 +651,29 @@ export const ProfileView: React.FC = () => {
         </button>
       </div>
 
-      {/* Embedded Reseller Custom Margin Engine */}
-      <ResellerEngine />
+      {/* Refer & Earn Card */}
+      <div className="p-4 mb-4 rounded-2xl bg-[#181820] border border-[#262630] flex items-center justify-between shadow-sm">
+        <div className="flex items-center gap-3">
+          <div className="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center shrink-0">
+            <Gift className="w-4 h-4 text-[#22c55e]" />
+          </div>
+          <div className="flex flex-col">
+            <span className="text-xs font-bold text-white">Refer &amp; Earn</span>
+            <span className="text-[10px] text-[#a1a1aa]">
+              Invite friends (10% lifetime) &amp; reseller links
+            </span>
+          </div>
+        </div>
 
+        <button
+          type="button"
+          onClick={() => setActiveTab('refer')}
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#1f1f2a] border border-[#262630] text-xs font-semibold text-[#22c55e] hover:border-emerald-500/40 transition-all active:scale-95 cursor-pointer"
+        >
+          <span>Open</span>
+          <ArrowRight className="w-3.5 h-3.5" />
+        </button>
+      </div>
 
       {/* Sign Out Button for Web Users */}
       {!isTelegramWebApp() && (

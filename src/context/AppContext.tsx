@@ -59,7 +59,7 @@ export interface AppContextType {
   user: UserProfile;
   transferableBalance: number;
   currency: CurrencyPreference;
-  activeTab: 'home' | 'store' | 'deposit' | 'history' | 'profile' | 'settings' | 'appearance';
+  activeTab: 'home' | 'store' | 'deposit' | 'history' | 'profile' | 'settings' | 'appearance' | 'refer';
   selectedServer: 1 | 2 | 3 | 4 | 5;
   activeOtpSession: ActiveOtpSession | null;
   activeNumbers: ActiveNumberItem[];
@@ -109,7 +109,7 @@ export interface AppContextType {
   closeServer2Modal: () => void;
 
   // Actions
-  setActiveTab: (tab: 'home' | 'store' | 'deposit' | 'history' | 'profile' | 'settings' | 'appearance') => void;
+  setActiveTab: (tab: 'home' | 'store' | 'deposit' | 'history' | 'profile' | 'settings' | 'appearance' | 'refer') => void;
   setSelectedServer: (server: 1 | 2 | 3 | 4 | 5) => void;
   toggleCurrency: () => void;
   formatPrice: (amountInr: number) => string;
@@ -271,7 +271,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       return getSavedState('currency', 'INR');
     }
   });
-  const [activeTab, setActiveTab] = useState<'home' | 'store' | 'deposit' | 'history' | 'profile' | 'settings' | 'appearance'>(() =>
+  const [activeTab, setActiveTab] = useState<'home' | 'store' | 'deposit' | 'history' | 'profile' | 'settings' | 'appearance' | 'refer'>(() =>
     getSavedState('activeTab', 'home')
   );
   const [selectedServer, setSelectedServer] = useState<1 | 2 | 3 | 4 | 5>(() =>

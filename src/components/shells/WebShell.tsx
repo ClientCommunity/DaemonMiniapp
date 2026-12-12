@@ -11,6 +11,7 @@ import { HistoryView } from '../history/HistoryView';
 import { ProfileView } from '../profile/ProfileView';
 import { SettingsView } from '../settings/SettingsView';
 import { AppearanceView } from '../settings/AppearanceView';
+import { ReferralsView } from '../reseller/ReferralsView';
 import { HamburgerDrawer } from '../common/HamburgerDrawer';
 import { P2PTransferModal } from '../profile/P2PTransferModal';
 import { TermsAcceptanceModal } from '../common/TermsAcceptanceModal';
@@ -148,6 +149,7 @@ export const WebShell: React.FC<WebShellProps> = ({
         {activeTab === 'profile' && <ProfileView />}
         {activeTab === 'settings' && <SettingsView />}
         {activeTab === 'appearance' && <AppearanceView />}
+        {activeTab === 'refer' && <ReferralsView />}
       </main>
 
       {/* Bottom Navigation (Dark & Light modes on mobile viewports) */}

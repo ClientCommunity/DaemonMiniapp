@@ -47,7 +47,7 @@ export const HamburgerDrawer: React.FC<HamburgerDrawerProps> = ({ isOpen, onClos
     { id: 'profile', label: 'Profile', icon: User },
   ];
 
-  const handleNav = (tab: 'home' | 'store' | 'deposit' | 'history' | 'profile' | 'settings' | 'appearance') => {
+  const handleNav = (tab: 'home' | 'store' | 'deposit' | 'history' | 'profile' | 'settings' | 'appearance' | 'refer') => {
     hapticFeedback.selection();
     setActiveTab(tab);
     onClose();
@@ -194,8 +194,12 @@ export const HamburgerDrawer: React.FC<HamburgerDrawerProps> = ({ isOpen, onClos
 
             <button
               type="button"
-              onClick={() => handleNav('profile')}
-              className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-[#374151] hover:bg-[#F7F6F2] font-medium transition-colors cursor-pointer"
+              onClick={() => handleNav('refer')}
+              className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition-colors cursor-pointer ${
+                activeTab === 'refer'
+                  ? 'bg-[#ECFDF5] text-[#14532D] font-bold'
+                  : 'text-[#374151] hover:bg-[#F7F6F2] font-medium'
+              }`}
             >
               <Gift className="w-4 h-4 shrink-0 text-[#14532D]" />
               <span>Refer &amp; Earn</span>
