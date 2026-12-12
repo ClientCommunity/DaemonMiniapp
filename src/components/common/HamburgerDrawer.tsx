@@ -1,7 +1,9 @@
 import React, { useEffect } from 'react';
 import {
+  Activity,
   Code,
   Clock,
+  Gift,
   Home,
   LifeBuoy,
   Palette,
@@ -179,6 +181,24 @@ export const HamburgerDrawer: React.FC<HamburgerDrawerProps> = ({ isOpen, onClos
               <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F7F6F2] border border-[#E8E6E0] text-[#14532D]">
                 Ivory
               </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleNav('home')}
+              className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-[#374151] hover:bg-[#F7F6F2] font-medium transition-colors cursor-pointer"
+            >
+              <Activity className="w-4 h-4 shrink-0 text-[#14532D]" />
+              <span>Active Numbers</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleNav('profile')}
+              className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-[#374151] hover:bg-[#F7F6F2] font-medium transition-colors cursor-pointer"
+            >
+              <Gift className="w-4 h-4 shrink-0 text-[#14532D]" />
+              <span>Refer &amp; Earn</span>
             </button>
 
             <button

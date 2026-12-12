@@ -14,7 +14,6 @@ import {
   Coins,
   AlertTriangle,
   Clock,
-  FileText,
   RotateCcw,
   Receipt,
   QrCode,
@@ -2150,65 +2149,19 @@ export const DepositHub: React.FC = () => {
                 ) : null}
               </div>
 
-              {/* Deposit Rules & Guidelines Card */}
-              <div className="p-4 rounded-2xl bg-[#181820] border border-[#262630]">
-                <div className="flex items-center gap-2 mb-3">
-                  <div className="w-7 h-7 rounded-lg bg-[#7c3aed]/20 flex items-center justify-center">
-                    <FileText className="w-4 h-4 text-[#8b5cf6]" />
-                  </div>
-                  <div>
-                    <h3 className="text-xs font-bold text-white">Deposit Guidelines & Rules</h3>
-                    <span className="text-[10px] text-[#a1a1aa]">Read before generating your invoice</span>
-                  </div>
-                </div>
-
-                <div className="space-y-2.5 text-xs text-[#a1a1aa]">
-                  <div className="flex items-start gap-2.5 bg-[#121217] p-2.5 rounded-xl border border-[#262630]/60">
-                    <Clock className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-                    <div>
-                      <span className="font-semibold text-white block text-[11px]">15-Minute Dynamic Invoice</span>
-                      <span className="text-[10px] text-[#a1a1aa] leading-tight block">
-                        Each generated QR code and reference is reserved strictly for 15 minutes.
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-2.5 bg-[#121217] p-2.5 rounded-xl border border-[#262630]/60">
-                    <Zap className="w-4 h-4 text-[#22c55e] shrink-0 mt-0.5" />
-                    <div>
-                      <span className="font-semibold text-white block text-[11px]">Exact Amount Matching</span>
-                      <span className="text-[10px] text-[#a1a1aa] leading-tight block">
-                        Transfer the exact invoice amount (₹{amount}) for instant 100% automated credit.
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-2.5 bg-[#121217] p-2.5 rounded-xl border border-[#262630]/60">
-                    <ShieldCheck className="w-4 h-4 text-blue-400 shrink-0 mt-0.5" />
-                    <div>
-                      <span className="font-semibold text-white block text-[11px]">Single-Use Secure QR</span>
-                      <span className="text-[10px] text-[#a1a1aa] leading-tight block">
-                        Never reuse an old or expired QR. Always click below to create a fresh invoice.
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-2.5 bg-[#121217] p-2.5 rounded-xl border border-[#262630]/60">
-                    <Building className="w-4 h-4 text-[#8b5cf6] shrink-0 mt-0.5" />
-                    <div>
-                      <span className="font-semibold text-white block text-[11px]">Zero Transaction Fees</span>
-                      <span className="text-[10px] text-[#a1a1aa] leading-tight block">
-                        100% of your deposited money is credited directly to your Transferable Main Balance.
-                      </span>
-                    </div>
-                  </div>
-                </div>
+              {/* Simplified Deposit Rule Note + Make Invoice Button */}
+              <div className="space-y-3">
+                <p className={`text-[11px] leading-relaxed px-1 ${
+                  isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'
+                }`}>
+                  Pay exact <strong className={isIvory ? 'text-[#111827]' : 'text-white'}>₹{amount}</strong> within 15 minutes using the fresh QR generated below — never reuse an expired QR.
+                </p>
 
                 {/* MAKE YOUR INVOICE BUTTON */}
                 <button
                   onClick={handleMakeInvoice}
                   disabled={isGenerating || amount < fampayMinDeposit}
-                  className={`w-full mt-4 flex items-center justify-center gap-2 py-3.5 rounded-xl font-extrabold text-sm transition-all active:scale-[0.98] ${
+                  className={`w-full flex items-center justify-center gap-2 py-3.5 rounded-xl font-extrabold text-sm transition-all active:scale-[0.98] ${
                     amount > 0 && amount < fampayMinDeposit
                       ? isIvory
                         ? 'bg-rose-50 border border-rose-200 text-rose-700 cursor-not-allowed'

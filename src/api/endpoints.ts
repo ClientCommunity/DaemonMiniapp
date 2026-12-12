@@ -470,6 +470,11 @@ export const webAuthApi = {
     api.get<{ success: boolean; telegram_user_id?: number; is_linked?: boolean; account_link?: any; pending_backup_email?: string; error?: string }>(
       '/api/telegram/backup-status'
     ),
+  updateWhatsapp: (whatsappNumber: string) =>
+    api.post<{ success: boolean; whatsapp_number?: string; error?: string }>(
+      '/api/web/profile/whatsapp',
+      { whatsapp_number: whatsappNumber }
+    ),
 };
 
 /**

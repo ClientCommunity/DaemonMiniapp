@@ -147,6 +147,33 @@ export const SettingsView: React.FC = () => {
   const [copiedId, setCopiedId] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
 
+  const [isEditingWhatsapp, setIsEditingWhatsapp] = useState(false);
+  const [whatsappInput, setWhatsappInput] = useState('');
+  const [isSavingWhatsapp, setIsSavingWhatsapp] = useState(false);
+
+  const handleSaveWhatsapp = async () => {
+    const clean = whatsappInput.trim();
+    if (clean.length < 7 || clean.length > 20) {
+      addToast('Please enter a valid WhatsApp number (7–20 characters).', 'warning', 'Invalid Number');
+      return;
+    }
+    setIsSavingWhatsapp(true);
+    try {
+      const res = await webAuthApi.updateWhatsapp(clean);
+      if (res?.success) {
+        setSettingsData((prev) => (prev ? { ...prev, whatsapp_number: res.whatsapp_number || clean } : prev));
+        setIsEditingWhatsapp(false);
+        addToast('WhatsApp number updated!', 'success', 'Saved');
+      } else {
+        addToast(res?.error || 'Could not save WhatsApp number.', 'error', 'Error');
+      }
+    } catch (err: any) {
+      addToast(err?.message || 'Could not save WhatsApp number.', 'error', 'Error');
+    } finally {
+      setIsSavingWhatsapp(false);
+    }
+  };
+
   useEffect(() => {
     setIsLoadingSettings(true);
     webAuthApi
@@ -835,9 +862,26 @@ export const SettingsView: React.FC = () => {
                     </div>
 
                     <div className={`p-4 rounded-2xl border ${isIvory ? 'bg-[#F7F6F2] border-[#E8E6E0]' : isLight ? 'bg-[#FAF8FF] border-[#E5DCF4]' : 'bg-[#1a1a24] border-[#2a2a38]'}`}>
-                      <span className={`text-[11px] uppercase font-mono ${isIvory ? 'text-[#6B7280]' : isLight ? 'text-[#74638B]' : 'text-zinc-400'}`}>
-                        Email Address
-                      </span>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className={`text-[11px] uppercase font-mono ${isIvory ? 'text-[#6B7280]' : isLight ? 'text-[#74638B]' : 'text-zinc-400'}`}>
+                          Email Address
+                        </span>
+                        {!(settingsData?.email || user.email) && (
+                          <button
+                            type="button"
+                            onClick={() => setActiveSubTab('telegram')}
+                            className={`text-[11px] font-bold px-2 py-0.5 rounded-lg cursor-pointer transition-colors ${
+                              isIvory
+                                ? 'bg-[#ECFDF5] text-[#14532D] hover:bg-[#D1FAE5]'
+                                : isLight
+                                ? 'bg-violet-100 text-[#7C3AED] hover:bg-violet-200'
+                                : 'bg-[#7c3aed]/20 text-[#a78bfa] hover:bg-[#7c3aed]/30'
+                            }`}
+                          >
+                            Connect
+                          </button>
+                        )}
+                      </div>
                       <div className={`text-sm font-semibold mt-1 flex items-center gap-1.5 truncate ${isIvory ? 'text-[#111827]' : isLight ? 'text-[#211536]' : 'text-white'}`}>
                         <span className="truncate">{settingsData?.email || user.email || 'None registered'}</span>
                         {(settingsData?.email || user.email) && (
@@ -847,14 +891,104 @@ export const SettingsView: React.FC = () => {
                     </div>
 
                     <div className={`p-4 rounded-2xl border ${isIvory ? 'bg-[#F7F6F2] border-[#E8E6E0]' : isLight ? 'bg-[#FAF8FF] border-[#E5DCF4]' : 'bg-[#1a1a24] border-[#2a2a38]'}`}>
-                      <span className={`text-[11px] uppercase font-mono ${isIvory ? 'text-[#6B7280]' : isLight ? 'text-[#74638B]' : 'text-zinc-400'}`}>
-                        WhatsApp Number
-                      </span>
-                      <div className={`text-sm font-semibold mt-1 ${isIvory ? 'text-[#111827]' : isLight ? 'text-[#211536]' : 'text-white'}`}>
-                        {settingsData?.whatsapp_number || 'Not provided'}
+                      <div className="flex items-center justify-between gap-2">
+                        <span className={`text-[11px] uppercase font-mono ${isIvory ? 'text-[#6B7280]' : isLight ? 'text-[#74638B]' : 'text-zinc-400'}`}>
+                          WhatsApp Number
+                        </span>
+                        {!isEditingWhatsapp && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setWhatsappInput(settingsData?.whatsapp_number || '');
+                              setIsEditingWhatsapp(true);
+                            }}
+                            className={`text-[11px] font-bold px-2 py-0.5 rounded-lg cursor-pointer transition-colors ${
+                              isIvory
+                                ? 'bg-[#ECFDF5] text-[#14532D] hover:bg-[#D1FAE5]'
+                                : isLight
+                                ? 'bg-violet-100 text-[#7C3AED] hover:bg-violet-200'
+                                : 'bg-[#7c3aed]/20 text-[#a78bfa] hover:bg-[#7c3aed]/30'
+                            }`}
+                          >
+                            {settingsData?.whatsapp_number ? 'Edit' : 'Add'}
+                          </button>
+                        )}
                       </div>
+                      {isEditingWhatsapp ? (
+                        <div className="mt-1.5 flex items-center gap-1.5">
+                          <input
+                            type="tel"
+                            value={whatsappInput}
+                            onChange={(e) => setWhatsappInput(e.target.value)}
+                            placeholder="+919876543210"
+                            className={`min-w-0 flex-1 rounded-lg px-2.5 py-1 text-xs font-semibold border focus:outline-none ${
+                              isIvory
+                                ? 'bg-white border-[#E8E6E0] text-[#111827]'
+                                : isLight
+                                ? 'bg-white border-[#E5DCF4] text-[#211536]'
+                                : 'bg-[#121217] border-[#262630] text-white'
+                            }`}
+                          />
+                          <button
+                            type="button"
+                            disabled={isSavingWhatsapp}
+                            onClick={() => void handleSaveWhatsapp()}
+                            className={`px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer disabled:opacity-50 ${
+                              isIvory ? 'bg-[#14532D] text-white' : 'bg-[#7c3aed] text-white'
+                            }`}
+                          >
+                            {isSavingWhatsapp ? '...' : 'Save'}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setIsEditingWhatsapp(false)}
+                            className={`px-2 py-1 rounded-lg text-[11px] font-semibold cursor-pointer ${
+                              isIvory ? 'text-[#6B7280]' : 'text-zinc-400'
+                            }`}
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      ) : (
+                        <div className={`text-sm font-semibold mt-1 truncate ${isIvory ? 'text-[#111827]' : isLight ? 'text-[#211536]' : 'text-white'}`}>
+                          {settingsData?.whatsapp_number || 'Not provided'}
+                        </div>
+                      )}
                     </div>
                   </div>
+
+                  {/* Website: Telegram Connection Prompt if not linked */}
+                  {!isTelegramWebApp() && !settingsData?.account_link && (
+                    <div
+                      className={`p-3.5 rounded-2xl border flex items-center justify-between gap-3 ${
+                        isIvory
+                          ? 'bg-[#F7F6F2] border-[#E8E6E0]'
+                          : isLight
+                          ? 'bg-[#FAF8FF] border-[#E5DCF4]'
+                          : 'bg-[#1a1a24] border-[#2a2a38]'
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <span className={`text-[11px] uppercase font-mono block ${isIvory ? 'text-[#6B7280]' : isLight ? 'text-[#74638B]' : 'text-zinc-400'}`}>
+                          Telegram Account
+                        </span>
+                        <span className={`text-xs font-semibold ${isIvory ? 'text-[#111827]' : isLight ? 'text-[#211536]' : 'text-white'}`}>
+                          Not connected — link your Telegram bot wallet &amp; alerts
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setActiveSubTab('telegram')}
+                        className={`shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer transition-all ${
+                          isIvory
+                            ? 'bg-[#14532D] hover:bg-[#166534] text-white'
+                            : 'bg-[#7c3aed] hover:bg-[#6d28d9] text-white'
+                        }`}
+                      >
+                        Connect Telegram
+                      </button>
+                    </div>
+                  )}
 
                   {/* Balance Summary Card */}
                   <div
