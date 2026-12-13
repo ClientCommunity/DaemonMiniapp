@@ -25,6 +25,7 @@ import {
   Archive,
   ChevronDown,
   X,
+  Calendar,
 } from 'lucide-react';
 import { Modal } from '../common/Modal';
 import { Server1SkeletonList } from '../common/GlassSkeleton';
@@ -86,7 +87,7 @@ export const Server1Lzt: React.FC = () => {
   const [filters, setFilters] = useState<Server1Filters>(() => {
     try {
       const saved = localStorage.getItem('krish_s1_filters');
-      return saved ? JSON.parse(saved) : DEFAULT_FILTERS;
+      return saved ? { ...DEFAULT_FILTERS, ...JSON.parse(saved) } : DEFAULT_FILTERS;
     } catch {
       return DEFAULT_FILTERS;
     }
@@ -173,9 +174,10 @@ export const Server1Lzt: React.FC = () => {
     let active = true;
     authApi.getServer1Filters().then((res) => {
       if (active && res.success && res.filters) {
-        setFilters(res.filters);
+        const merged = { ...DEFAULT_FILTERS, ...res.filters };
+        setFilters(merged);
         try {
-          localStorage.setItem('krish_s1_filters', JSON.stringify(res.filters));
+          localStorage.setItem('krish_s1_filters', JSON.stringify(merged));
         } catch {}
       }
     }).catch(() => {});
@@ -582,6 +584,7 @@ export const Server1Lzt: React.FC = () => {
               : 'bg-[#181820] border-[#262630] text-[#a1a1aa]'
           }`}
         >
+          <Calendar className="w-3 h-3 shrink-0" />
           <span>Year:</span>
           <span className="font-bold">
             {filters.published_year && filters.published_year !== 'any' ? filters.published_year : 'Any'}
@@ -1594,7 +1597,10 @@ export const Server1Lzt: React.FC = () => {
           {/* 6. Publication Year Filter */}
           <div className="flex flex-col gap-1.5">
             <div className="flex items-center justify-between">
-              <span className={`text-xs font-bold ${isIvory ? 'text-[#111827]' : 'text-white'}`}>Publication Year</span>
+              <span className={`text-xs font-bold flex items-center gap-1.5 ${isIvory ? 'text-[#111827]' : 'text-white'}`}>
+                <Calendar className={`w-3.5 h-3.5 ${isIvory ? 'text-[#14532D]' : 'text-[#8b5cf6]'}`} />
+                <span>Publication Year</span>
+              </span>
               <span className={`text-[10px] ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>Listing published year</span>
             </div>
             <div className="grid grid-cols-5 gap-1">
