@@ -344,10 +344,10 @@ export const Server1Lzt: React.FC = () => {
   };
 
   return (
-    <div className="w-full flex flex-col pt-1">
+    <div className="w-full min-w-0 flex flex-col pt-1">
       {/* Search Bar, Price Sort, Refresh & Filters */}
-      <div className="flex items-center gap-2 mb-2">
-        <div className="relative flex-1">
+      <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 mb-2 w-full min-w-0">
+        <div className="relative w-full sm:w-auto sm:flex-1 min-w-0">
           <Search className={`w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`} />
           <input
             type="text"
@@ -380,43 +380,47 @@ export const Server1Lzt: React.FC = () => {
             </button>
           )}
         </div>
-        <PriceSortFilter value={priceSort} onChange={setPriceSort} />
-        <button
-          type="button"
-          onClick={handleRefreshStock}
-          disabled={isRefreshingStock || isServerLoading[1]}
-          className={`flex items-center justify-center p-2.5 rounded-xl shrink-0 disabled:opacity-50 cursor-pointer ${
-            isIvory
-              ? 'bg-[#FFFFFF] border border-[#E8E6E0] hover:bg-[#F7F6F2] text-[#14532D]'
-              : 'btn-25d-secondary'
-          }`}
-          title="Refresh Server 1 stock"
-          aria-label="Refresh Server 1 stock"
-        >
-          <RefreshCw className={`w-3.5 h-3.5 ${isRefreshingStock || isServerLoading[1] ? `animate-spin ${isIvory ? 'text-[#14532D]' : 'text-[#a78bfa]'}` : isIvory ? 'text-[#14532D]' : 'text-[#c084fc]'}`} />
-        </button>
-        <button
-          type="button"
-          onClick={openFilterModal}
-          className={`flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold shrink-0 transition-all cursor-pointer ${
-            activeFilterCount > 0
-              ? isIvory
-                ? 'bg-[#14532D] hover:bg-[#166534] text-white border border-[#14532D]'
-                : 'btn-25d-primary'
-              : isIvory
-              ? 'bg-[#FFFFFF] border border-[#E8E6E0] text-[#6B7280] hover:text-[#111827] hover:bg-[#F7F6F2]'
-              : 'btn-25d-secondary text-[#a1a1aa] hover:text-white'
-          }`}
-          title="Configure Server 1 bot search filters"
-        >
-          <SlidersHorizontal className="w-3.5 h-3.5" />
-          <span>Filters</span>
-          {activeFilterCount > 0 && (
-            <span className={`w-4 h-4 rounded-full text-white text-[10px] font-extrabold flex items-center justify-center ${isIvory ? 'bg-white/20' : 'bg-[#7c3aed]'}`}>
-              {activeFilterCount}
-            </span>
-          )}
-        </button>
+        <div className="flex items-center gap-2 w-full sm:w-auto shrink-0 min-w-0">
+          <div className="flex-1 sm:flex-initial min-w-0">
+            <PriceSortFilter value={priceSort} onChange={setPriceSort} />
+          </div>
+          <button
+            type="button"
+            onClick={handleRefreshStock}
+            disabled={isRefreshingStock || isServerLoading[1]}
+            className={`flex items-center justify-center p-2.5 rounded-xl shrink-0 disabled:opacity-50 cursor-pointer ${
+              isIvory
+                ? 'bg-[#FFFFFF] border border-[#E8E6E0] hover:bg-[#F7F6F2] text-[#14532D]'
+                : 'btn-25d-secondary'
+            }`}
+            title="Refresh Server 1 stock"
+            aria-label="Refresh Server 1 stock"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${isRefreshingStock || isServerLoading[1] ? `animate-spin ${isIvory ? 'text-[#14532D]' : 'text-[#a78bfa]'}` : isIvory ? 'text-[#14532D]' : 'text-[#c084fc]'}`} />
+          </button>
+          <button
+            type="button"
+            onClick={openFilterModal}
+            className={`flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold shrink-0 transition-all cursor-pointer ${
+              activeFilterCount > 0
+                ? isIvory
+                  ? 'bg-[#14532D] hover:bg-[#166534] text-white border border-[#14532D]'
+                  : 'btn-25d-primary'
+                : isIvory
+                ? 'bg-[#FFFFFF] border border-[#E8E6E0] text-[#6B7280] hover:text-[#111827] hover:bg-[#F7F6F2]'
+                : 'btn-25d-secondary text-[#a1a1aa] hover:text-white'
+            }`}
+            title="Configure Server 1 bot search filters"
+          >
+            <SlidersHorizontal className="w-3.5 h-3.5" />
+            <span>Filters</span>
+            {activeFilterCount > 0 && (
+              <span className={`w-4 h-4 rounded-full text-white text-[10px] font-extrabold flex items-center justify-center ${isIvory ? 'bg-white/20' : 'bg-[#7c3aed]'}`}>
+                {activeFilterCount}
+              </span>
+            )}
+          </button>
+        </div>
       </div>
 
       {/* Price Range Filter (From - Up To) */}
