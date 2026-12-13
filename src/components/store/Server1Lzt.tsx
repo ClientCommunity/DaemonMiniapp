@@ -80,7 +80,7 @@ export const Server1Lzt: React.FC = () => {
     premium: 'any',
     offline: 'any',
     twofa: 'no',
-    published_year: 'any',
+    published_age: 'any',
     sort: 'az',
   };
 
@@ -159,12 +159,37 @@ export const Server1Lzt: React.FC = () => {
     );
   }, [tempFilters.offline]);
 
+  const [customPublishedAge, setCustomPublishedAge] = useState<string>(() => {
+    try {
+      const saved = localStorage.getItem('krish_s1_filters');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed.published_age && !['any', '1', '2', '3', '7', '14', '30'].includes(parsed.published_age)) {
+          return String(parsed.published_age);
+        }
+      }
+    } catch {}
+    return '';
+  });
+
+  const isCustomPubAgeActive = useMemo(() => {
+    return Boolean(
+      tempFilters.published_age &&
+      !['any', '1', '2', '3', '7', '14', '30'].includes(tempFilters.published_age)
+    );
+  }, [tempFilters.published_age]);
+
   const openFilterModal = () => {
     setTempFilters(filters);
     if (filters.offline && !['any', '1', '7', '14', '30'].includes(filters.offline)) {
       setCustomOfflineDays(String(filters.offline));
     } else {
       setCustomOfflineDays('');
+    }
+    if (filters.published_age && !['any', '1', '2', '3', '7', '14', '30'].includes(filters.published_age)) {
+      setCustomPublishedAge(String(filters.published_age));
+    } else {
+      setCustomPublishedAge('');
     }
     setIsFilterModalOpen(true);
   };
@@ -192,7 +217,7 @@ export const Server1Lzt: React.FC = () => {
     if (filters.premium !== 'any') count++;
     if (filters.offline !== 'any') count++;
     if (filters.twofa && filters.twofa !== 'no') count++;
-    if (filters.published_year && filters.published_year !== 'any') count++;
+    if (filters.published_age && filters.published_age !== 'any') count++;
     return count;
   }, [filters]);
 
@@ -216,6 +241,7 @@ export const Server1Lzt: React.FC = () => {
   const handleResetFilters = () => {
     setTempFilters(DEFAULT_FILTERS);
     setCustomOfflineDays('');
+    setCustomPublishedAge('');
   };
 
   useEffect(() => {
@@ -579,7 +605,7 @@ export const Server1Lzt: React.FC = () => {
           type="button"
           onClick={openFilterModal}
           className={`px-2 py-1 rounded-lg border font-medium shrink-0 flex items-center gap-1 transition-all ${
-            filters.published_year && filters.published_year !== 'any'
+            filters.published_age && filters.published_age !== 'any'
               ? isIvory
                 ? 'bg-[#ECFDF5] border-[#BBF7D0] text-[#14532D]'
                 : 'bg-[#7c3aed]/20 border-[#7c3aed]/40 text-[#c084fc]'
@@ -589,9 +615,9 @@ export const Server1Lzt: React.FC = () => {
           }`}
         >
           <Calendar className="w-3 h-3 shrink-0" />
-          <span>Year:</span>
+          <span>Listed:</span>
           <span className="font-bold">
-            {filters.published_year && filters.published_year !== 'any' ? filters.published_year : 'Any'}
+            {filters.published_age && filters.published_age !== 'any' ? `≥${filters.published_age}d` : 'Any'}
           </span>
         </button>
       </div>
@@ -1598,44 +1624,83 @@ export const Server1Lzt: React.FC = () => {
             </div>
           </div>
 
-          {/* 6. Publication Year Filter */}
-          <div className="flex flex-col gap-1.5">
+          {/* 6. Listing Age (Put Up for Sale) Filter */}
+          <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between">
               <span className={`text-xs font-bold flex items-center gap-1.5 ${isIvory ? 'text-[#111827]' : 'text-white'}`}>
                 <Calendar className={`w-3.5 h-3.5 ${isIvory ? 'text-[#14532D]' : 'text-[#8b5cf6]'}`} />
-                <span>Publication Year</span>
+                <span>Listing Age</span>
               </span>
-              <span className={`text-[10px] ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>Listing published year</span>
+              <span className={`text-[10px] ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>Days since put up for sale</span>
             </div>
-            <div className="grid grid-cols-5 gap-1">
-              {(() => {
-                const curYr = new Date().getFullYear();
-                const opts = [
-                  { val: 'any', label: 'Any' },
-                  { val: String(curYr), label: String(curYr) },
-                  { val: String(curYr - 1), label: String(curYr - 1) },
-                  { val: String(curYr - 2), label: String(curYr - 2) },
-                  { val: String(curYr - 3), label: String(curYr - 3) },
-                ];
-                return opts.map((opt) => (
-                  <button
-                    key={opt.val}
-                    type="button"
-                    onClick={() => setTempFilters((prev) => ({ ...prev, published_year: opt.val }))}
-                    className={`py-2 px-1 rounded-xl border text-center flex items-center justify-center transition-all ${
-                      (tempFilters.published_year || 'any') === opt.val
-                        ? isIvory
-                          ? 'bg-[#ECFDF5] border-[#14532D] text-[#14532D] font-bold'
-                          : 'bg-[#7c3aed]/25 border-[#8b5cf6] text-white shadow-violet-glow-sm font-bold'
-                        : isIvory
-                        ? 'bg-[#F7F6F2] border-[#E8E6E0] text-[#6B7280] hover:text-[#111827] text-xs'
-                        : 'bg-[#181820] border-[#262630] text-[#a1a1aa] hover:text-white text-xs'
-                    }`}
-                  >
-                    <span className="text-xs">{opt.label}</span>
-                  </button>
-                ));
-              })()}
+            <div className="grid grid-cols-4 sm:grid-cols-7 gap-1">
+              {[
+                { val: 'any', label: 'Any' },
+                { val: '1', label: '≥1d' },
+                { val: '2', label: '≥2d' },
+                { val: '3', label: '≥3d' },
+                { val: '7', label: '≥7d' },
+                { val: '14', label: '≥14d' },
+                { val: '30', label: '≥30d' },
+              ].map((opt) => (
+                <button
+                  key={opt.val}
+                  type="button"
+                  onClick={() => {
+                    setTempFilters((prev) => ({ ...prev, published_age: opt.val }));
+                    setCustomPublishedAge('');
+                  }}
+                  className={`py-2 px-1 rounded-xl border text-center flex items-center justify-center transition-all ${
+                    (tempFilters.published_age || 'any') === opt.val && !isCustomPubAgeActive
+                      ? isIvory
+                        ? 'bg-[#ECFDF5] border-[#14532D] text-[#14532D] font-bold'
+                        : 'bg-[#7c3aed]/25 border-[#8b5cf6] text-white shadow-violet-glow-sm font-bold'
+                      : isIvory
+                      ? 'bg-[#F7F6F2] border-[#E8E6E0] text-[#6B7280] hover:text-[#111827] text-xs'
+                      : 'bg-[#181820] border-[#262630] text-[#a1a1aa] hover:text-white text-xs'
+                  }`}
+                >
+                  <span className="text-xs">{opt.label}</span>
+                </button>
+              ))}
+            </div>
+            <div className="flex items-center gap-2 pt-0.5">
+              <div
+                className={`flex-1 flex items-center gap-2 px-3 py-2 rounded-xl border transition-all ${
+                  isCustomPubAgeActive
+                    ? isIvory
+                      ? 'bg-[#ECFDF5] border-[#14532D] ring-1 ring-[#14532D]/20'
+                      : 'bg-[#7c3aed]/20 border-[#8b5cf6] ring-1 ring-[#8b5cf6]/50'
+                    : isIvory
+                    ? 'bg-[#F7F6F2] border-[#E8E6E0] focus-within:border-[#14532D]'
+                    : 'bg-[#181820] border-[#262630] focus-within:border-[#8b5cf6]/60'
+                }`}
+              >
+                <Calendar className={`w-3.5 h-3.5 shrink-0 ${isIvory ? 'text-[#14532D]' : 'text-[#8b5cf6]'}`} />
+                <span className={`text-xs font-medium shrink-0 ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>Custom Days:</span>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  placeholder="e.g. 2, 5, 10, 45..."
+                  value={customPublishedAge}
+                  onChange={(e) => {
+                    const raw = e.target.value.replace(/[^0-9]/g, '');
+                    setCustomPublishedAge(raw);
+                    if (raw && parseInt(raw, 10) > 0) {
+                      setTempFilters((prev) => ({ ...prev, published_age: raw }));
+                    } else {
+                      setTempFilters((prev) => ({ ...prev, published_age: 'any' }));
+                    }
+                  }}
+                  className={`w-full bg-transparent text-xs outline-none font-bold ${isIvory ? 'text-[#111827] placeholder-[#9CA3AF]' : 'text-white placeholder-[#52525b]'}`}
+                />
+                {isCustomPubAgeActive && (
+                  <span className={`text-[11px] font-bold px-1.5 py-0.5 rounded-md shrink-0 border ${isIvory ? 'text-[#14532D] bg-[#FFFFFF] border-[#BBF7D0]' : 'text-[#c084fc] bg-[#7c3aed]/25 border-[#7c3aed]/40'}`}>
+                    ≥{tempFilters.published_age}d
+                  </span>
+                )}
+              </div>
             </div>
           </div>
         </div>

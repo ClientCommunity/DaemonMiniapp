@@ -357,7 +357,7 @@ export interface Server1Filters {
   premium: 'yes' | 'no' | 'any';
   offline: 'any' | '1' | '7' | '14' | '30' | string;
   twofa?: 'no' | 'yes' | 'any';
-  published_year?: 'any' | string;
+  published_age?: 'any' | '1' | '2' | '3' | '7' | '14' | '30' | string;
   sort?: string;
 }
 
@@ -496,8 +496,8 @@ export const storeApi = {
       filters: Server1Filters;
       live?: boolean;
     }>('/api/store/server1/check', { country }),
-  getServer2: (tier: 'good' | 'cheap' = 'good') =>
-    api.get<Server2StockResponse>('/api/store/server2', { tier }),
+  getServer2: (tier: 'good' | 'cheap' = 'good', min_age_days?: number) =>
+    api.get<Server2StockResponse>('/api/store/server2', min_age_days && min_age_days > 0 ? { tier, min_age_days } : { tier }),
   getServer3: (params?: { search?: string; limit?: number }) =>
     api.get<Server3StockResponse>('/api/store/server3', params),
   getServer4: (params?: { search?: string; limit?: number }) =>

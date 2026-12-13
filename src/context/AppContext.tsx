@@ -118,7 +118,7 @@ export interface AppContextType {
 
   // Store & Wallet Operations
   purchaseServer1Account: (account: Server1AccountItem) => boolean;
-  purchaseServer2Session: (stockItem: Server2StockItem, quantity: number, format?: Server2DeliveryFormat) => boolean;
+  purchaseServer2Session: (stockItem: Server2StockItem, quantity: number, format?: Server2DeliveryFormat, minAgeDays?: number) => boolean;
   requestVirtualOtp: (service: VirtualOtpServiceItem) => boolean;
   requestVirtualOtpAttempt: (
     service: VirtualOtpServiceItem,
@@ -1058,7 +1058,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   const purchaseServer2Session = (
     stockItem: Server2StockItem,
     quantity: number,
-    format: Server2DeliveryFormat = 'account'
+    format: Server2DeliveryFormat = 'account',
+    minAgeDays?: number
   ): boolean => {
     const now = Date.now();
     if (now - lastPurchaseTimeRef.current < 1200) {
@@ -1123,6 +1124,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
           country: stockItem.country,
           price: stockItem.priceInr,
           year: stockItem.accountYear,
+          ...(minAgeDays && minAgeDays > 0 ? { min_age_days: minAgeDays } : {}),
         },
         qty: quantity,
         tier: stockItem.qualityTier,

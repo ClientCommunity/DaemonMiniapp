@@ -2,7 +2,8 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { PriceSortFilter, PriceSortOrder } from '../common/PriceSortFilter';
 import { PriceRangeFilter, parsePriceRangeInr, matchesPriceRangeInr } from '../common/PriceRangeFilter';
 import { useApp } from '../../context/AppContext';
-import { downloadApi } from '../../api/endpoints';
+import { downloadApi, storeApi } from '../../api/endpoints';
+import { adaptServer2Item } from '../../api/adapters';
 import { Server2QualityTier, Server2DeliveryFormat, Server2StockItem } from '../../types';
 import { Search, ShoppingBag, Shield, Zap, Package, Plus, Minus, Download, CheckCircle2, Check, RefreshCw, User, FolderArchive, AlertTriangle, X, RotateCcw } from 'lucide-react';
 import { Modal } from '../common/Modal';
@@ -49,6 +50,16 @@ export const Server2Sessions: React.FC = () => {
       return 'all';
     }
   });
+  const [selectedMinAgeDays, setSelectedMinAgeDays] = useState<number | 'all'>(() => {
+    try {
+      const saved = localStorage.getItem('krish_s2_min_age');
+      return saved && saved !== 'all' && Number(saved) > 0 ? Number(saved) : 'all';
+    } catch {
+      return 'all';
+    }
+  });
+  const [agedServer2Items, setAgedServer2Items] = useState<Server2StockItem[] | null>(null);
+  const [isAgeFiltering, setIsAgeFiltering] = useState(false);
   const [search, setSearch] = useState<string>(() => {
     try {
       return localStorage.getItem('krish_s2_search') || '';
@@ -88,6 +99,7 @@ export const Server2Sessions: React.FC = () => {
       localStorage.setItem('krish_s2_tier', qualityTier);
       localStorage.setItem('krish_s2_format', deliveryFormat);
       localStorage.setItem('krish_s2_year', String(selectedYear));
+      localStorage.setItem('krish_s2_min_age', String(selectedMinAgeDays));
       localStorage.setItem('krish_s2_search', search);
       localStorage.setItem('krish_s2_sort', priceSort);
       localStorage.setItem('krish_s2_qty', String(quantity));
@@ -97,33 +109,71 @@ export const Server2Sessions: React.FC = () => {
         localStorage.removeItem('krish_s2_modal_item');
       }
     } catch {}
-  }, [qualityTier, deliveryFormat, selectedYear, search, priceSort, quantity, itemForPurchase]);
+  }, [qualityTier, deliveryFormat, selectedYear, selectedMinAgeDays, search, priceSort, quantity, itemForPurchase]);
+
+  useEffect(() => {
+    if (selectedMinAgeDays === 'all' || selectedMinAgeDays <= 0) {
+      setAgedServer2Items(null);
+      setIsAgeFiltering(false);
+      return;
+    }
+    let cancelled = false;
+    setIsAgeFiltering(true);
+    Promise.all([
+      storeApi.getServer2('good', selectedMinAgeDays),
+      storeApi.getServer2('cheap', selectedMinAgeDays),
+    ])
+      .then(([goodRes, cheapRes]) => {
+        if (cancelled) return;
+        const combined: Server2StockItem[] = [];
+        if (goodRes?.success && Array.isArray(goodRes.items)) {
+          combined.push(...goodRes.items.map((it) => adaptServer2Item(it, 'good')));
+        }
+        if (cheapRes?.success && Array.isArray(cheapRes.items)) {
+          combined.push(...cheapRes.items.map((it) => adaptServer2Item(it, 'cheap')));
+        }
+        setAgedServer2Items(combined);
+      })
+      .catch(() => {
+        if (!cancelled) setAgedServer2Items([]);
+      })
+      .finally(() => {
+        if (!cancelled) setIsAgeFiltering(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedMinAgeDays]);
+
+  const activeServer2Items = agedServer2Items !== null ? agedServer2Items : server2Items;
 
   const years = useMemo<(number | 'all')[]>(() => {
     const yearSet = new Set<number>([2021, 2022, 2023, 2024, 2025, 2026]);
-    for (const item of server2Items) {
+    for (const item of activeServer2Items) {
       if (typeof item.accountYear === 'number' && item.accountYear >= 2013) {
         yearSet.add(item.accountYear);
       }
     }
     return ['all', ...Array.from(yearSet).sort((a, b) => a - b)];
-  }, [server2Items]);
+  }, [activeServer2Items]);
+
+  const ageOptions: (number | 'all')[] = ['all', 1, 2, 3, 7, 14, 30];
 
   const { minInr, maxInr } = useMemo(
     () => parsePriceRangeInr(minPrice, maxPrice, currency, user.exchangeRateUsdt),
     [minPrice, maxPrice, currency, user.exchangeRateUsdt]
   );
 
-  // Strict real data: live stock from server2Items
+  // Strict real data: live stock from activeServer2Items
   const filtered = useMemo(() => {
-    return server2Items.filter((item) => {
+    return activeServer2Items.filter((item) => {
       if (item.qualityTier !== qualityTier) return false;
       if (selectedYear !== 'all' && item.accountYear !== selectedYear) return false;
       if (search && !item.country.toLowerCase().includes(search.toLowerCase())) return false;
       if (!matchesPriceRangeInr(item.priceInr, minInr, maxInr)) return false;
       return true;
     });
-  }, [server2Items, qualityTier, selectedYear, search, minInr, maxInr]);
+  }, [activeServer2Items, qualityTier, selectedYear, search, minInr, maxInr]);
 
   const sorted = useMemo(() => {
     if (priceSort === 'asc') {
@@ -145,7 +195,8 @@ export const Server2Sessions: React.FC = () => {
     setIsPurchasing(true);
     try {
       const effectiveFormat: Server2DeliveryFormat = quantity > 1 ? 'session' : deliveryFormat;
-      const success = purchaseServer2Session(itemForPurchase, quantity, effectiveFormat);
+      const minAgeParam = selectedMinAgeDays === 'all' ? 0 : selectedMinAgeDays;
+      const success = purchaseServer2Session(itemForPurchase, quantity, effectiveFormat, minAgeParam);
       if (success) {
         setItemForPurchase(null);
       }
@@ -157,6 +208,7 @@ export const Server2Sessions: React.FC = () => {
   const handleClearSearch = () => {
     setSearch('');
     setSelectedYear('all');
+    setSelectedMinAgeDays('all');
     setPriceSort('default');
     try {
       localStorage.removeItem('krish_s2_search');
@@ -242,7 +294,7 @@ export const Server2Sessions: React.FC = () => {
       </div>
 
       {/* Year Filter Chips */}
-      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2 mb-2">
+      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2 mb-1">
         <span className={`text-[10px] uppercase font-bold shrink-0 mr-1 ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>Year:</span>
         {years.map((y) => (
           <button
@@ -261,6 +313,31 @@ export const Server2Sessions: React.FC = () => {
             {y === 'all' ? 'All Years' : y}
           </button>
         ))}
+      </div>
+
+      {/* Session Listed Age Filter Chips */}
+      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2 mb-2">
+        <span className={`text-[10px] uppercase font-bold shrink-0 mr-1 ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>Listed:</span>
+        {ageOptions.map((d) => (
+          <button
+            key={String(d)}
+            onClick={() => setSelectedMinAgeDays(d)}
+            className={`px-2.5 py-1 rounded-lg text-xs font-bold shrink-0 transition-all cursor-pointer ${
+              selectedMinAgeDays === d
+                ? isIvory
+                  ? 'bg-[#14532D] text-white border border-[#14532D]'
+                  : 'btn-25d-primary'
+                : isIvory
+                ? 'bg-[#FFFFFF] border border-[#E8E6E0] text-[#6B7280] hover:text-[#111827]'
+                : 'btn-25d-secondary text-[#a1a1aa] hover:text-white'
+            }`}
+          >
+            {d === 'all' ? 'Any Age' : `≥${d}d`}
+          </button>
+        ))}
+        {isAgeFiltering && (
+          <RefreshCw className={`w-3.5 h-3.5 animate-spin shrink-0 ml-1 ${isIvory ? 'text-[#14532D]' : 'text-[#a78bfa]'}`} />
+        )}
       </div>
 
       {/* Country Search & Price Sort Filter */}
