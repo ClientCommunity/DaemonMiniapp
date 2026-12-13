@@ -39,6 +39,10 @@ export const HistoryView: React.FC = () => {
 
   const [historySection, setHistorySection] = useState<'active' | 'past'>(() => {
     try {
+      if (sessionStorage.getItem('krish_open_active_history') === '1') {
+        sessionStorage.removeItem('krish_open_active_history');
+        return 'active';
+      }
       if (sessionStorage.getItem('krish_open_api_history') === '1') {
         return 'past';
       }
@@ -88,8 +92,20 @@ export const HistoryView: React.FC = () => {
       setHistoryScope('api');
       setActiveCategory('all');
     };
+    const onOpenActiveHistory = () => {
+      try {
+        sessionStorage.removeItem('krish_open_active_history');
+      } catch {}
+      setHistorySection('active');
+      setHistoryScope('personal');
+      setActiveCategory('all');
+    };
     window.addEventListener('krish_open_api_history', onOpenApiHistory);
-    return () => window.removeEventListener('krish_open_api_history', onOpenApiHistory);
+    window.addEventListener('krish_open_active_history', onOpenActiveHistory);
+    return () => {
+      window.removeEventListener('krish_open_api_history', onOpenApiHistory);
+      window.removeEventListener('krish_open_active_history', onOpenActiveHistory);
+    };
   }, []);
 
   const filterTabs: { id: OrderCategory | 'all'; label: string }[] =

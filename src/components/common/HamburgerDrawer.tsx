@@ -185,7 +185,14 @@ export const HamburgerDrawer: React.FC<HamburgerDrawerProps> = ({ isOpen, onClos
 
             <button
               type="button"
-              onClick={() => handleNav('home')}
+              onClick={() => {
+                try {
+                  sessionStorage.setItem('krish_open_active_history', '1');
+                  sessionStorage.removeItem('krish_open_api_history');
+                  window.dispatchEvent(new Event('krish_open_active_history'));
+                } catch {}
+                handleNav('history');
+              }}
               className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-[#374151] hover:bg-[#F7F6F2] font-medium transition-colors cursor-pointer"
             >
               <Activity className="w-4 h-4 shrink-0 text-[#14532D]" />
