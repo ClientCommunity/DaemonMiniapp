@@ -99,7 +99,15 @@ export const Server2Sessions: React.FC = () => {
     } catch {}
   }, [qualityTier, deliveryFormat, selectedYear, search, priceSort, quantity, itemForPurchase]);
 
-  const years: (number | 'all')[] = ['all', 2021, 2022, 2023, 2024, 2025];
+  const years = useMemo<(number | 'all')[]>(() => {
+    const yearSet = new Set<number>([2021, 2022, 2023, 2024, 2025, 2026]);
+    for (const item of server2Items) {
+      if (typeof item.accountYear === 'number' && item.accountYear >= 2013) {
+        yearSet.add(item.accountYear);
+      }
+    }
+    return ['all', ...Array.from(yearSet).sort((a, b) => a - b)];
+  }, [server2Items]);
 
   const { minInr, maxInr } = useMemo(
     () => parsePriceRangeInr(minPrice, maxPrice, currency, user.exchangeRateUsdt),

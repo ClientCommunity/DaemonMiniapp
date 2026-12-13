@@ -79,6 +79,7 @@ export const Server1Lzt: React.FC = () => {
     premium: 'any',
     offline: 'any',
     twofa: 'no',
+    published_year: 'any',
     sort: 'az',
   };
 
@@ -189,6 +190,7 @@ export const Server1Lzt: React.FC = () => {
     if (filters.premium !== 'any') count++;
     if (filters.offline !== 'any') count++;
     if (filters.twofa && filters.twofa !== 'no') count++;
+    if (filters.published_year && filters.published_year !== 'any') count++;
     return count;
   }, [filters]);
 
@@ -564,6 +566,25 @@ export const Server1Lzt: React.FC = () => {
             {(!filters.twofa || filters.twofa === 'no') && <span className={`w-1.5 h-1.5 rounded-full ${isIvory ? 'bg-[#14532D]' : 'bg-emerald-400'}`} />}
             {filters.twofa === 'yes' && <span className={`w-1.5 h-1.5 rounded-full ${isIvory ? 'bg-amber-600' : 'bg-amber-400'}`} />}
             {filters.twofa === 'yes' ? 'With 2FA' : filters.twofa === 'any' ? 'Any' : 'Without 2FA'}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={openFilterModal}
+          className={`px-2 py-1 rounded-lg border font-medium shrink-0 flex items-center gap-1 transition-all ${
+            filters.published_year && filters.published_year !== 'any'
+              ? isIvory
+                ? 'bg-[#ECFDF5] border-[#BBF7D0] text-[#14532D]'
+                : 'bg-[#7c3aed]/20 border-[#7c3aed]/40 text-[#c084fc]'
+              : isIvory
+              ? 'bg-[#FFFFFF] border-[#E8E6E0] text-[#6B7280]'
+              : 'bg-[#181820] border-[#262630] text-[#a1a1aa]'
+          }`}
+        >
+          <span>Year:</span>
+          <span className="font-bold">
+            {filters.published_year && filters.published_year !== 'any' ? filters.published_year : 'Any'}
           </span>
         </button>
       </div>
@@ -1567,6 +1588,44 @@ export const Server1Lzt: React.FC = () => {
                   </span>
                 )}
               </div>
+            </div>
+          </div>
+
+          {/* 6. Publication Year Filter */}
+          <div className="flex flex-col gap-1.5">
+            <div className="flex items-center justify-between">
+              <span className={`text-xs font-bold ${isIvory ? 'text-[#111827]' : 'text-white'}`}>Publication Year</span>
+              <span className={`text-[10px] ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>Listing published year</span>
+            </div>
+            <div className="grid grid-cols-5 gap-1">
+              {(() => {
+                const curYr = new Date().getFullYear();
+                const opts = [
+                  { val: 'any', label: 'Any' },
+                  { val: String(curYr), label: String(curYr) },
+                  { val: String(curYr - 1), label: String(curYr - 1) },
+                  { val: String(curYr - 2), label: String(curYr - 2) },
+                  { val: String(curYr - 3), label: String(curYr - 3) },
+                ];
+                return opts.map((opt) => (
+                  <button
+                    key={opt.val}
+                    type="button"
+                    onClick={() => setTempFilters((prev) => ({ ...prev, published_year: opt.val }))}
+                    className={`py-2 px-1 rounded-xl border text-center flex items-center justify-center transition-all ${
+                      (tempFilters.published_year || 'any') === opt.val
+                        ? isIvory
+                          ? 'bg-[#ECFDF5] border-[#14532D] text-[#14532D] font-bold'
+                          : 'bg-[#7c3aed]/25 border-[#8b5cf6] text-white shadow-violet-glow-sm font-bold'
+                        : isIvory
+                        ? 'bg-[#F7F6F2] border-[#E8E6E0] text-[#6B7280] hover:text-[#111827] text-xs'
+                        : 'bg-[#181820] border-[#262630] text-[#a1a1aa] hover:text-white text-xs'
+                    }`}
+                  >
+                    <span className="text-xs">{opt.label}</span>
+                  </button>
+                ));
+              })()}
             </div>
           </div>
         </div>

@@ -357,6 +357,7 @@ export interface Server1Filters {
   premium: 'yes' | 'no' | 'any';
   offline: 'any' | '1' | '7' | '14' | '30' | string;
   twofa?: 'no' | 'yes' | 'any';
+  published_year?: 'any' | string;
   sort?: string;
 }
 
