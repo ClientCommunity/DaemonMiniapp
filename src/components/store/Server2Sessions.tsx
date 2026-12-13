@@ -143,7 +143,7 @@ export const Server2Sessions: React.FC = () => {
     return () => {
       cancelled = true;
     };
-  }, [selectedMinAgeDays]);
+  }, [selectedMinAgeDays, server2Items]);
 
   const activeServer2Items = agedServer2Items !== null ? agedServer2Items : server2Items;
 
@@ -446,7 +446,7 @@ export const Server2Sessions: React.FC = () => {
         ) : sorted.length === 0 ? (
           <div className={`p-8 text-center border rounded-2xl text-xs flex flex-col items-center gap-2.5 ${isIvory ? 'bg-[#FFFFFF] border-[#E8E6E0] text-[#6B7280]' : 'bg-[#181820] border-[#262630] text-[#a1a1aa]'}`}>
             <span>No accounts match current filters.</span>
-            {(search || selectedYear !== 'all' || priceSort !== 'default') && (
+            {(search || selectedYear !== 'all' || selectedMinAgeDays !== 'all' || priceSort !== 'default') && (
               <button
                 type="button"
                 onClick={handleClearSearch}
