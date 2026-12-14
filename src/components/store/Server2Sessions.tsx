@@ -5,8 +5,9 @@ import { useApp } from '../../context/AppContext';
 import { downloadApi, storeApi } from '../../api/endpoints';
 import { adaptServer2Item } from '../../api/adapters';
 import { Server2QualityTier, Server2DeliveryFormat, Server2StockItem } from '../../types';
-import { Search, ShoppingBag, Shield, Zap, Package, Plus, Minus, Download, CheckCircle2, Check, RefreshCw, User, FolderArchive, AlertTriangle, X, RotateCcw } from 'lucide-react';
+import { Search, ShoppingBag, Shield, Zap, Package, Plus, Minus, Download, CheckCircle2, Check, RefreshCw, User, FolderArchive, AlertTriangle, X, RotateCcw, Calendar } from 'lucide-react';
 import { Modal } from '../common/Modal';
+import { DateRangePickerModal, formatDateRangeLabel } from '../common/DateRangePickerModal';
 import { Server1SkeletonList } from '../common/GlassSkeleton';
 
 export const Server2Sessions: React.FC = () => {
@@ -50,16 +51,23 @@ export const Server2Sessions: React.FC = () => {
       return 'all';
     }
   });
-  const [selectedMinAgeDays, setSelectedMinAgeDays] = useState<number | 'all'>(() => {
+  const [publishedFrom, setPublishedFrom] = useState<string>(() => {
     try {
-      const saved = localStorage.getItem('krish_s2_min_age');
-      return saved && saved !== 'all' && Number(saved) > 0 ? Number(saved) : 'all';
+      return localStorage.getItem('krish_s2_pub_from') || 'any';
     } catch {
-      return 'all';
+      return 'any';
     }
   });
-  const [agedServer2Items, setAgedServer2Items] = useState<Server2StockItem[] | null>(null);
-  const [isAgeFiltering, setIsAgeFiltering] = useState(false);
+  const [publishedTo, setPublishedTo] = useState<string>(() => {
+    try {
+      return localStorage.getItem('krish_s2_pub_to') || 'any';
+    } catch {
+      return 'any';
+    }
+  });
+  const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
+  const [dateFilteredItems, setDateFilteredItems] = useState<Server2StockItem[] | null>(null);
+  const [isDateFiltering, setIsDateFiltering] = useState(false);
   const [search, setSearch] = useState<string>(() => {
     try {
       return localStorage.getItem('krish_s2_search') || '';
@@ -99,7 +107,8 @@ export const Server2Sessions: React.FC = () => {
       localStorage.setItem('krish_s2_tier', qualityTier);
       localStorage.setItem('krish_s2_format', deliveryFormat);
       localStorage.setItem('krish_s2_year', String(selectedYear));
-      localStorage.setItem('krish_s2_min_age', String(selectedMinAgeDays));
+      localStorage.setItem('krish_s2_pub_from', publishedFrom);
+      localStorage.setItem('krish_s2_pub_to', publishedTo);
       localStorage.setItem('krish_s2_search', search);
       localStorage.setItem('krish_s2_sort', priceSort);
       localStorage.setItem('krish_s2_qty', String(quantity));
@@ -109,19 +118,21 @@ export const Server2Sessions: React.FC = () => {
         localStorage.removeItem('krish_s2_modal_item');
       }
     } catch {}
-  }, [qualityTier, deliveryFormat, selectedYear, selectedMinAgeDays, search, priceSort, quantity, itemForPurchase]);
+  }, [qualityTier, deliveryFormat, selectedYear, publishedFrom, publishedTo, search, priceSort, quantity, itemForPurchase]);
+
+  const hasDateFilter = publishedFrom !== 'any' || publishedTo !== 'any';
 
   useEffect(() => {
-    if (selectedMinAgeDays === 'all' || selectedMinAgeDays <= 0) {
-      setAgedServer2Items(null);
-      setIsAgeFiltering(false);
+    if (!hasDateFilter) {
+      setDateFilteredItems(null);
+      setIsDateFiltering(false);
       return;
     }
     let cancelled = false;
-    setIsAgeFiltering(true);
+    setIsDateFiltering(true);
     Promise.all([
-      storeApi.getServer2('good', selectedMinAgeDays),
-      storeApi.getServer2('cheap', selectedMinAgeDays),
+      storeApi.getServer2('good', { published_from: publishedFrom, published_to: publishedTo }),
+      storeApi.getServer2('cheap', { published_from: publishedFrom, published_to: publishedTo }),
     ])
       .then(([goodRes, cheapRes]) => {
         if (cancelled) return;
@@ -132,20 +143,20 @@ export const Server2Sessions: React.FC = () => {
         if (cheapRes?.success && Array.isArray(cheapRes.items)) {
           combined.push(...cheapRes.items.map((it) => adaptServer2Item(it, 'cheap')));
         }
-        setAgedServer2Items(combined);
+        setDateFilteredItems(combined);
       })
       .catch(() => {
-        if (!cancelled) setAgedServer2Items([]);
+        if (!cancelled) setDateFilteredItems([]);
       })
       .finally(() => {
-        if (!cancelled) setIsAgeFiltering(false);
+        if (!cancelled) setIsDateFiltering(false);
       });
     return () => {
       cancelled = true;
     };
-  }, [selectedMinAgeDays, server2Items]);
+  }, [hasDateFilter, publishedFrom, publishedTo, server2Items]);
 
-  const activeServer2Items = agedServer2Items !== null ? agedServer2Items : server2Items;
+  const activeServer2Items = dateFilteredItems !== null ? dateFilteredItems : server2Items;
 
   const years = useMemo<(number | 'all')[]>(() => {
     const yearSet = new Set<number>([2021, 2022, 2023, 2024, 2025, 2026]);
@@ -156,8 +167,6 @@ export const Server2Sessions: React.FC = () => {
     }
     return ['all', ...Array.from(yearSet).sort((a, b) => a - b)];
   }, [activeServer2Items]);
-
-  const ageOptions: (number | 'all')[] = ['all', 1, 2, 3, 7, 14, 30];
 
   const { minInr, maxInr } = useMemo(
     () => parsePriceRangeInr(minPrice, maxPrice, currency, user.exchangeRateUsdt),
@@ -195,8 +204,12 @@ export const Server2Sessions: React.FC = () => {
     setIsPurchasing(true);
     try {
       const effectiveFormat: Server2DeliveryFormat = quantity > 1 ? 'session' : deliveryFormat;
-      const minAgeParam = selectedMinAgeDays === 'all' ? 0 : selectedMinAgeDays;
-      const success = purchaseServer2Session(itemForPurchase, quantity, effectiveFormat, minAgeParam);
+      const success = purchaseServer2Session(
+        itemForPurchase,
+        quantity,
+        effectiveFormat,
+        hasDateFilter ? { publishedFrom, publishedTo } : undefined
+      );
       if (success) {
         setItemForPurchase(null);
       }
@@ -208,7 +221,8 @@ export const Server2Sessions: React.FC = () => {
   const handleClearSearch = () => {
     setSearch('');
     setSelectedYear('all');
-    setSelectedMinAgeDays('all');
+    setPublishedFrom('any');
+    setPublishedTo('any');
     setPriceSort('default');
     try {
       localStorage.removeItem('krish_s2_search');
@@ -315,28 +329,48 @@ export const Server2Sessions: React.FC = () => {
         ))}
       </div>
 
-      {/* Session Listed Age Filter Chips */}
-      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2 mb-2">
-        <span className={`text-[10px] uppercase font-bold shrink-0 mr-1 ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>Listed:</span>
-        {ageOptions.map((d) => (
+      {/* Publication Date Selector (Clean single pill + Calendar Modal) */}
+      <div className="flex items-center gap-2 mb-2">
+        <button
+          type="button"
+          onClick={() => setIsDatePickerOpen(true)}
+          className={`flex-1 sm:flex-initial flex items-center justify-between sm:justify-start gap-2 px-3 py-1.5 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
+            hasDateFilter
+              ? isIvory
+                ? 'bg-[#ECFDF5] border-[#14532D] text-[#14532D]'
+                : 'bg-[#7c3aed]/25 border-[#8b5cf6] text-white shadow-violet-glow-sm'
+              : isIvory
+              ? 'bg-[#FFFFFF] border-[#E8E6E0] text-[#6B7280] hover:text-[#111827]'
+              : 'bg-[#181820] border-[#262630] text-[#a1a1aa] hover:text-white'
+          }`}
+        >
+          <span className="flex items-center gap-1.5">
+            <Calendar className={`w-3.5 h-3.5 shrink-0 ${hasDateFilter ? (isIvory ? 'text-[#14532D]' : 'text-[#c084fc]') : ''}`} />
+            <span>Publication:</span>
+            <span className={hasDateFilter ? 'font-extrabold' : ''}>
+              {formatDateRangeLabel(publishedFrom, publishedTo)}
+            </span>
+          </span>
+          {isDateFiltering && (
+            <RefreshCw className={`w-3 h-3 animate-spin shrink-0 ${isIvory ? 'text-[#14532D]' : 'text-[#a78bfa]'}`} />
+          )}
+        </button>
+        {hasDateFilter && (
           <button
-            key={String(d)}
-            onClick={() => setSelectedMinAgeDays(d)}
-            className={`px-2.5 py-1 rounded-lg text-xs font-bold shrink-0 transition-all cursor-pointer ${
-              selectedMinAgeDays === d
-                ? isIvory
-                  ? 'bg-[#14532D] text-white border border-[#14532D]'
-                  : 'btn-25d-primary'
-                : isIvory
-                ? 'bg-[#FFFFFF] border border-[#E8E6E0] text-[#6B7280] hover:text-[#111827]'
-                : 'btn-25d-secondary text-[#a1a1aa] hover:text-white'
+            type="button"
+            onClick={() => {
+              setPublishedFrom('any');
+              setPublishedTo('any');
+            }}
+            className={`p-1.5 rounded-xl border transition-colors cursor-pointer ${
+              isIvory
+                ? 'bg-[#FFFFFF] border-[#E8E6E0] text-[#6B7280] hover:text-[#111827]'
+                : 'bg-[#181820] border-[#262630] text-[#a1a1aa] hover:text-white'
             }`}
+            title="Clear publication date filter"
           >
-            {d === 'all' ? 'Any Age' : `≥${d}d`}
+            <X className="w-3.5 h-3.5" />
           </button>
-        ))}
-        {isAgeFiltering && (
-          <RefreshCw className={`w-3.5 h-3.5 animate-spin shrink-0 ml-1 ${isIvory ? 'text-[#14532D]' : 'text-[#a78bfa]'}`} />
         )}
       </div>
 
@@ -446,7 +480,7 @@ export const Server2Sessions: React.FC = () => {
         ) : sorted.length === 0 ? (
           <div className={`p-8 text-center border rounded-2xl text-xs flex flex-col items-center gap-2.5 ${isIvory ? 'bg-[#FFFFFF] border-[#E8E6E0] text-[#6B7280]' : 'bg-[#181820] border-[#262630] text-[#a1a1aa]'}`}>
             <span>No accounts match current filters.</span>
-            {(search || selectedYear !== 'all' || selectedMinAgeDays !== 'all' || priceSort !== 'default') && (
+            {(search || selectedYear !== 'all' || hasDateFilter || priceSort !== 'default') && (
               <button
                 type="button"
                 onClick={handleClearSearch}
@@ -750,6 +784,20 @@ export const Server2Sessions: React.FC = () => {
           </div>
         )}
       </Modal>
+
+      <DateRangePickerModal
+        isOpen={isDatePickerOpen}
+        onClose={() => setIsDatePickerOpen(false)}
+        fromDate={publishedFrom}
+        toDate={publishedTo}
+        onApply={(from, to) => {
+          setPublishedFrom(from);
+          setPublishedTo(to);
+        }}
+        theme={theme}
+        title="Session Publication Date"
+        subtitle="Filter by when the session was uploaded for sale"
+      />
     </div>
   );
 };
