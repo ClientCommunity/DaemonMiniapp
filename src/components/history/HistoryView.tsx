@@ -148,7 +148,7 @@ export const HistoryView: React.FC = () => {
     if (raw.includes('🚀') || item.category === 'smm_order') {
       return <Rocket className="w-3.5 h-3.5 text-[#f59e0b] shrink-0" />;
     }
-    if (item.category === 'otp_activation' || raw.includes('Server 3') || raw.includes('Server 4')) {
+    if (item.category === 'otp_activation' || raw.includes('Server 3') || raw.includes('Server 4') || raw.includes('Server 6') || raw.includes('Server 7')) {
       return <Zap className="w-3.5 h-3.5 text-[#8b5cf6] shrink-0" />;
     }
     return <ShoppingCart className="w-3.5 h-3.5 text-[#a78bfa] shrink-0" />;
