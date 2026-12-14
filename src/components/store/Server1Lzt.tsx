@@ -1309,7 +1309,7 @@ export const Server1Lzt: React.FC = () => {
 
       {/* Server 1 Search Filter Configuration Modal */}
       <Modal
-        isOpen={isFilterModalOpen}
+        isOpen={isFilterModalOpen && !isDatePickerOpen}
         onClose={() => setIsFilterModalOpen(false)}
         title="Server 1 Filters"
         subtitle="Configure account quality and security filters matching the Telegram bot"
