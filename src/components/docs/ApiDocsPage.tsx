@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 
 type LangTab = 'curl' | 'python' | 'node';
-type ServerTab = 1 | 2 | 3 | 4 | 5;
+type ServerTab = 1 | 2 | 3 | 4 | 5 | 6 | 7;
 
 const API_BASE = 'https://api.daemonx.in/api/v1';
 
@@ -221,6 +221,51 @@ const SERVICE_EXAMPLES: Record<
   ]
 }`,
   },
+  6: {
+    label: 'S6 · Multi-Route',
+    query: '/services?server=6&search=whatsapp&limit=20',
+    desc: 'Lists Server 6 multi-route virtual OTP services with service_code, server_code, and price.',
+    tip: 'Copy service_code, server_code, name, and price into POST /orders/buy -> item.',
+    response: `{
+  "success": true,
+  "server": 6,
+  "total": 45,
+  "items": [
+    {
+      "id": "wa_India Server 3",
+      "service_code": "wa",
+      "server_code": "India Server 3",
+      "name": "WhatsApp (India Server 3)",
+      "country": "India Server 3",
+      "price": 18,
+      "stock": null
+    }
+  ]
+}`,
+  },
+  7: {
+    label: 'S7 · India Direct',
+    query: '/services?server=7&search=whatsapp&limit=20',
+    desc: 'Lists Server 7 dedicated India SIM routes with service_code, server_code, country_code, and price.',
+    tip: 'Supports POST /orders/:id/next-sms (after SMS) and POST /orders/:id/reget (after completion). 2-minute cancel cooldown applies.',
+    response: `{
+  "success": true,
+  "server": 7,
+  "total": 30,
+  "items": [
+    {
+      "id": "whatsapp_1_22",
+      "service_code": "whatsapp",
+      "server_code": "1",
+      "country_code": "22",
+      "name": "WhatsApp (India · Server-1)",
+      "country": "Server-1",
+      "price": 12,
+      "stock": null
+    }
+  ]
+}`,
+  },
 };
 
 const BUY_EXAMPLES: Record<ServerTab, { label: string; desc: string; body: string; response: string }> = {
@@ -342,6 +387,49 @@ const BUY_EXAMPLES: Record<ServerTab, { label: string; desc: string; body: strin
   "new_promo_balance": 0
 }`,
   },
+  6: {
+    label: 'S6 · Multi-Route',
+    desc: 'Allocate a virtual number from Server 6 using service_code and server_code.',
+    body: `{
+  "server": 6,
+  "item": {
+    "service_code": "wa",
+    "server_code": "India Server 3",
+    "name": "WhatsApp",
+    "price": 18
+  }
+}`,
+    response: `{
+  "success": true,
+  "order_id": "85749201",
+  "phone": "+919876543210",
+  "delivery_type": "account_live",
+  "new_balance": 482,
+  "new_promo_balance": 0
+}`,
+  },
+  7: {
+    label: 'S7 · India Direct',
+    desc: 'Allocate a dedicated India SIM number from Server 7. Supports POST /orders/:id/next-sms and POST /orders/:id/reget.',
+    body: `{
+  "server": 7,
+  "item": {
+    "service_code": "whatsapp",
+    "server_code": "1",
+    "country_code": "22",
+    "name": "WhatsApp",
+    "price": 12
+  }
+}`,
+    response: `{
+  "success": true,
+  "order_id": "XyZ123AbC456",
+  "phone": "+919876543210",
+  "delivery_type": "account_live",
+  "new_balance": 488,
+  "new_promo_balance": 0
+}`,
+  },
 };
 
 export const ApiDocsPage: React.FC = () => {
@@ -420,7 +508,7 @@ export const ApiDocsPage: React.FC = () => {
                 DaemonX API v1
               </div>
               <div style={{ color: mutedColor }} className="text-[10px] sm:text-[11px] truncate">
-                REST API &amp; Webhooks · Servers 1–5
+                REST API &amp; Webhooks · Servers 1–7
               </div>
             </div>
           </div>
@@ -610,7 +698,7 @@ export const ApiDocsPage: React.FC = () => {
           <section id="services" className="scroll-mt-28 lg:scroll-mt-20 space-y-3">
             <h2 style={{ color: headingColor }} className="text-lg sm:text-xl font-extrabold flex items-center gap-2">
               <Server className="w-5 h-5 text-[#8b5cf6]" />
-              <span>2. List Services (Servers 1–5)</span>
+              <span>2. List Services (Servers 1–7)</span>
             </h2>
             <div style={{ backgroundColor: cardBg, borderColor: cardBorder }} className="p-4 sm:p-5 rounded-2xl border space-y-4">
               <div className="flex items-center justify-between gap-2 flex-wrap">
@@ -706,7 +794,7 @@ export const ApiDocsPage: React.FC = () => {
           <section id="buy" className="scroll-mt-28 lg:scroll-mt-20 space-y-3">
             <h2 style={{ color: headingColor }} className="text-lg sm:text-xl font-extrabold flex items-center gap-2">
               <Zap className="w-5 h-5 text-amber-400" />
-              <span>3. Place Order (Servers 1–5)</span>
+              <span>3. Place Order (Servers 1–7)</span>
             </h2>
             <div style={{ backgroundColor: cardBg, borderColor: cardBorder }} className="p-4 sm:p-5 rounded-2xl border space-y-4">
               <div className="flex items-center justify-between gap-2 flex-wrap">

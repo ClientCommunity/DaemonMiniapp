@@ -1,6 +1,6 @@
 import React from 'react';
 import { useApp } from '../../context/AppContext';
-import { Users, Zap } from 'lucide-react';
+import { Users, Zap, Globe, Smartphone } from 'lucide-react';
 
 const TelegramIcon: React.FC<{ className?: string }> = ({ className = 'w-4 h-4' }) => (
   <svg viewBox="0 0 24 24" className={className} fill="currentColor">
@@ -29,15 +29,15 @@ export const ServerSelector: React.FC = () => {
         : 'btn-25d-secondary text-[#a1a1aa] hover:text-white cursor-pointer'
     }`;
 
-  const selectServer = (id: 1 | 2 | 3 | 4 | 5) => {
+  const selectServer = (id: 1 | 2 | 3 | 4 | 5 | 6 | 7) => {
     if (serverStatuses[id] === false) return;
     setSelectedServer(id);
   };
 
   return (
     <div className="w-full flex flex-col gap-2 py-1.5 select-none">
-      {/* DESKTOP VIEW (md+): Unified 5-Column Horizontal Segmented Control */}
-      <div className="hidden md:grid md:grid-cols-5 gap-2.5">
+      {/* DESKTOP VIEW (md+): Unified 7-Column Horizontal Segmented Control */}
+      <div className="hidden md:grid md:grid-cols-4 lg:grid-cols-7 gap-2">
         {/* Server 1 */}
         <button
           onClick={() => selectServer(1)}
@@ -168,6 +168,58 @@ export const ServerSelector: React.FC = () => {
               }`}
             >
               Social Media
+            </span>
+          </div>
+        </button>
+
+        {/* Server 6: Global Multi-Server OTP */}
+        <button
+          onClick={() => selectServer(6)}
+          disabled={serverStatuses[6] === false}
+          className={getBtnClasses(selectedServer === 6, serverStatuses[6] !== false)}
+          type="button"
+        >
+          <Globe
+            className={`w-4 h-4 shrink-0 transition-colors ${
+              selectedServer === 6 ? 'text-white' : 'text-sky-400'
+            }`}
+          />
+          <div className="flex flex-col items-start min-w-0">
+            <span className={`text-[12px] font-bold leading-tight truncate ${selectedServer === 6 ? 'text-white' : isLight ? 'text-[#0f172a]' : 'text-white'}`}>
+              Server 6
+            </span>
+            <span
+              className={`text-[10px] leading-tight truncate ${
+                selectedServer === 6 ? 'text-white/85' : isLight ? 'text-[#64748b]' : 'text-[#71717a]'
+              }`}
+            >
+              Multi-Route
+            </span>
+          </div>
+        </button>
+
+        {/* Server 7: India Direct OTP */}
+        <button
+          onClick={() => selectServer(7)}
+          disabled={serverStatuses[7] === false}
+          className={getBtnClasses(selectedServer === 7, serverStatuses[7] !== false)}
+          type="button"
+        >
+          <Smartphone
+            className={`w-4 h-4 shrink-0 transition-colors ${
+              selectedServer === 7 ? 'text-white' : 'text-emerald-400'
+            }`}
+          />
+          <div className="flex flex-col items-start min-w-0">
+            <span className={`text-[12px] font-bold leading-tight truncate ${selectedServer === 7 ? 'text-white' : isLight ? 'text-[#0f172a]' : 'text-white'}`}>
+              Server 7
+            </span>
+            <span
+              className={`text-[10px] leading-tight truncate ${
+                selectedServer === 7 ? 'text-white/85' : isLight ? 'text-[#64748b]' : 'text-[#71717a]'
+              }`}
+            >
+              India Direct
             </span>
           </div>
         </button>
@@ -318,6 +370,59 @@ export const ServerSelector: React.FC = () => {
                 }`}
               >
                 All apps
+              </span>
+            </div>
+          </button>
+        </div>
+
+        {/* ROW 4: Server 6 & Server 7 */}
+        <div className="grid grid-cols-2 gap-1.5">
+          <button
+            onClick={() => selectServer(6)}
+            disabled={serverStatuses[6] === false}
+            className={getBtnClasses(selectedServer === 6, serverStatuses[6] !== false)}
+            type="button"
+          >
+            <Globe
+              className={`w-4 h-4 shrink-0 transition-colors ${
+                selectedServer === 6 ? 'text-white' : 'text-sky-400'
+              }`}
+            />
+            <div className="flex flex-col items-start min-w-0">
+              <span className={`text-[12px] font-bold leading-tight truncate ${selectedServer === 6 ? 'text-white' : isLight ? 'text-[#0f172a]' : 'text-white'}`}>
+                Server 6
+              </span>
+              <span
+                className={`text-[9.5px] leading-tight truncate ${
+                  selectedServer === 6 ? 'text-white/85' : isLight ? 'text-[#64748b]' : 'text-[#71717a]'
+                }`}
+              >
+                Multi-Route
+              </span>
+            </div>
+          </button>
+
+          <button
+            onClick={() => selectServer(7)}
+            disabled={serverStatuses[7] === false}
+            className={getBtnClasses(selectedServer === 7, serverStatuses[7] !== false)}
+            type="button"
+          >
+            <Smartphone
+              className={`w-4 h-4 shrink-0 transition-colors ${
+                selectedServer === 7 ? 'text-white' : 'text-emerald-400'
+              }`}
+            />
+            <div className="flex flex-col items-start min-w-0">
+              <span className={`text-[12px] font-bold leading-tight truncate ${selectedServer === 7 ? 'text-white' : isLight ? 'text-[#0f172a]' : 'text-white'}`}>
+                Server 7
+              </span>
+              <span
+                className={`text-[9.5px] leading-tight truncate ${
+                  selectedServer === 7 ? 'text-white/85' : isLight ? 'text-[#64748b]' : 'text-[#71717a]'
+                }`}
+              >
+                India Direct
               </span>
             </div>
           </button>

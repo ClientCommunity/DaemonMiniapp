@@ -328,15 +328,15 @@ export function parseCountryMeta(rawCountry: string): CountryMeta {
  * Adapt Server 3 & 4 Virtual OTP service items.
  */
 export function adaptServer34Item(
-  item: BackendServer34Item,
-  serverId: 3 | 4,
+  item: BackendServer34Item & { server_code?: string },
+  serverId: 3 | 4 | 6 | 7,
   index: number = 0
 ): VirtualOtpServiceItem {
   const serviceCode = item.service_code || (item.id && !item.id.startsWith(`s${serverId}_`) ? item.id : 'all');
   const rawName = item.name || item.country || 'Virtual Service';
-  const price = Number(item.price || (serverId === 3 ? 45 : 55));
+  const price = Number(item.price || (serverId === 3 ? 45 : serverId === 4 ? 55 : 15));
   const stock = (item.stock !== undefined && item.stock !== null && Number(item.stock) < 999) ? Number(item.stock) : 0;
-  const icon = item.icon || (serverId === 3 ? '⚡' : '📶');
+  const icon = item.icon || '';
 
   // Unified Server 3 & 4 path: Parse service name and country from parentheses or attributes
   let cleanServiceName = rawName.trim();
@@ -364,14 +364,14 @@ export function adaptServer34Item(
     rawName,
     country: cleanCountry,
     countryCode: item.country_code || meta.code,
-    operatorCode: item.operator_code || '1',
+    operatorCode: item.server_code || item.operator_code || '1',
     callingCode: isGlobalFallback ? '' : meta.dial,
-    flag: isGlobalFallback ? (serverId === 3 ? '⚡' : '📶') : (meta.flag !== '🌐' ? meta.flag : (serverId === 3 ? '⚡' : '📶')),
+    flag: isGlobalFallback ? '' : (meta.flag !== '🌐' ? meta.flag : ''),
     icon,
     priceInr: price,
     availableCount: stock,
     category: mapAppCode(cleanServiceName, serviceCode),
-    speed: serverId === 3 ? '1-3s Instant' : '10-30s Carrier',
+    speed: serverId === 3 ? '1-3s Instant' : serverId === 4 ? '10-30s Carrier' : serverId === 6 ? 'Multi-Route' : 'India Direct',
   };
 }
 
@@ -616,9 +616,9 @@ export function adaptHistoryItem(item: BackendHistoryItem, index: number): Histo
  * Adapt backend active number item into frontend ActiveNumberItem.
  */
 export function adaptActiveNumberItem(item: BackendActiveNumber): ActiveNumberItem {
-  const sNum = (item.server === 1 || item.server === 2 || item.server === 3 || item.server === 4
+  const sNum = (item.server === 1 || item.server === 2 || item.server === 3 || item.server === 4 || item.server === 6 || item.server === 7
     ? item.server
-    : 1) as 1 | 2 | 3 | 4;
+    : 1) as 1 | 2 | 3 | 4 | 6 | 7;
   const status =
     item.status === 'received' || item.status === 'completed' || item.otp_code
       ? ('received' as const)
@@ -629,7 +629,7 @@ export function adaptActiveNumberItem(item: BackendActiveNumber): ActiveNumberIt
     const parsed = Date.parse(item.created_at);
     if (!isNaN(parsed)) createdMs = parsed;
   }
-  const totalSec = sNum === 3 || sNum === 4 ? 600 : 86400;
+  const totalSec = sNum === 7 ? 900 : (sNum === 3 || sNum === 4 || sNum === 6 ? 600 : 86400);
   const elapsed = Math.floor((Date.now() - createdMs) / 1000);
   const remaining = Math.max(0, totalSec - elapsed);
 

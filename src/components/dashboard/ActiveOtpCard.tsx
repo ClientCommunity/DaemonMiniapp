@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useApp } from '../../context/AppContext';
+import { otpApi } from '../../api/endpoints';
 import { Copy, Check, Clock, Radio, XCircle, CheckCircle2, Zap, ArrowRight } from 'lucide-react';
 import { PlatformIcon } from '../common/PlatformIcon';
 import { hapticFeedback } from '../../utils/haptics';
@@ -23,7 +24,12 @@ export const ActiveOtpCard: React.FC = () => {
   }, [activeOtpSession?.status]);
 
   if (!activeOtpSession) return null;
-  if (activeOtpSession.server !== 3 && activeOtpSession.server !== 4) return null;
+  if (
+    activeOtpSession.server !== 3 &&
+    activeOtpSession.server !== 4 &&
+    activeOtpSession.server !== 6 &&
+    activeOtpSession.server !== 7
+  ) return null;
 
   const { orderId, serviceName, country, phone, status, otpCode, remainingSeconds } = activeOtpSession;
 
@@ -249,6 +255,48 @@ export const ActiveOtpCard: React.FC = () => {
           </button>
 
           {/* Secondary Action: Finish & Archive */}
+          {activeOtpSession.server === 7 && (
+            <div className="grid grid-cols-2 gap-2 mb-2">
+              <button
+                type="button"
+                onClick={async () => {
+                  hapticFeedback.light();
+                  try {
+                    const res = await otpApi.requestNextSms(orderId);
+                    if (res?.success) {
+                      addToast(res.message || 'Next SMS requested. Polling...', 'success');
+                    } else {
+                      addToast(res?.error || 'Could not request next SMS', 'error');
+                    }
+                  } catch (err: any) {
+                    addToast(err?.message || 'Could not request next SMS', 'error');
+                  }
+                }}
+                className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-[#7c3aed]/15 hover:bg-[#7c3aed]/25 text-[#a78bfa] text-xs font-semibold border border-[#7c3aed]/30 transition-all"
+              >
+                <span>Next SMS</span>
+              </button>
+              <button
+                type="button"
+                onClick={async () => {
+                  hapticFeedback.light();
+                  try {
+                    const res = await otpApi.regetNumber(orderId);
+                    if (res?.success) {
+                      addToast(`Re-OTP ordered (${res.phone || phone})`, 'success');
+                    } else {
+                      addToast(res?.error || 'Could not re-order OTP', 'error');
+                    }
+                  } catch (err: any) {
+                    addToast(err?.message || 'Could not re-order OTP', 'error');
+                  }
+                }}
+                className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 text-xs font-semibold border border-emerald-500/30 transition-all"
+              >
+                <span>Re-OTP</span>
+              </button>
+            </div>
+          )}
           <button
             onClick={() => {
               hapticFeedback.light();
@@ -275,18 +323,30 @@ export const ActiveOtpCard: React.FC = () => {
       {/* Footer controls: Cancel & Refund */}
       <div className="flex items-center justify-between pt-1">
         <span className="text-[10px] text-[#a1a1aa] font-mono">Order: {orderId}</span>
-        {!isReceived && (
-          <button
-            onClick={() => {
-              hapticFeedback.warning();
-              cancelActiveOtp(orderId);
-            }}
-            className="flex items-center gap-1 text-[11px] font-semibold text-[#ef4444] hover:text-red-400 hover:underline transition-colors"
-          >
-            <XCircle className="w-3.5 h-3.5" />
-            <span>Cancel & Instant Refund</span>
-          </button>
-        )}
+        {!isReceived && (() => {
+          const elapsedSec = Math.floor((Date.now() - activeOtpSession.startTime) / 1000);
+          const cooldownLeft = activeOtpSession.server === 7 ? Math.max(0, 120 - elapsedSec) : 0;
+          return (
+            <button
+              onClick={() => {
+                if (cooldownLeft > 0) {
+                  addToast(`Server 7 requires a 2-minute window before cancelling (${cooldownLeft}s left).`, 'info');
+                  return;
+                }
+                hapticFeedback.warning();
+                cancelActiveOtp(orderId);
+              }}
+              className={`flex items-center gap-1 text-[11px] font-semibold transition-colors ${
+                cooldownLeft > 0
+                  ? 'text-amber-400/80 cursor-not-allowed'
+                  : 'text-[#ef4444] hover:text-red-400 hover:underline'
+              }`}
+            >
+              <XCircle className="w-3.5 h-3.5" />
+              <span>{cooldownLeft > 0 ? `Cancel in ${cooldownLeft}s` : 'Cancel & Instant Refund'}</span>
+            </button>
+          );
+        })()}
       </div>
     </div>
   );

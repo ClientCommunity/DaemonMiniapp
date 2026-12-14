@@ -161,6 +161,10 @@ const ActiveNumberCard: React.FC<ActiveNumberCardProps> = ({ item }) => {
         return { label: 'Server 3 · Fast OTP', color: 'bg-purple-500/15 text-purple-400 border-purple-500/30' };
       case 4:
         return { label: 'Server 4 · Carrier Number', color: 'bg-green-500/15 text-green-400 border-green-500/30' };
+      case 6:
+        return { label: 'Server 6 · Multi-Route OTP', color: 'bg-sky-500/15 text-sky-400 border-sky-500/30' };
+      case 7:
+        return { label: 'Server 7 · India Direct OTP', color: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30' };
       default:
         return { label: `Server ${server}`, color: 'bg-zinc-800 text-zinc-300 border-zinc-700' };
     }

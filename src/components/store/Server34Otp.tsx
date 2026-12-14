@@ -10,7 +10,7 @@ import { Server34SkeletonList } from '../common/GlassSkeleton';
 import { unlockAudio } from '../../utils/soundAlerts';
 
 interface Server34OtpProps {
-  serverId: 3 | 4;
+  serverId: 3 | 4 | 6 | 7;
 }
 
 interface AppChipItem {

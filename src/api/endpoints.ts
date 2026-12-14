@@ -74,7 +74,7 @@ export interface Server5CategoriesResponse {
 
 export interface PinnedServiceItem {
   id: number;
-  server_no: 1 | 2 | 3 | 4 | 5;
+  server_no: 1 | 2 | 3 | 4 | 5 | 6 | 7;
   server_name?: string;
   server_icon?: string;
   service_id: string;
@@ -508,6 +508,10 @@ export const storeApi = {
     api.get<Server3StockResponse>('/api/store/server3', params),
   getServer4: (params?: { search?: string; limit?: number }) =>
     api.get<Server4StockResponse>('/api/store/server4', params),
+  getServer6: (params?: { search?: string; limit?: number }) =>
+    api.get<Server3StockResponse>('/api/store/server6', params),
+  getServer7: (params?: { search?: string; limit?: number }) =>
+    api.get<Server3StockResponse>('/api/store/server7', params),
   getServer5: (params?: { page?: number; limit?: number; platform?: string; category?: string; search?: string; sort?: string; min_price?: number; max_price?: number }) =>
     api.get<Server5StockResponse>('/api/store/server5', params),
   getServer5Categories: () =>
@@ -540,6 +544,16 @@ export const otpApi = {
     api.post<{ success: boolean; message?: string }>('/api/otp/archive', { order_id: orderIdOrPhone }),
   logoutServer2: (orderIdOrPhone: string) =>
     api.post<Server2LogoutResponse>('/api/server2/logout', { order_id: orderIdOrPhone }),
+  requestNextSms: (orderIdOrPhone: string) =>
+    api.post<{ success: boolean; order_id?: string; phone?: string; status?: string; message?: string; error?: string }>(
+      '/api/otp/next-sms',
+      { order_id: orderIdOrPhone }
+    ),
+  regetNumber: (orderIdOrPhone: string) =>
+    api.post<{ success: boolean; order_id?: string; phone?: string; charged?: number; new_balance?: number; new_promo_balance?: number; error?: string }>(
+      '/api/otp/reget',
+      { order_id: orderIdOrPhone }
+    ),
 };
 
 /**

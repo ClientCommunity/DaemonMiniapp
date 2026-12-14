@@ -521,6 +521,38 @@ export const adminApi = {
     });
   },
 
+  getServer6Services: async (
+    limit: number = 100
+  ): Promise<{ success: boolean; services: unknown[] }> => {
+    return api.get('/api/admin/server6/services', { limit });
+  },
+
+  toggleServer6Service: async (
+    serviceCode: string,
+    serverCode?: string
+  ): Promise<{ success: boolean; service_code: string; enabled: boolean }> => {
+    return api.post('/api/admin/server6/services/toggle', {
+      service_code: serviceCode,
+      server_code: serverCode,
+    });
+  },
+
+  getServer7Services: async (
+    limit: number = 100
+  ): Promise<{ success: boolean; services: unknown[] }> => {
+    return api.get('/api/admin/server7/services', { limit });
+  },
+
+  toggleServer7Service: async (
+    serviceCode: string,
+    serverCode?: string
+  ): Promise<{ success: boolean; service_code: string; enabled: boolean }> => {
+    return api.post('/api/admin/server7/services/toggle', {
+      service_code: serviceCode,
+      server_code: serverCode,
+    });
+  },
+
   getExchangeRates: async (): Promise<{ success: boolean; rates: ExchangeRatesData }> => {
     return api.get<{ success: boolean; rates: ExchangeRatesData }>('/api/admin/exchange-rates');
   },

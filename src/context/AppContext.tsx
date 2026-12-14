@@ -60,7 +60,7 @@ export interface AppContextType {
   transferableBalance: number;
   currency: CurrencyPreference;
   activeTab: 'home' | 'store' | 'deposit' | 'history' | 'profile' | 'settings' | 'appearance' | 'refer';
-  selectedServer: 1 | 2 | 3 | 4 | 5;
+  selectedServer: 1 | 2 | 3 | 4 | 5 | 6 | 7;
   activeOtpSession: ActiveOtpSession | null;
   activeNumbers: ActiveNumberItem[];
   activeInvoice: ActiveInvoice | null;
@@ -79,13 +79,13 @@ export interface AppContextType {
   initialLoadingMessage: string;
 
   // Store inventory state
-  serverStatuses: Record<1 | 2 | 3 | 4 | 5, boolean>;
+  serverStatuses: Record<1 | 2 | 3 | 4 | 5 | 6 | 7, boolean>;
   server1Items: Server1AccountItem[];
   server2Items: Server2StockItem[];
   server34Items: VirtualOtpServiceItem[];
   server5Items: SmmServiceItem[];
   isLoadingStore: boolean;
-  isServerLoading: Record<1 | 2 | 3 | 4 | 5, boolean>;
+  isServerLoading: Record<1 | 2 | 3 | 4 | 5 | 6 | 7, boolean>;
 
   // Modals & Navigation
   purchasedCredentialsModal: {
@@ -110,7 +110,7 @@ export interface AppContextType {
 
   // Actions
   setActiveTab: (tab: 'home' | 'store' | 'deposit' | 'history' | 'profile' | 'settings' | 'appearance' | 'refer') => void;
-  setSelectedServer: (server: 1 | 2 | 3 | 4 | 5) => void;
+  setSelectedServer: (server: 1 | 2 | 3 | 4 | 5 | 6 | 7) => void;
   toggleCurrency: () => void;
   formatPrice: (amountInr: number) => string;
   addToast: (message: string, type?: ToastType, title?: string, durationMs?: number) => void;
@@ -279,15 +279,17 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   const [activeTab, setActiveTab] = useState<'home' | 'store' | 'deposit' | 'history' | 'profile' | 'settings' | 'appearance' | 'refer'>(() =>
     getSavedState('activeTab', 'home')
   );
-  const [selectedServer, setSelectedServer] = useState<1 | 2 | 3 | 4 | 5>(() =>
+  const [selectedServer, setSelectedServer] = useState<1 | 2 | 3 | 4 | 5 | 6 | 7>(() =>
     getSavedState('selectedServer', 1)
   );
-  const [serverStatuses, setServerStatuses] = useState<Record<1 | 2 | 3 | 4 | 5, boolean>>({
+  const [serverStatuses, setServerStatuses] = useState<Record<1 | 2 | 3 | 4 | 5 | 6 | 7, boolean>>({
     1: true,
     2: true,
     3: true,
     4: true,
     5: true,
+    6: false,
+    7: false,
   });
   const [activeOtpSession, setActiveOtpSession] = useState<ActiveOtpSession | null>(() => {
     const saved = getSavedState<ActiveOtpSession | null>('activeOtp', null);
@@ -347,12 +349,14 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     return Array.isArray(saved) ? saved.slice(0, 50) : [];
   });
   const [isLoadingStore, setIsLoadingStore] = useState<boolean>(false);
-  const [isServerLoading, setIsServerLoading] = useState<Record<1 | 2 | 3 | 4 | 5, boolean>>({
+  const [isServerLoading, setIsServerLoading] = useState<Record<1 | 2 | 3 | 4 | 5 | 6 | 7, boolean>>({
     1: true,
     2: true,
     3: true,
     4: true,
     5: true,
+    6: true,
+    7: true,
   });
   const [backendConnected, setBackendConnected] = useState<boolean | null>(null);
   const [isMaintenanceMode, setIsMaintenanceMode] = useState<boolean>(false);
@@ -591,6 +595,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       3: true,
       4: true,
       5: true,
+      6: true,
+      7: true,
     });
 
     try {
@@ -604,16 +610,16 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       ]);
 
       if (srvMeta.status === 'fulfilled' && srvMeta.value.success && Array.isArray(srvMeta.value.servers)) {
-        const nextStatuses: Record<1 | 2 | 3 | 4 | 5, boolean> = { 1: true, 2: true, 3: true, 4: true, 5: true };
+        const nextStatuses: Record<1 | 2 | 3 | 4 | 5 | 6 | 7, boolean> = { 1: true, 2: true, 3: true, 4: true, 5: true, 6: false, 7: false };
         for (const srv of srvMeta.value.servers) {
-          if (srv.id >= 1 && srv.id <= 5) {
-            nextStatuses[srv.id as 1 | 2 | 3 | 4 | 5] = srv.enabled !== false;
+          if (srv.id >= 1 && srv.id <= 7) {
+            nextStatuses[srv.id as 1 | 2 | 3 | 4 | 5 | 6 | 7] = srv.enabled !== false;
           }
         }
         setServerStatuses(nextStatuses);
         setSelectedServer((cur) => {
           if (nextStatuses[cur] !== false) return cur;
-          const fallback = ([5, 2, 3, 4, 1] as const).find((id) => nextStatuses[id] !== false);
+          const fallback = ([5, 2, 3, 4, 6, 7, 1] as const).find((id) => nextStatuses[id] !== false);
           return fallback ?? cur;
         });
       }
@@ -641,8 +647,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       if (s3.status === 'fulfilled' && s3.value.success && Array.isArray(s3.value.items)) {
         const s3Adapted = s3.value.items.map((item, idx) => adaptServer34Item(item, 3, idx));
         setServer34Items((prev) => {
-          const existingS4 = prev.filter((item) => item.server === 4);
-          const combined = [...s3Adapted, ...existingS4];
+          const existingOthers = prev.filter((item) => item.server !== 3);
+          const combined = [...s3Adapted, ...existingOthers];
           try { localStorage.setItem(`${LOCAL_STORAGE_KEY}_cache_s34`, JSON.stringify(combined.slice(0, 40))); } catch {}
           return combined;
         });
@@ -678,8 +684,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
               server4LoadedRef.current = true;
               const s4Adapted = s4.items.map((item, idx) => adaptServer34Item(item, 4, idx));
               setServer34Items((prev) => {
-                const existingS3 = prev.filter((item) => item.server === 3);
-                const combined = [...existingS3, ...s4Adapted];
+                const existingOthers = prev.filter((item) => item.server !== 4);
+                const combined = [...existingOthers, ...s4Adapted];
                 try { localStorage.setItem(`${LOCAL_STORAGE_KEY}_cache_s34`, JSON.stringify(combined.slice(0, 40))); } catch {}
                 return combined;
               });
@@ -694,9 +700,25 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       } else {
         setIsServerLoading((prev) => ({ ...prev, 4: false }));
       }
+
+      // 4. Load Server 6 & Server 7 in background
+      for (const extraSrv of [6, 7] as const) {
+        const fetcher = extraSrv === 6 ? storeApi.getServer6 : storeApi.getServer7;
+        fetcher()
+          .then((res) => {
+            if (res?.success && Array.isArray(res.items)) {
+              const adapted = res.items.map((item, idx) => adaptServer34Item(item, extraSrv, idx));
+              setServer34Items((prev) => [...prev.filter((item) => item.server !== extraSrv), ...adapted]);
+            }
+          })
+          .catch(() => {})
+          .finally(() => {
+            setIsServerLoading((prev) => ({ ...prev, [extraSrv]: false }));
+          });
+      }
     } catch {
       // offline fallback to default mock items
-      setIsServerLoading({ 1: false, 2: false, 3: false, 4: false, 5: false });
+      setIsServerLoading({ 1: false, 2: false, 3: false, 4: false, 5: false, 6: false, 7: false });
     } finally {
       setIsLoadingStore(false);
       isRefreshingStoreRef.current = false;
@@ -1321,6 +1343,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
           country: service.country,
           country_code: service.countryCode,
           operator_code: service.operatorCode || '1',
+          server_code: service.operatorCode || '',
           name: service.serviceName,
           price: service.priceInr,
         },

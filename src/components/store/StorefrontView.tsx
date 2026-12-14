@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 
 interface ServerMeta {
-  id: 1 | 2 | 3 | 4 | 5;
+  id: 1 | 2 | 3 | 4 | 5 | 6 | 7;
   name: string;
   benefit: string;
   badge: string;
@@ -98,6 +98,32 @@ const SERVERS: ServerMeta[] = [
     fallbackPrice: 'From ₹12',
     fallbackCount: 'Fresh SIMs',
   },
+  {
+    id: 6,
+    name: 'Global Multi-Server OTP',
+    benefit: '220+ global server routes · Instant SMS',
+    badge: 'MULTI-ROUTE',
+    badgeColor: 'bg-sky-500/15 text-sky-400',
+    accentBar: 'bg-sky-500',
+    mainPlatform: 'tg',
+    socialIcons: ['tg', 'wa', 'ig', 'go', 'fb'],
+    moreLabel: '+480',
+    fallbackPrice: 'From ₹10',
+    fallbackCount: '220+ routes',
+  },
+  {
+    id: 7,
+    name: 'India Direct OTP',
+    benefit: 'Dedicated India SIM routes · Multi-SMS & Re-OTP',
+    badge: 'INDIA DIRECT',
+    badgeColor: 'bg-emerald-500/15 text-emerald-400',
+    accentBar: 'bg-emerald-500',
+    mainPlatform: 'wa',
+    socialIcons: ['wa', 'tg', 'ig', 'go', 'fb'],
+    moreLabel: '+150',
+    fallbackPrice: 'From ₹6',
+    fallbackCount: 'India SIMs',
+  },
 ];
 
 export const StorefrontView: React.FC = () => {
@@ -168,7 +194,7 @@ export const StorefrontView: React.FC = () => {
     } as Record<number, { minPrice: number | null; countLabel: string }>;
   }, [server1Items, server2Items, server34Items]);
 
-  const handleOpenServer = (serverId: 1 | 2 | 3 | 4 | 5) => {
+  const handleOpenServer = (serverId: 1 | 2 | 3 | 4 | 5 | 6 | 7) => {
     if (serverStatuses[serverId] === false) {
       hapticFeedback.error();
       return;
@@ -193,7 +219,7 @@ export const StorefrontView: React.FC = () => {
   // ============================================================================
   if (isIvory) {
     const ivoryServers: {
-      id: 1 | 2 | 3 | 4 | 5;
+      id: 1 | 2 | 3 | 4 | 5 | 6 | 7;
       title: string;
       description: string;
       platform: string;
@@ -233,6 +259,20 @@ export const StorefrontView: React.FC = () => {
         description: 'Members, Post Views, Followers & Likes',
         platform: 'ig',
         fallbackPrice: 'From ₹1 / 1k',
+      },
+      {
+        id: 6,
+        title: 'Server 6 · Multi-Route OTP',
+        description: '220+ global server routes · Instant SMS',
+        platform: 'tg',
+        fallbackPrice: 'From ₹10',
+      },
+      {
+        id: 7,
+        title: 'Server 7 · India Direct OTP',
+        description: 'Dedicated India SIM routes · Multi-SMS & Re-OTP',
+        platform: 'wa',
+        fallbackPrice: 'From ₹6',
       },
     ];
 
@@ -611,6 +651,8 @@ export const StorefrontView: React.FC = () => {
           {selectedServer === 3 && <Server34Otp serverId={3} />}
           {selectedServer === 4 && <Server34Otp serverId={4} />}
           {selectedServer === 5 && <Server5Smm />}
+          {selectedServer === 6 && <Server34Otp serverId={6} />}
+          {selectedServer === 7 && <Server34Otp serverId={7} />}
         </>
       )}
     </div>

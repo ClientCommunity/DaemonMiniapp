@@ -18,7 +18,7 @@ export interface UserProfile {
   authProvider?: 'telegram' | 'google';
 }
 
-export type ServerId = 1 | 2 | 3 | 4 | 5;
+export type ServerId = 1 | 2 | 3 | 4 | 5 | 6 | 7;
 
 // Server 1: Global 2FA Telegram Accounts
 export interface Server1AccountItem {
@@ -64,7 +64,7 @@ export type OtpAppCode = 'all' | 'wa' | 'tg' | 'ig' | 'snap' | 'spam' | 'go' | '
 
 export interface VirtualOtpServiceItem {
   id: string;
-  server: 3 | 4; // 3 = Instant Virtual OTP, 4 = Fresh Carrier Numbers
+  server: 3 | 4 | 6 | 7; // 3 = Instant Virtual OTP, 4 = Fresh Carrier Numbers, 6 = Global Multi-Server, 7 = India Direct OTP
   serviceCode: string;
   serviceName: string;
   country: string;
@@ -85,7 +85,7 @@ export type OtpStatus = 'waiting' | 'received' | 'cancelled' | 'expired' | 'refu
 
 export interface ActiveOtpSession {
   orderId: string;
-  server: 3 | 4;
+  server: 3 | 4 | 6 | 7;
   serviceName: string;
   country: string;
   phone: string;
@@ -102,7 +102,7 @@ export interface ActiveOtpSession {
 export interface ActiveNumberItem {
   orderId: string;
   dbId?: number;
-  server: 1 | 2 | 3 | 4;
+  server: 1 | 2 | 3 | 4 | 6 | 7;
   country: string;
   serviceName: string;
   phone: string;

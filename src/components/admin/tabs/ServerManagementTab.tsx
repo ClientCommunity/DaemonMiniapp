@@ -724,7 +724,7 @@ export const ServerManagementTab: React.FC = () => {
           }`}
         >
           <Radio className="w-3.5 h-3.5" />
-          <span>Server 3 & 4 (Virtual OTP)</span>
+          <span>Virtual OTP (S3, S4, S6, S7)</span>
         </button>
 
         <button
@@ -1622,10 +1622,16 @@ export const ServerManagementTab: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            {[3, 4].map((serverNo) => {
+            {[3, 4, 6, 7].map((serverNo) => {
+              const defaultMeta: Record<number, { name: string; url: string }> = {
+                3: { name: 'Server 3: Instant Virtual OTP', url: 'https://dgotp.in/stubs/handler_api.php' },
+                4: { name: 'Server 4: Fresh Carrier Numbers', url: 'https://api.temporasms.com/stubs/handler_api.php' },
+                6: { name: 'Server 6: Global Multi-Server OTP', url: 'https://premiumotp.pro/api/v1/stark' },
+                7: { name: 'Server 7: India Direct OTP', url: 'https://bilaisms.shop/stubs/handler_api.php' },
+              };
               const config = srvConfigs.find((c) => c.server_no === serverNo) || {
                 server_no: serverNo,
-                name: serverNo === 3 ? 'Server 3 (DGOTP)' : 'Server 4 (TemporaSMS)',
+                name: defaultMeta[serverNo]?.name || `Server ${serverNo}`,
                 enabled: true,
                 percent_markup: 20,
                 fixed_markup: 5,
@@ -1640,7 +1646,7 @@ export const ServerManagementTab: React.FC = () => {
                   <div className="flex items-center justify-between">
                     <div>
                       <h3 className="text-sm font-bold text-white">
-                        {serverNo === 3 ? 'Server 3: DGOTP' : 'Server 4: TemporaSMS'}
+                        {defaultMeta[serverNo]?.name || `Server ${serverNo}`}
                       </h3>
                       <p className="text-[11px] text-[#a1a1aa]">Virtual OTP activation gateway</p>
                     </div>
@@ -1689,7 +1695,7 @@ export const ServerManagementTab: React.FC = () => {
                       </label>
                       <input
                         type="text"
-                        defaultValue={config.api_url || (serverNo === 3 ? "https://dgotp.in/stubs/handler_api.php" : "https://api.temporasms.com/stubs/handler_api.php")}
+                        defaultValue={config.api_url || defaultMeta[serverNo]?.url || ''}
                         id={`s${serverNo}_api_url`}
                         className="w-full bg-[#181820] border border-[#262630] rounded-lg px-2.5 py-1.5 text-xs text-white outline-none font-mono text-[11px]"
                       />
@@ -1701,7 +1707,7 @@ export const ServerManagementTab: React.FC = () => {
                       ℹ️ <strong>Provider currency is USD ($)</strong>. Wholesale prices are converted to INR using the USD rate (₹{usdtRateInput}) before applying your profit markup below.
                     </div>
                   )}
-                  {serverNo === 3 && (
+                  {(serverNo === 3 || serverNo === 6 || serverNo === 7) && (
                     <div className="text-[11px] text-[#22c55e] bg-[#22c55e]/10 border border-[#22c55e]/20 px-3 py-2 rounded-xl">
                       ℹ️ <strong>Provider currency is INR (₹)</strong>. The profit markup below applies synchronously across both the Telegram Bot and the Mini App / Website.
                     </div>
