@@ -228,9 +228,10 @@ export const UserManagementTab: React.FC = () => {
   const handleRequestBalanceAdjustment = (e: React.FormEvent) => {
     e.preventDefault();
     if (!user) return;
-    const parsed = Math.floor(Number(adjustAmount));
-    if (!Number.isFinite(parsed) || parsed <= 0) {
-      addToast('Please enter a valid positive whole INR amount', 'error');
+    const raw = Number(adjustAmount);
+    const parsed = Math.round(raw * 100) / 100;
+    if (!Number.isFinite(raw) || parsed <= 0) {
+      addToast('Please enter a valid positive INR amount (e.g. 10 or 10.50)', 'error');
       return;
     }
 
@@ -355,19 +356,20 @@ export const UserManagementTab: React.FC = () => {
   // Compute live Before -> After preview mirroring backend adjust_user_balance_debit_db / credit_user_balance
   const previewBalances = (() => {
     if (!user || !pendingAdjustment) return null;
-    const curTotal = Number(user.balance || 0);
-    const curPromo = Number(user.promo_balance || 0);
-    const curTrans = Number(
+    const roundInr = (val: number) => Math.round(val * 100) / 100;
+    const curTotal = roundInr(Number(user.balance || 0));
+    const curPromo = roundInr(Number(user.promo_balance || 0));
+    const curTrans = roundInr(Number(
       user.transferable_balance !== undefined
         ? user.transferable_balance
         : Math.max(0, curTotal - curPromo)
-    );
+    ));
     const amt = pendingAdjustment.amount;
 
     if (pendingAdjustment.type === 'credit') {
-      const nextTotal = curTotal + amt;
-      const nextPromo = pendingAdjustment.isPromo ? curPromo + amt : curPromo;
-      const nextTrans = pendingAdjustment.isPromo ? curTrans : curTrans + amt;
+      const nextTotal = roundInr(curTotal + amt);
+      const nextPromo = pendingAdjustment.isPromo ? roundInr(curPromo + amt) : curPromo;
+      const nextTrans = pendingAdjustment.isPromo ? curTrans : roundInr(curTrans + amt);
       return {
         curTarget: pendingAdjustment.isPromo ? curPromo : curTrans,
         nextTarget: pendingAdjustment.isPromo ? nextPromo : nextTrans,
@@ -382,8 +384,8 @@ export const UserManagementTab: React.FC = () => {
     // Debit (floored at 0) — exact mirror of admin_repo.adjust_user_balance_debit_db
     if (pendingAdjustment.isPromo) {
       const deducted = Math.min(curPromo, amt);
-      const nextPromo = curPromo - deducted;
-      const nextTotal = Math.max(0, curTotal - deducted);
+      const nextPromo = roundInr(Math.max(0, curPromo - deducted));
+      const nextTotal = roundInr(Math.max(0, curTotal - deducted));
       return {
         curTarget: curPromo,
         nextTarget: nextPromo,
@@ -397,10 +399,10 @@ export const UserManagementTab: React.FC = () => {
 
     // Main Debit deducts from total balance and clamps promo_balance = min(curPromo, nextTotal)
     const deducted = Math.min(curTotal, amt);
-    const nextTotal = curTotal - deducted;
+    const nextTotal = roundInr(Math.max(0, curTotal - deducted));
     const nextPromo = Math.min(curPromo, nextTotal);
-    const nextTrans = Math.max(0, nextTotal - nextPromo);
-    const promoSpill = Math.max(0, curPromo - nextPromo);
+    const nextTrans = roundInr(Math.max(0, nextTotal - nextPromo));
+    const promoSpill = roundInr(Math.max(0, curPromo - nextPromo));
     return {
       curTarget: curTrans,
       nextTarget: nextTrans,
@@ -891,12 +893,12 @@ export const UserManagementTab: React.FC = () => {
                   </label>
                   <input
                     type="number"
-                    placeholder="100"
+                    placeholder="100 or 10.50"
                     value={adjustAmount}
                     onChange={(e) => setAdjustAmount(e.target.value)}
                     required
-                    min={1}
-                    step={1}
+                    min={0.01}
+                    step="0.01"
                     className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-xs text-white outline-none"
                   />
                 </div>
