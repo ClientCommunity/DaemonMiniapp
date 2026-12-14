@@ -760,7 +760,7 @@ export const ApiDocsPage: React.FC = () => {
 
               {/* Interactive Server Selector for GET /services */}
               <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
-                {([1, 2, 3, 4, 5] as ServerTab[]).map((s) => (
+                {([1, 2, 3, 4, 5, 6, 7] as ServerTab[]).map((s) => (
                   <button
                     key={s}
                     type="button"
@@ -855,7 +855,7 @@ export const ApiDocsPage: React.FC = () => {
 
               {/* Interactive Server Selector */}
               <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
-                {([1, 2, 3, 4, 5] as ServerTab[]).map((s) => (
+                {([1, 2, 3, 4, 5, 6, 7] as ServerTab[]).map((s) => (
                   <button
                     key={s}
                     type="button"
@@ -939,7 +939,7 @@ export const ApiDocsPage: React.FC = () => {
                 </span>
               </div>
               <p style={{ color: bodyColor }} className="text-xs">
-                Poll live OTP delivery or cancel a waiting Server 3/4 order for an instant atomic wallet refund. For Server 5 (<code style={{ color: codePillText }} className="font-mono">SMM_&lt;id&gt;</code>), <code style={{ color: codePillText }} className="font-mono">GET /orders/{'{order_id}'}</code> returns <code style={{ color: codePillText }} className="font-mono">status</code>, <code style={{ color: codePillText }} className="font-mono">quantity</code>, <code style={{ color: codePillText }} className="font-mono">link</code>, <code style={{ color: codePillText }} className="font-mono">charge</code>, <code style={{ color: codePillText }} className="font-mono">start_count</code>, and <code style={{ color: codePillText }} className="font-mono">remains</code>.
+                Poll live OTP delivery or cancel a waiting Server 3/4/6/7 order for an instant atomic wallet refund (Server 7 enforces a 2-minute cancel window after purchase). For Server 5 (<code style={{ color: codePillText }} className="font-mono">SMM_&lt;id&gt;</code>), <code style={{ color: codePillText }} className="font-mono">GET /orders/{'{order_id}'}</code> returns <code style={{ color: codePillText }} className="font-mono">status</code>, <code style={{ color: codePillText }} className="font-mono">quantity</code>, <code style={{ color: codePillText }} className="font-mono">link</code>, <code style={{ color: codePillText }} className="font-mono">charge</code>, <code style={{ color: codePillText }} className="font-mono">start_count</code>, and <code style={{ color: codePillText }} className="font-mono">remains</code>. For Server 7, you can also request a follow-up SMS (<code style={{ color: codePillText }} className="font-mono">POST /orders/{'{order_id}'}/next-sms</code>) or re-order OTP on a closed number (<code style={{ color: codePillText }} className="font-mono">POST /orders/{'{order_id}'}/reget</code>).
               </p>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <CodeBlock
@@ -951,6 +951,16 @@ export const ApiDocsPage: React.FC = () => {
                   title="POST /orders/998120/cancel"
                   isDark={isDark}
                   code={`{\n  "success": true,\n  "order_id": "998120",\n  "message": "Order cancelled successfully. ₹45 refunded to your balance.",\n  "refund_amount": 45,\n  "refunded_amount": 45,\n  "new_balance": 540\n}`}
+                />
+                <CodeBlock
+                  title="POST /orders/{order_id}/next-sms (Server 7)"
+                  isDark={isDark}
+                  code={`{\n  "success": true,\n  "order_id": "XyZ123AbC456",\n  "phone": "+919876543210",\n  "status": "waiting",\n  "message": "Next SMS requested. Polling for new code..."\n}`}
+                />
+                <CodeBlock
+                  title="POST /orders/{order_id}/reget (Server 7)"
+                  isDark={isDark}
+                  code={`{\n  "success": true,\n  "order_id": "NewOrder789",\n  "phone": "+919876543210",\n  "charged": 12,\n  "new_balance": 476,\n  "new_promo_balance": 0\n}`}
                 />
               </div>
             </div>
