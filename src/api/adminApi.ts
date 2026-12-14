@@ -271,6 +271,8 @@ export interface AdminUserServerBreakdown {
   server1_2?: { orders: number; spent: number };
   server3?: { orders: number; spent: number };
   server4?: { orders: number; spent: number };
+  server6?: { orders: number; spent: number };
+  server7?: { orders: number; spent: number };
   server5?: { orders: number; spent: number };
 }
 

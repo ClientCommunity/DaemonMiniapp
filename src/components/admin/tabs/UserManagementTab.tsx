@@ -796,6 +796,8 @@ export const UserManagementTab: React.FC = () => {
                     <span>S1/2: {user.server_breakdown.server1_2?.orders ?? 0}</span>
                     <span>• S3: {user.server_breakdown.server3?.orders ?? 0}</span>
                     <span>• S4: {user.server_breakdown.server4?.orders ?? 0}</span>
+                    <span>• S6: {user.server_breakdown.server6?.orders ?? 0}</span>
+                    <span>• S7: {user.server_breakdown.server7?.orders ?? 0}</span>
                     <span>• S5: {user.server_breakdown.server5?.orders ?? 0}</span>
                   </div>
                 ) : (

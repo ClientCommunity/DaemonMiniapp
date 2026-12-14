@@ -1791,7 +1791,7 @@ export const ServerManagementTab: React.FC = () => {
                     <div className="flex items-center justify-between">
                       <span className="text-[10px] text-[#a1a1aa] font-semibold flex items-center gap-1">
                         <Pin className="w-3 h-3 text-amber-400" />
-                        <span>Feature Popular {serverNo === 3 ? 'Virtual' : 'Carrier'} OTP Apps:</span>
+                        <span>Feature Popular {serverNo === 3 ? 'Virtual' : serverNo === 4 ? 'Carrier' : serverNo === 6 ? 'Multi-Route' : 'India Direct'} OTP Apps:</span>
                       </span>
                       <button
                         type="button"
@@ -1820,7 +1820,7 @@ export const ServerManagementTab: React.FC = () => {
                                 service: {
                                   server_no: serverNo,
                                   service_id: app.code,
-                                  service_name: `${app.name} Instant OTP (${serverNo === 3 ? 'DGOTP' : 'Carrier'})`,
+                                  service_name: `${app.name} Instant OTP (${serverNo === 3 ? 'Fast' : serverNo === 4 ? 'Carrier' : serverNo === 6 ? 'Multi-Route' : 'India Direct'})`,
                                   category_name: app.name,
                                   badge: 'Instant',
                                 },
