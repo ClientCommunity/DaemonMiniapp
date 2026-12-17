@@ -11,6 +11,7 @@ import {
   MessageSquare,
   Plus,
   RefreshCw,
+  Search,
   Send,
   Upload,
   X,
@@ -20,11 +21,54 @@ import { isTelegramWebApp } from '../../api/client';
 import { useApp } from '../../context/AppContext';
 import { SupportMessage, SupportTicket, SupportTicketCategory, SupportTicketStatus } from '../../types';
 
-const STATUS_BADGE: Record<SupportTicketStatus, { label: string; cls: string }> = {
-  open: { label: 'Open', cls: 'bg-amber-500/15 text-amber-400' },
-  in_progress: { label: 'In Progress', cls: 'bg-[#7c3aed]/20 text-[#a78bfa]' },
-  resolved: { label: 'Resolved', cls: 'bg-emerald-500/15 text-[#22c55e]' },
-  closed: { label: 'Closed', cls: 'bg-zinc-500/20 text-[#a1a1aa]' },
+const getStatusBadge = (status: SupportTicketStatus, isIvory: boolean, isLight: boolean) => {
+  switch (status) {
+    case 'open':
+      return {
+        label: 'Open',
+        cls: isIvory
+          ? 'bg-amber-50 text-amber-800 border border-amber-200'
+          : isLight
+          ? 'bg-amber-50 text-amber-700 border border-amber-200'
+          : 'bg-amber-500/15 text-amber-400 border border-amber-500/25',
+      };
+    case 'in_progress':
+      return {
+        label: 'In Progress',
+        cls: isIvory
+          ? 'bg-emerald-50 text-[#14532D] border border-emerald-200'
+          : isLight
+          ? 'bg-violet-50 text-[#7c3aed] border border-violet-200'
+          : 'bg-[#7c3aed]/20 text-[#c4b5fd] border border-[#7c3aed]/30',
+      };
+    case 'resolved':
+      return {
+        label: 'Resolved',
+        cls: isIvory || isLight
+          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+          : 'bg-emerald-500/15 text-[#22c55e] border border-emerald-500/25',
+      };
+    case 'closed':
+    default:
+      return {
+        label: 'Closed',
+        cls: isIvory || isLight
+          ? 'bg-gray-100 text-gray-600 border border-gray-200'
+          : 'bg-zinc-500/20 text-zinc-400 border border-zinc-500/25',
+      };
+  }
+};
+
+const formatShortTime = (iso?: string): string => {
+  if (!iso) return '';
+  const ts = Date.parse(iso);
+  if (isNaN(ts)) return iso.slice(0, 16).replace('T', ' ');
+  return new Date(ts).toLocaleString(undefined, {
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
 };
 
 export const SupportAttachmentImage: React.FC<{
@@ -58,7 +102,7 @@ export const SupportAttachmentImage: React.FC<{
 
   if (failed) {
     return (
-      <div className="mt-2 px-2.5 py-1.5 rounded-lg bg-black/20 text-[11px] text-[#a1a1aa] inline-flex items-center gap-1.5">
+      <div className="mt-2 px-2.5 py-1.5 rounded-lg bg-black/15 text-[11px] opacity-80 inline-flex items-center gap-1.5">
         <ImageIcon className="w-3.5 h-3.5" />
         <span>Screenshot unavailable</span>
       </div>
@@ -66,7 +110,7 @@ export const SupportAttachmentImage: React.FC<{
   }
   if (!blobUrl) {
     return (
-      <div className="mt-2 px-2.5 py-1.5 rounded-lg bg-black/20 text-[11px] text-[#a1a1aa] inline-flex items-center gap-1.5">
+      <div className="mt-2 px-2.5 py-1.5 rounded-lg bg-black/15 text-[11px] opacity-80 inline-flex items-center gap-1.5">
         <Loader2 className="w-3.5 h-3.5 animate-spin" />
         <span>Loading screenshot...</span>
       </div>
@@ -77,7 +121,7 @@ export const SupportAttachmentImage: React.FC<{
       src={blobUrl}
       alt="Ticket attachment"
       onClick={() => onZoom?.(blobUrl)}
-      className="mt-2 max-h-48 rounded-xl border border-white/10 object-cover cursor-pointer hover:opacity-90 transition-opacity"
+      className="mt-2 max-h-48 rounded-xl border border-black/10 object-cover cursor-pointer hover:opacity-90 transition-opacity"
     />
   );
 };
@@ -87,6 +131,13 @@ interface SupportTicketsViewProps {
   onConsumedInitialOrder?: () => void;
   onConnectEmail?: () => void;
 }
+
+const TOPIC_OPTIONS: { key: string; id: SupportTicketCategory; label: string; type: 'order' | 'general'; hint: string }[] = [
+  { key: 'order', id: 'order', label: 'Order Issue', type: 'order', hint: 'OTP, session, or refund' },
+  { key: 'deposit', id: 'deposit', label: 'Deposit / Wallet', type: 'general', hint: 'UPI, USDT, or balance' },
+  { key: 'account', id: 'general', label: 'Account & Sync', type: 'general', hint: 'Login, merge, or email' },
+  { key: 'general', id: 'general', label: 'General Help', type: 'general', hint: 'Other questions' },
+];
 
 export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
   initialOrderId,
@@ -104,6 +155,8 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
   const [connectedEmail, setConnectedEmail] = useState<string | null>(user?.email || null);
   const [isLoadingList, setIsLoadingList] = useState(true);
   const [view, setView] = useState<'list' | 'create' | 'chat'>('list');
+  const [listFilter, setListFilter] = useState<'all' | 'active' | 'closed'>('all');
+  const [listSearch, setListSearch] = useState('');
 
   // Create Ticket state
   const [ticketType, setTicketType] = useState<'order' | 'general'>('general');
@@ -115,7 +168,7 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
   const [screenshotPreview, setScreenshotPreview] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Active Chat state
+  const [selectedTopicKey, setSelectedTopicKey] = useState<string>('general');
   const [activeTicket, setActiveTicket] = useState<SupportTicket | null>(null);
   const [messages, setMessages] = useState<SupportMessage[]>([]);
   const [isLoadingThread, setIsLoadingThread] = useState(false);
@@ -136,6 +189,21 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
       .filter((h) => h.id && !String(h.id).startsWith('ACT_'))
       .slice(0, 25);
   }, [history]);
+
+  const filteredTickets = useMemo(() => {
+    const q = listSearch.trim().toLowerCase();
+    return tickets.filter((t) => {
+      if (listFilter === 'active' && (t.status === 'closed' || t.status === 'resolved')) return false;
+      if (listFilter === 'closed' && t.status !== 'closed' && t.status !== 'resolved') return false;
+      if (!q) return true;
+      return (
+        String(t.id).includes(q) ||
+        (t.subject || '').toLowerCase().includes(q) ||
+        (t.order_id || '').toLowerCase().includes(q) ||
+        (t.last_message || '').toLowerCase().includes(q)
+      );
+    });
+  }, [tickets, listFilter, listSearch]);
 
   const loadTickets = useCallback(async () => {
     setIsLoadingList(true);
@@ -162,18 +230,6 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
     void loadTickets();
   }, [loadTickets]);
 
-  // If navigated from HistoryView with an orderId, open Create form pre-filled
-  useEffect(() => {
-    if (initialOrderId) {
-      setTicketType('order');
-      setCategory('order');
-      setSelectedOrderId(initialOrderId);
-      setSubject(`Issue with Order ${initialOrderId}`);
-      setView('create');
-      onConsumedInitialOrder?.();
-    }
-  }, [initialOrderId, onConsumedInitialOrder]);
-
   const openTicketChat = useCallback(async (ticketId: number, silent = false) => {
     if (!silent) setIsLoadingThread(true);
     try {
@@ -181,8 +237,10 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
       if (res?.success && res.ticket) {
         setActiveTicket(res.ticket);
         setMessages(res.messages || []);
-        setConfirmClose(false);
-        setView('chat');
+        if (!silent) {
+          setConfirmClose(false);
+          setView('chat');
+        }
       } else if (!silent) {
         addToast(res?.error || 'Could not load ticket.', 'error', 'Error');
       }
@@ -193,9 +251,22 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
     }
   }, [addToast]);
 
-  // Poll active ticket chat every 5s so admin replies & bot screenshots appear automatically
+  // Pre-fill create flow when navigated from HistoryView with an orderId
   useEffect(() => {
-    if (view !== 'chat' || !activeTicket?.id) return;
+    if (initialOrderId) {
+      setSelectedTopicKey('order');
+      setTicketType('order');
+      setCategory('order');
+      setSelectedOrderId(initialOrderId);
+      setSubject(`Issue with Order ${initialOrderId}`);
+      setView('create');
+      onConsumedInitialOrder?.();
+    }
+  }, [initialOrderId, onConsumedInitialOrder]);
+
+  // Poll active ticket chat every 5s
+  useEffect(() => {
+    if (!activeTicket?.id || view === 'create') return;
     const id = setInterval(() => {
       void openTicketChat(activeTicket.id, true);
     }, 5000);
@@ -203,10 +274,10 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
   }, [view, activeTicket?.id, openTicketChat]);
 
   useEffect(() => {
-    if (view === 'chat') {
+    if (activeTicket?.id && view !== 'create') {
       chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
     }
-  }, [messages.length, view]);
+  }, [messages.length, activeTicket?.id, view]);
 
   useEffect(() => {
     return () => {
@@ -234,8 +305,7 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
         window.URL.revokeObjectURL(screenshotPreview);
       }
       setScreenshotFile(file);
-      const url = window.URL.createObjectURL(file);
-      setScreenshotPreview(url);
+      setScreenshotPreview(window.URL.createObjectURL(file));
     }
   };
 
@@ -288,8 +358,7 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
     }
   };
 
-  const handleSendReply = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const submitReply = async () => {
     if (!activeTicket || isSendingReply) return;
     if (!replyText.trim() && !replyFile) return;
 
@@ -304,6 +373,7 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
         setMessages(res.messages || []);
         setReplyText('');
         setReplyFile(null);
+        void loadTickets();
       } else {
         addToast(res?.error || 'Failed to send reply.', 'error', 'Error');
       }
@@ -314,17 +384,18 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
     }
   };
 
+  const handleSendReply = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await submitReply();
+  };
+
   const handleBotHandoff = async (ticketId: number) => {
     if (isStartingBotHandoff) return;
     setIsStartingBotHandoff(true);
     try {
       const res = await supportApi.botHandoff(ticketId);
       if (res?.success) {
-        addToast(
-          'Bot chat is ready! Send your screenshot photo in the bot chat (or skip).',
-          'info',
-          'Attach via Bot'
-        );
+        addToast('Bot chat is ready! Send your screenshot photo in the bot chat.', 'info', 'Attach via Bot');
         if (res.bot_url) {
           const tg = (window as any).Telegram?.WebApp;
           if (tg?.openTelegramLink) {
@@ -343,10 +414,6 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
     }
   };
 
-  const cardBg = isLight
-    ? 'bg-white border border-slate-200 shadow-sm'
-    : 'bg-[#14141d] border border-[#262630]';
-
   const handleCloseTicket = async () => {
     if (!activeTicket || isClosingTicket) return;
     setIsClosingTicket(true);
@@ -356,6 +423,7 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
         setActiveTicket(res.ticket);
         if (res.messages) setMessages(res.messages);
         setConfirmClose(false);
+        void loadTickets();
         addToast(`Ticket #${activeTicket.id} closed.`, 'success', 'Ticket Closed');
       } else {
         addToast(res?.error || 'Failed to close ticket.', 'error', 'Error');
@@ -367,51 +435,77 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
     }
   };
 
-  // --------------------------------------------------------------------------
-  // VIEW: CREATE TICKET
-  // --------------------------------------------------------------------------
-  if (view === 'create') {
+  // Theme tokens
+  const shellCls = isIvory
+    ? 'bg-[#FFFFFF] border border-[#E8E6E0] shadow-sm'
+    : isLight
+    ? 'bg-white border border-[#E5DCF4] shadow-sm'
+    : 'bg-[#14141d] border border-[#262630]';
+  const subSurfaceCls = isIvory
+    ? 'bg-[#F7F6F2] border-[#E8E6E0]'
+    : isLight
+    ? 'bg-[#FAF8FF] border-[#E5DCF4]'
+    : 'bg-[#181822] border-[#262630]';
+  const borderCls = isIvory ? 'border-[#E8E6E0]' : isLight ? 'border-[#E5DCF4]' : 'border-[#262630]';
+  const titleCls = isIvory ? 'text-[#111827]' : isLight ? 'text-[#211536]' : 'text-white';
+  const mutedCls = isIvory ? 'text-[#6B7280]' : isLight ? 'text-[#74638B]' : 'text-[#a1a1aa]';
+  const accentTextCls = isIvory ? 'text-[#14532D]' : isLight ? 'text-[#7C3AED]' : 'text-[#a78bfa]';
+  const primaryBtnCls = isIvory
+    ? 'bg-[#14532D] hover:bg-[#166534] text-white'
+    : 'bg-[#7C3AED] hover:bg-[#6D28D9] text-white';
+  const secondaryBtnCls = isIvory
+    ? 'bg-[#F7F6F2] hover:bg-[#EFECE4] border border-[#E8E6E0] text-[#111827]'
+    : isLight
+    ? 'bg-[#FAF8FF] hover:bg-[#F1EBFF] border border-[#E5DCF4] text-[#211536]'
+    : 'bg-[#1c1c28] hover:bg-[#242434] border border-[#2a2a38] text-[#e4e4e7]';
+  const inputCls = isIvory
+    ? 'bg-[#F7F6F2] border border-[#E8E6E0] text-[#111827] placeholder-[#9CA3AF] focus:border-[#14532D] focus:ring-2 focus:ring-[#14532D]/15'
+    : isLight
+    ? 'bg-[#FAF8FF] border border-[#E5DCF4] text-[#211536] placeholder-[#A494B8] focus:border-[#7C3AED] focus:ring-2 focus:ring-[#7C3AED]/15'
+    : 'bg-[#181822] border border-[#2a2a38] text-white placeholder-[#71717a] focus:border-[#7C3AED] focus:ring-2 focus:ring-[#7C3AED]/25';
+
+  // Reusable Create Ticket Pane
+  const renderCreatePane = () => {
     if (isCheckingEmail) {
       return (
-        <div className={`p-6 rounded-2xl flex items-center justify-center gap-2 text-xs text-[#a1a1aa] ${cardBg}`}>
-          <Loader2 className="w-4 h-4 animate-spin text-[#a78bfa]" />
-          <span>Checking account eligibility...</span>
+        <div className="flex-1 flex items-center justify-center p-8 gap-2 text-xs">
+          <Loader2 className={`w-4 h-4 animate-spin ${accentTextCls}`} />
+          <span className={mutedCls}>Checking account eligibility...</span>
         </div>
       );
     }
 
     if (!emailConnected) {
       return (
-        <div className="w-full flex flex-col gap-3">
-          <div className="flex items-center justify-between">
+        <div className="flex-1 flex flex-col">
+          <div className={`px-4 py-3 border-b ${borderCls} flex items-center justify-between gap-2`}>
             <button
               type="button"
               onClick={() => setView('list')}
-              className="btn-25d-secondary inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer"
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${secondaryBtnCls}`}
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Back to Tickets</span>
+              <span>Back</span>
             </button>
-            <span className="text-xs font-extrabold text-white">Email Required</span>
+            <span className={`text-xs font-bold ${titleCls}`}>Email Verification Required</span>
           </div>
-
-          <div className={`p-5 rounded-2xl text-center flex flex-col items-center gap-3 ${cardBg}`}>
-            <div className={`w-11 h-11 rounded-2xl flex items-center justify-center ${
-              isIvory ? 'bg-[#ECFDF5] text-[#14532D]' : isLight ? 'bg-violet-100 text-[#7c3aed]' : 'bg-[#7c3aed]/15 text-[#a78bfa]'
+          <div className="flex-1 p-6 flex flex-col items-center justify-center text-center gap-3">
+            <div className={`w-12 h-12 rounded-2xl flex items-center justify-center ${
+              isIvory ? 'bg-[#ECFDF5] text-[#14532D]' : isLight ? 'bg-violet-100 text-[#7C3AED]' : 'bg-[#7c3aed]/15 text-[#a78bfa]'
             }`}>
               <Mail className="w-5 h-5" />
             </div>
             <div className="space-y-1 max-w-xs">
-              <h4 className="text-sm font-extrabold text-white">Connect &amp; Verify Email First</h4>
-              <p className="text-[11px] text-[#a1a1aa] leading-relaxed">
-                To prevent spam and ensure you receive support updates, please connect and verify an email address on your account before creating a support ticket.
+              <h4 className={`text-sm font-extrabold ${titleCls}`}>Connect &amp; Verify Email First</h4>
+              <p className={`text-xs leading-relaxed ${mutedCls}`}>
+                Please connect and verify an email address on your account before creating a support ticket so we can notify you of replies.
               </p>
             </div>
             {onConnectEmail && (
               <button
                 type="button"
                 onClick={onConnectEmail}
-                className="btn-25d-primary inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-extrabold cursor-pointer"
+                className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold cursor-pointer ${primaryBtnCls}`}
               >
                 <Mail className="w-3.5 h-3.5" />
                 <span>Connect &amp; Verify Email</span>
@@ -423,68 +517,88 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
     }
 
     return (
-      <div className="w-full flex flex-col gap-3">
-        <div className="flex items-center justify-between">
+      <div className="flex-1 flex flex-col min-h-0">
+        <div className={`px-4 py-3 border-b ${borderCls} flex items-center justify-between gap-2 shrink-0`}>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setView('list')}
+              className={`lg:hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${secondaryBtnCls}`}
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+            </button>
+            <div>
+              <h4 className={`text-sm font-extrabold ${titleCls}`}>New Support Ticket</h4>
+              <p className={`text-[11px] ${mutedCls}`}>Select a topic and describe your issue clearly</p>
+            </div>
+          </div>
           <button
             type="button"
             onClick={() => setView('list')}
-            className="btn-25d-secondary inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer"
+            className={`hidden lg:inline-flex px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${secondaryBtnCls}`}
           >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Back to Tickets</span>
+            Cancel
           </button>
-          <span className="text-xs font-extrabold text-white">New Support Ticket</span>
         </div>
 
-        <form onSubmit={handleCreateSubmit} className={`p-4 rounded-2xl flex flex-col gap-3.5 ${cardBg}`}>
-          {/* Type Switch: Order Issue vs General Support */}
+        <form onSubmit={handleCreateSubmit} className="flex-1 overflow-y-auto p-4 space-y-4">
+          {/* Step 1: Topic Chips */}
           <div>
-            <label className="block text-[11px] font-bold text-[#a1a1aa] uppercase tracking-wider mb-1.5">
-              Ticket Type
+            <label className={`block text-[11px] font-bold uppercase tracking-wider mb-2 ${mutedCls}`}>
+              1. Choose Topic
             </label>
             <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setTicketType('order');
-                  setCategory('order');
-                }}
-                className={`py-2 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                  ticketType === 'order' ? 'btn-25d-primary' : 'btn-25d-secondary text-[#a1a1aa]'
-                }`}
-              >
-                Order Reference
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setTicketType('general');
-                  setCategory('general');
-                }}
-                className={`py-2 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                  ticketType === 'general' ? 'btn-25d-primary' : 'btn-25d-secondary text-[#a1a1aa]'
-                }`}
-              >
-                General Support
-              </button>
+              {TOPIC_OPTIONS.map((opt) => {
+                const selected = selectedTopicKey === opt.key;
+                return (
+                  <button
+                    key={opt.key}
+                    type="button"
+                    onClick={() => {
+                      setSelectedTopicKey(opt.key);
+                      setCategory(opt.id);
+                      setTicketType(opt.type);
+                    }}
+                    className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
+                      selected
+                        ? isIvory
+                          ? 'bg-[#ECFDF5] border-[#14532D] text-[#14532D]'
+                          : isLight
+                          ? 'bg-violet-50 border-[#7C3AED] text-[#7C3AED]'
+                          : 'bg-[#7c3aed]/15 border-[#7c3aed] text-white'
+                        : `${subSurfaceCls} border ${titleCls} opacity-85 hover:opacity-100`
+                    }`}
+                  >
+                    <div className="text-xs font-bold">{opt.label}</div>
+                    <div className={`text-[10px] mt-0.5 ${selected ? 'opacity-80' : mutedCls}`}>{opt.hint}</div>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
-          {ticketType === 'order' ? (
-            <div className="flex flex-col gap-2">
-              <label className="block text-[11px] font-bold text-[#a1a1aa] uppercase tracking-wider">
-                Select Recent Order or Enter Order ID
+          {/* Order Picker when Order Issue */}
+          {ticketType === 'order' && (
+            <div>
+              <label className={`block text-[11px] font-bold uppercase tracking-wider mb-1.5 ${mutedCls}`}>
+                Related Order
               </label>
               {recentOrders.length > 0 && (
                 <select
                   value={selectedOrderId}
-                  onChange={(e) => setSelectedOrderId(e.target.value)}
-                  className="w-full bg-[#181820] border border-[#262630] rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:ring-2 focus:ring-[#7c3aed]/50"
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setSelectedOrderId(val);
+                    if (val && (!subject.trim() || subject.startsWith('Issue with Order '))) {
+                      setSubject(`Issue with Order ${val}`);
+                    }
+                  }}
+                  className={`w-full rounded-xl px-3 py-2.5 text-xs focus:outline-none mb-2 ${inputCls}`}
                 >
-                  <option value="">-- Pick an order (or type below) --</option>
-                  {recentOrders.map((ord) => (
-                    <option key={ord.id} value={ord.id}>
-                      #{ord.id} · {ord.title} ({ord.status})
+                  <option value="">-- Select from recent orders (optional) --</option>
+                  {recentOrders.map((o) => (
+                    <option key={o.id} value={o.id}>
+                      {o.id} · {o.title} ({o.status})
                     </option>
                   ))}
                 </select>
@@ -493,69 +607,50 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
                 type="text"
                 value={selectedOrderId}
                 onChange={(e) => setSelectedOrderId(e.target.value)}
-                placeholder="Order ID (e.g. ORD_1234 or S3_9981)"
-                className="w-full bg-[#181820] border border-[#262630] rounded-xl px-3 py-2.5 text-xs text-white placeholder-[#71717a] focus:outline-none focus:ring-2 focus:ring-[#7c3aed]/50"
+                placeholder="Or type Order ID (e.g. ORD_101329)"
+                className={`w-full rounded-xl px-3 py-2 text-xs font-mono focus:outline-none ${inputCls}`}
               />
-            </div>
-          ) : (
-            <div>
-              <label className="block text-[11px] font-bold text-[#a1a1aa] uppercase tracking-wider mb-1.5">
-                Category
-              </label>
-              <div className="flex items-center gap-2">
-                {(['general', 'deposit'] as const).map((cat) => (
-                  <button
-                    key={cat}
-                    type="button"
-                    onClick={() => setCategory(cat)}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold capitalize cursor-pointer ${
-                      category === cat ? 'btn-25d-primary' : 'btn-25d-secondary text-[#a1a1aa]'
-                    }`}
-                  >
-                    {cat === 'deposit' ? 'Deposit / Balance' : 'General Question'}
-                  </button>
-                ))}
-              </div>
             </div>
           )}
 
+          {/* Subject */}
           <div>
-            <label className="block text-[11px] font-bold text-[#a1a1aa] uppercase tracking-wider mb-1.5">
-              Subject
+            <label className={`block text-[11px] font-bold uppercase tracking-wider mb-1.5 ${mutedCls}`}>
+              2. Subject
             </label>
             <input
               type="text"
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
-              placeholder="Brief summary of your issue..."
-              maxLength={160}
-              className="w-full bg-[#181820] border border-[#262630] rounded-xl px-3 py-2.5 text-xs text-white placeholder-[#71717a] focus:outline-none focus:ring-2 focus:ring-[#7c3aed]/50"
+              maxLength={120}
+              placeholder="Short summary (e.g. OTP not received / Deposit pending)"
+              className={`w-full rounded-xl px-3.5 py-2.5 text-xs focus:outline-none ${inputCls}`}
             />
           </div>
 
+          {/* Message */}
           <div>
-            <label className="block text-[11px] font-bold text-[#a1a1aa] uppercase tracking-wider mb-1.5">
-              Details
+            <label className={`block text-[11px] font-bold uppercase tracking-wider mb-1.5 ${mutedCls}`}>
+              3. Message
             </label>
             <textarea
+              rows={4}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
-              rows={4}
               maxLength={2000}
-              placeholder="Describe the error or issue in detail..."
-              className="w-full bg-[#181820] border border-[#262630] rounded-xl px-3 py-2.5 text-xs text-white placeholder-[#71717a] focus:outline-none focus:ring-2 focus:ring-[#7c3aed]/50 resize-none"
+              placeholder="Explain what happened and include any relevant details..."
+              className={`w-full rounded-xl px-3.5 py-2.5 text-xs focus:outline-none resize-none ${inputCls}`}
             />
           </div>
 
-          {/* Optional Screenshot Section */}
+          {/* Optional Screenshot */}
           <div>
-            <label className="block text-[11px] font-bold text-[#a1a1aa] uppercase tracking-wider mb-1.5">
-              Error Screenshot <span className="text-[#71717a] font-normal">(Optional — you can skip)</span>
+            <label className={`block text-[11px] font-bold uppercase tracking-wider mb-1.5 ${mutedCls}`}>
+              Screenshot <span className="font-normal normal-case">(Optional)</span>
             </label>
-
             {isTg ? (
-              <div className="p-3 rounded-xl bg-[#181820] border border-[#262630] text-[11px] text-[#a1a1aa]">
-                Submit your ticket first, then you can optionally attach a screenshot directly via the Telegram Bot chat (or skip).
+              <div className={`p-3 rounded-xl border text-[11px] ${subSurfaceCls} ${mutedCls}`}>
+                After submitting, you can tap <strong>Attach via Bot</strong> inside the ticket chat to send a screenshot directly.
               </div>
             ) : (
               <div>
@@ -571,7 +666,7 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
                     <img
                       src={screenshotPreview}
                       alt="Screenshot preview"
-                      className="max-h-36 rounded-xl border border-[#262630] object-cover"
+                      className={`max-h-36 rounded-xl border object-cover ${borderCls}`}
                     />
                     <button
                       type="button"
@@ -579,7 +674,7 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
                         setScreenshotFile(null);
                         setScreenshotPreview(null);
                       }}
-                      className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-[#ef4444] text-white flex items-center justify-center cursor-pointer"
+                      className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-rose-600 text-white flex items-center justify-center cursor-pointer shadow"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
@@ -588,10 +683,10 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="btn-25d-secondary w-full py-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
+                    className={`w-full py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer ${secondaryBtnCls}`}
                   >
-                    <Upload className="w-4 h-4 text-[#a78bfa]" />
-                    <span>Upload Screenshot (JPG, PNG, WebP · Optional)</span>
+                    <Upload className={`w-4 h-4 ${accentTextCls}`} />
+                    <span>Attach Screenshot (JPG, PNG, WebP)</span>
                   </button>
                 )}
               </div>
@@ -601,27 +696,51 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
           <button
             type="submit"
             disabled={isSubmitting}
-            className="btn-25d-primary w-full py-2.5 rounded-xl text-xs font-extrabold flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+            className={`w-full py-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer shadow-sm ${primaryBtnCls}`}
           >
             {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
-            <span>{isSubmitting ? 'Submitting...' : 'Submit Support Ticket'}</span>
+            <span>{isSubmitting ? 'Submitting...' : 'Submit Ticket & Open Chat'}</span>
           </button>
         </form>
       </div>
     );
-  }
+  };
 
-  // --------------------------------------------------------------------------
-  // VIEW: TICKET CHAT THREAD
-  // --------------------------------------------------------------------------
-  if (view === 'chat' && activeTicket) {
-    const stInfo = STATUS_BADGE[activeTicket.status] || STATUS_BADGE.open;
+  // Reusable Chat Pane
+  const renderChatPane = () => {
+    if (!activeTicket) {
+      return (
+        <div className="flex-1 flex flex-col items-center justify-center p-8 text-center gap-3">
+          <div className={`w-12 h-12 rounded-2xl flex items-center justify-center ${
+            isIvory ? 'bg-[#F7F6F2] text-[#14532D]' : isLight ? 'bg-violet-50 text-[#7C3AED]' : 'bg-white/[0.04] text-[#a78bfa]'
+          }`}>
+            <MessageSquare className="w-6 h-6" />
+          </div>
+          <div className="space-y-1 max-w-xs">
+            <h4 className={`text-sm font-extrabold ${titleCls}`}>Select a Conversation</h4>
+            <p className={`text-xs ${mutedCls}`}>
+              Pick a ticket on the left to view replies, or start a new support ticket.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setView('create')}
+            className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold cursor-pointer ${primaryBtnCls}`}
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>New Ticket</span>
+          </button>
+        </div>
+      );
+    }
+
+    const stInfo = getStatusBadge(activeTicket.status, isIvory, isLight);
     const isClosed = activeTicket.status === 'closed';
 
     return (
-      <div className="w-full flex flex-col gap-2.5">
-        {/* Chat Header */}
-        <div className={`p-3 rounded-2xl flex items-center justify-between gap-2 ${cardBg}`}>
+      <div className="flex-1 flex flex-col min-h-0">
+        {/* Sticky Chat Header */}
+        <div className={`px-3.5 py-2.5 border-b ${borderCls} flex items-center justify-between gap-2 shrink-0`}>
           <div className="flex items-center gap-2 min-w-0">
             <button
               type="button"
@@ -629,29 +748,26 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
                 setView('list');
                 void loadTickets();
               }}
-              className="btn-25d-secondary p-2 rounded-xl shrink-0 cursor-pointer"
+              className={`lg:hidden p-1.5 rounded-lg shrink-0 cursor-pointer ${secondaryBtnCls}`}
+              title="Back to tickets"
             >
-              <ArrowLeft className="w-3.5 h-3.5" />
+              <ArrowLeft className="w-4 h-4" />
             </button>
-            <div className="flex flex-col min-w-0">
-              <div className="flex items-center gap-1.5">
-                <span className="text-[11px] font-mono font-bold text-[#a78bfa]">
-                  #{activeTicket.id}
-                </span>
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <span className={`text-[11px] font-mono font-bold ${accentTextCls}`}>#{activeTicket.id}</span>
                 <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${stInfo.cls}`}>
                   {stInfo.label}
                 </span>
                 {activeTicket.order_id && (
-                  <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${
-                    isIvory ? 'bg-[#F7F6F2] text-[#6B7280] border border-[#E8E6E0]' : isLight ? 'bg-slate-100 text-[#64748b]' : 'text-[#a1a1aa] bg-white/[0.06]'
-                  }`}>
-                    Order: {activeTicket.order_id}
+                  <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded border ${subSurfaceCls} ${mutedCls}`}>
+                    {activeTicket.order_id}
                   </span>
                 )}
               </div>
-              <span className="text-xs font-extrabold text-white truncate">
+              <div className={`text-xs font-extrabold truncate mt-0.5 ${titleCls}`}>
                 {activeTicket.subject}
-              </span>
+              </div>
             </div>
           </div>
 
@@ -663,14 +779,14 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
                     type="button"
                     disabled={isClosingTicket}
                     onClick={() => void handleCloseTicket()}
-                    className="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-red-600 hover:bg-red-700 text-white cursor-pointer disabled:opacity-50"
+                    className="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-rose-600 hover:bg-rose-500 text-white cursor-pointer disabled:opacity-50"
                   >
-                    {isClosingTicket ? 'Closing...' : 'Confirm Close'}
+                    {isClosingTicket ? 'Closing...' : 'Confirm'}
                   </button>
                   <button
                     type="button"
                     onClick={() => setConfirmClose(false)}
-                    className="btn-25d-secondary px-2 py-1.5 rounded-xl text-[11px] font-bold cursor-pointer"
+                    className={`px-2 py-1.5 rounded-lg text-[11px] font-semibold cursor-pointer ${secondaryBtnCls}`}
                   >
                     Cancel
                   </button>
@@ -679,17 +795,16 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setConfirmClose(true)}
-                  className="btn-25d-secondary px-2.5 py-1.5 rounded-xl text-[11px] font-bold cursor-pointer"
-                  title="Close this ticket"
+                  className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold cursor-pointer ${secondaryBtnCls}`}
                 >
-                  Close
+                  Close Ticket
                 </button>
               )
             )}
             <button
               type="button"
               onClick={() => void openTicketChat(activeTicket.id)}
-              className="btn-25d-secondary p-2 rounded-xl shrink-0 cursor-pointer"
+              className={`p-1.5 rounded-lg shrink-0 cursor-pointer ${secondaryBtnCls}`}
               title="Refresh messages"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isLoadingThread ? 'animate-spin' : ''}`} />
@@ -697,43 +812,51 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
           </div>
         </div>
 
-        {/* Mini App Optional Bot Screenshot Handoff Bar */}
+        {/* Mini App Bot Screenshot Handoff Strip */}
         {isTg && !isClosed && (
-          <div className="px-3 py-2 rounded-xl bg-[#7c3aed]/10 border border-[#7c3aed]/30 flex items-center justify-between gap-2">
-            <span className={`text-[11px] ${isIvory ? 'text-[#111827]' : isLight ? 'text-[#211536]' : 'text-[#d4d4d8]'}`}>
-              Need to send an error screenshot? <span className="text-[#a1a1aa]">(Optional)</span>
+          <div className={`px-3.5 py-2 border-b ${borderCls} flex items-center justify-between gap-2 shrink-0 ${
+            isIvory ? 'bg-[#ECFDF5]/60' : isLight ? 'bg-violet-50/70' : 'bg-[#7c3aed]/10'
+          }`}>
+            <span className={`text-[11px] ${titleCls}`}>
+              Need to send a screenshot? <span className={mutedCls}>(Optional)</span>
             </span>
             <button
               type="button"
               onClick={() => void handleBotHandoff(activeTicket.id)}
               disabled={isStartingBotHandoff}
-              className="btn-25d-primary inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-bold shrink-0 cursor-pointer"
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold shrink-0 cursor-pointer ${primaryBtnCls}`}
             >
-              <Camera className="w-3.5 h-3.5" />
+              <Camera className="w-3 h-3" />
               <span>{isStartingBotHandoff ? 'Opening...' : 'Attach via Bot'}</span>
             </button>
           </div>
         )}
 
-        {/* Messages Thread */}
-        <div className={`p-3 rounded-2xl flex flex-col gap-2.5 max-h-[52vh] overflow-y-auto ${cardBg}`}>
+        {/* Messenger Thread */}
+        <div className="flex-1 overflow-y-auto p-3.5 space-y-3 min-h-[260px] max-h-[54vh] lg:max-h-[430px]">
           {messages.map((m) => {
             const isUser = m.sender_role === 'user';
+            const timeLabel = formatShortTime(m.created_at);
             return (
               <div key={m.id} className={`flex flex-col ${isUser ? 'items-end' : 'items-start'}`}>
-                <span className="text-[10px] text-[#71717a] mb-0.5 px-1">
-                  {isUser ? 'You' : 'Support Admin'}
-                </span>
+                <div className={`flex items-center gap-1.5 text-[10px] mb-1 px-1 ${mutedCls}`}>
+                  <span className="font-semibold">{isUser ? 'You' : 'Support Admin'}</span>
+                  {timeLabel && <span>· {timeLabel}</span>}
+                </div>
                 <div
-                  className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed ${
+                  className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed shadow-sm ${
                     isUser
-                      ? 'bg-[#7c3aed] text-white rounded-br-sm'
+                      ? isIvory
+                        ? 'bg-[#14532D] text-white rounded-br-sm'
+                        : 'bg-[#7C3AED] text-white rounded-br-sm'
+                      : isIvory
+                      ? 'bg-[#F7F6F2] border border-[#E8E6E0] text-[#111827] rounded-bl-sm'
                       : isLight
-                      ? 'bg-slate-100 text-slate-900 rounded-bl-sm'
-                      : 'bg-[#1e1e2a] text-[#e4e4e7] rounded-bl-sm'
+                      ? 'bg-[#FAF8FF] border border-[#E5DCF4] text-[#211536] rounded-bl-sm'
+                      : 'bg-[#1e1e2a] border border-[#2a2a38] text-[#e4e4e7] rounded-bl-sm'
                   }`}
                 >
-                  <p className="whitespace-pre-wrap break-words">{m.message}</p>
+                  {m.message && <p className="whitespace-pre-wrap break-words">{m.message}</p>}
                   {m.attachment_url && (
                     <SupportAttachmentImage
                       attachmentUrl={m.attachment_url}
@@ -747,141 +870,221 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
           <div ref={chatEndRef} />
         </div>
 
-        {/* Reply Bar */}
+        {/* Sticky Composer */}
         {isClosed ? (
-          <div className="p-3 rounded-xl bg-zinc-500/10 text-center text-xs text-[#a1a1aa]">
-            This ticket is closed. Open a new ticket if you need further help.
+          <div className={`px-4 py-3 border-t ${borderCls} text-center text-xs ${mutedCls} shrink-0`}>
+            This ticket is closed. Open a new ticket if you need further assistance.
           </div>
         ) : (
-          <form onSubmit={handleSendReply} className="flex items-center gap-2">
-            {!isTg && (
-              <>
-                <input
-                  ref={replyFileInputRef}
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  onChange={(e) => handleSelectWebsiteFile(e.target.files?.[0] || null, true)}
-                  className="hidden"
-                />
+          <form onSubmit={handleSendReply} className={`p-3 border-t ${borderCls} space-y-2 shrink-0`}>
+            {replyFile && (
+              <div className={`inline-flex items-center gap-2 px-2.5 py-1 rounded-lg border text-[11px] ${subSurfaceCls} ${titleCls}`}>
+                <ImageIcon className={`w-3.5 h-3.5 ${accentTextCls}`} />
+                <span className="truncate max-w-[200px]">{replyFile.name}</span>
                 <button
                   type="button"
-                  onClick={() => replyFileInputRef.current?.click()}
-                  title="Attach screenshot (optional)"
-                  className={`btn-25d-secondary p-2.5 rounded-xl shrink-0 cursor-pointer ${
-                    replyFile ? 'ring-2 ring-[#7c3aed]' : ''
-                  }`}
+                  onClick={() => setReplyFile(null)}
+                  className="text-rose-500 hover:text-rose-600 cursor-pointer"
                 >
-                  <ImageIcon className="w-4 h-4 text-[#a78bfa]" />
+                  <X className="w-3.5 h-3.5" />
                 </button>
-              </>
+              </div>
             )}
+            <div className="flex items-end gap-2">
+              {!isTg && (
+                <>
+                  <input
+                    ref={replyFileInputRef}
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={(e) => handleSelectWebsiteFile(e.target.files?.[0] || null, true)}
+                    className="hidden"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => replyFileInputRef.current?.click()}
+                    title="Attach screenshot (optional)"
+                    className={`p-2.5 rounded-xl shrink-0 cursor-pointer ${secondaryBtnCls} ${
+                      replyFile ? (isIvory ? 'ring-2 ring-[#14532D]' : 'ring-2 ring-[#7C3AED]') : ''
+                    }`}
+                  >
+                    <ImageIcon className={`w-4 h-4 ${accentTextCls}`} />
+                  </button>
+                </>
+              )}
 
-            <input
-              type="text"
-              value={replyText}
-              onChange={(e) => setReplyText(e.target.value)}
-              placeholder={replyFile ? `Reply (${replyFile.name})...` : 'Write a message...'}
-              className="flex-1 bg-[#181820] border border-[#262630] rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-[#71717a] focus:outline-none focus:ring-2 focus:ring-[#7c3aed]/50"
-            />
-            <button
-              type="submit"
-              disabled={isSendingReply || (!replyText.trim() && !replyFile)}
-              className="btn-25d-primary p-2.5 rounded-xl shrink-0 disabled:opacity-40 cursor-pointer"
-            >
-              {isSendingReply ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
-            </button>
+              <textarea
+                rows={1}
+                value={replyText}
+                onChange={(e) => setReplyText(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    void submitReply();
+                  }
+                }}
+                placeholder="Write a message... (Enter to send)"
+                className={`flex-1 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none resize-none max-h-24 ${inputCls}`}
+              />
+              <button
+                type="submit"
+                disabled={isSendingReply || (!replyText.trim() && !replyFile)}
+                className={`p-2.5 rounded-xl shrink-0 disabled:opacity-40 cursor-pointer ${primaryBtnCls}`}
+              >
+                {isSendingReply ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+              </button>
+            </div>
           </form>
-        )}
-
-        {zoomedImg && (
-          <div
-            onClick={() => setZoomedImg(null)}
-            className="fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4"
-          >
-            <img src={zoomedImg} alt="Zoomed screenshot" className="max-w-full max-h-[85vh] rounded-2xl" />
-          </div>
         )}
       </div>
     );
-  }
+  };
 
-  // --------------------------------------------------------------------------
-  // VIEW: TICKET LIST
-  // --------------------------------------------------------------------------
   return (
-    <div className="w-full flex flex-col gap-3">
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <LifeBuoy className="w-4 h-4 text-[#a78bfa]" />
-          <div>
-            <h3 className="text-sm font-extrabold text-white">Support Tickets</h3>
-            <p className="text-[11px] text-[#a1a1aa]">
-              {connectedEmail ? `Connected: ${connectedEmail}` : 'Connect & verify email to raise a ticket'}
-            </p>
+    <div className={`w-full rounded-2xl overflow-hidden flex flex-col lg:grid lg:grid-cols-12 min-h-[460px] ${shellCls}`}>
+      {/* LEFT PANE: Ticket Inbox List (always visible on lg+, visible when view==='list' on mobile) */}
+      <div
+        className={`lg:col-span-5 lg:border-r ${borderCls} flex flex-col min-h-0 ${
+          view === 'list' ? 'flex' : 'hidden lg:flex'
+        }`}
+      >
+        {/* Inbox Header */}
+        <div className={`px-4 py-3 border-b ${borderCls} flex items-center justify-between gap-2`}>
+          <div className="flex items-center gap-2 min-w-0">
+            <LifeBuoy className={`w-4 h-4 shrink-0 ${accentTextCls}`} />
+            <div className="min-w-0">
+              <h3 className={`text-sm font-extrabold truncate ${titleCls}`}>Support Desk</h3>
+              <p className={`text-[10.5px] truncate ${mutedCls}`}>
+                {connectedEmail ? connectedEmail : 'Connect email to raise a ticket'}
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setView('create')}
+            className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 cursor-pointer ${primaryBtnCls}`}
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>New</span>
+          </button>
+        </div>
+
+        {/* Filter & Search Bar */}
+        <div className={`px-3 py-2.5 border-b ${borderCls} space-y-2`}>
+          <div className="relative">
+            <Search className={`w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 ${mutedCls}`} />
+            <input
+              type="text"
+              value={listSearch}
+              onChange={(e) => setListSearch(e.target.value)}
+              placeholder="Search #ID, order, or subject..."
+              className={`w-full pl-8 pr-3 py-1.5 rounded-lg text-[11px] focus:outline-none ${inputCls}`}
+            />
+          </div>
+          <div className="flex items-center gap-1.5">
+            {(['all', 'active', 'closed'] as const).map((f) => {
+              const active = listFilter === f;
+              return (
+                <button
+                  key={f}
+                  type="button"
+                  onClick={() => setListFilter(f)}
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-bold capitalize cursor-pointer transition-colors ${
+                    active ? primaryBtnCls : `${secondaryBtnCls} opacity-80`
+                  }`}
+                >
+                  {f}
+                </button>
+              );
+            })}
           </div>
         </div>
-        <button
-          type="button"
-          onClick={() => setView('create')}
-          className="btn-25d-primary inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold cursor-pointer"
-        >
-          <Plus className="w-3.5 h-3.5" />
-          <span>New Ticket</span>
-        </button>
-      </div>
 
-      {isLoadingList ? (
-        <div className={`p-6 rounded-2xl flex items-center justify-center gap-2 text-xs text-[#a1a1aa] ${cardBg}`}>
-          <Loader2 className="w-4 h-4 animate-spin text-[#a78bfa]" />
-          <span>Loading tickets...</span>
-        </div>
-      ) : tickets.length === 0 ? (
-        <div className={`p-6 rounded-2xl text-center flex flex-col items-center gap-2 ${cardBg}`}>
-          <MessageSquare className="w-7 h-7 text-[#71717a]" />
-          <p className="text-xs font-bold text-white">No support tickets yet</p>
-          <p className="text-[11px] text-[#a1a1aa] max-w-xs">
-            Having an issue with an order, deposit, or general question? Open a ticket and chat directly with an admin.
-          </p>
-        </div>
-      ) : (
-        <div className="flex flex-col gap-2">
-          {tickets.map((t) => {
-            const st = STATUS_BADGE[t.status] || STATUS_BADGE.open;
-            return (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => void openTicketChat(t.id)}
-                className={`p-3.5 rounded-2xl text-left flex items-center justify-between gap-3 transition-all hover:border-[#7c3aed]/50 cursor-pointer ${cardBg}`}
-              >
-                <div className="flex flex-col min-w-0 gap-1">
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    <span className="text-[11px] font-mono font-bold text-[#a78bfa]">#{t.id}</span>
-                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${st.cls}`}>
-                      {st.label}
-                    </span>
-                    {t.order_id && (
-                      <span className="text-[10px] font-mono text-[#a1a1aa] bg-white/[0.06] px-1.5 py-0.5 rounded">
-                        {t.order_id}
+        {/* Clean Border-Divided Ticket Rows */}
+        <div className="flex-1 overflow-y-auto max-h-[56vh] lg:max-h-[460px] divide-y divide-inherit">
+          {isLoadingList ? (
+            <div className={`p-8 flex items-center justify-center gap-2 text-xs ${mutedCls}`}>
+              <Loader2 className={`w-4 h-4 animate-spin ${accentTextCls}`} />
+              <span>Loading tickets...</span>
+            </div>
+          ) : filteredTickets.length === 0 ? (
+            <div className="p-8 text-center flex flex-col items-center gap-2">
+              <MessageSquare className={`w-7 h-7 ${mutedCls} opacity-60`} />
+              <p className={`text-xs font-bold ${titleCls}`}>
+                {tickets.length === 0 ? 'No support tickets yet' : 'No matching tickets'}
+              </p>
+              <p className={`text-[11px] max-w-xs ${mutedCls}`}>
+                {tickets.length === 0
+                  ? 'Need help with an order, deposit, or account? Tap New to start a chat with Support.'
+                  : 'Try clearing your search or switching filters.'}
+              </p>
+            </div>
+          ) : (
+            filteredTickets.map((t) => {
+              const st = getStatusBadge(t.status, isIvory, isLight);
+              const isSelected = activeTicket?.id === t.id && view !== 'create';
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => void openTicketChat(t.id)}
+                  className={`w-full px-3.5 py-3 text-left flex items-start justify-between gap-2.5 transition-colors cursor-pointer border-b ${borderCls} ${
+                    isSelected
+                      ? isIvory
+                        ? 'bg-[#ECFDF5]/70'
+                        : isLight
+                        ? 'bg-violet-50'
+                        : 'bg-[#7c3aed]/15'
+                      : isIvory
+                      ? 'hover:bg-[#F7F6F2]'
+                      : isLight
+                      ? 'hover:bg-[#FAF8FF]'
+                      : 'hover:bg-white/[0.03]'
+                  }`}
+                >
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span className={`text-[11px] font-mono font-bold ${accentTextCls}`}>#{t.id}</span>
+                      <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${st.cls}`}>
+                        {st.label}
                       </span>
+                      {t.order_id && (
+                        <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded border ${subSurfaceCls} ${mutedCls}`}>
+                          {t.order_id}
+                        </span>
+                      )}
+                    </div>
+                    <div className={`text-xs font-bold truncate ${titleCls}`}>{t.subject}</div>
+                    {t.last_message && (
+                      <div className={`text-[11px] truncate ${mutedCls}`}>{t.last_message}</div>
                     )}
                   </div>
-                  <span className="text-xs font-extrabold text-white truncate">{t.subject}</span>
-                  {t.last_message && (
-                    <span className="text-[11px] text-[#a1a1aa] truncate">{t.last_message}</span>
-                  )}
-                </div>
-                <div className="flex flex-col items-end shrink-0 gap-1 text-[10px] text-[#71717a]">
-                  {t.status === 'resolved' ? (
-                    <CheckCircle2 className="w-4 h-4 text-[#22c55e]" />
-                  ) : (
-                    <Clock className="w-4 h-4 text-[#a1a1aa]" />
-                  )}
-                  <span>{t.message_count || 1} msg</span>
-                </div>
-              </button>
-            );
-          })}
+                  <div className={`flex flex-col items-end shrink-0 gap-1 text-[10px] ${mutedCls}`}>
+                    {t.status === 'resolved' ? (
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
+                    ) : (
+                      <Clock className="w-3.5 h-3.5 opacity-70" />
+                    )}
+                    <span>{t.message_count || 1} msg</span>
+                  </div>
+                </button>
+              );
+            })
+          )}
+        </div>
+      </div>
+
+      {/* RIGHT PANE: Create Form or Active Chat */}
+      <div className={`lg:col-span-7 flex flex-col min-h-0 ${view === 'list' ? 'hidden lg:flex' : 'flex'}`}>
+        {view === 'create' ? renderCreatePane() : renderChatPane()}
+      </div>
+
+      {zoomedImg && (
+        <div
+          onClick={() => setZoomedImg(null)}
+          className="fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4"
+        >
+          <img src={zoomedImg} alt="Zoomed screenshot" className="max-w-full max-h-[85vh] rounded-2xl" />
         </div>
       )}
     </div>
