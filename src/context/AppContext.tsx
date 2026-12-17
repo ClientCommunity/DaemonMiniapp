@@ -1866,7 +1866,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
           return res.otp || null;
         } else {
           addToast(
-            'Code not received yet. Request login code inside official Telegram for this number, then tap Get OTP.',
+            'Code not received yet. Request the login code in a supported client (Nicegram, Turrit, Graph, VidoGram, or Plus — not official Telegram/X), then tap Get OTP.',
             'info',
             'Waiting for Code'
           );

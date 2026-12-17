@@ -321,7 +321,7 @@ export const Server1Lzt: React.FC = () => {
         setFetchedOtp(code);
         setOtpNotice(null);
       } else {
-        setOtpNotice('Code not received yet. Request the login code inside official Telegram for this number, then tap Get OTP again.');
+        setOtpNotice('Code not received yet. Request the login code using a supported client (Nicegram, Turrit, Graph Messenger, VidoGram, or Plus Messenger — do not use official Telegram or Telegram X), then tap Get OTP again.');
       }
     } catch {
       setOtpNotice('Network error while checking for login code. Please tap Get OTP again.');
@@ -1276,11 +1276,20 @@ export const Server1Lzt: React.FC = () => {
             {/* Login Guidance */}
             <div className={`p-3 border rounded-xl text-xs ${isIvory ? 'bg-[#F7F6F2] border-[#E8E6E0] text-[#6B7280]' : 'bg-[#181820] border-[#262630] text-[#a1a1aa]'}`}>
               <span className={`font-semibold block mb-1 ${isIvory ? 'text-[#111827]' : 'text-white'}`}>How to Login:</span>
-              <ol className="list-decimal list-inside space-y-0.5 text-[11px]">
-                <li>Enter the phone number into official Telegram app.</li>
-                <li>Tap <strong className={isIvory ? 'text-[#111827]' : 'text-white'}>Fetch Telegram Login Code</strong> above.</li>
-                <li>Enter the 2FA Password if Telegram asks for cloud password.</li>
+              <ol className="list-decimal list-inside space-y-1 text-[11px]">
+                <li>
+                  Enter the phone number in a supported client:{' '}
+                  <strong className={isIvory ? 'text-[#111827]' : 'text-white'}>
+                    Nicegram, Turrit, Graph Messenger, VidoGram, or Plus Messenger
+                  </strong>
+                  .
+                </li>
+                <li>Tap <strong className={isIvory ? 'text-[#111827]' : 'text-white'}>Get OTP / Login Code</strong> above.</li>
+                <li>Enter the 2FA Password if asked for a cloud password.</li>
               </ol>
+              <p className={`mt-2 text-[10.5px] font-semibold ${isIvory ? 'text-red-700' : 'text-rose-400'}`}>
+                ⛔ Do NOT use official Telegram or Telegram X when logging into readymade accounts.
+              </p>
             </div>
 
             {/* Optional Session Download (only if provided by backend) */}

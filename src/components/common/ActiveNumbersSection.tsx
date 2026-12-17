@@ -339,7 +339,10 @@ const ActiveNumberCard: React.FC<ActiveNumberCardProps> = ({ item }) => {
           </button>
 
           <p className="text-[10px] text-center text-[#a1a1aa] leading-tight">
-            1. Enter phone into official Telegram &rarr; 2. Tap <strong>Get OTP Code</strong> above &rarr; 3. Enter 2FA if requested.
+            {server <= 2
+              ? '1. Enter phone in Nicegram / Turrit / Graph / VidoGram / Plus (not official Telegram/X)'
+              : '1. Enter phone into Telegram'}{' '}
+            &rarr; 2. Tap <strong>Get OTP Code</strong> above &rarr; 3. Enter 2FA if requested.
           </p>
         </div>
       )}
