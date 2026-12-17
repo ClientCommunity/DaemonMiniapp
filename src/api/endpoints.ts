@@ -477,6 +477,37 @@ export const webAuthApi = {
       '/api/web/profile/whatsapp',
       { whatsapp_number: whatsappNumber }
     ),
+  getSessions: () =>
+    api.get<{
+      success: boolean;
+      sessions: {
+        id: string;
+        user_id: number;
+        session_type: 'web_email' | 'web_google' | 'miniapp';
+        device_label: string;
+        device_kind: 'desktop' | 'mobile' | 'tablet' | 'miniapp';
+        browser: string;
+        os: string;
+        ip_address: string;
+        location: string;
+        email?: string | null;
+        created_at: string;
+        last_active_at: string;
+        is_current: boolean;
+        can_terminate: boolean;
+      }[];
+      error?: string;
+    }>('/api/web/auth/sessions'),
+  terminateSession: (sessionId: string) =>
+    api.post<{ success: boolean; message?: string; terminated_current?: boolean; error?: string }>(
+      `/api/web/auth/sessions/${encodeURIComponent(sessionId)}/terminate`,
+      {}
+    ),
+  terminateOtherSessions: () =>
+    api.post<{ success: boolean; terminated_count?: number; message?: string; error?: string }>(
+      '/api/web/auth/sessions/terminate-others',
+      {}
+    ),
 };
 
 /**

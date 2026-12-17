@@ -31,6 +31,7 @@ import { webAuthApi, WebSettingsResponse } from '../../api/endpoints';
 import { isTelegramWebApp } from '../../api/client';
 import { SupportTicketsView } from '../support/SupportTicketsView';
 import { DeveloperApiSection } from './DeveloperApiSection';
+import { ActiveSessionsSection } from './ActiveSessionsSection';
 
 export const SettingsView: React.FC = () => {
   const {
@@ -464,13 +465,6 @@ export const SettingsView: React.FC = () => {
   const isTg = isTelegramWebApp();
   const isLinked = Boolean(settingsData?.account_link);
 
-  // If in Telegram and not linked to website, ensure security sub-tab cannot be active
-  useEffect(() => {
-    if (isTg && !isLinked && activeSubTab === 'security') {
-      setActiveSubTab('telegram');
-    }
-  }, [isTg, isLinked, activeSubTab]);
-
   type SubTab = 'telegram' | 'developer' | 'security' | 'profile' | 'preferences' | 'support';
 
   const navItems: { id: SubTab; label: string; icon: any; desc: string; badge?: string }[] = [
@@ -498,16 +492,12 @@ export const SettingsView: React.FC = () => {
       icon: Sliders,
       desc: 'Dark/Light mode & INR/USDT',
     },
-    ...(!isTg || isLinked
-      ? [
-          {
-            id: 'security' as SubTab,
-            label: 'Security',
-            icon: Key,
-            desc: 'Password & account key',
-          },
-        ]
-      : []),
+    {
+      id: 'security' as SubTab,
+      label: 'Security',
+      icon: Key,
+      desc: 'Password & active sessions',
+    },
     {
       id: 'profile',
       label: 'Account Overview',
@@ -1027,129 +1017,135 @@ export const SettingsView: React.FC = () => {
               )
             )}
 
-            {/* TAB 2: CHANGE PASSWORD */}
+            {/* TAB 2: SECURITY (PASSWORD & ACTIVE LOGIN SESSIONS) */}
             {activeSubTab === 'security' && (
-              <form
-                onSubmit={handleChangePassword}
-                className={isIvory ? 'p-5 rounded-2xl bg-[#FFFFFF] border border-[#E8E6E0] shadow-sm space-y-5' : 'space-y-5'}
-              >
-                <div>
-                  <h3 className={`text-base font-bold ${isIvory ? 'text-[#111827]' : isLight ? 'text-[#211536]' : 'text-white'}`}>
-                    Password &amp; Authentication
-                  </h3>
-                  <p className={`text-xs mt-0.5 ${isIvory ? 'text-[#6B7280]' : isLight ? 'text-[#74638B]' : 'text-zinc-400'}`}>
-                    {hasPassword
-                      ? 'Update your account password. Choose a strong combination of at least 6 characters.'
-                      : 'Create a password for your account so you can also log in directly using your email and password.'}
-                  </p>
-                </div>
-
-                {passwordNotice && (
-                  <div
-                    className={`p-3.5 rounded-2xl text-xs font-semibold ${
-                      passwordNotice.type === 'success'
-                        ? 'bg-emerald-500/10 border border-emerald-500/30 text-emerald-700'
-                        : 'bg-rose-500/10 border border-rose-500/30 text-rose-600'
-                    }`}
+              <div className="space-y-5">
+                {(!isTg || isLinked) && (
+                  <form
+                    onSubmit={handleChangePassword}
+                    className={isIvory ? 'p-5 rounded-2xl bg-[#FFFFFF] border border-[#E8E6E0] shadow-sm space-y-5' : 'space-y-5'}
                   >
-                    {passwordNotice.text}
-                  </div>
-                )}
-
-                {hasPassword && (
-                  <div>
-                    <label className={`block text-xs font-semibold mb-1.5 ${isIvory ? 'text-[#111827]' : isLight ? 'text-[#211536]' : 'text-zinc-300'}`}>
-                      Current Password
-                    </label>
-                    <div className="relative">
-                      <Lock className={`absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 ${isIvory ? 'text-[#6B7280]' : isLight ? 'text-[#74638B]' : 'text-zinc-500'}`} />
-                      <input
-                        type={showPassword ? 'text' : 'password'}
-                        required
-                        value={currentPassword}
-                        onChange={(e) => setCurrentPassword(e.target.value)}
-                        className={`w-full pl-10 pr-10 py-3 rounded-xl text-sm transition-all focus:outline-none focus:ring-2 ${
-                          isIvory
-                            ? 'bg-[#F7F6F2] border border-[#E8E6E0] text-[#111827] placeholder-[#9CA3AF] focus:border-[#14532D] focus:ring-[#14532D]/15'
-                            : isLight
-                            ? 'bg-[#FAF8FF] border border-[#E5DCF4] text-[#211536] placeholder-[#A494B8] focus:border-[#7C3AED] focus:ring-violet-500/30'
-                            : 'bg-[#1a1a24] border border-[#2a2a38] text-white placeholder-zinc-500 focus:border-violet-500 focus:ring-violet-500/30'
-                        }`}
-                        placeholder="••••••••"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowPassword(!showPassword)}
-                        className={`absolute right-3.5 top-1/2 -translate-y-1/2 ${isIvory ? 'text-[#6B7280] hover:text-[#111827]' : isLight ? 'text-[#74638B] hover:text-[#211536]' : 'text-zinc-500 hover:text-zinc-300'}`}
-                      >
-                        {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                      </button>
+                    <div>
+                      <h3 className={`text-base font-bold ${isIvory ? 'text-[#111827]' : isLight ? 'text-[#211536]' : 'text-white'}`}>
+                        Password &amp; Authentication
+                      </h3>
+                      <p className={`text-xs mt-0.5 ${isIvory ? 'text-[#6B7280]' : isLight ? 'text-[#74638B]' : 'text-zinc-400'}`}>
+                        {hasPassword
+                          ? 'Update your account password. Choose a strong combination of at least 6 characters.'
+                          : 'Create a password for your account so you can also log in directly using your email and password.'}
+                      </p>
                     </div>
-                  </div>
+
+                    {passwordNotice && (
+                      <div
+                        className={`p-3.5 rounded-2xl text-xs font-semibold ${
+                          passwordNotice.type === 'success'
+                            ? 'bg-emerald-500/10 border border-emerald-500/30 text-emerald-700'
+                            : 'bg-rose-500/10 border border-rose-500/30 text-rose-600'
+                        }`}
+                      >
+                        {passwordNotice.text}
+                      </div>
+                    )}
+
+                    {hasPassword && (
+                      <div>
+                        <label className={`block text-xs font-semibold mb-1.5 ${isIvory ? 'text-[#111827]' : isLight ? 'text-[#211536]' : 'text-zinc-300'}`}>
+                          Current Password
+                        </label>
+                        <div className="relative">
+                          <Lock className={`absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 ${isIvory ? 'text-[#6B7280]' : isLight ? 'text-[#74638B]' : 'text-zinc-500'}`} />
+                          <input
+                            type={showPassword ? 'text' : 'password'}
+                            required
+                            value={currentPassword}
+                            onChange={(e) => setCurrentPassword(e.target.value)}
+                            className={`w-full pl-10 pr-10 py-3 rounded-xl text-sm transition-all focus:outline-none focus:ring-2 ${
+                              isIvory
+                                ? 'bg-[#F7F6F2] border border-[#E8E6E0] text-[#111827] placeholder-[#9CA3AF] focus:border-[#14532D] focus:ring-[#14532D]/15'
+                                : isLight
+                                ? 'bg-[#FAF8FF] border border-[#E5DCF4] text-[#211536] placeholder-[#A494B8] focus:border-[#7C3AED] focus:ring-violet-500/30'
+                                : 'bg-[#1a1a24] border border-[#2a2a38] text-white placeholder-zinc-500 focus:border-violet-500 focus:ring-violet-500/30'
+                            }`}
+                            placeholder="••••••••"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setShowPassword(!showPassword)}
+                            className={`absolute right-3.5 top-1/2 -translate-y-1/2 ${isIvory ? 'text-[#6B7280] hover:text-[#111827]' : isLight ? 'text-[#74638B] hover:text-[#211536]' : 'text-zinc-500 hover:text-zinc-300'}`}
+                          >
+                            {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                          </button>
+                        </div>
+                      </div>
+                    )}
+
+                    <div>
+                      <label className={`block text-xs font-semibold mb-1.5 ${isIvory ? 'text-[#111827]' : isLight ? 'text-[#211536]' : 'text-zinc-300'}`}>
+                        {hasPassword ? 'New Password' : 'Create Password'}
+                      </label>
+                      <div className="relative">
+                        <Lock className={`absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 ${isIvory ? 'text-[#6B7280]' : isLight ? 'text-[#74638B]' : 'text-zinc-500'}`} />
+                        <input
+                          type={showPassword ? 'text' : 'password'}
+                          required
+                          value={newPassword}
+                          onChange={(e) => setNewPassword(e.target.value)}
+                          className={`w-full pl-10 pr-4 py-3 rounded-xl text-sm transition-all focus:outline-none focus:ring-2 ${
+                            isIvory
+                              ? 'bg-[#F7F6F2] border border-[#E8E6E0] text-[#111827] placeholder-[#9CA3AF] focus:border-[#14532D] focus:ring-[#14532D]/15'
+                              : isLight
+                              ? 'bg-[#FAF8FF] border border-[#E5DCF4] text-[#211536] placeholder-[#A494B8] focus:border-[#7C3AED] focus:ring-violet-500/30'
+                              : 'bg-[#1a1a24] border border-[#2a2a38] text-white placeholder-zinc-500 focus:border-violet-500 focus:ring-violet-500/30'
+                          }`}
+                          placeholder="••••••••"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className={`block text-xs font-semibold mb-1.5 ${isIvory ? 'text-[#111827]' : isLight ? 'text-[#211536]' : 'text-zinc-300'}`}>
+                        {hasPassword ? 'Confirm New Password' : 'Confirm Password'}
+                      </label>
+                      <div className="relative">
+                        <Lock className={`absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 ${isIvory ? 'text-[#6B7280]' : isLight ? 'text-[#74638B]' : 'text-zinc-500'}`} />
+                        <input
+                          type={showPassword ? 'text' : 'password'}
+                          required
+                          value={confirmPassword}
+                          onChange={(e) => setConfirmPassword(e.target.value)}
+                          className={`w-full pl-10 pr-4 py-3 rounded-xl text-sm transition-all focus:outline-none focus:ring-2 ${
+                            isIvory
+                              ? 'bg-[#F7F6F2] border border-[#E8E6E0] text-[#111827] placeholder-[#9CA3AF] focus:border-[#14532D] focus:ring-[#14532D]/15'
+                              : isLight
+                              ? 'bg-[#FAF8FF] border border-[#E5DCF4] text-[#211536] placeholder-[#A494B8] focus:border-[#7C3AED] focus:ring-violet-500/30'
+                              : 'bg-[#1a1a24] border border-[#2a2a38] text-white placeholder-zinc-500 focus:border-violet-500 focus:ring-violet-500/30'
+                          }`}
+                          placeholder="••••••••"
+                        />
+                      </div>
+                    </div>
+
+                    <button
+                      type="submit"
+                      disabled={isChangingPassword || !newPassword || !confirmPassword || (hasPassword && !currentPassword)}
+                      className={
+                        isIvory
+                          ? 'w-full py-3.5 px-4 rounded-xl font-bold text-xs text-white bg-[#14532D] hover:bg-[#166534] transition-colors flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer shadow-sm'
+                          : 'w-full py-3.5 px-4 rounded-xl font-bold text-xs text-white bg-[#7C3AED] hover:bg-[#6D28D9] active:scale-[0.99] transition-all shadow-md shadow-[#7C3AED]/30 flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer'
+                      }
+                    >
+                      {isChangingPassword ? (
+                        <RefreshCw className="w-4 h-4 animate-spin" />
+                      ) : (
+                        <span>{hasPassword ? 'Update Password' : 'Set Account Password'}</span>
+                      )}
+                    </button>
+                  </form>
                 )}
 
-                <div>
-                  <label className={`block text-xs font-semibold mb-1.5 ${isIvory ? 'text-[#111827]' : isLight ? 'text-[#211536]' : 'text-zinc-300'}`}>
-                    {hasPassword ? 'New Password' : 'Create Password'}
-                  </label>
-                  <div className="relative">
-                    <Lock className={`absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 ${isIvory ? 'text-[#6B7280]' : isLight ? 'text-[#74638B]' : 'text-zinc-500'}`} />
-                    <input
-                      type={showPassword ? 'text' : 'password'}
-                      required
-                      value={newPassword}
-                      onChange={(e) => setNewPassword(e.target.value)}
-                      className={`w-full pl-10 pr-4 py-3 rounded-xl text-sm transition-all focus:outline-none focus:ring-2 ${
-                        isIvory
-                          ? 'bg-[#F7F6F2] border border-[#E8E6E0] text-[#111827] placeholder-[#9CA3AF] focus:border-[#14532D] focus:ring-[#14532D]/15'
-                          : isLight
-                          ? 'bg-[#FAF8FF] border border-[#E5DCF4] text-[#211536] placeholder-[#A494B8] focus:border-[#7C3AED] focus:ring-violet-500/30'
-                          : 'bg-[#1a1a24] border border-[#2a2a38] text-white placeholder-zinc-500 focus:border-violet-500 focus:ring-violet-500/30'
-                      }`}
-                      placeholder="••••••••"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className={`block text-xs font-semibold mb-1.5 ${isIvory ? 'text-[#111827]' : isLight ? 'text-[#211536]' : 'text-zinc-300'}`}>
-                    {hasPassword ? 'Confirm New Password' : 'Confirm Password'}
-                  </label>
-                  <div className="relative">
-                    <Lock className={`absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 ${isIvory ? 'text-[#6B7280]' : isLight ? 'text-[#74638B]' : 'text-zinc-500'}`} />
-                    <input
-                      type={showPassword ? 'text' : 'password'}
-                      required
-                      value={confirmPassword}
-                      onChange={(e) => setConfirmPassword(e.target.value)}
-                      className={`w-full pl-10 pr-4 py-3 rounded-xl text-sm transition-all focus:outline-none focus:ring-2 ${
-                        isIvory
-                          ? 'bg-[#F7F6F2] border border-[#E8E6E0] text-[#111827] placeholder-[#9CA3AF] focus:border-[#14532D] focus:ring-[#14532D]/15'
-                          : isLight
-                          ? 'bg-[#FAF8FF] border border-[#E5DCF4] text-[#211536] placeholder-[#A494B8] focus:border-[#7C3AED] focus:ring-violet-500/30'
-                          : 'bg-[#1a1a24] border border-[#2a2a38] text-white placeholder-zinc-500 focus:border-violet-500 focus:ring-violet-500/30'
-                      }`}
-                      placeholder="••••••••"
-                    />
-                  </div>
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={isChangingPassword || !newPassword || !confirmPassword || (hasPassword && !currentPassword)}
-                  className={
-                    isIvory
-                      ? 'w-full py-3.5 px-4 rounded-xl font-bold text-xs text-white bg-[#14532D] hover:bg-[#166534] transition-colors flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer shadow-sm'
-                      : 'w-full py-3.5 px-4 rounded-xl font-bold text-xs text-white bg-[#7C3AED] hover:bg-[#6D28D9] active:scale-[0.99] transition-all shadow-md shadow-[#7C3AED]/30 flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer'
-                  }
-                >
-                  {isChangingPassword ? (
-                    <RefreshCw className="w-4 h-4 animate-spin" />
-                  ) : (
-                    <span>{hasPassword ? 'Update Password' : 'Set Account Password'}</span>
-                  )}
-                </button>
-              </form>
+                <ActiveSessionsSection />
+              </div>
             )}
 
             {/* TAB 3: TELEGRAM BOT LINKING OR WEB BACKUP */}
