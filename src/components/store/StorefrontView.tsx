@@ -418,6 +418,8 @@ export const StorefrontView: React.FC = () => {
             {selectedServer === 3 && <Server34Otp serverId={3} />}
             {selectedServer === 4 && <Server34Otp serverId={4} />}
             {selectedServer === 5 && <Server5Smm />}
+            {selectedServer === 6 && <Server34Otp serverId={6} />}
+            {selectedServer === 7 && <Server34Otp serverId={7} />}
           </>
         )}
       </div>
