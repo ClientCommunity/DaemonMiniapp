@@ -343,18 +343,46 @@ export const Server34Otp: React.FC<Server34OtpProps> = ({ serverId }) => {
     );
   }, [allUniqueApps, appPickerSearch]);
 
-  // Quick country shortcuts for Server 3 (where country routes exist)
-  const countrySearches = [
-    { label: 'India (+91)', query: 'India' },
-    { label: 'USA (+1)', query: 'USA' },
-    { label: 'UK (+44)', query: 'UK' },
-    { label: 'Nigeria (+234)', query: 'Nigeria' },
-    { label: 'Indonesia (+62)', query: 'Indonesia' },
-    { label: 'Brazil (+55)', query: 'Brazil' },
-    { label: 'Colombia (+57)', query: 'Colombia' },
-    { label: 'Netherlands (+31)', query: 'Netherlands' },
-    { label: 'Server 105', query: '105', isServer: true },
-  ];
+  // Dynamic route/country shortcuts scoped to the active server
+  const countrySearches = useMemo(() => {
+    if (serverId === 3) {
+      return [
+        { label: 'India (+91)', query: 'India' },
+        { label: 'USA (+1)', query: 'USA' },
+        { label: 'UK (+44)', query: 'UK' },
+        { label: 'Nigeria (+234)', query: 'Nigeria' },
+        { label: 'Indonesia (+62)', query: 'Indonesia' },
+        { label: 'Brazil (+55)', query: 'Brazil' },
+        { label: 'Colombia (+57)', query: 'Colombia' },
+        { label: 'Netherlands (+31)', query: 'Netherlands' },
+        { label: 'Server 105', query: '105', isServer: true },
+      ];
+    }
+    const counts = new Map<string, number>();
+    for (const item of serverItems) {
+      const c = (item.country || '').trim();
+      if (!c) continue;
+      counts.set(c, (counts.get(c) || 0) + 1);
+    }
+    const dynamic = Array.from(counts.entries())
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .slice(0, 8)
+      .map(([name]) => ({
+        label: name,
+        query: name,
+        isServer: serverId === 6 || serverId === 7,
+      }));
+    if (dynamic.length > 0) return dynamic;
+    if (serverId === 7) {
+      return [{ label: 'India (+91)', query: 'India', isServer: false }];
+    }
+    return [
+      { label: 'India (+91)', query: 'India' },
+      { label: 'USA (+1)', query: 'USA' },
+      { label: 'UK (+44)', query: 'UK' },
+      { label: 'Indonesia (+62)', query: 'Indonesia' },
+    ];
+  }, [serverId, serverItems]);
 
   // Multi-attribute search matching: region, country, dial code, number, operator, service name
   const filtered = useMemo(() => {
@@ -540,7 +568,7 @@ export const Server34Otp: React.FC<Server34OtpProps> = ({ serverId }) => {
       <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2 mb-2 text-[11px]">
         <span className={`font-medium shrink-0 flex items-center gap-1 pl-0.5 ${isIvory ? 'text-[#6B7280]' : 'text-[#71717a]'}`}>
           <Sparkles className="w-3 h-3 text-[#f59e0b]" />
-          <span>Country:</span>
+          <span>{serverId === 6 || serverId === 7 ? 'Route:' : 'Country:'}</span>
         </span>
         {countrySearches.map((qs) => {
           const isSelected = search.toLowerCase() === qs.query.toLowerCase();

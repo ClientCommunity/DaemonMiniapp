@@ -1795,7 +1795,7 @@ export const ServerManagementTab: React.FC = () => {
                       </span>
                       <button
                         type="button"
-                        onClick={() => setQuickPinModal({ isOpen: true, service: null })}
+                        onClick={() => setQuickPinModal({ isOpen: true, service: null, defaultServer: serverNo })}
                         className="text-[10px] text-amber-400 hover:text-amber-300 font-semibold transition-colors"
                       >
                         + Browse & Pin

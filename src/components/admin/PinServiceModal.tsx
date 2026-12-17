@@ -238,10 +238,14 @@ export const PinServiceModal: React.FC<PinServiceModalProps> = ({
   const [modalServer2, setModalServer2] = useState<UniformCatalogItem[]>([]);
   const [modalServer3, setModalServer3] = useState<UniformCatalogItem[]>([]);
   const [modalServer4, setModalServer4] = useState<UniformCatalogItem[]>([]);
+  const [modalServer6, setModalServer6] = useState<UniformCatalogItem[]>([]);
+  const [modalServer7, setModalServer7] = useState<UniformCatalogItem[]>([]);
   const [isLoadingS1, setIsLoadingS1] = useState(false);
   const [isLoadingS2, setIsLoadingS2] = useState(false);
   const [isLoadingS3, setIsLoadingS3] = useState(false);
   const [isLoadingS4, setIsLoadingS4] = useState(false);
+  const [isLoadingS6, setIsLoadingS6] = useState(false);
+  const [isLoadingS7, setIsLoadingS7] = useState(false);
   const [loadErrorByServer, setLoadErrorByServer] = useState<Record<number, string | null>>({});
   const [refreshNonce, setRefreshNonce] = useState<number>(0);
 
@@ -316,6 +320,8 @@ export const PinServiceModal: React.FC<PinServiceModalProps> = ({
     else if (activeServer === 2) setModalServer2([]);
     else if (activeServer === 3) setModalServer3([]);
     else if (activeServer === 4) setModalServer4([]);
+    else if (activeServer === 6) setModalServer6([]);
+    else if (activeServer === 7) setModalServer7([]);
     else if (activeServer === 5) {
       setS5CategoriesList([]);
       setS5Results([]);
@@ -587,6 +593,64 @@ export const PinServiceModal: React.FC<PinServiceModalProps> = ({
     };
   }, [isOpen, activeServer, refreshNonce]);
 
+  // 4b. Load Server 6 & Server 7 Cached Catalogs on-demand
+  useEffect(() => {
+    if (!isOpen || (activeServer !== 6 && activeServer !== 7) || fetchedServersRef.current[activeServer]) return;
+    const srv = activeServer;
+    let cancelled = false;
+    if (srv === 6) setIsLoadingS6(true);
+    else setIsLoadingS7(true);
+    setLoadErrorByServer((prev) => ({ ...prev, [srv]: null }));
+    const fetcher = srv === 6 ? storeApi.getServer6() : storeApi.getServer7();
+    fetcher
+      .then((res) => {
+        if (cancelled) return;
+        if (res?.items && Array.isArray(res.items)) {
+          const mapped: UniformCatalogItem[] = res.items.map((it) => {
+            const rawName = (it.name || it.service_code || 'Service').trim();
+            const country = (it.country || (srv === 7 ? 'India' : 'Global')).trim();
+            const sCode = (it.service_code || '').trim();
+            const srvCode = (it.server_code || '').trim();
+            const serviceId = it.id || (sCode && srvCode ? `${sCode}_${srvCode}` : sCode || rawName);
+            return {
+              server_no: srv,
+              service_id: serviceId,
+              service_name: `${rawName} (${country})`,
+              app_name: rawName,
+              service_code: sCode,
+              category_name: srv === 6 ? 'Multi-Route OTP' : 'India Direct OTP',
+              country_name: country,
+              country_code: it.country_code || srvCode,
+              price: it.price,
+              stock: undefined,
+            };
+          });
+          if (srv === 6) setModalServer6(mapped);
+          else setModalServer7(mapped);
+          fetchedServersRef.current[srv] = true;
+        } else {
+          setLoadErrorByServer((prev) => ({ ...prev, [srv]: `Failed to load Server ${srv} catalog.` }));
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setLoadErrorByServer((prev) => ({
+            ...prev,
+            [srv]: `Network error loading Server ${srv} catalog. Please retry.`,
+          }));
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          if (srv === 6) setIsLoadingS6(false);
+          else setIsLoadingS7(false);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, activeServer, refreshNonce]);
+
   // 5a. Load Server 5 Categories once on-demand
   useEffect(() => {
     if (!isOpen || activeServer !== 5 || s5CategoriesList.length > 0) return;
@@ -737,9 +801,18 @@ export const PinServiceModal: React.FC<PinServiceModalProps> = ({
     return { years, goodCount, cheapCount, total: modalServer2.length };
   }, [modalServer2]);
 
-  // Derived filter options for Server 3 & 4 (Popular App chips, All Unique Apps, Available Countries)
+  // Derived filter options for Server 3, 4, 6 & 7 (Popular App chips, All Unique Apps, Available Countries)
   const otpFilterMeta = useMemo(() => {
-    const source = activeServer === 3 ? modalServer3 : activeServer === 4 ? modalServer4 : [];
+    const source =
+      activeServer === 3
+        ? modalServer3
+        : activeServer === 4
+        ? modalServer4
+        : activeServer === 6
+        ? modalServer6
+        : activeServer === 7
+        ? modalServer7
+        : [];
     if (source.length === 0) {
       return {
         popularChips: [] as Array<{ code: string; label: string; count: number }>,
@@ -811,11 +884,11 @@ export const PinServiceModal: React.FC<PinServiceModalProps> = ({
     }
 
     return { popularChips, allUniqueApps, countries, activeAppLabel };
-  }, [activeServer, modalServer3, modalServer4, otpAppFilter]);
+  }, [activeServer, modalServer3, modalServer4, modalServer6, modalServer7, otpAppFilter]);
 
   // Reset country filter if the selected country is not available for the newly selected app
   useEffect(() => {
-    if ((activeServer === 3 || activeServer === 4) && otpCountryFilter !== 'all') {
+    if ((activeServer === 3 || activeServer === 4 || activeServer === 6 || activeServer === 7) && otpCountryFilter !== 'all') {
       const stillAvailable = otpFilterMeta.countries.some((c) => c.name === otpCountryFilter);
       if (!stillAvailable && otpFilterMeta.countries.length > 0) {
         setOtpCountryFilter('all');
@@ -888,8 +961,15 @@ export const PinServiceModal: React.FC<PinServiceModalProps> = ({
       return applySort(list);
     }
 
-    if (activeServer === 3 || activeServer === 4) {
-      const source = activeServer === 3 ? modalServer3 : modalServer4;
+    if (activeServer === 3 || activeServer === 4 || activeServer === 6 || activeServer === 7) {
+      const source =
+        activeServer === 3
+          ? modalServer3
+          : activeServer === 4
+          ? modalServer4
+          : activeServer === 6
+          ? modalServer6
+          : modalServer7;
       const list = source.filter((item) => {
         if (!matchesOtpAppFilter(item, otpAppFilter)) return false;
         if (otpCountryFilter !== 'all' && item.country_name !== otpCountryFilter) return false;
@@ -926,6 +1006,8 @@ export const PinServiceModal: React.FC<PinServiceModalProps> = ({
     modalServer2,
     modalServer3,
     modalServer4,
+    modalServer6,
+    modalServer7,
     s5Results,
   ]);
 
@@ -960,7 +1042,7 @@ export const PinServiceModal: React.FC<PinServiceModalProps> = ({
     sortOrder !== 'default' ||
     (activeServer === 1 && s1InStockOnly) ||
     (activeServer === 2 && (s2Tier !== 'all' || s2Year !== 'all')) ||
-    ((activeServer === 3 || activeServer === 4) &&
+    ((activeServer === 3 || activeServer === 4 || activeServer === 6 || activeServer === 7) &&
       (otpAppFilter !== 'all' || otpCountryFilter !== 'all')) ||
     (activeServer === 5 && (s5Platform !== 'all' || s5Category !== 'all'));
 
@@ -1065,7 +1147,9 @@ export const PinServiceModal: React.FC<PinServiceModalProps> = ({
     (activeServer === 2 && isLoadingS2) ||
     (activeServer === 3 && isLoadingS3) ||
     (activeServer === 4 && isLoadingS4) ||
-    (activeServer === 5 && isSearchingS5);
+    (activeServer === 5 && isSearchingS5) ||
+    (activeServer === 6 && isLoadingS6) ||
+    (activeServer === 7 && isLoadingS7);
 
   const activeLoadError = loadErrorByServer[activeServer] || null;
   const totalAvailableCount = activeServer === 5 ? s5Total : filteredCatalog.length;
@@ -1110,13 +1194,15 @@ export const PinServiceModal: React.FC<PinServiceModalProps> = ({
             <label className="text-[11px] font-semibold text-[#a1a1aa] uppercase tracking-wider block mb-1.5">
               Select Target Server:
             </label>
-            <div className="grid grid-cols-5 gap-1.5 bg-[#121217] p-1 rounded-xl border border-[#262630]">
+            <div className="grid grid-cols-4 sm:grid-cols-7 gap-1.5 bg-[#121217] p-1 rounded-xl border border-[#262630]">
               {[
                 { no: 1, label: 'S1: Global', icon: Globe },
                 { no: 2, label: 'S2: Stock', icon: Layers },
                 { no: 3, label: 'S3: Virtual', icon: Zap },
                 { no: 4, label: 'S4: Carrier', icon: Radio },
                 { no: 5, label: 'S5: SMM', icon: Share2 },
+                { no: 6, label: 'S6: Multi', icon: Globe },
+                { no: 7, label: 'S7: Direct', icon: Zap },
               ].map((s) => {
                 const Icon = s.icon;
                 const isCurrent = activeServer === s.no;
@@ -1324,8 +1410,8 @@ export const PinServiceModal: React.FC<PinServiceModalProps> = ({
                   </div>
                 )}
 
-                {/* === SERVER 3 & 4 FILTERS (Popular App Chips + Full-Width All Apps Picker + Country Dropdown) === */}
-                {(activeServer === 3 || activeServer === 4) && !isServerLoading && !activeLoadError && (
+                {/* === SERVER 3, 4, 6 & 7 FILTERS (Popular App Chips + Full-Width All Apps Picker + Country Dropdown) === */}
+                {(activeServer === 3 || activeServer === 4 || activeServer === 6 || activeServer === 7) && !isServerLoading && !activeLoadError && (
                   <div className="space-y-2 bg-[#121217] p-2.5 rounded-xl border border-[#262630]">
                     {/* Popular App Chips Row */}
                     <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
