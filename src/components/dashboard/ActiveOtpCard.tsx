@@ -7,7 +7,16 @@ import { hapticFeedback } from '../../utils/haptics';
 import { playOtpArrivedSound } from '../../utils/soundAlerts';
 
 export const ActiveOtpCard: React.FC = () => {
-  const { activeOtpSession, cancelActiveOtp, finishActiveOtp, addToast, setActiveTab, theme } = useApp();
+  const {
+    activeOtpSession,
+    cancelActiveOtp,
+    finishActiveOtp,
+    resumeNextSmsSession,
+    activateRegetOtpSession,
+    addToast,
+    setActiveTab,
+    theme,
+  } = useApp();
   const isIvory = theme === 'ivory';
   const [copiedPhone, setCopiedPhone] = useState(false);
   const [copiedOtp, setCopiedOtp] = useState(false);
@@ -33,7 +42,8 @@ export const ActiveOtpCard: React.FC = () => {
 
   const { orderId, serviceName, country, phone, status, otpCode, remainingSeconds } = activeOtpSession;
 
-  const totalSeconds = 300; // 5-minute carrier timeout window
+  const totalSeconds =
+    activeOtpSession.totalDurationSeconds || (activeOtpSession.server === 7 ? 900 : 600);
   const progressPercent = Math.min(100, Math.max(0, (remainingSeconds / totalSeconds) * 100));
 
   const minutes = Math.floor(remainingSeconds / 60);
@@ -264,6 +274,7 @@ export const ActiveOtpCard: React.FC = () => {
                   try {
                     const res = await otpApi.requestNextSms(orderId);
                     if (res?.success) {
+                      resumeNextSmsSession(orderId);
                       addToast(res.message || 'Next SMS requested. Polling...', 'success');
                     } else {
                       addToast(res?.error || 'Could not request next SMS', 'error');
@@ -283,6 +294,15 @@ export const ActiveOtpCard: React.FC = () => {
                   try {
                     const res = await otpApi.regetNumber(orderId);
                     if (res?.success) {
+                      if (res.order_id) {
+                        activateRegetOtpSession(
+                          String(res.order_id),
+                          res.phone || phone,
+                          res.charged,
+                          res.new_balance,
+                          res.new_promo_balance
+                        );
+                      }
                       addToast(`Re-OTP ordered (${res.phone || phone})`, 'success');
                     } else {
                       addToast(res?.error || 'Could not re-order OTP', 'error');

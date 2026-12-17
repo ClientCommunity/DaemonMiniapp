@@ -131,6 +131,14 @@ export interface AppContextType {
   ) => Promise<{ ok: boolean; reason?: 'no_stock' | 'insufficient_balance' | 'active_session' | 'rate_limit' | 'error'; error?: string }>;
   cancelActiveOtp: (orderId: string) => void;
   finishActiveOtp: (orderId: string) => void;
+  resumeNextSmsSession: (orderId: string) => void;
+  activateRegetOtpSession: (
+    newOrderId: string,
+    phone: string,
+    charged?: number,
+    newBalance?: number,
+    newPromoBalance?: number
+  ) => void;
   submitSmmOrder: (
     service: SmmServiceItem,
     targetLink: string,
@@ -542,12 +550,13 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
 
           if (waitingOrder) {
             const sMatch = waitingOrder.server?.match(/(\d+)/);
-            const serverNum = (sMatch ? Number(sMatch[1]) : 3) as 3 | 4;
-            // Strict guard: Only Server 3 and Server 4 virtual numbers can ever be an activeOtpSession.
+            const serverNum = (sMatch ? Number(sMatch[1]) : 3) as 3 | 4 | 6 | 7;
+            // Strict guard: Only virtual OTP servers (3, 4, 6, 7) can ever be an activeOtpSession.
             // Server 1 & Server 2 are permanent accounts/sessions and must never have cancellation/refund UI.
-            if (serverNum !== 3 && serverNum !== 4) {
+            if (serverNum !== 3 && serverNum !== 4 && serverNum !== 6 && serverNum !== 7) {
               return currentSession;
             }
+            const durationSec = serverNum === 7 ? 900 : 600;
             return {
               orderId: waitingOrder.id,
               server: serverNum,
@@ -560,8 +569,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
               status: 'waiting',
               otpCode: null,
               startTime: Date.now() - 60000,
-              totalDurationSeconds: 600,
-              remainingSeconds: 540,
+              totalDurationSeconds: durationSec,
+              remainingSeconds: Math.max(0, durationSec - 60),
             };
           }
           return currentSession;
@@ -1300,6 +1309,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     const pendingPhone = 'Allocating number...';
 
     if (!isAuto) {
+      const durationSec = service.server === 7 ? 900 : 600;
       const newSession: ActiveOtpSession = {
         orderId,
         server: service.server,
@@ -1312,8 +1322,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         status: 'waiting',
         otpCode: null,
         startTime: Date.now(),
-        totalDurationSeconds: 600,
-        remainingSeconds: 600,
+        totalDurationSeconds: durationSec,
+        remainingSeconds: durationSec,
       };
 
       setActiveOtpSession(newSession);
@@ -1364,6 +1374,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
           const realPhone = res.phone;
           const realOrderId = String(res.order_id || orderId);
           if (isAuto) {
+            const durationSec = service.server === 7 ? 900 : 600;
             setActiveOtpSession({
               orderId: realOrderId,
               server: service.server,
@@ -1376,8 +1387,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
               status: 'waiting',
               otpCode: null,
               startTime: Date.now(),
-              totalDurationSeconds: 600,
-              remainingSeconds: 600,
+              totalDurationSeconds: durationSec,
+              remainingSeconds: durationSec,
             });
             setHistory((hPrev) => [
               {
@@ -1404,6 +1415,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
               )
             );
           }
+          const durationSec = service.server === 7 ? 900 : 600;
           const newActiveItem: ActiveNumberItem = {
             orderId: realOrderId,
             server: service.server,
@@ -1413,8 +1425,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
             otpCode: null,
             status: 'waiting',
             createdAt: Date.now(),
-            totalDurationSeconds: 600,
-            remainingSeconds: 600,
+            totalDurationSeconds: durationSec,
+            remainingSeconds: durationSec,
             canFetchOtp: true,
             isAutoPolling: true,
           };
@@ -1683,8 +1695,13 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   const cancelActiveOtp = async (orderId: string) => {
     if (!activeOtpSession || activeOtpSession.orderId !== orderId) return;
     if (activeOtpSession.status !== 'waiting' && activeOtpSession.status !== 'expired') return;
-    // Strict guard: Only Server 3 and Server 4 virtual numbers can ever be cancelled & refunded.
-    if (activeOtpSession.server !== 3 && activeOtpSession.server !== 4) {
+    // Strict guard: Only virtual OTP servers (3, 4, 6, 7) can ever be cancelled & refunded.
+    if (
+      activeOtpSession.server !== 3 &&
+      activeOtpSession.server !== 4 &&
+      activeOtpSession.server !== 6 &&
+      activeOtpSession.server !== 7
+    ) {
       addToast('Permanent accounts and sessions cannot be cancelled or refunded.', 'error', 'Action Prohibited');
       return;
     }
@@ -2479,6 +2496,52 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         requestVirtualOtpAttempt,
         cancelActiveOtp,
         finishActiveOtp,
+        resumeNextSmsSession: (orderId: string) => {
+          setActiveOtpSession((prev) =>
+            prev && prev.orderId === orderId
+              ? { ...prev, status: 'waiting', otpCode: null }
+              : prev
+          );
+          setActiveNumbers((prev) =>
+            prev.map((n) =>
+              n.orderId === orderId
+                ? { ...n, status: 'waiting', otpCode: null, isAutoPolling: true }
+                : n
+            )
+          );
+        },
+        activateRegetOtpSession: (
+          newOrderId: string,
+          phone: string,
+          charged?: number,
+          newBalance?: number,
+          newPromoBalance?: number
+        ) => {
+          if (typeof newBalance === 'number' || typeof newPromoBalance === 'number') {
+            setUser((prev) => ({
+              ...prev,
+              balance: typeof newBalance === 'number' ? newBalance : prev.balance,
+              promoBalance: typeof newPromoBalance === 'number' ? newPromoBalance : prev.promoBalance,
+            }));
+          }
+          setActiveOtpSession((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  orderId: newOrderId,
+                  phone: phone || prev.phone,
+                  priceInr: typeof charged === 'number' && charged > 0 ? charged : prev.priceInr,
+                  status: 'waiting',
+                  otpCode: null,
+                  startTime: Date.now(),
+                  totalDurationSeconds: 900,
+                  remainingSeconds: 900,
+                }
+              : null
+          );
+          refreshActiveNumbers();
+          refreshHistory();
+        },
         submitSmmOrder,
         submitDeposit,
         transferP2P,
