@@ -69,15 +69,19 @@ export const ReceiptDrawer: React.FC = () => {
     addToast('Copied to clipboard!', 'info');
   };
 
-  const handleDownloadSession = () => {
+  const handleDownloadSession = async () => {
     if (!item.sessionDownloadUrl) {
       addToast('No session file attached to this order.', 'warning');
       return;
     }
     const isZip = item.sessionDownloadUrl.includes('_zip') || item.sessionDownloadUrl.endsWith('.zip');
     const filename = isZip ? `bulk_sessions_${item.id}.zip` : `session_${item.id}.session`;
-    downloadApi.triggerDownload(item.sessionDownloadUrl, filename);
-    addToast('Opening download link...', 'info', 'Saved');
+    const ok = await downloadApi.triggerDownload(item.sessionDownloadUrl, filename);
+    if (ok) {
+      addToast('Opening download link...', 'info', 'Saved');
+    } else {
+      addToast('Could not start download. Please try again.', 'error', 'Download Failed');
+    }
   };
 
   const isInvalidOtpString = (val?: string | null): boolean => {

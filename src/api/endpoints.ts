@@ -601,30 +601,31 @@ export const downloadApi = {
   },
   /**
    * Universal session & bulk archive downloader.
-   * Works both in native Telegram Mini App (via Telegram.WebApp.openLink external browser handoff)
-   * and standalone web browsers (via window.open and fallback link download).
+   * Mints a short-lived, single-use download ticket via authenticated POST headers
+   * so user JWTs and Telegram initData are never placed into URL query parameters.
    */
-  triggerDownload: (url: string, filename: string) => {
-    if (!url) return;
+  triggerDownload: async (url: string, filename: string): Promise<boolean> => {
+    if (!url) return false;
 
-    // 1. Resolve to full Render backend URL
+    // 1. Resolve to full backend URL
     let fullUrl = resolveApiUrl(url);
 
-    // 2. Attach authentication credentials (initData and/or token) as query params
+    // 2. Mint a short-lived single-use download ticket via authenticated POST headers
     try {
+      const ticketRes = await api.post<{ success: boolean; ticket?: string }>(
+        '/api/session/download-ticket',
+        { url }
+      );
+      if (!ticketRes?.ticket) {
+        console.warn('[downloadApi] Download ticket missing in response');
+        return false;
+      }
       const urlObj = new URL(fullUrl, window.location.origin);
-      const initData = getTelegramInitData();
-      const token = getAdminToken() || getWebUserToken();
-
-      if (initData && !urlObj.searchParams.has('initData') && !urlObj.searchParams.has('tgWebAppData')) {
-        urlObj.searchParams.set('initData', initData);
-      }
-      if (token && !urlObj.searchParams.has('token')) {
-        urlObj.searchParams.set('token', token);
-      }
+      urlObj.searchParams.set('ticket', ticketRes.ticket);
       fullUrl = urlObj.toString();
-    } catch {
-      // Retain fullUrl on parsing issues
+    } catch (err) {
+      console.warn('[downloadApi] Failed to mint download ticket:', err);
+      return false;
     }
 
     // 3. Telegram WebApp: Use official openLink SDK method
@@ -641,35 +642,26 @@ export const downloadApi = {
     if (typeof tgWebApp?.openLink === 'function') {
       try {
         tgWebApp.openLink(fullUrl, { try_instant_view: false });
-        return;
+        return true;
       } catch (err) {
-        console.warn('[downloadApi] Telegram openLink error, trying window fallback:', err);
+        console.warn('[downloadApi] Telegram openLink error, trying browser fallback:', err);
       }
     }
 
-    // 4. Standalone Web: Try window.open first
-    try {
-      const popup = window.open(fullUrl, '_blank');
-      if (popup && !popup.closed && typeof popup.closed !== 'undefined') {
-        return;
-      }
-    } catch {
-      // Popup blocked or not supported
-    }
-
-    // 5. DOM anchor fallback
+    // 4. Standalone Web: Use <a download> directly (avoids async window.open popup blockers)
     try {
       const link = document.createElement('a');
       link.href = fullUrl;
       link.download = filename || 'download';
-      link.target = '_blank';
       link.rel = 'noopener noreferrer';
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
+      return true;
     } catch {
-      // 6. Absolute browser location redirection fallback
+      // 5. Absolute browser location redirection fallback
       window.location.href = fullUrl;
+      return true;
     }
   },
 };
