@@ -4,7 +4,7 @@ import { OtpAppCode, VirtualOtpServiceItem } from '../../types';
 import { PlatformIcon } from '../common/PlatformIcon';
 import { PriceSortFilter, PriceSortOrder } from '../common/PriceSortFilter';
 import { PriceRangeFilter, parsePriceRangeInr, matchesPriceRangeInr } from '../common/PriceRangeFilter';
-import { Search, ShoppingBag, Radio, X, Globe, Sparkles, Layers, Check, Server, Repeat, Square } from 'lucide-react';
+import { Search, ShoppingBag, Radio, X, Globe, Sparkles, Layers, Check, Server, Repeat, Square, RefreshCw } from 'lucide-react';
 import { ActiveOtpCard } from '../dashboard/ActiveOtpCard';
 import { Server34SkeletonList } from '../common/GlassSkeleton';
 import { unlockAudio } from '../../utils/soundAlerts';
@@ -63,6 +63,7 @@ export const Server34Otp: React.FC<Server34OtpProps> = ({ serverId }) => {
     addToast,
     server34Items,
     isServerLoading,
+    refreshVirtualServer,
   } = useApp();
   const isIvory = theme === 'ivory';
   const [minPrice, setMinPrice] = useState<string>('');
@@ -237,6 +238,15 @@ export const Server34Otp: React.FC<Server34OtpProps> = ({ serverId }) => {
     () => server34Items.filter((item) => item.server === serverId),
     [server34Items, serverId]
   );
+
+  // On-demand fallback fetch if user opens a virtual server whose pool is empty (e.g. synced after initial mount)
+  const autoFetchedRef = useRef<Set<number>>(new Set());
+  useEffect(() => {
+    if (serverItems.length === 0 && !isServerLoading[serverId] && !autoFetchedRef.current.has(serverId)) {
+      autoFetchedRef.current.add(serverId);
+      void refreshVirtualServer(serverId);
+    }
+  }, [serverId, serverItems.length, isServerLoading, refreshVirtualServer]);
 
   // Dynamically extract all available apps, their route counts, and popular chips
   const { appChips, allUniqueApps, activeAppLabel } = useMemo(() => {
@@ -553,6 +563,20 @@ export const Server34Otp: React.FC<Server34OtpProps> = ({ serverId }) => {
           )}
         </div>
         <PriceSortFilter value={priceSort} onChange={setPriceSort} />
+        <button
+          type="button"
+          onClick={() => void refreshVirtualServer(serverId)}
+          disabled={isServerLoading[serverId]}
+          title={`Refresh Server ${serverId} services`}
+          aria-label={`Refresh Server ${serverId} services`}
+          className={`p-2.5 rounded-xl border transition-all shrink-0 cursor-pointer disabled:opacity-50 ${
+            isIvory
+              ? 'bg-[#FFFFFF] border-[#E8E6E0] text-[#14532D] hover:bg-[#F7F6F2]'
+              : 'btn-25d-secondary text-[#c4b5fd] hover:text-white'
+          }`}
+        >
+          <RefreshCw className={`w-3.5 h-3.5 ${isServerLoading[serverId] ? 'animate-spin' : ''}`} />
+        </button>
       </div>
 
       {/* Price Range Filter (From - Up To) */}
@@ -729,6 +753,19 @@ export const Server34Otp: React.FC<Server34OtpProps> = ({ serverId }) => {
                 Live pool is currently empty for Server {serverId}. Check back shortly.
               </span>
             </div>
+            <button
+              type="button"
+              onClick={() => void refreshVirtualServer(serverId)}
+              disabled={isServerLoading[serverId]}
+              className={`mt-1 px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 ${
+                isIvory
+                  ? 'bg-[#14532D] text-white hover:bg-[#166534]'
+                  : 'btn-25d-primary'
+              }`}
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${isServerLoading[serverId] ? 'animate-spin' : ''}`} />
+              <span>Refresh Services</span>
+            </button>
           </div>
         ) : filtered.length === 0 ? (
           <div className={`p-8 text-center border rounded-2xl flex flex-col items-center justify-center gap-3 ${isIvory ? 'bg-[#FFFFFF] border-[#E8E6E0]' : 'bg-[#181820] border-[#262630]'}`}>

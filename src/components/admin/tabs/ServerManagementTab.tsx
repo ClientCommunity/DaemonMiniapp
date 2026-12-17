@@ -38,7 +38,7 @@ const PinnedServicesTab = React.lazy(() => import('./PinnedServicesTab').then(m 
 type ServerSubTab = 'server1' | 'server2' | 'server3_4' | 'server5' | 'pinned';
 
 export const ServerManagementTab: React.FC = () => {
-  const { addToast } = useApp();
+  const { addToast, refreshVirtualServer } = useApp();
   const [subTab, setSubTab] = useState<ServerSubTab>('server1');
 
   // ============================================================================
@@ -384,6 +384,9 @@ export const ServerManagementTab: React.FC = () => {
       const res = await adminApi.syncServer(serverNo);
       if (res?.success) {
         addToast(`Server ${serverNo} catalogue synced: ${res.message || 'Complete'}`, 'success');
+        if (serverNo === 3 || serverNo === 4 || serverNo === 6 || serverNo === 7) {
+          void refreshVirtualServer(serverNo as 3 | 4 | 6 | 7);
+        }
       }
     } catch {
       addToast(`Failed to sync Server ${serverNo} catalogue`, 'error');

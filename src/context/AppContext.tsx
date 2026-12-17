@@ -164,6 +164,7 @@ export interface AppContextType {
   archiveAllActiveNumbers: () => Promise<void>;
   logoutServer2Session: (orderIdOrPhone: string) => Promise<boolean>;
   refreshActiveNumbers: () => Promise<void>;
+  refreshVirtualServer: (serverId: 3 | 4 | 6 | 7) => Promise<void>;
 
   // Theme
   theme: 'dark' | 'light' | 'ivory';
@@ -593,7 +594,31 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     }
   }, []);
 
-  // Refresh store catalogues: Fast catalogues (Servers 1, 2, 3 < 900ms) with background streaming for Server 4 & Server 5
+  const refreshVirtualServer = useCallback(async (serverId: 3 | 4 | 6 | 7) => {
+    setIsServerLoading((prev) => ({ ...prev, [serverId]: true }));
+    try {
+      const fetcher =
+        serverId === 3
+          ? storeApi.getServer3
+          : serverId === 4
+          ? storeApi.getServer4
+          : serverId === 6
+          ? storeApi.getServer6
+          : storeApi.getServer7;
+      const res = await fetcher();
+      if (res?.success && Array.isArray(res.items)) {
+        if (serverId === 4) server4LoadedRef.current = true;
+        const adapted = res.items.map((item, idx) => adaptServer34Item(item, serverId, idx));
+        setServer34Items((prev) => [...prev.filter((item) => item.server !== serverId), ...adapted]);
+      }
+    } catch {
+      // silent background failover
+    } finally {
+      setIsServerLoading((prev) => ({ ...prev, [serverId]: false }));
+    }
+  }, []);
+
+  // Refresh store catalogues: Fast catalogues (Servers 1, 2, 3 < 900ms) with background streaming for Server 4, 5, 6, 7
   const refreshStore = useCallback(async (forceServer4: boolean = false) => {
     if (isRefreshingStoreRef.current) return;
     isRefreshingStoreRef.current = true;
@@ -609,6 +634,10 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     });
 
     try {
+      // Fire Server 6 & Server 7 immediately in parallel (don't wait for Server 1 LZT)
+      void refreshVirtualServer(6);
+      void refreshVirtualServer(7);
+
       // 1. Fetch Server Availability + Fast Catalogues (Servers 1, 2, 3)
       const [srvMeta, s1, s2Good, s2Cheap, s3] = await Promise.allSettled([
         storeApi.getServers(),
@@ -708,22 +737,6 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
           });
       } else {
         setIsServerLoading((prev) => ({ ...prev, 4: false }));
-      }
-
-      // 4. Load Server 6 & Server 7 in background
-      for (const extraSrv of [6, 7] as const) {
-        const fetcher = extraSrv === 6 ? storeApi.getServer6 : storeApi.getServer7;
-        fetcher()
-          .then((res) => {
-            if (res?.success && Array.isArray(res.items)) {
-              const adapted = res.items.map((item, idx) => adaptServer34Item(item, extraSrv, idx));
-              setServer34Items((prev) => [...prev.filter((item) => item.server !== extraSrv), ...adapted]);
-            }
-          })
-          .catch(() => {})
-          .finally(() => {
-            setIsServerLoading((prev) => ({ ...prev, [extraSrv]: false }));
-          });
       }
     } catch {
       // offline fallback to default mock items
@@ -2559,6 +2572,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         archiveAllActiveNumbers,
         logoutServer2Session,
         refreshActiveNumbers,
+        refreshVirtualServer,
         refreshStore,
         refreshUser,
         refreshHistory,
