@@ -167,8 +167,12 @@ export const StorefrontView: React.FC = () => {
     const s2Prices = server2Items.filter((i) => i.stockCount > 0).map((i) => i.priceInr);
     const s3Items = server34Items.filter((i) => i.server === 3);
     const s4Items = server34Items.filter((i) => i.server === 4);
+    const s6Items = server34Items.filter((i) => i.server === 6);
+    const s7Items = server34Items.filter((i) => i.server === 7);
     const s3Prices = s3Items.map((i) => i.priceInr);
     const s4Prices = s4Items.map((i) => i.priceInr);
+    const s6Prices = s6Items.map((i) => i.priceInr);
+    const s7Prices = s7Items.map((i) => i.priceInr);
 
     return {
       1: {
@@ -190,6 +194,14 @@ export const StorefrontView: React.FC = () => {
       5: {
         minPrice: null,
         countLabel: '9,000+ services',
+      },
+      6: {
+        minPrice: s6Prices.length ? Math.min(...s6Prices) : null,
+        countLabel: s6Items.length ? `${s6Items.length.toLocaleString()} routes` : '220+ routes',
+      },
+      7: {
+        minPrice: s7Prices.length ? Math.min(...s7Prices) : null,
+        countLabel: s7Items.length ? `${s7Items.length.toLocaleString()} routes` : 'India SIMs',
       },
     } as Record<number, { minPrice: number | null; countLabel: string }>;
   }, [server1Items, server2Items, server34Items]);
@@ -343,7 +355,7 @@ export const StorefrontView: React.FC = () => {
                         {isEnabled ? priceText : 'Offline'}
                       </span>
                       <span className="text-[10px] text-[#6B7280] tabular-nums">
-                        {isEnabled ? stat.countLabel : 'Maintenance'}
+                        {isEnabled ? (stat?.countLabel || srv.fallbackPrice) : 'Maintenance'}
                       </span>
                     </div>
                     <ArrowRight className="w-4 h-4 text-[#6B7280] group-hover:text-[#14532D] group-hover:translate-x-0.5 transition-all shrink-0" />
@@ -530,10 +542,10 @@ export const StorefrontView: React.FC = () => {
 
                       <div className="flex flex-col leading-tight min-w-0">
                         <span className="text-[10px] text-[#71717a] truncate">
-                          {stat.countLabel}
+                          {stat?.countLabel || srv.fallbackCount}
                         </span>
                         <span className="text-[11px] font-extrabold text-[#22c55e] font-mono tabular-nums truncate">
-                          {stat.minPrice !== null ? `From ${formatPrice(stat.minPrice)}` : srv.fallbackPrice}
+                          {stat?.minPrice !== null && stat?.minPrice !== undefined ? `From ${formatPrice(stat.minPrice)}` : srv.fallbackPrice}
                         </span>
                       </div>
                     </div>
