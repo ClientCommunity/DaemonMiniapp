@@ -18,6 +18,7 @@ export const ActiveOtpCard: React.FC = () => {
     theme,
   } = useApp();
   const isIvory = theme === 'ivory';
+  const isLightTheme = isIvory || theme === 'light';
   const [copiedPhone, setCopiedPhone] = useState(false);
   const [copiedOtp, setCopiedOtp] = useState(false);
 
@@ -283,7 +284,11 @@ export const ActiveOtpCard: React.FC = () => {
                     addToast(err?.message || 'Could not request next SMS', 'error');
                   }
                 }}
-                className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-[#7c3aed]/15 hover:bg-[#7c3aed]/25 text-[#a78bfa] text-xs font-semibold border border-[#7c3aed]/30 transition-all"
+                className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-xs font-semibold border transition-all ${
+                  isLightTheme
+                    ? 'bg-[#7c3aed]/10 hover:bg-[#7c3aed]/20 text-[#6d28d9] border-[#7c3aed]/30'
+                    : 'bg-[#7c3aed]/15 hover:bg-[#7c3aed]/25 text-[#a78bfa] border-[#7c3aed]/30'
+                }`}
               >
                 <span>Next SMS</span>
               </button>
@@ -311,7 +316,11 @@ export const ActiveOtpCard: React.FC = () => {
                     addToast(err?.message || 'Could not re-order OTP', 'error');
                   }
                 }}
-                className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 text-xs font-semibold border border-emerald-500/30 transition-all"
+                className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-xs font-semibold border transition-all ${
+                  isLightTheme
+                    ? 'bg-emerald-600/10 hover:bg-emerald-600/20 text-emerald-700 border-emerald-600/30'
+                    : 'bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border-emerald-500/30'
+                }`}
               >
                 <span>Re-OTP</span>
               </button>
@@ -358,7 +367,9 @@ export const ActiveOtpCard: React.FC = () => {
               }}
               className={`flex items-center gap-1 text-[11px] font-semibold transition-colors ${
                 cooldownLeft > 0
-                  ? 'text-amber-400/80 cursor-not-allowed'
+                  ? isLightTheme
+                    ? 'text-amber-700 cursor-not-allowed'
+                    : 'text-amber-400/80 cursor-not-allowed'
                   : 'text-[#ef4444] hover:text-red-400 hover:underline'
               }`}
             >

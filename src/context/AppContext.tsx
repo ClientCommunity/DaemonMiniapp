@@ -2531,6 +2531,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
                   orderId: newOrderId,
                   phone: phone || prev.phone,
                   priceInr: typeof charged === 'number' && charged > 0 ? charged : prev.priceInr,
+                  promoUsed: 0,
+                  mainUsed: typeof charged === 'number' && charged > 0 ? charged : prev.priceInr,
                   status: 'waiting',
                   otpCode: null,
                   startTime: Date.now(),
