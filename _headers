@@ -1,8 +1,11 @@
-# Cache control headers for Render Static Sites
+# Cache control and security headers for Cloudflare Pages / Static Hosting
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 
 /*
   Cache-Control: public, max-age=0, must-revalidate
-  Access-Control-Allow-Origin: *
-  Content-Security-Policy: frame-ancestors 'self' https://web.telegram.org https://*.telegram.org telegram:;
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Content-Security-Policy: default-src 'self'; object-src 'none'; script-src 'self' 'unsafe-inline' https://telegram.org https://accounts.google.com https://apis.google.com https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://accounts.google.com https://fonts.googleapis.com; img-src 'self' data: blob: https:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' https://api.daemonx.in https://accounts.google.com https://oauth2.googleapis.com; frame-src 'self' https://accounts.google.com https://oauth.telegram.org; frame-ancestors 'self' https://web.telegram.org https://*.telegram.org telegram:; base-uri 'self'; form-action 'self'
