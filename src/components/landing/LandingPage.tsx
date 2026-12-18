@@ -70,6 +70,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginSuccess }) => {
       if (token) {
         setResetToken(token);
         setIsResetModalOpen(true);
+        params.delete('token');
+        const nextSearch = params.toString();
+        const cleanUrl = `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ''}${window.location.hash}`;
+        window.history.replaceState({}, '', cleanUrl);
       }
     } catch {}
   }, []);

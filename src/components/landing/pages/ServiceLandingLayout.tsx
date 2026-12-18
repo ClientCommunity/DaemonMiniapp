@@ -82,6 +82,10 @@ export const ServiceLandingLayout: React.FC<ServiceLandingLayoutProps> = ({
       if (token) {
         setResetToken(token);
         setIsResetModalOpen(true);
+        params.delete('token');
+        const nextSearch = params.toString();
+        const cleanUrl = `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ''}${window.location.hash}`;
+        window.history.replaceState({}, '', cleanUrl);
       }
     } catch {
       // ignore URL parse issues

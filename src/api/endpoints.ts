@@ -439,7 +439,7 @@ export const webAuthApi = {
   forgotPassword: (data: { email: string; client_url?: string }) =>
     api.post<{ success: boolean; message?: string; error?: string }>('/api/web/auth/forgot-password', data),
   verifyResetToken: (token: string) =>
-    api.get<{ success: boolean; valid?: boolean; error?: string }>(`/api/web/auth/verify-reset-token?token=${encodeURIComponent(token)}`),
+    api.post<{ success: boolean; valid?: boolean; error?: string }>('/api/web/auth/verify-reset-token', { token }),
   resetPassword: (data: { token: string; new_password: string }) =>
     api.post<{ success: boolean; message?: string; error?: string }>('/api/web/auth/reset-password', data),
   changePassword: (data: { current_password?: string; new_password: string }) =>
