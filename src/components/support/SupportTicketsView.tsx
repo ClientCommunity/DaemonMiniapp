@@ -197,6 +197,8 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
   const [isStartingBotHandoff, setIsStartingBotHandoff] = useState(false);
   const [confirmClose, setConfirmClose] = useState(false);
   const [isClosingTicket, setIsClosingTicket] = useState(false);
+  const [isReopeningTicket, setIsReopeningTicket] = useState(false);
+  const [supportUnreadCount, setSupportUnreadCount] = useState<number>(0);
   const [zoomedImg, setZoomedImg] = useState<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -234,6 +236,9 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
       const res = await supportApi.listTickets();
       if (res?.success && Array.isArray(res.tickets)) {
         setTickets(res.tickets);
+        if (typeof res.unread_count === 'number') {
+          setSupportUnreadCount(res.unread_count);
+        }
         if (typeof res.email_connected === 'boolean') {
           setEmailConnected(res.email_connected);
         }
@@ -583,6 +588,28 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
       addToast(err?.message || 'Failed to close ticket.', 'error', 'Error');
     } finally {
       setIsClosingTicket(false);
+    }
+  };
+
+  const handleReopenTicket = async () => {
+    if (!activeTicket || isReopeningTicket) return;
+    setIsReopeningTicket(true);
+    try {
+      const res = await supportApi.reopenTicket(activeTicket.id);
+      if (res?.success && res.ticket) {
+        setActiveTicket(res.ticket);
+        if (Array.isArray(res.messages)) {
+          setMessages(res.messages);
+        }
+        addToast(res.message || `Ticket #${activeTicket.id} reopened.`, 'success', 'Reopened');
+        void loadTickets();
+      } else {
+        addToast(res?.error || 'Could not reopen ticket.', 'error', 'Error');
+      }
+    } catch (err: any) {
+      addToast(err?.message || 'Could not reopen ticket.', 'error', 'Error');
+    } finally {
+      setIsReopeningTicket(false);
     }
   };
 
@@ -1060,10 +1087,21 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
 
         {/* Resolved ticket notice */}
         {activeTicket.status === 'resolved' && (
-          <div className={`px-3.5 py-2 border-b ${borderCls} text-[11px] shrink-0 ${
+          <div className={`px-3.5 py-2 border-b ${borderCls} flex flex-wrap items-center justify-between gap-2 text-[11px] shrink-0 ${
             isIvory ? 'bg-emerald-50/70 text-[#14532D]' : isLight ? 'bg-emerald-50 text-emerald-800' : 'bg-emerald-500/10 text-emerald-300'
           }`}>
-            This ticket is marked as <strong>Resolved</strong>. Replying below will reopen it for our team.
+            <span>
+              This ticket is marked as <strong>Resolved</strong>. Replying below will reopen it for our team.
+            </span>
+            <button
+              type="button"
+              disabled={isReopeningTicket}
+              onClick={() => void handleReopenTicket()}
+              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer disabled:opacity-50 ${secondaryBtnCls}`}
+            >
+              {isReopeningTicket ? <Loader2 className="w-3 h-3 animate-spin" /> : <RefreshCw className="w-3 h-3" />}
+              <span>Reopen</span>
+            </button>
           </div>
         )}
 
@@ -1131,8 +1169,17 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
 
         {/* Sticky Composer */}
         {isClosed ? (
-          <div className={`px-4 py-3 border-t ${borderCls} text-center text-xs ${mutedCls} shrink-0`}>
-            This ticket is closed. Open a new ticket if you need further assistance.
+          <div className={`px-4 py-3 border-t ${borderCls} flex flex-col sm:flex-row items-center justify-between gap-2 text-xs ${mutedCls} shrink-0`}>
+            <span>This ticket is closed. Reopen it to continue the conversation.</span>
+            <button
+              type="button"
+              disabled={isReopeningTicket}
+              onClick={() => void handleReopenTicket()}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer shrink-0 disabled:opacity-50 ${primaryBtnCls}`}
+            >
+              {isReopeningTicket ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
+              <span>Reopen Ticket</span>
+            </button>
           </div>
         ) : (
           <form onSubmit={handleSendReply} className={`p-3 border-t ${borderCls} space-y-2 shrink-0`}>
@@ -1242,8 +1289,15 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
           <div className="flex items-center gap-2 min-w-0">
             <LifeBuoy className={`w-4 h-4 shrink-0 ${accentTextCls}`} />
             <div className="min-w-0">
-              <h3 className={`text-sm font-extrabold truncate ${titleCls}`}>Support Desk</h3>
-              <p className={`text-[10.5px] truncate ${mutedCls}`}>
+              <div className="flex items-center gap-1.5">
+                <h3 className={`text-sm font-extrabold truncate ${titleCls}`}>Support Desk</h3>
+                {supportUnreadCount > 0 && (
+                  <span className="px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[11px] font-bold leading-none">
+                    {supportUnreadCount > 9 ? '9+' : supportUnreadCount}
+                  </span>
+                )}
+              </div>
+              <p className={`text-[11px] truncate ${mutedCls}`}>
                 {connectedEmail ? connectedEmail : 'Connect email to raise a ticket'}
               </p>
             </div>

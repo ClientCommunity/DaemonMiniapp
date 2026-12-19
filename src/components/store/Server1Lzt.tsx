@@ -65,14 +65,7 @@ export const Server1Lzt: React.FC = () => {
   });
   const [minPrice, setMinPrice] = useState<string>('');
   const [maxPrice, setMaxPrice] = useState<string>('');
-  const [selectedForPurchase, setSelectedForPurchase] = useState<Server1AccountItem | null>(() => {
-    try {
-      const saved = localStorage.getItem('krish_s1_modal_item');
-      return saved ? JSON.parse(saved) : null;
-    } catch {
-      return null;
-    }
-  });
+  const [selectedForPurchase, setSelectedForPurchase] = useState<Server1AccountItem | null>(null);
 
   const DEFAULT_FILTERS: Server1Filters = {
     spam: 'no',
@@ -114,7 +107,7 @@ export const Server1Lzt: React.FC = () => {
 
     const checkPromise = storeApi.checkServer1Country(selectedForPurchase.country);
     const timeoutPromise = new Promise<{ success: false }>((resolve) =>
-      setTimeout(() => resolve({ success: false }), 2500)
+      setTimeout(() => resolve({ success: false }), 8000)
     );
 
     Promise.race([checkPromise, timeoutPromise])
@@ -134,7 +127,7 @@ export const Server1Lzt: React.FC = () => {
     return () => {
       cancelled = true;
     };
-  }, [selectedForPurchase?.country]);
+  }, [selectedForPurchase?.country, filters]);
 
   const effectiveStock = liveStockInfo !== null ? liveStockInfo.stock : selectedForPurchase?.stockCount ?? 0;
   const effectivePrice = liveStockInfo !== null ? liveStockInfo.price : selectedForPurchase?.priceInr ?? 0;
@@ -203,15 +196,20 @@ export const Server1Lzt: React.FC = () => {
   const handleApplyFilters = async () => {
     setIsSavingFilters(true);
     try {
+      const res = await authApi.updateServer1Filters(tempFilters);
+      if (res && res.success === false) {
+        addToast(res.error || 'Failed to save filters. Please try again.', 'error', 'Server 1 Filters');
+        return;
+      }
       setFilters(tempFilters);
-      localStorage.setItem('krish_s1_filters', JSON.stringify(tempFilters));
-      await authApi.updateServer1Filters(tempFilters);
+      try {
+        localStorage.setItem('krish_s1_filters', JSON.stringify(tempFilters));
+      } catch {}
       addToast('Search filters updated successfully', 'success', 'Server 1 Filters');
       setIsFilterModalOpen(false);
       await refreshStore();
     } catch {
-      addToast('Filters applied', 'info', 'Server 1 Filters');
-      setIsFilterModalOpen(false);
+      addToast('Failed to save filters. Please check your connection and try again.', 'error', 'Server 1 Filters');
     } finally {
       setIsSavingFilters(false);
     }
@@ -226,13 +224,8 @@ export const Server1Lzt: React.FC = () => {
     try {
       localStorage.setItem('krish_s1_search', search);
       localStorage.setItem('krish_s1_sort', priceSort);
-      if (selectedForPurchase) {
-        localStorage.setItem('krish_s1_modal_item', JSON.stringify(selectedForPurchase));
-      } else {
-        localStorage.removeItem('krish_s1_modal_item');
-      }
     } catch {}
-  }, [search, priceSort, selectedForPurchase]);
+  }, [search, priceSort]);
 
   const { minInr, maxInr } = useMemo(
     () => parsePriceRangeInr(minPrice, maxPrice, currency, user.exchangeRateUsdt),
@@ -419,7 +412,7 @@ export const Server1Lzt: React.FC = () => {
             <SlidersHorizontal className="w-3.5 h-3.5" />
             <span>Filters</span>
             {activeFilterCount > 0 && (
-              <span className={`w-4 h-4 rounded-full text-white text-[10px] font-extrabold flex items-center justify-center ${isIvory ? 'bg-white/20' : 'bg-[#7c3aed]'}`}>
+              <span className={`w-4 h-4 rounded-full text-white text-[11px] font-extrabold flex items-center justify-center ${isIvory ? 'bg-white/20' : 'bg-[#7c3aed]'}`}>
                 {activeFilterCount}
               </span>
             )}
@@ -437,7 +430,7 @@ export const Server1Lzt: React.FC = () => {
       />
 
       {/* Active Filter Chips Banner */}
-      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 mb-2.5 text-[10px]">
+      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 mb-2.5 text-[11px]">
         <button
           type="button"
           onClick={openFilterModal}
@@ -459,7 +452,7 @@ export const Server1Lzt: React.FC = () => {
           <span className="font-bold flex items-center gap-1">
             {filters.spam === 'no' && <span className={`w-1.5 h-1.5 rounded-full ${isIvory ? 'bg-[#14532D]' : 'bg-emerald-400'}`} />}
             {filters.spam === 'yes' && <span className={`w-1.5 h-1.5 rounded-full ${isIvory ? 'bg-rose-600' : 'bg-rose-400'}`} />}
-            {filters.spam === 'no' ? 'No Spam' : filters.spam === 'yes' ? 'Allow' : 'Any'}
+            {filters.spam === 'no' ? 'Clean (No Spam)' : filters.spam === 'yes' ? 'Spam Only' : 'Any Status'}
           </span>
         </button>
 
@@ -484,7 +477,7 @@ export const Server1Lzt: React.FC = () => {
           <span className="font-bold flex items-center gap-1">
             {filters.geoblock === 'no' && <span className={`w-1.5 h-1.5 rounded-full ${isIvory ? 'bg-[#14532D]' : 'bg-emerald-400'}`} />}
             {filters.geoblock === 'yes' && <span className={`w-1.5 h-1.5 rounded-full ${isIvory ? 'bg-rose-600' : 'bg-rose-400'}`} />}
-            {filters.geoblock === 'no' ? 'No Block' : filters.geoblock === 'yes' ? 'Blocked' : 'Any'}
+            {filters.geoblock === 'no' ? 'No Geo-Block' : filters.geoblock === 'yes' ? 'Geo-Blocked Only' : 'Any'}
           </span>
         </button>
 
@@ -620,7 +613,7 @@ export const Server1Lzt: React.FC = () => {
                 <div className="flex items-center gap-1.5">
                   <span className={`text-sm font-bold ${isIvory ? 'text-[#111827]' : 'text-white'}`}>{item.country}</span>
                   {!isIvory && activeFilterCount > 0 && (
-                    <span className="text-[9px] px-1.5 py-0.2 rounded bg-[#7c3aed]/20 text-[#c084fc] border border-[#7c3aed]/30 font-semibold flex items-center gap-0.5">
+                    <span className="text-[11px] px-1.5 py-0.2 rounded bg-[#7c3aed]/20 text-[#c084fc] border border-[#7c3aed]/30 font-semibold flex items-center gap-0.5">
                       <SlidersHorizontal className="w-2.5 h-2.5" />
                       <span>{activeFilterCount} Criteria</span>
                     </span>
@@ -733,7 +726,7 @@ export const Server1Lzt: React.FC = () => {
                   </div>
                   <div className="flex items-center gap-2">
                     <span className={`text-xs font-mono ${isIvory ? 'text-[#6B7280]' : 'text-[#71717a]'}`}>{formatPrice(item.priceInr)}</span>
-                    <span className={`text-[10px] px-2 py-1 rounded-lg border ${isIvory ? 'bg-[#F7F6F2] text-[#6B7280] border-[#E8E6E0]' : 'bg-[#22222b] text-[#a1a1aa] border-[#2f2f3d]'}`}>Details</span>
+                    <span className={`text-[11px] px-2 py-1 rounded-lg border ${isIvory ? 'bg-[#F7F6F2] text-[#6B7280] border-[#E8E6E0]' : 'bg-[#22222b] text-[#a1a1aa] border-[#2f2f3d]'}`}>Details</span>
                   </div>
                 </div>
               ))}
@@ -765,7 +758,7 @@ export const Server1Lzt: React.FC = () => {
               <button
                 type="button"
                 onClick={handleConfirmBuy}
-                disabled={isOutOfStock || user.balance < effectivePrice}
+                disabled={isOutOfStock || (user.balance + (user.promoBalance || 0)) < effectivePrice}
                 className={`py-3 rounded-xl font-extrabold text-xs active:scale-95 transition-all flex items-center justify-center gap-1.5 disabled:opacity-40 disabled:grayscale ${
                   isIvory
                     ? 'bg-[#14532D] hover:bg-[#166534] text-white shadow-sm'
@@ -863,7 +856,7 @@ export const Server1Lzt: React.FC = () => {
                     setSelectedForPurchase(null);
                     openFilterModal();
                   }}
-                  className={`text-[10px] hover:underline flex items-center gap-1 ${isIvory ? 'text-[#14532D] font-semibold' : 'text-[#8b5cf6]'}`}
+                  className={`text-[11px] hover:underline flex items-center gap-1 ${isIvory ? 'text-[#14532D] font-semibold' : 'text-[#8b5cf6]'}`}
                 >
                   <SlidersHorizontal className="w-3 h-3" />
                   <span>Configure</span>
@@ -872,14 +865,14 @@ export const Server1Lzt: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-2 text-[11px]">
                 <div className={`p-2 rounded-lg border flex flex-col gap-0.5 ${isIvory ? 'bg-[#F7F6F2] border-[#E8E6E0]' : 'bg-[#121217] border-[#262630]'}`}>
-                  <span className={`text-[10px] uppercase font-semibold ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>Account Type</span>
+                  <span className={`text-[11px] uppercase font-semibold ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>Account Type</span>
                   <span className={`font-bold ${isIvory ? 'text-[#111827]' : 'text-white'}`}>
                     {filters.twofa === 'yes' ? 'Aged Telegram 2FA' : filters.twofa === 'any' ? 'Aged Telegram' : 'Aged Telegram (Direct)'}
                   </span>
                 </div>
 
                 <div className={`p-2 rounded-lg border flex flex-col gap-0.5 ${isIvory ? 'bg-[#F7F6F2] border-[#E8E6E0]' : 'bg-[#121217] border-[#262630]'}`}>
-                  <span className={`text-[10px] uppercase font-semibold ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>Premium Status</span>
+                  <span className={`text-[11px] uppercase font-semibold ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>Premium Status</span>
                   <span className={`font-bold flex items-center gap-1 ${filters.premium === 'yes' ? (isIvory ? 'text-amber-700' : 'text-amber-400') : filters.premium === 'no' ? (isIvory ? 'text-sky-700' : 'text-sky-300') : (isIvory ? 'text-[#111827]' : 'text-white')}`}>
                     {filters.premium === 'yes' && <Star className="w-3 h-3 text-amber-500 fill-amber-500" />}
                     {filters.premium === 'yes' ? 'Premium Only ⭐' : filters.premium === 'no' ? 'Standard (Non-Prem)' : 'Any (Standard / Prem)'}
@@ -887,15 +880,22 @@ export const Server1Lzt: React.FC = () => {
                 </div>
 
                 <div className={`p-2 rounded-lg border flex flex-col gap-0.5 ${isIvory ? 'bg-[#F7F6F2] border-[#E8E6E0]' : 'bg-[#121217] border-[#262630]'}`}>
-                  <span className={`text-[10px] uppercase font-semibold ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>Spam Status</span>
-                  <span className={`font-bold flex items-center gap-1 ${isIvory ? 'text-[#15803D]' : 'text-emerald-400'}`}>
-                    <Check className={`w-3 h-3 ${isIvory ? 'text-[#15803D]' : 'text-emerald-400'}`} />
-                    {filters.spam === 'no' ? 'Clean (No SpamBlock)' : filters.spam === 'yes' ? 'Allow Spam' : 'Standard'}
+                  <span className={`text-[11px] uppercase font-semibold ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>Spam Status</span>
+                  <span className={`font-bold flex items-center gap-1 ${
+                    filters.spam === 'no'
+                      ? isIvory ? 'text-[#15803D]' : 'text-emerald-400'
+                      : filters.spam === 'yes'
+                      ? isIvory ? 'text-rose-700' : 'text-rose-400'
+                      : isIvory ? 'text-[#111827]' : 'text-white'
+                  }`}>
+                    {filters.spam === 'no' && <Check className={`w-3 h-3 ${isIvory ? 'text-[#15803D]' : 'text-emerald-400'}`} />}
+                    {filters.spam === 'yes' && <AlertTriangle className={`w-3 h-3 ${isIvory ? 'text-rose-600' : 'text-rose-400'}`} />}
+                    {filters.spam === 'no' ? 'Clean (No Spam)' : filters.spam === 'yes' ? 'Spam Only' : 'Any Status'}
                   </span>
                 </div>
 
                 <div className={`p-2 rounded-lg border flex flex-col gap-0.5 ${isIvory ? 'bg-[#F7F6F2] border-[#E8E6E0]' : 'bg-[#121217] border-[#262630]'}`}>
-                  <span className={`text-[10px] uppercase font-semibold ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>2FA Security</span>
+                  <span className={`text-[11px] uppercase font-semibold ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>2FA Security</span>
                   <span className={`font-bold flex items-center gap-1 ${
                     filters.twofa === 'yes'
                       ? isIvory ? 'text-amber-700' : 'text-amber-400'
@@ -913,7 +913,7 @@ export const Server1Lzt: React.FC = () => {
                 </div>
 
                 <div className={`p-2 rounded-lg border flex flex-col gap-0.5 ${isIvory ? 'bg-[#F7F6F2] border-[#E8E6E0]' : 'bg-[#121217] border-[#262630]'}`}>
-                  <span className={`text-[10px] uppercase font-semibold ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>Geo Access</span>
+                  <span className={`text-[11px] uppercase font-semibold ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>Geo Access</span>
                   <span className={`font-bold flex items-center gap-1 ${isIvory ? 'text-[#111827]' : 'text-white'}`}>
                     <Globe className={`w-3 h-3 ${isIvory ? 'text-sky-600' : 'text-sky-400'}`} />
                     {filters.geoblock === 'no' ? 'Worldwide (No Block)' : 'Universal Access'}
@@ -921,7 +921,7 @@ export const Server1Lzt: React.FC = () => {
                 </div>
 
                 <div className={`p-2 rounded-lg border flex flex-col gap-0.5 ${isIvory ? 'bg-[#F7F6F2] border-[#E8E6E0]' : 'bg-[#121217] border-[#262630]'}`}>
-                  <span className={`text-[10px] uppercase font-semibold ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>Inactivity / Age</span>
+                  <span className={`text-[11px] uppercase font-semibold ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>Inactivity / Age</span>
                   <span className={`font-bold flex items-center gap-1 ${isIvory ? 'text-[#14532D]' : 'text-[#c084fc]'}`}>
                     <Clock className={`w-3 h-3 ${isIvory ? 'text-[#14532D]' : 'text-[#c084fc]'}`} />
                     {filters.offline !== 'any' ? `≥${filters.offline}d Inactive` : 'Aged Global Stock'}
@@ -929,7 +929,7 @@ export const Server1Lzt: React.FC = () => {
                 </div>
 
                 <div className={`p-2 rounded-lg border flex flex-col gap-0.5 ${isIvory ? 'bg-[#F7F6F2] border-[#E8E6E0]' : 'bg-[#121217] border-[#262630]'}`}>
-                  <span className={`text-[10px] uppercase font-semibold ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>Delivery Format</span>
+                  <span className={`text-[11px] uppercase font-semibold ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>Delivery Format</span>
                   <span className={`font-bold flex items-center gap-1 ${isIvory ? 'text-[#15803D]' : 'text-[#22c55e]'}`}>
                     <Phone className={`w-3 h-3 ${isIvory ? 'text-[#15803D]' : 'text-[#22c55e]'}`} />
                     {filters.twofa === 'yes'
@@ -941,7 +941,7 @@ export const Server1Lzt: React.FC = () => {
                 </div>
 
                 <div className={`p-2 rounded-lg border flex flex-col gap-0.5 ${isIvory ? 'bg-[#F7F6F2] border-[#E8E6E0]' : 'bg-[#121217] border-[#262630]'}`}>
-                  <span className={`text-[10px] uppercase font-semibold ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>Login / Mail</span>
+                  <span className={`text-[11px] uppercase font-semibold ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>Login / Mail</span>
                   <span className={`font-bold flex items-center gap-1 ${isIvory ? 'text-[#111827]' : 'text-white'}`}>
                     <Mail className={`w-3 h-3 ${isIvory ? 'text-[#15803D]' : 'text-emerald-400'}`} />
                     {filters.login_mail === 'yes' ? 'Mail Bound' : filters.login_mail === 'no' ? 'Phone Only' : 'Standard'}
@@ -968,7 +968,7 @@ export const Server1Lzt: React.FC = () => {
               </div>
             </div>
 
-            {user.balance < effectivePrice ? (
+            {(user.balance + (user.promoBalance || 0)) < effectivePrice ? (
               <div className={`p-3 border rounded-xl text-xs flex items-center justify-between ${isIvory ? 'bg-red-50 border-red-200 text-red-700' : 'bg-red-950/20 border-red-500/40 text-[#ef4444]'}`}>
                 <span className="flex items-center gap-1.5">
                   <AlertTriangle className={`w-3.5 h-3.5 shrink-0 ${isIvory ? 'text-red-600' : 'text-[#ef4444]'}`} />
@@ -1048,7 +1048,7 @@ export const Server1Lzt: React.FC = () => {
                 <div className="flex items-center gap-2.5">
                   <Phone className={`w-4 h-4 animate-pulse ${isIvory ? 'text-[#14532D]' : 'text-[#8b5cf6]'}`} />
                   <div className="flex flex-col gap-1">
-                    <span className={`text-[10px] uppercase font-semibold ${isIvory ? 'text-[#6B7280]' : 'text-[#71717a]'}`}>Phone Number</span>
+                    <span className={`text-[11px] uppercase font-semibold ${isIvory ? 'text-[#6B7280]' : 'text-[#71717a]'}`}>Phone Number</span>
                     <div className={`h-4 w-36 rounded animate-pulse ${isIvory ? 'bg-[#E8E6E0]' : 'bg-[#1f1f2a]'}`} />
                   </div>
                 </div>
@@ -1060,7 +1060,7 @@ export const Server1Lzt: React.FC = () => {
                 <div className="flex items-center gap-2.5">
                   <Key className="w-4 h-4 text-[#f59e0b] animate-pulse" />
                   <div className="flex flex-col gap-1">
-                    <span className={`text-[10px] uppercase font-semibold ${isIvory ? 'text-[#6B7280]' : 'text-[#71717a]'}`}>2FA Password</span>
+                    <span className={`text-[11px] uppercase font-semibold ${isIvory ? 'text-[#6B7280]' : 'text-[#71717a]'}`}>2FA Password</span>
                     <div className={`h-4 w-28 rounded animate-pulse ${isIvory ? 'bg-[#E8E6E0]' : 'bg-[#1f1f2a]'}`} />
                   </div>
                 </div>
@@ -1072,7 +1072,7 @@ export const Server1Lzt: React.FC = () => {
                 <div className="flex items-center gap-2.5">
                   <Mail className={`w-4 h-4 animate-pulse ${isIvory ? 'text-[#6B7280]' : 'text-[#71717a]'}`} />
                   <div className="flex flex-col gap-1">
-                    <span className={`text-[10px] uppercase font-semibold ${isIvory ? 'text-[#6B7280]' : 'text-[#71717a]'}`}>Telegram Login Code</span>
+                    <span className={`text-[11px] uppercase font-semibold ${isIvory ? 'text-[#6B7280]' : 'text-[#71717a]'}`}>Telegram Login Code</span>
                     <div className={`h-3.5 w-40 rounded animate-pulse ${isIvory ? 'bg-[#E8E6E0]' : 'bg-[#1f1f2a]'}`} />
                   </div>
                 </div>
@@ -1099,7 +1099,7 @@ export const Server1Lzt: React.FC = () => {
                     <ShieldCheck className={`w-3.5 h-3.5 ${isIvory ? 'text-[#14532D]' : 'text-[#22c55e]'}`} />
                     <span>Verified Account Specifications:</span>
                   </span>
-                  <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded border ${isIvory ? 'text-[#14532D] bg-[#ECFDF5] border-[#BBF7D0]' : 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20'}`}>
+                  <span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded border ${isIvory ? 'text-[#14532D] bg-[#ECFDF5] border-[#BBF7D0]' : 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20'}`}>
                     Live Verified
                   </span>
                 </div>
@@ -1140,7 +1140,7 @@ export const Server1Lzt: React.FC = () => {
               <div className="flex items-center gap-2">
                 <Phone className={`w-4 h-4 ${isIvory ? 'text-[#14532D]' : 'text-[#8b5cf6]'}`} />
                 <div className="flex flex-col">
-                  <span className={`text-[10px] uppercase font-semibold ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>Phone Number</span>
+                  <span className={`text-[11px] uppercase font-semibold ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>Phone Number</span>
                   <span className={`text-xs font-mono font-bold ${isIvory ? 'text-[#111827]' : 'text-white'}`}>
                     {purchasedCredentialsModal.account.credentialsSample?.phone || 'Allocated (Pending Phone Delivery)'}
                   </span>
@@ -1171,7 +1171,7 @@ export const Server1Lzt: React.FC = () => {
               <div className="flex items-center gap-2">
                 <Key className="w-4 h-4 text-[#f59e0b]" />
                 <div className="flex flex-col">
-                  <span className={`text-[10px] uppercase font-semibold ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>2FA Password</span>
+                  <span className={`text-[11px] uppercase font-semibold ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>2FA Password</span>
                   <span className={`text-xs font-mono font-bold ${isIvory ? 'text-[#111827]' : 'text-white'}`}>
                     {purchasedCredentialsModal.account.credentialsSample?.twoFa || 'None (No 2FA Required)'}
                   </span>
@@ -1207,7 +1207,7 @@ export const Server1Lzt: React.FC = () => {
                   <button
                     onClick={handleFetchTelegramCode}
                     disabled={isFetchingOtp}
-                    className={`flex items-center gap-1 text-[10px] ${isIvory ? 'text-[#14532D] hover:text-[#166534] font-semibold' : 'text-[#8b5cf6] hover:text-[#a78bfa]'}`}
+                    className={`flex items-center gap-1 text-[11px] ${isIvory ? 'text-[#14532D] hover:text-[#166534] font-semibold' : 'text-[#8b5cf6] hover:text-[#a78bfa]'}`}
                   >
                     <RefreshCw className={`w-3 h-3 ${isFetchingOtp ? 'animate-spin' : ''}`} />
                     <span>Check Again</span>
@@ -1218,7 +1218,7 @@ export const Server1Lzt: React.FC = () => {
               {fetchedOtp ? (
                 <div className={`p-3 border rounded-xl flex items-center justify-between ${isIvory ? 'bg-[#ECFDF5] border-[#BBF7D0]' : 'bg-emerald-500/15 border-emerald-500/40'}`}>
                   <div className="flex flex-col">
-                    <span className={`text-[10px] uppercase font-semibold ${isIvory ? 'text-[#14532D]' : 'text-[#22c55e]'}`}>
+                    <span className={`text-[11px] uppercase font-semibold ${isIvory ? 'text-[#14532D]' : 'text-[#22c55e]'}`}>
                       Live Login Code
                     </span>
                     <span className={`text-xl font-mono font-extrabold tracking-widest mt-0.5 ${isIvory ? 'text-[#111827]' : 'text-white'}`}>
@@ -1287,7 +1287,7 @@ export const Server1Lzt: React.FC = () => {
                 <li>Tap <strong className={isIvory ? 'text-[#111827]' : 'text-white'}>Get OTP / Login Code</strong> above.</li>
                 <li>Enter the 2FA Password if asked for a cloud password.</li>
               </ol>
-              <p className={`mt-2 text-[10.5px] font-semibold ${isIvory ? 'text-red-700' : 'text-rose-400'}`}>
+              <p className={`mt-2 text-[11px] font-semibold ${isIvory ? 'text-red-700' : 'text-rose-400'}`}>
                 ⛔ Do NOT use official Telegram or Telegram X when logging into readymade accounts.
               </p>
             </div>
@@ -1357,13 +1357,13 @@ export const Server1Lzt: React.FC = () => {
           <div className="flex flex-col gap-1.5">
             <div className="flex items-center justify-between">
               <span className={`text-xs font-bold ${isIvory ? 'text-[#111827]' : 'text-white'}`}>Spam Filter</span>
-              <span className={`text-[10px] ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>SpamBlock status</span>
+              <span className={`text-[11px] ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>SpamBlock status</span>
             </div>
             <div className="grid grid-cols-3 gap-1.5">
               {[
-                { val: 'no', label: 'No Spam', desc: 'Safe & Clean', dot: 'bg-emerald-400' },
-                { val: 'yes', label: 'Allow Spam', desc: 'Any state', dot: 'bg-rose-400' },
-                { val: 'any', label: 'Any', desc: 'No check' },
+                { val: 'no', label: 'Clean (No Spam)', desc: 'Safe & clean', dot: 'bg-emerald-400' },
+                { val: 'any', label: 'Any Status', desc: 'No check' },
+                { val: 'yes', label: 'Spam Only', desc: 'Restricted', dot: 'bg-rose-400' },
               ].map((opt) => (
                 <button
                   key={opt.val}
@@ -1383,7 +1383,7 @@ export const Server1Lzt: React.FC = () => {
                     {opt.dot && <span className={`w-1.5 h-1.5 rounded-full ${opt.dot}`} />}
                     {opt.label}
                   </span>
-                  <span className={`text-[9px] ${isIvory ? (tempFilters.spam === opt.val ? 'text-[#166534]' : 'text-[#6B7280]') : 'text-[#71717a]'}`}>{opt.desc}</span>
+                  <span className={`text-[11px] ${isIvory ? (tempFilters.spam === opt.val ? 'text-[#166534]' : 'text-[#6B7280]') : 'text-[#71717a]'}`}>{opt.desc}</span>
                 </button>
               ))}
             </div>
@@ -1393,13 +1393,13 @@ export const Server1Lzt: React.FC = () => {
           <div className="flex flex-col gap-1.5">
             <div className="flex items-center justify-between">
               <span className={`text-xs font-bold ${isIvory ? 'text-[#111827]' : 'text-white'}`}>Geo-block Filter</span>
-              <span className={`text-[10px] ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>Regional IP restriction</span>
+              <span className={`text-[11px] ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>Regional IP restriction</span>
             </div>
             <div className="grid grid-cols-3 gap-1.5">
               {[
-                { val: 'no', label: 'No Block', desc: 'Unrestricted', dot: 'bg-emerald-400' },
-                { val: 'yes', label: 'Blocked', desc: 'Geo-locked', dot: 'bg-rose-400' },
+                { val: 'no', label: 'No Geo-Block', desc: 'Unrestricted', dot: 'bg-emerald-400' },
                 { val: 'any', label: 'Any', desc: 'No check' },
+                { val: 'yes', label: 'Geo-Blocked Only', desc: 'Geo-locked', dot: 'bg-rose-400' },
               ].map((opt) => (
                 <button
                   key={opt.val}
@@ -1419,7 +1419,7 @@ export const Server1Lzt: React.FC = () => {
                     {opt.dot && <span className={`w-1.5 h-1.5 rounded-full ${opt.dot}`} />}
                     {opt.label}
                   </span>
-                  <span className={`text-[9px] ${isIvory ? (tempFilters.geoblock === opt.val ? 'text-[#166534]' : 'text-[#6B7280]') : 'text-[#71717a]'}`}>{opt.desc}</span>
+                  <span className={`text-[11px] ${isIvory ? (tempFilters.geoblock === opt.val ? 'text-[#166534]' : 'text-[#6B7280]') : 'text-[#71717a]'}`}>{opt.desc}</span>
                 </button>
               ))}
             </div>
@@ -1429,7 +1429,7 @@ export const Server1Lzt: React.FC = () => {
           <div className="flex flex-col gap-1.5">
             <div className="flex items-center justify-between">
               <span className={`text-xs font-bold ${isIvory ? 'text-[#111827]' : 'text-white'}`}>Login Mail</span>
-              <span className={`text-[10px] ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>Native email access</span>
+              <span className={`text-[11px] ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>Native email access</span>
             </div>
             <div className="grid grid-cols-3 gap-1.5">
               {[
@@ -1455,7 +1455,7 @@ export const Server1Lzt: React.FC = () => {
                     {opt.dot && <span className={`w-1.5 h-1.5 rounded-full ${opt.dot}`} />}
                     {opt.label}
                   </span>
-                  <span className={`text-[9px] ${isIvory ? (tempFilters.login_mail === opt.val ? 'text-[#166534]' : 'text-[#6B7280]') : 'text-[#71717a]'}`}>{opt.desc}</span>
+                  <span className={`text-[11px] ${isIvory ? (tempFilters.login_mail === opt.val ? 'text-[#166534]' : 'text-[#6B7280]') : 'text-[#71717a]'}`}>{opt.desc}</span>
                 </button>
               ))}
             </div>
@@ -1465,7 +1465,7 @@ export const Server1Lzt: React.FC = () => {
           <div className="flex flex-col gap-1.5">
             <div className="flex items-center justify-between">
               <span className={`text-xs font-bold ${isIvory ? 'text-[#111827]' : 'text-white'}`}>Telegram Premium</span>
-              <span className={`text-[10px] ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>Premium badge status</span>
+              <span className={`text-[11px] ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>Premium badge status</span>
             </div>
             <div className="grid grid-cols-3 gap-1.5">
               {[
@@ -1491,7 +1491,7 @@ export const Server1Lzt: React.FC = () => {
                     {opt.isStar && <Star className="w-3 h-3 text-amber-500 fill-amber-500" />}
                     {opt.label}
                   </span>
-                  <span className={`text-[9px] ${isIvory ? (tempFilters.premium === opt.val ? 'text-[#166534]' : 'text-[#6B7280]') : 'text-[#71717a]'}`}>{opt.desc}</span>
+                  <span className={`text-[11px] ${isIvory ? (tempFilters.premium === opt.val ? 'text-[#166534]' : 'text-[#6B7280]') : 'text-[#71717a]'}`}>{opt.desc}</span>
                 </button>
               ))}
             </div>
@@ -1501,7 +1501,7 @@ export const Server1Lzt: React.FC = () => {
           <div className="flex flex-col gap-1.5">
             <div className="flex items-center justify-between">
               <span className={`text-xs font-bold ${isIvory ? 'text-[#111827]' : 'text-white'}`}>2FA (Cloud Password)</span>
-              <span className={`text-[10px] ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>Two-step verification status</span>
+              <span className={`text-[11px] ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>Two-step verification status</span>
             </div>
             <div className="grid grid-cols-3 gap-1.5">
               {[
@@ -1527,7 +1527,7 @@ export const Server1Lzt: React.FC = () => {
                     {opt.dot && <span className={`w-1.5 h-1.5 rounded-full ${opt.dot}`} />}
                     {opt.label}
                   </span>
-                  <span className={`text-[9px] ${isIvory ? ((tempFilters.twofa || 'no') === opt.val ? 'text-[#166534]' : 'text-[#6B7280]') : 'text-[#71717a]'}`}>{opt.desc}</span>
+                  <span className={`text-[11px] ${isIvory ? ((tempFilters.twofa || 'no') === opt.val ? 'text-[#166534]' : 'text-[#6B7280]') : 'text-[#71717a]'}`}>{opt.desc}</span>
                 </button>
               ))}
             </div>
@@ -1537,7 +1537,7 @@ export const Server1Lzt: React.FC = () => {
           <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between">
               <span className={`text-xs font-bold ${isIvory ? 'text-[#111827]' : 'text-white'}`}>Offline Inactivity Duration</span>
-              <span className={`text-[10px] ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>Last seen threshold</span>
+              <span className={`text-[11px] ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>Last seen threshold</span>
             </div>
             {/* Quick Presets */}
             <div className="grid grid-cols-5 gap-1">
@@ -1618,7 +1618,7 @@ export const Server1Lzt: React.FC = () => {
                 <Calendar className={`w-3.5 h-3.5 ${isIvory ? 'text-[#14532D]' : 'text-[#8b5cf6]'}`} />
                 <span>Publication Date</span>
               </span>
-              <span className={`text-[10px] ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>When put up for sale</span>
+              <span className={`text-[11px] ${isIvory ? 'text-[#6B7280]' : 'text-[#a1a1aa]'}`}>When put up for sale</span>
             </div>
             <div className="flex items-center gap-2">
               <button
@@ -1639,7 +1639,7 @@ export const Server1Lzt: React.FC = () => {
                   <Calendar className={`w-3.5 h-3.5 shrink-0 ${isIvory ? 'text-[#14532D]' : 'text-[#a78bfa]'}`} />
                   <span>{formatDateRangeLabel(tempFilters.published_from, tempFilters.published_to)}</span>
                 </span>
-                <span className={`text-[10px] font-semibold ${isIvory ? 'text-[#14532D]' : 'text-[#c084fc]'}`}>
+                <span className={`text-[11px] font-semibold ${isIvory ? 'text-[#14532D]' : 'text-[#c084fc]'}`}>
                   Select Dates
                 </span>
               </button>

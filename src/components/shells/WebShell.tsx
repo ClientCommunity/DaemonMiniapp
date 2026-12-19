@@ -12,6 +12,9 @@ import { DepositHub } from '../deposit/DepositHub';
 import { HistoryView } from '../history/HistoryView';
 import { ProfileView } from '../profile/ProfileView';
 import { SettingsView } from '../settings/SettingsView';
+import { SecurityView } from '../security/SecurityView';
+import { SupportTicketsView } from '../support/SupportTicketsView';
+import { NotificationsView } from '../notifications/NotificationsView';
 import { AppearanceView } from '../settings/AppearanceView';
 import { ReferralsView } from '../reseller/ReferralsView';
 import { HamburgerDrawer } from '../common/HamburgerDrawer';
@@ -22,9 +25,6 @@ import {
   ShoppingBag,
   Wallet,
   Clock,
-  User,
-  Settings,
-  LifeBuoy,
   Gift,
   LogOut,
 } from 'lucide-react';
@@ -38,14 +38,11 @@ export interface WebShellProps {
 }
 
 const navTabs = [
-  { id: 'home', label: 'Dashboard', icon: LayoutDashboard },
-  { id: 'store', label: 'Storefront', icon: ShoppingBag },
-  { id: 'deposit', label: 'Deposit Funds', icon: Wallet },
-  { id: 'history', label: 'Order History', icon: Clock },
-  { id: 'profile', label: 'My Account', icon: User },
-  { id: 'refer', label: 'Refer & Earn', icon: Gift },
-  { id: 'settings', label: 'Settings', icon: Settings },
-  { id: 'support', label: 'Support Tickets', icon: LifeBuoy },
+  { id: 'home', label: 'Home', icon: LayoutDashboard },
+  { id: 'store', label: 'Store', icon: ShoppingBag },
+  { id: 'deposit', label: 'Deposit', icon: Wallet },
+  { id: 'history', label: 'History', icon: Clock },
+  { id: 'refer', label: 'Refer', icon: Gift },
 ] as const;
 
 /**
@@ -62,28 +59,44 @@ export const WebShell: React.FC<WebShellProps> = ({
 }) => {
   const { activeTab, setActiveTab, theme, addToast } = useApp();
   const [isDrawerOpen, setIsDrawerOpen] = React.useState(false);
-  const [isSupportActive, setIsSupportActive] = React.useState(false);
+  const [supportOrderId, setSupportOrderId] = React.useState<string | null>(() => {
+    try {
+      const oid = sessionStorage.getItem('krish_support_order_id');
+      if (oid) {
+        sessionStorage.removeItem('krish_support_order_id');
+        return oid;
+      }
+    } catch {}
+    return null;
+  });
   const isLight = theme === 'light';
   const isIvory = theme === 'ivory';
 
   React.useEffect(() => {
-    const onOpenSupport = () => setIsSupportActive(true);
-    const onOpenOther = () => setIsSupportActive(false);
+    const onOpenSupport = () => {
+      try {
+        sessionStorage.removeItem('krish_open_support_tab');
+        const oid = sessionStorage.getItem('krish_support_order_id');
+        if (oid) {
+          sessionStorage.removeItem('krish_support_order_id');
+          setSupportOrderId(oid);
+        }
+      } catch {}
+      setActiveTab('support');
+    };
     window.addEventListener('krish_open_support', onOpenSupport);
-    window.addEventListener('krish_open_telegram', onOpenOther);
-    window.addEventListener('krish_open_developer', onOpenOther);
     return () => {
       window.removeEventListener('krish_open_support', onOpenSupport);
-      window.removeEventListener('krish_open_telegram', onOpenOther);
-      window.removeEventListener('krish_open_developer', onOpenOther);
     };
-  }, []);
+  }, [setActiveTab]);
 
-  React.useEffect(() => {
-    if (activeTab !== 'settings') {
-      setIsSupportActive(false);
-    }
-  }, [activeTab]);
+  const handleConnectEmailFromSupport = React.useCallback(() => {
+    try {
+      sessionStorage.setItem('krish_open_telegram_tab', '1');
+      window.dispatchEvent(new Event('krish_open_telegram'));
+    } catch {}
+    setActiveTab('settings');
+  }, [setActiveTab]);
 
   const handleSignOut = async () => {
     try {
@@ -135,30 +148,11 @@ export const WebShell: React.FC<WebShellProps> = ({
         <div className="flex items-center gap-1.5 flex-1">
           {navTabs.map((tab) => {
             const Icon = tab.icon;
-            const isActive =
-              tab.id === 'support'
-                ? activeTab === 'settings' && isSupportActive
-                : tab.id === 'settings'
-                ? activeTab === 'settings' && !isSupportActive
-                : activeTab === tab.id;
+            const isActive = activeTab === tab.id;
             return (
               <button
                 key={tab.id}
-                onClick={() => {
-                  if (tab.id === 'support') {
-                    setIsSupportActive(true);
-                    try {
-                      sessionStorage.setItem('krish_open_support_tab', '1');
-                      window.dispatchEvent(new Event('krish_open_support'));
-                    } catch {}
-                    setActiveTab('settings');
-                  } else {
-                    if (tab.id === 'settings') {
-                      setIsSupportActive(false);
-                    }
-                    setActiveTab(tab.id);
-                  }
-                }}
+                onClick={() => setActiveTab(tab.id)}
                 className={`flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                   isActive
                     ? isIvory
@@ -205,6 +199,17 @@ export const WebShell: React.FC<WebShellProps> = ({
         {activeTab === 'history' && <HistoryView />}
         {activeTab === 'profile' && <ProfileView />}
         {activeTab === 'settings' && <SettingsView />}
+        {activeTab === 'security' && <SecurityView />}
+        {activeTab === 'support' && (
+          <div className="w-full max-w-5xl mx-auto py-2 sm:py-4 pb-10">
+            <SupportTicketsView
+              initialOrderId={supportOrderId}
+              onConsumedInitialOrder={() => setSupportOrderId(null)}
+              onConnectEmail={handleConnectEmailFromSupport}
+            />
+          </div>
+        )}
+        {activeTab === 'notifications' && <NotificationsView />}
         {activeTab === 'appearance' && <AppearanceView />}
         {activeTab === 'refer' && <ReferralsView />}
       </main>

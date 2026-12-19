@@ -365,6 +365,7 @@ export interface Server1Filters {
 export interface Server1FiltersResponse {
   success: boolean;
   filters: Server1Filters;
+  error?: string;
 }
 
 /**
@@ -510,6 +511,33 @@ export const webAuthApi = {
       '/api/web/auth/sessions/terminate-others',
       {}
     ),
+  logoutAll: () =>
+    api.post<{ success: boolean; terminated_count?: number; message?: string; error?: string }>(
+      '/api/web/auth/logout-all',
+      {}
+    ),
+  getLoginAlerts: () =>
+    api.get<{ success: boolean; enabled: boolean; login_alerts_enabled?: boolean; error?: string }>(
+      '/api/web/auth/login-alerts'
+    ),
+  setLoginAlerts: (enabled: boolean) =>
+    api.post<{ success: boolean; enabled: boolean; login_alerts_enabled?: boolean; message?: string; error?: string }>(
+      '/api/web/auth/login-alerts',
+      { enabled }
+    ),
+  requestAccountDeletion: (reason?: string) =>
+    api.post<{
+      success: boolean;
+      request_id?: number;
+      status?: string;
+      has_balance?: boolean;
+      balance?: number;
+      has_active_orders?: boolean;
+      active_orders_count?: number;
+      warning?: string | null;
+      message?: string;
+      error?: string;
+    }>('/api/web/auth/delete-request', { reason: reason || '' }),
 };
 
 /**
@@ -553,11 +581,39 @@ export const storeApi = {
     api.get<PinnedServicesResponse>('/api/store/pinned', server ? { server } : undefined),
 };
 
+export interface OrderTrackResult {
+  success: boolean;
+  order?: {
+    id: string | number;
+    order_ref?: string;
+    server?: string | number;
+    service_name?: string;
+    country?: string;
+    phone?: string;
+    otp?: string | null;
+    status?: string;
+    price?: number;
+    refunded?: boolean | number;
+    refund_amount?: number;
+    twofa?: string;
+    download_url?: string;
+    source?: string;
+    date?: string;
+    created_at?: string;
+    link?: string;
+    quantity?: number;
+    [key: string]: unknown;
+  };
+  error?: string;
+}
+
 /**
  * Order Execution & Fulfillment
  */
 export const orderApi = {
   buy: (payload: BuyPayload) => api.post<BuyResponse>('/api/buy', payload),
+  trackOrder: (orderRef: string) =>
+    api.get<OrderTrackResult>(`/api/orders/track/${encodeURIComponent(orderRef.trim())}`),
 };
 
 /**
@@ -756,6 +812,41 @@ export interface WebsiteBroadcastRecord {
   expires_at: string;
 }
 
+export interface NotificationItem {
+  id: number | string;
+  kind?: 'notification' | 'broadcast' | string;
+  type?: 'order' | 'wallet' | 'deposit' | 'refund' | 'support' | 'security' | 'system' | 'offer' | 'important' | string;
+  title: string;
+  message: string;
+  priority?: string;
+  meta?: Record<string, unknown> | null;
+  is_read: boolean;
+  created_at: string;
+  expires_at?: string;
+}
+
+export interface NotificationsResponse {
+  success: boolean;
+  notifications: NotificationItem[];
+  unread_count: number;
+  error?: string;
+}
+
+export const notificationsApi = {
+  list: (limit?: number) =>
+    api.get<NotificationsResponse>('/api/notifications', limit ? { limit } : undefined),
+  markRead: (id: number | string, kind?: 'notification' | 'broadcast' | string) =>
+    api.post<{ success: boolean; unread_count?: number; error?: string }>(
+      `/api/notifications/${encodeURIComponent(String(id))}/read`,
+      kind ? { kind } : {}
+    ),
+  markAllRead: () =>
+    api.post<{ success: boolean; unread_count?: number; error?: string }>(
+      '/api/notifications/read-all',
+      {}
+    ),
+};
+
 export const webBroadcastApi = {
   getActive: () =>
     api.get<{ success: boolean; broadcasts: WebsiteBroadcastRecord[]; error?: string }>(
@@ -792,6 +883,7 @@ export const supportApi = {
       tickets: import('../types').SupportTicket[];
       email_connected?: boolean;
       connected_email?: string | null;
+      unread_count?: number;
       error?: string;
     }>('/api/support/tickets'),
   getTicket: (ticketId: number) =>
@@ -862,6 +954,14 @@ export const supportApi = {
       messages?: import('../types').SupportMessage[];
       error?: string;
     }>(`/api/support/tickets/${ticketId}/close`, { status }),
+  reopenTicket: (ticketId: number) =>
+    api.post<{
+      success: boolean;
+      ticket?: import('../types').SupportTicket;
+      messages?: import('../types').SupportMessage[];
+      message?: string;
+      error?: string;
+    }>(`/api/support/tickets/${ticketId}/reopen`, {}),
   botHandoff: (ticketId: number) =>
     api.post<{
       success: boolean;

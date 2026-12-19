@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { OrderCategory, HistoryItem } from '../../types';
-import { historyApi } from '../../api/endpoints';
+import { historyApi, orderApi } from '../../api/endpoints';
 import { adaptHistoryItem } from '../../api/adapters';
 import {
   Search,
@@ -62,6 +62,60 @@ export const HistoryView: React.FC = () => {
   const [isLoadingApiHistory, setIsLoadingApiHistory] = useState(false);
   const [activeCategory, setActiveCategory] = useState<OrderCategory | 'all'>('all');
   const [search, setSearch] = useState('');
+  const [isTrackingOrder, setIsTrackingOrder] = useState(false);
+  const [trackError, setTrackError] = useState<string | null>(null);
+
+  const handleTrackByOrderId = async (rawRef?: string) => {
+    const ref = (rawRef ?? search).trim();
+    if (!ref) return;
+    setIsTrackingOrder(true);
+    setTrackError(null);
+    try {
+      const res = await orderApi.trackOrder(ref);
+      if (res?.success && res.order) {
+        const o = res.order;
+        const serverStr = String(o.server || '');
+        const isSmm = serverStr.includes('5') || String(o.order_ref || o.id).toUpperCase().startsWith('SMM_');
+        const isVirtual = ['3', '4', '6', '7'].some((s) => serverStr.includes(s));
+        const rawStatus = String(o.status || (o.refunded ? 'refunded' : o.otp ? 'success' : 'waiting')).toLowerCase();
+        const status: HistoryItem['status'] =
+          o.refunded || rawStatus === 'refunded'
+            ? 'refunded'
+            : rawStatus === 'cancelled' || rawStatus === 'canceled'
+            ? 'cancelled'
+            : rawStatus === 'failed'
+            ? 'failed'
+            : rawStatus === 'waiting' || rawStatus === 'pending'
+            ? 'waiting'
+            : rawStatus === 'in_progress'
+            ? 'in_progress'
+            : 'success';
+
+        const mapped: HistoryItem = {
+          id: String(o.order_ref || o.id || ref),
+          category: isSmm ? 'smm_order' : isVirtual ? 'otp_activation' : 'account_purchase',
+          title: String(o.service_name || o.country || `Order ${o.order_ref || o.id}`),
+          subtitle: `${serverStr ? `Server ${serverStr.replace(/server\s*/i, '')}` : 'Order'}${o.phone ? ` • ${o.phone}` : ''}`,
+          date: String(o.date || o.created_at || ''),
+          amountInr: -Math.abs(Number(o.price || 0)),
+          status,
+          server: serverStr ? (serverStr.toLowerCase().startsWith('server') ? serverStr : `Server ${serverStr}`) : undefined,
+          phone: o.phone ? String(o.phone) : undefined,
+          otpCode: o.otp ? String(o.otp) : undefined,
+          twoFa: o.twofa ? String(o.twofa) : undefined,
+          sessionDownloadUrl: o.download_url ? String(o.download_url) : undefined,
+          source: o.source === 'api' ? 'api' : undefined,
+        };
+        openReceiptDrawer(mapped);
+      } else {
+        setTrackError(res?.error || `Order "${ref}" was not found on your account.`);
+      }
+    } catch (err: any) {
+      setTrackError(err?.response?.data?.error || err?.message || `Order "${ref}" was not found on your account.`);
+    } finally {
+      setIsTrackingOrder(false);
+    }
+  };
 
   const loadApiHistory = useCallback(async () => {
     setIsLoadingApiHistory(true);
@@ -470,20 +524,50 @@ export const HistoryView: React.FC = () => {
             })}
           </div>
 
-          {/* Search Bar */}
-          <div className="relative mb-3">
-            <Search className={`w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 ${isIvory ? 'text-[#9CA3AF]' : 'text-[#a1a1aa]'}`} />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search by order ID or product..."
-              className={
-                isIvory
-                  ? 'w-full bg-[#FFFFFF] border border-[#E8E6E0] rounded-xl pl-10 pr-4 py-2.5 text-xs text-[#111827] placeholder-[#9CA3AF] focus:outline-none focus:border-[#14532D] transition-all'
-                  : 'w-full bg-[#181820] rounded-xl pl-10 pr-4 py-2.5 text-xs text-white placeholder-[#a1a1aa] focus:outline-none focus:ring-2 focus:ring-[#7c3aed]/50 transition-all'
-              }
-            />
+          {/* Search Bar + Server-side Order ID Tracker */}
+          <div className="mb-3 space-y-1.5">
+            <div className="flex items-center gap-2">
+              <div className="relative flex-1 min-w-0">
+                <Search className={`w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 ${isIvory ? 'text-[#9CA3AF]' : 'text-[#a1a1aa]'}`} />
+                <input
+                  type="text"
+                  value={search}
+                  onChange={(e) => {
+                    setSearch(e.target.value);
+                    if (trackError) setTrackError(null);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && search.trim()) {
+                      void handleTrackByOrderId(search);
+                    }
+                  }}
+                  placeholder="Search or enter Order ID (ORD_ / SMM_ / #)..."
+                  className={
+                    isIvory
+                      ? 'w-full bg-[#FFFFFF] border border-[#E8E6E0] rounded-xl pl-10 pr-4 py-2.5 text-xs text-[#111827] placeholder-[#9CA3AF] focus:outline-none focus:border-[#14532D] transition-all'
+                      : 'w-full bg-[#181820] rounded-xl pl-10 pr-4 py-2.5 text-xs text-white placeholder-[#a1a1aa] focus:outline-none focus:ring-2 focus:ring-[#7c3aed]/50 transition-all'
+                  }
+                />
+              </div>
+              {search.trim().length > 0 && (
+                <button
+                  type="button"
+                  disabled={isTrackingOrder}
+                  onClick={() => void handleTrackByOrderId(search)}
+                  className={
+                    isIvory
+                      ? 'shrink-0 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-[#14532D] hover:bg-[#166534] text-white inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer'
+                      : 'shrink-0 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-[#7c3aed] hover:bg-[#6d28d9] text-white inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer'
+                  }
+                >
+                  {isTrackingOrder ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Search className="w-3.5 h-3.5" />}
+                  <span>Track ID</span>
+                </button>
+              )}
+            </div>
+            {trackError && (
+              <p className="text-[11px] font-medium text-rose-500 px-1">{trackError}</p>
+            )}
           </div>
 
           {/* History Items List */}
@@ -512,8 +596,23 @@ export const HistoryView: React.FC = () => {
                 </div>
               </div>
             ) : filteredHistory.length === 0 ? (
-              <div className={isIvory ? 'p-8 text-center text-xs text-[#6B7280]' : 'p-8 text-center bg-[#181820] rounded-2xl text-xs text-[#a1a1aa]'}>
-                No transactions found for the selected filter.
+              <div className={isIvory ? 'p-8 text-center text-xs text-[#6B7280] space-y-2.5' : 'p-8 text-center bg-[#181820] rounded-2xl text-xs text-[#a1a1aa] space-y-2.5'}>
+                <p>No recent orders matched your filter.</p>
+                {search.trim().length > 0 && (
+                  <button
+                    type="button"
+                    disabled={isTrackingOrder}
+                    onClick={() => void handleTrackByOrderId(search)}
+                    className={
+                      isIvory
+                        ? 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-[#14532D] text-white cursor-pointer disabled:opacity-50'
+                        : 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-[#7c3aed] text-white cursor-pointer disabled:opacity-50'
+                    }
+                  >
+                    {isTrackingOrder && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                    <span>Search full history for &ldquo;{search.trim()}&rdquo;</span>
+                  </button>
+                )}
               </div>
             ) : (
               filteredHistory.map((item) => {
@@ -651,19 +750,18 @@ export const HistoryView: React.FC = () => {
                             e.stopPropagation();
                             const rawId = String(item.id || '');
                             try {
-                              sessionStorage.setItem('krish_open_support_tab', '1');
                               if (rawId && !rawId.startsWith('ACT_')) {
                                 sessionStorage.setItem('krish_support_order_id', rawId);
                               }
                             } catch {}
+                            setActiveTab('support');
                             window.dispatchEvent(new Event('krish_open_support'));
-                            setActiveTab('settings');
                           }}
                           title="Open support ticket for this item"
                           className={
                             isIvory
-                              ? 'text-[10.5px] px-2.5 py-1.5 min-h-[30px] rounded-full font-bold bg-[#F7F6F2] border border-[#E8E6E0] text-[#374151] hover:bg-[#ECFDF5] hover:text-[#14532D] hover:border-[#BBF7D0] transition-colors cursor-pointer'
-                              : 'text-[10.5px] px-2.5 py-1.5 min-h-[30px] rounded-full font-bold bg-[#7c3aed]/15 text-[#a78bfa] hover:bg-[#7c3aed]/25 transition-colors cursor-pointer'
+                              ? 'text-[11px] px-2.5 py-1.5 min-h-[30px] rounded-full font-bold bg-[#F7F6F2] border border-[#E8E6E0] text-[#374151] hover:bg-[#ECFDF5] hover:text-[#14532D] hover:border-[#BBF7D0] transition-colors cursor-pointer'
+                              : 'text-[11px] px-2.5 py-1.5 min-h-[30px] rounded-full font-bold bg-[#7c3aed]/15 text-[#a78bfa] hover:bg-[#7c3aed]/25 transition-colors cursor-pointer'
                           }
                         >
                           Support

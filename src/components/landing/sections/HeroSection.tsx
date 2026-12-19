@@ -4,7 +4,7 @@ import {
   ShieldCheck,
   Zap,
   Globe2,
-  Sparkles,
+  Tag,
   Search,
 } from 'lucide-react';
 import { LiveSandboxDemo } from './LiveSandboxDemo';
@@ -92,15 +92,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
   return (
     <section className="relative pt-8 pb-16 lg:pt-14 lg:pb-24 overflow-hidden">
-      {/* Background radial gradients adhering strictly to Lavender Dream */}
-      <div
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          background:
-            'radial-gradient(ellipse 70% 50% at 50% -10%, rgba(196, 181, 253, 0.35), transparent 70%), radial-gradient(ellipse 50% 40% at 90% 20%, rgba(221, 208, 255, 0.4), transparent 50%), radial-gradient(ellipse 40% 30% at 10% 70%, rgba(233, 213, 255, 0.3), transparent 60%)',
-        }}
-      />
-
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
           
@@ -108,24 +99,17 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           <div className="lg:col-span-7 flex flex-col items-start text-left">
 
             {/* Main Headline */}
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#211536] tracking-tight leading-[1.15] mb-5">
+            <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-[#211536] tracking-tight leading-[1.15] mb-5">
               Virtual SMS OTP Numbers &amp; Telegram Accounts (.session / 2FA).{' '}
-              <span className="text-[#6D28D9] relative inline-block">
+              <span className="text-[#6D28D9]">
                 Instant Delivery.
-                <svg
-                  className="absolute -bottom-1.5 left-0 w-full h-2 text-[#C4B5FD]/70"
-                  viewBox="0 0 100 12"
-                  preserveAspectRatio="none"
-                >
-                  <path d="M0,8 Q50,0 100,8" stroke="currentColor" strokeWidth="3" fill="none" />
-                </svg>
               </span>
             </h1>
 
             {/* Subheadline (Psychology: Answer skeptical questions upfront) */}
             <p className="text-base sm:text-lg text-[#211536]/80 leading-relaxed mb-8 max-w-2xl font-normal">
               Activate Telegram, WhatsApp, OpenAI, Google and 500+ platforms with private carrier numbers.
-              Protected by our <strong className="font-bold text-[#211536]">100% Automated Refund Guarantee</strong>: if an SMS code isn&apos;t received within 3 minutes, your wallet is refunded instantly.
+              Protected by our <strong className="font-bold text-[#211536]">100% Automated Refund Guarantee</strong>: if an SMS code isn&apos;t received within the active countdown window (typically 5–15 minutes), your wallet is refunded instantly.
             </p>
 
             {/* Action CTAs: Low Friction Entry Points */}
@@ -214,10 +198,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
               <div>
                 <div className="flex items-center gap-1.5 text-xs text-[#211536]/60 mb-0.5">
-                  <Sparkles className="w-3.5 h-3.5 text-[#6D28D9]" />
+                  <Tag className="w-3.5 h-3.5 text-[#6D28D9]" />
                   <span>Rates</span>
                 </div>
-                <div className="text-base font-extrabold text-[#211536]">From ₹10 / $0.12</div>
+                <div className="text-base font-bold font-mono tabular-nums text-[#211536]">From ₹10 / $0.12</div>
                 <div className="text-[11px] text-[#211536]/50">Wholesale pricing</div>
               </div>
             </div>

@@ -11,6 +11,9 @@ import { DepositHub } from '../deposit/DepositHub';
 import { HistoryView } from '../history/HistoryView';
 import { ProfileView } from '../profile/ProfileView';
 import { SettingsView } from '../settings/SettingsView';
+import { SecurityView } from '../security/SecurityView';
+import { SupportTicketsView } from '../support/SupportTicketsView';
+import { NotificationsView } from '../notifications/NotificationsView';
 import { AppearanceView } from '../settings/AppearanceView';
 import { ReferralsView } from '../reseller/ReferralsView';
 import { HamburgerDrawer } from '../common/HamburgerDrawer';
@@ -50,7 +53,43 @@ export const TelegramShell: React.FC<TelegramShellProps> = ({
 
   const { isAdminMode } = useAdmin();
   const [isDrawerOpen, setIsDrawerOpen] = React.useState(false);
+  const [supportOrderId, setSupportOrderId] = React.useState<string | null>(() => {
+    try {
+      const oid = sessionStorage.getItem('krish_support_order_id');
+      if (oid) {
+        sessionStorage.removeItem('krish_support_order_id');
+        return oid;
+      }
+    } catch {}
+    return null;
+  });
   const isIvory = theme === 'ivory';
+
+  useEffect(() => {
+    const onOpenSupport = () => {
+      try {
+        sessionStorage.removeItem('krish_open_support_tab');
+        const oid = sessionStorage.getItem('krish_support_order_id');
+        if (oid) {
+          sessionStorage.removeItem('krish_support_order_id');
+          setSupportOrderId(oid);
+        }
+      } catch {}
+      setActiveTab('support');
+    };
+    window.addEventListener('krish_open_support', onOpenSupport);
+    return () => {
+      window.removeEventListener('krish_open_support', onOpenSupport);
+    };
+  }, [setActiveTab]);
+
+  const handleConnectEmailFromSupport = React.useCallback(() => {
+    try {
+      sessionStorage.setItem('krish_open_telegram_tab', '1');
+      window.dispatchEvent(new Event('krish_open_telegram'));
+    } catch {}
+    setActiveTab('settings');
+  }, [setActiveTab]);
 
   const hasOpenModal = !!(
     isDrawerOpen ||
@@ -88,7 +127,7 @@ export const TelegramShell: React.FC<TelegramShellProps> = ({
               onCloseTransferModal();
               return;
             }
-            if (activeTab === 'settings') {
+            if (activeTab === 'support' || activeTab === 'settings') {
               try {
                 const subview = sessionStorage.getItem('krish_support_subview');
                 if (subview === 'chat' || subview === 'create') {
@@ -163,6 +202,17 @@ export const TelegramShell: React.FC<TelegramShellProps> = ({
         {activeTab === 'history' && <HistoryView />}
         {activeTab === 'profile' && <ProfileView />}
         {activeTab === 'settings' && <SettingsView />}
+        {activeTab === 'security' && <SecurityView />}
+        {activeTab === 'support' && (
+          <div className="w-full py-2 pb-10">
+            <SupportTicketsView
+              initialOrderId={supportOrderId}
+              onConsumedInitialOrder={() => setSupportOrderId(null)}
+              onConnectEmail={handleConnectEmailFromSupport}
+            />
+          </div>
+        )}
+        {activeTab === 'notifications' && <NotificationsView />}
         {activeTab === 'appearance' && <AppearanceView />}
         {activeTab === 'refer' && <ReferralsView />}
       </main>

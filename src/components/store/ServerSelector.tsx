@@ -46,7 +46,6 @@ export const ServerSelector: React.FC = () => {
           type="button"
         >
           <span className="absolute top-1.5 right-2 flex h-2 w-2 pointer-events-none">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
             <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-400"></span>
           </span>
           <TelegramIcon
@@ -59,7 +58,7 @@ export const ServerSelector: React.FC = () => {
               Server 1
             </span>
             <span
-              className={`text-[10px] leading-tight truncate ${
+              className={`text-[11px] leading-tight truncate ${
                 selectedServer === 1 ? 'text-white/85' : isLight ? 'text-[#64748b]' : 'text-[#71717a]'
               }`}
             >
@@ -75,7 +74,6 @@ export const ServerSelector: React.FC = () => {
           type="button"
         >
           <span className="absolute top-1.5 right-2 flex h-2 w-2 pointer-events-none">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
             <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
           </span>
           <TelegramIcon
@@ -88,7 +86,7 @@ export const ServerSelector: React.FC = () => {
               Server 2
             </span>
             <span
-              className={`text-[10px] leading-tight truncate ${
+              className={`text-[11px] leading-tight truncate ${
                 selectedServer === 2 ? 'text-white/85' : isLight ? 'text-[#64748b]' : 'text-[#71717a]'
               }`}
             >
@@ -113,7 +111,7 @@ export const ServerSelector: React.FC = () => {
               Server 3
             </span>
             <span
-              className={`text-[10px] leading-tight truncate ${
+              className={`text-[11px] leading-tight truncate ${
                 selectedServer === 3 ? 'text-white/85' : isLight ? 'text-[#64748b]' : 'text-[#71717a]'
               }`}
             >
@@ -138,7 +136,7 @@ export const ServerSelector: React.FC = () => {
               Server 4
             </span>
             <span
-              className={`text-[10px] leading-tight truncate ${
+              className={`text-[11px] leading-tight truncate ${
                 selectedServer === 4 ? 'text-white/85' : isLight ? 'text-[#64748b]' : 'text-[#71717a]'
               }`}
             >
@@ -163,7 +161,7 @@ export const ServerSelector: React.FC = () => {
               Server 5
             </span>
             <span
-              className={`text-[10px] leading-tight truncate ${
+              className={`text-[11px] leading-tight truncate ${
                 selectedServer === 5 ? 'text-white/85' : isLight ? 'text-[#64748b]' : 'text-[#71717a]'
               }`}
             >
@@ -189,7 +187,7 @@ export const ServerSelector: React.FC = () => {
               Server 6
             </span>
             <span
-              className={`text-[10px] leading-tight truncate ${
+              className={`text-[11px] leading-tight truncate ${
                 selectedServer === 6 ? 'text-white/85' : isLight ? 'text-[#64748b]' : 'text-[#71717a]'
               }`}
             >
@@ -215,7 +213,7 @@ export const ServerSelector: React.FC = () => {
               Server 7
             </span>
             <span
-              className={`text-[10px] leading-tight truncate ${
+              className={`text-[11px] leading-tight truncate ${
                 selectedServer === 7 ? 'text-white/85' : isLight ? 'text-[#64748b]' : 'text-[#71717a]'
               }`}
             >
@@ -238,7 +236,6 @@ export const ServerSelector: React.FC = () => {
           >
             {/* Yellow Notification Dot on top right */}
             <span className="absolute top-1.5 right-2 flex h-2 w-2 pointer-events-none">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
               <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-400"></span>
             </span>
 
@@ -252,7 +249,7 @@ export const ServerSelector: React.FC = () => {
                 Server 1
               </span>
               <span
-                className={`text-[9.5px] leading-tight truncate ${
+                className={`text-[11px] leading-tight truncate ${
                   selectedServer === 1 ? 'text-white/85' : isLight ? 'text-[#64748b]' : 'text-[#71717a]'
                 }`}
               >
@@ -269,7 +266,6 @@ export const ServerSelector: React.FC = () => {
           >
             {/* Green Notification Dot on top right */}
             <span className="absolute top-1.5 right-2 flex h-2 w-2 pointer-events-none">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
               <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
             </span>
 
@@ -283,7 +279,7 @@ export const ServerSelector: React.FC = () => {
                 Server 2
               </span>
               <span
-                className={`text-[9.5px] leading-tight truncate ${
+                className={`text-[11px] leading-tight truncate ${
                   selectedServer === 2 ? 'text-white/85' : isLight ? 'text-[#64748b]' : 'text-[#71717a]'
                 }`}
               >
@@ -309,7 +305,7 @@ export const ServerSelector: React.FC = () => {
               Social Media Service
             </span>
             <span
-              className={`text-[10px] px-1.5 py-0.5 rounded-md font-medium border ${
+              className={`text-[11px] px-1.5 py-0.5 rounded-md font-medium border ${
                 selectedServer === 5
                   ? 'bg-white/20 text-white border-white/30'
                   : isLight
@@ -340,7 +336,7 @@ export const ServerSelector: React.FC = () => {
                 Server 3
               </span>
               <span
-                className={`text-[9.5px] leading-tight truncate ${
+                className={`text-[11px] leading-tight truncate ${
                   selectedServer === 3 ? 'text-white/85' : isLight ? 'text-[#64748b]' : 'text-[#71717a]'
                 }`}
               >
@@ -365,7 +361,7 @@ export const ServerSelector: React.FC = () => {
                 Server 4
               </span>
               <span
-                className={`text-[9.5px] leading-tight truncate ${
+                className={`text-[11px] leading-tight truncate ${
                   selectedServer === 4 ? 'text-white/85' : isLight ? 'text-[#64748b]' : 'text-[#71717a]'
                 }`}
               >
@@ -393,7 +389,7 @@ export const ServerSelector: React.FC = () => {
                 Server 6
               </span>
               <span
-                className={`text-[9.5px] leading-tight truncate ${
+                className={`text-[11px] leading-tight truncate ${
                   selectedServer === 6 ? 'text-white/85' : isLight ? 'text-[#64748b]' : 'text-[#71717a]'
                 }`}
               >
@@ -418,7 +414,7 @@ export const ServerSelector: React.FC = () => {
                 Server 7
               </span>
               <span
-                className={`text-[9.5px] leading-tight truncate ${
+                className={`text-[11px] leading-tight truncate ${
                   selectedServer === 7 ? 'text-white/85' : isLight ? 'text-[#64748b]' : 'text-[#71717a]'
                 }`}
               >

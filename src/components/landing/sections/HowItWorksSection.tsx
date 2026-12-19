@@ -34,7 +34,7 @@ const STEPS: Step[] = [
   {
     step: '04',
     title: '100% Automated Refund Guard',
-    description: 'If carrier networks fail to deliver an SMS within 180 seconds, your funds are automatically restored to your wallet.',
+    description: 'If carrier networks fail to deliver an SMS within the active countdown window (typically 5–15 minutes), your funds are automatically restored to your wallet.',
     icon: ShieldCheck,
     highlight: 'Zero financial risk',
   },

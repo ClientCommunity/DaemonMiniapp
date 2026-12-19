@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import {
   Activity,
+  Bell,
   Code,
   Clock,
   Gift,
@@ -8,12 +9,14 @@ import {
   LifeBuoy,
   Palette,
   Settings,
+  Shield,
   ShoppingBag,
   User,
   Wallet,
   X,
 } from 'lucide-react';
-import { useApp } from '../../context/AppContext';
+import { useApp, AppTab } from '../../context/AppContext';
+import { useWebsiteNotifications } from '../../context/WebsiteNotificationsContext';
 import { hapticFeedback } from '../../utils/haptics';
 
 interface HamburgerDrawerProps {
@@ -23,6 +26,7 @@ interface HamburgerDrawerProps {
 
 export const HamburgerDrawer: React.FC<HamburgerDrawerProps> = ({ isOpen, onClose }) => {
   const { activeTab, setActiveTab } = useApp();
+  const { unreadCount } = useWebsiteNotifications();
 
   useEffect(() => {
     if (!isOpen) return;
@@ -47,7 +51,7 @@ export const HamburgerDrawer: React.FC<HamburgerDrawerProps> = ({ isOpen, onClos
     { id: 'profile', label: 'Profile', icon: User },
   ];
 
-  const handleNav = (tab: 'home' | 'store' | 'deposit' | 'history' | 'profile' | 'settings' | 'appearance' | 'refer') => {
+  const handleNav = (tab: AppTab) => {
     hapticFeedback.selection();
     setActiveTab(tab);
     onClose();
@@ -122,9 +126,55 @@ export const HamburgerDrawer: React.FC<HamburgerDrawerProps> = ({ isOpen, onClos
 
           {/* Direct Settings, Developer API & Appearance Shortcuts */}
           <div className="space-y-1">
-            <div className="px-3.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-[#9CA3AF]">
+            <div className="px-3.5 pb-1 text-[11px] font-bold uppercase tracking-wider text-[#9CA3AF]">
               Preferences &amp; Tools
             </div>
+
+            <button
+              type="button"
+              onClick={() => handleNav('notifications')}
+              className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm transition-colors cursor-pointer ${
+                activeTab === 'notifications'
+                  ? 'bg-[#ECFDF5] text-[#14532D] font-bold'
+                  : 'text-[#374151] hover:bg-[#F7F6F2] font-medium'
+              }`}
+            >
+              <span className="flex items-center gap-3">
+                <Bell className={`w-4 h-4 shrink-0 ${activeTab === 'notifications' ? 'text-[#14532D]' : 'text-[#6B7280]'}`} />
+                <span>Notifications</span>
+              </span>
+              {unreadCount > 0 && (
+                <span className="text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-rose-500 text-white leading-none">
+                  {unreadCount > 9 ? '9+' : unreadCount}
+                </span>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleNav('security')}
+              className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition-colors cursor-pointer ${
+                activeTab === 'security'
+                  ? 'bg-[#ECFDF5] text-[#14532D] font-bold'
+                  : 'text-[#374151] hover:bg-[#F7F6F2] font-medium'
+              }`}
+            >
+              <Shield className={`w-4 h-4 shrink-0 ${activeTab === 'security' ? 'text-[#14532D]' : 'text-[#6B7280]'}`} />
+              <span>Security</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleNav('support')}
+              className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition-colors cursor-pointer ${
+                activeTab === 'support'
+                  ? 'bg-[#ECFDF5] text-[#14532D] font-bold'
+                  : 'text-[#374151] hover:bg-[#F7F6F2] font-medium'
+              }`}
+            >
+              <LifeBuoy className={`w-4 h-4 shrink-0 ${activeTab === 'support' ? 'text-[#14532D]' : 'text-[#14532D]'}`} />
+              <span>Support Tickets</span>
+            </button>
 
             <button
               type="button"
@@ -160,7 +210,7 @@ export const HamburgerDrawer: React.FC<HamburgerDrawerProps> = ({ isOpen, onClos
                 <Code className="w-4 h-4 shrink-0 text-[#14532D]" />
                 <span>Developer API</span>
               </span>
-              <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-full bg-[#ECFDF5] text-[#14532D]">
+              <span className="text-[11px] font-mono font-bold px-1.5 py-0.5 rounded-full bg-[#ECFDF5] text-[#14532D]">
                 v1
               </span>
             </button>
@@ -178,7 +228,7 @@ export const HamburgerDrawer: React.FC<HamburgerDrawerProps> = ({ isOpen, onClos
                 <Palette className={`w-4 h-4 shrink-0 ${activeTab === 'appearance' ? 'text-[#14532D]' : 'text-[#6B7280]'}`} />
                 <span>Appearance</span>
               </span>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F7F6F2] border border-[#E8E6E0] text-[#14532D]">
+              <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#F7F6F2] border border-[#E8E6E0] text-[#14532D]">
                 Ivory
               </span>
             </button>
@@ -210,21 +260,6 @@ export const HamburgerDrawer: React.FC<HamburgerDrawerProps> = ({ isOpen, onClos
             >
               <Gift className="w-4 h-4 shrink-0 text-[#14532D]" />
               <span>Refer &amp; Earn</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                try {
-                  sessionStorage.setItem('krish_open_support_tab', '1');
-                  window.dispatchEvent(new Event('krish_open_support'));
-                } catch {}
-                handleNav('settings');
-              }}
-              className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-[#374151] hover:bg-[#F7F6F2] font-medium transition-colors cursor-pointer"
-            >
-              <LifeBuoy className="w-4 h-4 shrink-0 text-[#14532D]" />
-              <span>Support Tickets</span>
             </button>
           </div>
         </div>

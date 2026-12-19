@@ -22,7 +22,7 @@ export function parsePriceRangeInr(
   currency: CurrencyPreference,
   exchangeRateUsdt: number
 ): { minInr: number | null; maxInr: number | null } {
-  const rate = currency === 'USDT' ? exchangeRateUsdt || 87 : 1;
+  const rate = currency === 'USDT' ? exchangeRateUsdt || 94.0 : 1;
 
   const parseBound = (raw: string): number | null => {
     const trimmed = raw.trim();

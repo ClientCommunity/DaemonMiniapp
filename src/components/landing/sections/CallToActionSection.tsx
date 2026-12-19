@@ -15,15 +15,6 @@ export const CallToActionSection: React.FC<CallToActionSectionProps> = ({
 }) => {
   return (
     <section className="relative py-20 bg-white border-b border-[#E5DCF4] overflow-hidden">
-      {/* Background glow adhering to Lavender Dream */}
-      <div
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          background:
-            'radial-gradient(ellipse 60% 50% at 50% 50%, rgba(196, 181, 253, 0.25), transparent 70%)',
-        }}
-      />
-
       <div className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
         {/* Brand Logo Badge */}
         <div className="w-14 h-14 rounded-2xl bg-black flex items-center justify-center p-2.5 shadow-md mx-auto mb-6 shrink-0 overflow-hidden ring-4 ring-[#EDE9FE]">
@@ -38,7 +29,7 @@ export const CallToActionSection: React.FC<CallToActionSectionProps> = ({
         </div>
 
         {/* Headline */}
-        <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#211536] tracking-tight mb-6">
+        <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-[#211536] tracking-tight mb-6">
           Ready to Start Verifying in Under 60 Seconds?
         </h2>
 

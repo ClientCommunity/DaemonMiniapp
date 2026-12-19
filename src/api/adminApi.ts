@@ -9,6 +9,7 @@
  */
 import {
   api,
+  apiRequest,
   downloadFile,
   resolveApiUrl,
   getTelegramInitData,
@@ -335,6 +336,28 @@ export interface PromoCodeCreatePayload {
 // ==============================================================================
 // ADMIN API CLIENT IMPLEMENTATION
 // ==============================================================================
+
+export interface AdminOrderTrackRecord {
+  id: number | string;
+  order_ref?: string;
+  user_id?: number;
+  email?: string | null;
+  name?: string | null;
+  username?: string | null;
+  source?: string | null;
+  server?: string | number | null;
+  country?: string | null;
+  service_name?: string | null;
+  phone?: string | null;
+  otp?: string | null;
+  status?: string | null;
+  price?: number | null;
+  refunded?: number | boolean | null;
+  refund_amount?: number | null;
+  date?: string | null;
+  created_at?: string | null;
+  [key: string]: unknown;
+}
 
 export const adminApi = {
   // --- Authentication & Gatekeeping ---
@@ -839,6 +862,20 @@ export const adminApi = {
     }>('/api/admin/users/search', { query });
   },
 
+  trackOrder: async (
+    orderRef: string
+  ): Promise<{
+    success: boolean;
+    order?: AdminOrderTrackRecord;
+    error?: string;
+  }> => {
+    return api.get<{
+      success: boolean;
+      order?: AdminOrderTrackRecord;
+      error?: string;
+    }>(`/api/admin/orders/track/${encodeURIComponent(orderRef.trim())}`);
+  },
+
   adjustUserBalance: async (
     payload: AdjustBalancePayload
   ): Promise<{
@@ -1082,13 +1119,26 @@ export const adminSupportApi = {
       messages?: import('../types').SupportMessage[];
       error?: string;
     }>(`/api/admin/support/tickets/${ticketId}`),
-  replyTicket: (ticketId: number, message: string, status?: string) =>
-    api.post<{
+  replyTicket: (ticketId: number, message: string, status?: string, screenshot?: File | null) => {
+    if (screenshot) {
+      const fd = new FormData();
+      if (message) fd.append('message', message);
+      if (status) fd.append('status', status);
+      fd.append('screenshot', screenshot);
+      return apiRequest<{
+        success: boolean;
+        ticket?: import('../types').SupportTicket;
+        messages?: import('../types').SupportMessage[];
+        error?: string;
+      }>(`/api/admin/support/tickets/${ticketId}/reply`, { method: 'POST', body: fd });
+    }
+    return api.post<{
       success: boolean;
       ticket?: import('../types').SupportTicket;
       messages?: import('../types').SupportMessage[];
       error?: string;
-    }>(`/api/admin/support/tickets/${ticketId}/reply`, { message, status }),
+    }>(`/api/admin/support/tickets/${ticketId}/reply`, { message, status });
+  },
   updateStatus: (ticketId: number, status: string) =>
     api.post<{
       success: boolean;

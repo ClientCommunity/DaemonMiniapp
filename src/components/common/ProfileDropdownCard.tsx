@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { useApp } from '../../context/AppContext';
+import { useApp, AppTab } from '../../context/AppContext';
 import { useWebsiteNotifications } from '../../context/WebsiteNotificationsContext';
 import { isTelegramWebApp, setWebUserToken } from '../../api/client';
 import {
@@ -16,6 +16,8 @@ import {
   Code,
   Palette,
   LifeBuoy,
+  Shield,
+  Bell,
 } from 'lucide-react';
 
 export interface ProfileDropdownCardProps {
@@ -78,7 +80,7 @@ export const ProfileDropdownCard: React.FC<ProfileDropdownCardProps> = ({
     setTimeout(() => setCopiedId(false), 2000);
   };
 
-  const handleNavigate = (tab: 'profile' | 'settings' | 'appearance') => {
+  const handleNavigate = (tab: AppTab) => {
     setActiveTab(tab);
     onClose();
   };
@@ -224,9 +226,9 @@ export const ProfileDropdownCard: React.FC<ProfileDropdownCardProps> = ({
             <div className="flex flex-col min-w-0">
               <div className="flex items-center gap-1.5">
                 <span className="text-xs font-bold leading-tight">Account Overview</span>
-                {!isTg && isWebNotificationsEnabled && unreadCount > 0 && (
-                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[9px] font-extrabold leading-none">
-                    <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+                {isWebNotificationsEnabled && unreadCount > 0 && (
+                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[11px] font-extrabold leading-none">
+                    <span className="w-1.5 h-1.5 rounded-full bg-white" />
                     {unreadCount}
                   </span>
                 )}
@@ -270,29 +272,25 @@ export const ProfileDropdownCard: React.FC<ProfileDropdownCardProps> = ({
             <div className="flex flex-col min-w-0">
               <span className="text-xs font-bold leading-tight">Settings &amp; Backup</span>
               <span
-                className={`text-[10px] leading-tight truncate ${
+                className={`text-[11px] leading-tight truncate ${
                   activeTab === 'settings' ? 'text-white/80' : isLight ? 'text-[#74638B]' : 'text-zinc-500'
                 }`}
               >
-                1-Click merge, tickets &amp; security
+                1-Click merge &amp; preferences
               </span>
             </div>
           </div>
           <ChevronRight className="w-4 h-4 opacity-60 shrink-0 ml-1" />
         </button>
 
-        {/* OPTION 2b: Support Tickets */}
+        {/* OPTION 2a: Security */}
         <button
           type="button"
-          onClick={() => {
-            try {
-              sessionStorage.setItem('krish_open_support_tab', '1');
-              window.dispatchEvent(new Event('krish_open_support'));
-            } catch {}
-            handleNavigate('settings');
-          }}
+          onClick={() => handleNavigate('security')}
           className={`w-full flex items-center justify-between p-2.5 rounded-xl transition-all cursor-pointer text-left ${
-            isLight
+            activeTab === 'security'
+              ? 'bg-[#7C3AED] text-white shadow-md shadow-violet-500/25 font-bold'
+              : isLight
               ? 'hover:bg-violet-50 text-[#514364] hover:text-[#211536]'
               : 'hover:bg-[#1f1f2b] text-zinc-300 hover:text-white'
           }`}
@@ -300,7 +298,92 @@ export const ProfileDropdownCard: React.FC<ProfileDropdownCardProps> = ({
           <div className="flex items-center gap-2.5 min-w-0">
             <div
               className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
-                isLight ? 'bg-violet-100/70 text-[#7C3AED]' : 'bg-[#252536] text-violet-400'
+                activeTab === 'security'
+                  ? 'bg-white/20 text-white'
+                  : isLight
+                  ? 'bg-violet-100/70 text-[#7C3AED]'
+                  : 'bg-[#252536] text-violet-400'
+              }`}
+            >
+              <Shield className="w-4 h-4" />
+            </div>
+            <div className="flex flex-col min-w-0">
+              <span className="text-xs font-bold leading-tight">Security</span>
+              <span
+                className={`text-[11px] leading-tight truncate ${
+                  activeTab === 'security' ? 'text-white/80' : isLight ? 'text-[#74638B]' : 'text-zinc-500'
+                }`}
+              >
+                Password, alerts &amp; sessions
+              </span>
+            </div>
+          </div>
+          <ChevronRight className="w-4 h-4 opacity-60 shrink-0 ml-1" />
+        </button>
+
+        {/* OPTION 2b: Notifications */}
+        <button
+          type="button"
+          onClick={() => handleNavigate('notifications')}
+          className={`w-full flex items-center justify-between p-2.5 rounded-xl transition-all cursor-pointer text-left ${
+            activeTab === 'notifications'
+              ? 'bg-[#7C3AED] text-white shadow-md shadow-violet-500/25 font-bold'
+              : isLight
+              ? 'hover:bg-violet-50 text-[#514364] hover:text-[#211536]'
+              : 'hover:bg-[#1f1f2b] text-zinc-300 hover:text-white'
+          }`}
+        >
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div
+              className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                activeTab === 'notifications'
+                  ? 'bg-white/20 text-white'
+                  : isLight
+                  ? 'bg-violet-100/70 text-[#7C3AED]'
+                  : 'bg-[#252536] text-violet-400'
+              }`}
+            >
+              <Bell className="w-4 h-4" />
+            </div>
+            <div className="flex flex-col min-w-0">
+              <div className="flex items-center gap-1.5">
+                <span className="text-xs font-bold leading-tight">Notifications</span>
+                {unreadCount > 0 && (
+                  <span className="w-2 h-2 rounded-full bg-rose-500 shrink-0" />
+                )}
+              </div>
+              <span
+                className={`text-[11px] leading-tight truncate ${
+                  activeTab === 'notifications' ? 'text-white/80' : isLight ? 'text-[#74638B]' : 'text-zinc-500'
+                }`}
+              >
+                Orders, wallet &amp; replies
+              </span>
+            </div>
+          </div>
+          <ChevronRight className="w-4 h-4 opacity-60 shrink-0 ml-1" />
+        </button>
+
+        {/* OPTION 2c: Support Tickets */}
+        <button
+          type="button"
+          onClick={() => handleNavigate('support')}
+          className={`w-full flex items-center justify-between p-2.5 rounded-xl transition-all cursor-pointer text-left ${
+            activeTab === 'support'
+              ? 'bg-[#7C3AED] text-white shadow-md shadow-violet-500/25 font-bold'
+              : isLight
+              ? 'hover:bg-violet-50 text-[#514364] hover:text-[#211536]'
+              : 'hover:bg-[#1f1f2b] text-zinc-300 hover:text-white'
+          }`}
+        >
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div
+              className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                activeTab === 'support'
+                  ? 'bg-white/20 text-white'
+                  : isLight
+                  ? 'bg-violet-100/70 text-[#7C3AED]'
+                  : 'bg-[#252536] text-violet-400'
               }`}
             >
               <LifeBuoy className="w-4 h-4" />
@@ -308,8 +391,8 @@ export const ProfileDropdownCard: React.FC<ProfileDropdownCardProps> = ({
             <div className="flex flex-col min-w-0">
               <span className="text-xs font-bold leading-tight">Support Tickets</span>
               <span
-                className={`text-[10px] leading-tight truncate ${
-                  isLight ? 'text-[#74638B]' : 'text-zinc-500'
+                className={`text-[11px] leading-tight truncate ${
+                  activeTab === 'support' ? 'text-white/80' : isLight ? 'text-[#74638B]' : 'text-zinc-500'
                 }`}
               >
                 Chat with support &amp; track issues
@@ -347,7 +430,7 @@ export const ProfileDropdownCard: React.FC<ProfileDropdownCardProps> = ({
               <div className="flex items-center gap-1.5">
                 <span className="text-xs font-bold leading-tight">Developer API</span>
                 <span
-                  className={`text-[9px] font-mono font-bold px-1.5 py-0.5 rounded-full leading-none ${
+                  className={`text-[11px] font-mono font-bold px-1.5 py-0.5 rounded-full leading-none ${
                     isLight ? 'bg-violet-100 text-[#7c3aed]' : 'bg-[#7c3aed]/20 text-[#c4b5fd]'
                   }`}
                 >

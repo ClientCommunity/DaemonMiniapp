@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { useAdmin } from '../context/AdminContext';
-import { BadgeCheck, ArrowLeftRight, RefreshCw, ShieldAlert, Sparkles, Store, Sun, Moon, ChevronDown, Bell, Menu } from 'lucide-react';
+import { BadgeCheck, ArrowLeftRight, RefreshCw, ShieldAlert, Store, Sun, Moon, ChevronDown, Bell, Menu, LifeBuoy } from 'lucide-react';
 import { hapticFeedback } from '../utils/haptics';
 import { ProfileDropdownCard } from './common/ProfileDropdownCard';
 import { useWebsiteNotifications } from '../context/WebsiteNotificationsContext';
@@ -30,6 +30,8 @@ export const Header: React.FC<HeaderProps> = ({ isWeb = false, onOpenDrawer }) =
     addToast,
     theme,
     toggleTheme,
+    activeTab,
+    setActiveTab,
   } = useApp();
 
   const [isSyncingBalance, setIsSyncingBalance] = React.useState(false);
@@ -60,10 +62,18 @@ export const Header: React.FC<HeaderProps> = ({ isWeb = false, onOpenDrawer }) =
   } = useAdmin();
 
   const {
-    isEnabled: isWebNotificationsEnabled,
     unreadCount,
-    openInbox,
   } = useWebsiteNotifications();
+
+  const handleOpenNotifications = () => {
+    hapticFeedback.selection();
+    setActiveTab('notifications');
+  };
+
+  const handleOpenSupport = () => {
+    hapticFeedback.selection();
+    setActiveTab('support');
+  };
 
   const handleToggleCurrency = () => {
     hapticFeedback.selection();
@@ -115,7 +125,7 @@ export const Header: React.FC<HeaderProps> = ({ isWeb = false, onOpenDrawer }) =
                   <span className="text-sm font-extrabold font-serif tracking-tight text-[#14532D]">
                     Daemon
                   </span>
-                  <span className="px-1.5 py-0.5 rounded-md bg-[#14532D] text-white text-[10px] font-extrabold tracking-wide">
+                  <span className="px-1.5 py-0.5 rounded-md bg-[#14532D] text-white text-[11px] font-extrabold tracking-wide">
                     OTP
                   </span>
                 </div>
@@ -129,7 +139,7 @@ export const Header: React.FC<HeaderProps> = ({ isWeb = false, onOpenDrawer }) =
               <button
                 type="button"
                 onClick={handleToggleAdmin}
-                className="flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold bg-[#ECFDF5] border border-[#BBF7D0] text-[#14532D] cursor-pointer"
+                className="flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-bold bg-[#ECFDF5] border border-[#BBF7D0] text-[#14532D] cursor-pointer"
                 title={isAdminMode ? 'Switch to Storefront' : 'Switch to Admin Panel'}
               >
                 {isAdminMode ? <Store className="w-3 h-3" /> : <ShieldAlert className="w-3 h-3" />}
@@ -148,22 +158,38 @@ export const Header: React.FC<HeaderProps> = ({ isWeb = false, onOpenDrawer }) =
               <span>{currency === 'INR' ? 'USDT' : 'INR'}</span>
             </button>
 
-            {isWeb && isWebNotificationsEnabled && (
+            {isWeb && (
               <button
                 type="button"
-                onClick={openInbox}
-                className="relative h-8 w-8 rounded-full bg-[#FFFFFF] border border-[#E8E6E0] flex items-center justify-center text-[#374151] hover:text-[#14532D] shadow-sm cursor-pointer"
-                title={unreadCount > 0 ? `${unreadCount} unread notifications` : 'Notifications'}
-                aria-label="Open notifications"
+                onClick={handleOpenSupport}
+                className={`hidden md:flex relative h-8 w-8 rounded-full border items-center justify-center shadow-sm cursor-pointer transition-colors ${
+                  activeTab === 'support'
+                    ? 'bg-[#ECFDF5] border-[#BBF7D0] text-[#14532D]'
+                    : 'bg-[#FFFFFF] border-[#E8E6E0] text-[#374151] hover:text-[#14532D]'
+                }`}
+                title="Support Tickets"
+                aria-label="Open support tickets"
               >
-                <Bell className="w-4 h-4" />
-                {unreadCount > 0 && (
-                  <span className="absolute -top-0.5 -right-0.5 min-w-[15px] h-[15px] px-1 rounded-full bg-rose-500 text-white text-[9px] font-extrabold flex items-center justify-center ring-2 ring-[#F7F6F2]">
-                    {unreadCount > 9 ? '9+' : unreadCount}
-                  </span>
-                )}
+                <LifeBuoy className="w-4 h-4" />
               </button>
             )}
+
+            <button
+              type="button"
+              onClick={handleOpenNotifications}
+              className={`relative h-8 w-8 rounded-full border flex items-center justify-center shadow-sm cursor-pointer transition-colors ${
+                activeTab === 'notifications'
+                  ? 'bg-[#ECFDF5] border-[#BBF7D0] text-[#14532D]'
+                  : 'bg-[#FFFFFF] border-[#E8E6E0] text-[#374151] hover:text-[#14532D]'
+              }`}
+              title={unreadCount > 0 ? `${unreadCount} unread notifications` : 'Notifications'}
+              aria-label="Open notifications"
+            >
+              <Bell className="w-4 h-4" />
+              {unreadCount > 0 && (
+                <span className="absolute top-0.5 right-0.5 w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ring-[#F7F6F2]" />
+              )}
+            </button>
 
             <div className="relative">
               <button
@@ -205,7 +231,7 @@ export const Header: React.FC<HeaderProps> = ({ isWeb = false, onOpenDrawer }) =
             <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-black flex items-center justify-center p-1 sm:p-1.5 shadow-sm shrink-0 overflow-hidden border border-[#262630]">
               <img
                 src={LOGO_URL}
-                alt="Deamon OTP Logo"
+                alt="Daemon OTP Logo"
                 className="w-full h-full object-contain"
                 onError={(e) => {
                   const target = e.currentTarget;
@@ -219,12 +245,12 @@ export const Header: React.FC<HeaderProps> = ({ isWeb = false, onOpenDrawer }) =
               <span className={`font-extrabold text-sm sm:text-base tracking-tight flex items-center gap-1.5 truncate ${
                 isLight ? 'text-[#211536]' : 'text-white'
               }`}>
-                <span className="truncate">Deamon OTP</span>
-                <span className="hidden sm:inline-flex text-[9px] font-mono font-bold bg-[#22c55e]/15 text-[#22c55e] border border-[#22c55e]/30 px-1.5 py-0.2 rounded-full shrink-0">
+                <span className="truncate">Daemon OTP</span>
+                <span className="hidden sm:inline-flex text-[11px] font-mono font-bold bg-[#22c55e]/15 text-[#22c55e] border border-[#22c55e]/30 px-1.5 py-0.2 rounded-full shrink-0">
                   STORE
                 </span>
               </span>
-              <span className={`hidden sm:block text-[10px] font-medium truncate ${
+              <span className={`hidden sm:block text-[11px] font-medium truncate ${
                 isLight ? 'text-[#74638B]' : 'text-[#a1a1aa]'
               }`}>
                 Virtual Numbers &amp; Telegram Sessions
@@ -288,7 +314,7 @@ export const Header: React.FC<HeaderProps> = ({ isWeb = false, onOpenDrawer }) =
             <button
               type="button"
               onClick={handleToggleAdmin}
-              className={`h-9 flex items-center gap-1 px-2 sm:px-2.5 rounded-xl text-[10px] font-semibold transition-all active:scale-95 shadow-sm cursor-pointer border ${
+              className={`h-9 flex items-center gap-1 px-2 sm:px-2.5 rounded-xl text-[11px] font-semibold transition-all active:scale-95 shadow-sm cursor-pointer border ${
                 isAdminMode
                   ? 'bg-[#22c55e]/15 hover:bg-[#22c55e]/25 text-[#22c55e] border-[#22c55e]/30'
                   : 'bg-[#7c3aed]/20 hover:bg-[#7c3aed]/30 text-[#a78bfa] border-[#7c3aed]/40'
@@ -305,7 +331,6 @@ export const Header: React.FC<HeaderProps> = ({ isWeb = false, onOpenDrawer }) =
                 <>
                   <ShieldAlert className="w-3.5 h-3.5 text-[#a78bfa]" />
                   <span className="hidden xs:inline font-medium">Admin</span>
-                  <Sparkles className="w-2.5 h-2.5 text-[#f59e0b]" />
                 </>
               )}
             </button>
@@ -383,31 +408,48 @@ export const Header: React.FC<HeaderProps> = ({ isWeb = false, onOpenDrawer }) =
             )}
           </button>
 
-          {/* Desktop Website Notification Bell (hidden below md where mobile BottomNav + Account red-dot guides user) */}
-          {isWeb && isWebNotificationsEnabled && (
+          {/* Desktop Support Shortcut */}
+          {isWeb && (
             <button
               type="button"
-              onClick={openInbox}
+              onClick={handleOpenSupport}
               className={`hidden md:flex relative h-9 w-9 items-center justify-center active:scale-95 border rounded-xl transition-all shadow-sm cursor-pointer ${
-                isLight
+                activeTab === 'support'
+                  ? 'bg-[#7c3aed]/15 border-[#7c3aed]/40 text-[#a78bfa]'
+                  : isLight
                   ? 'bg-[#FAF8FF] hover:bg-white border-[#E5DCF4] text-[#514364] hover:text-[#7c3aed]'
                   : 'bg-[#181820] hover:bg-[#1f1f2a] border-[#262630] text-zinc-300 hover:text-white'
               }`}
-              title={unreadCount > 0 ? `${unreadCount} unread notifications` : 'Notifications'}
-              aria-label="Open notifications"
+              title="Support Tickets"
+              aria-label="Open support tickets"
             >
-              <Bell className="w-4 h-4" />
-              {unreadCount > 0 && (
-                <span
-                  className={`absolute -top-0.5 -right-0.5 min-w-[16px] h-[16px] px-1 rounded-full bg-rose-500 text-white text-[9px] font-extrabold flex items-center justify-center ring-2 animate-pulse ${
-                    isLight ? 'ring-white' : 'ring-[#121217]'
-                  }`}
-                >
-                  {unreadCount > 9 ? '9+' : unreadCount}
-                </span>
-              )}
+              <LifeBuoy className="w-4 h-4" />
             </button>
           )}
+
+          {/* Unified Notification Bell (Visible on Desktop Web, Mobile Web, AND Telegram Mini App) */}
+          <button
+            type="button"
+            onClick={handleOpenNotifications}
+            className={`flex relative h-9 w-9 items-center justify-center active:scale-95 border rounded-xl transition-all shadow-sm cursor-pointer ${
+              activeTab === 'notifications'
+                ? 'bg-[#7c3aed]/15 border-[#7c3aed]/40 text-[#a78bfa]'
+                : isLight
+                ? 'bg-[#FAF8FF] hover:bg-white border-[#E5DCF4] text-[#514364] hover:text-[#7c3aed]'
+                : 'bg-[#181820] hover:bg-[#1f1f2a] border-[#262630] text-zinc-300 hover:text-white'
+            }`}
+            title={unreadCount > 0 ? `${unreadCount} unread notifications` : 'Notifications'}
+            aria-label="Open notifications"
+          >
+            <Bell className="w-4 h-4" />
+            {unreadCount > 0 && (
+              <span
+                className={`absolute top-1 right-1 w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ${
+                  isLight ? 'ring-white' : 'ring-[#121217]'
+                }`}
+              />
+            )}
+          </button>
 
           {/* User Profile on the Top Right for Web */}
           {isWeb && (

@@ -39,7 +39,12 @@ export const BottomNav: React.FC = () => {
           const Icon = item.icon;
           const isActive =
             activeTab === item.id ||
-            (item.id === 'profile' && (activeTab === 'profile' || activeTab === 'settings'));
+            (item.id === 'profile' &&
+              (activeTab === 'profile' ||
+                activeTab === 'settings' ||
+                activeTab === 'security' ||
+                activeTab === 'support' ||
+                activeTab === 'notifications'));
 
           return (
             <div key={item.id} className="relative flex-1 flex justify-center">
@@ -59,14 +64,14 @@ export const BottomNav: React.FC = () => {
                   />
                   {item.id === 'profile' && isWebNotificationsEnabled && unreadCount > 0 && (
                     <span
-                      className="absolute -top-0.5 -right-1 w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ring-[#121217] animate-pulse"
+                      className="absolute -top-0.5 -right-1 w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ring-[#121217]"
                       aria-label={`${unreadCount} unread notifications`}
                     />
                   )}
                 </div>
 
                 <span
-                  className={`text-[10px] mt-1 tracking-tight font-medium transition-colors ${
+                  className={`text-[11px] mt-1 tracking-tight font-medium transition-colors ${
                     isActive ? 'text-white font-bold' : 'text-[#a1a1aa] group-hover:text-white'
                   }`}
                 >

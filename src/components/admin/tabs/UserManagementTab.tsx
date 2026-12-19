@@ -5,6 +5,7 @@ import {
   AdminUsersSummary,
   AdminUserOrderRecord,
   AdminUserDepositRecord,
+  AdminOrderTrackRecord,
 } from '../../../api/adminApi';
 import { useApp } from '../../../context/AppContext';
 import {
@@ -118,6 +119,39 @@ export const UserManagementTab: React.FC = () => {
   const [deposits, setDeposits] = useState<AdminUserDepositRecord[]>([]);
   const [searched, setSearched] = useState(false);
   const [historyTab, setHistoryTab] = useState<'orders' | 'deposits'>('orders');
+
+  // Admin Order ID Lookup State
+  const [orderLookupRef, setOrderLookupRef] = useState('');
+  const [orderLookupLoading, setOrderLookupLoading] = useState(false);
+  const [orderLookupResult, setOrderLookupResult] = useState<AdminOrderTrackRecord | null>(null);
+  const [orderLookupError, setOrderLookupError] = useState<string | null>(null);
+
+  const handleOrderLookup = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const ref = orderLookupRef.trim();
+    if (!ref) return;
+    setOrderLookupLoading(true);
+    setOrderLookupError(null);
+    setOrderLookupResult(null);
+    try {
+      const res = await adminApi.trackOrder(ref);
+      if (res?.success && res.order) {
+        setOrderLookupResult(res.order);
+      } else {
+        setOrderLookupError(res?.error || `No order found matching "${ref}".`);
+      }
+    } catch (err: any) {
+      setOrderLookupError(err?.response?.data?.error || err?.message || `No order found matching "${ref}".`);
+    } finally {
+      setOrderLookupLoading(false);
+    }
+  };
+
+  const handleJumpToOrderUser = (uid: number | string) => {
+    const q = String(uid);
+    setSearchQuery(q);
+    void executeLookup(q, false);
+  };
 
   // Balance Adjustment Form & Mandatory Confirmation Modal State
   const [adjustAmount, setAdjustAmount] = useState('');
@@ -440,6 +474,115 @@ export const UserManagementTab: React.FC = () => {
 
   return (
     <div className="space-y-5 animate-in fade-in duration-300">
+      {/* === 0. ADMIN ORDER ID LOOKUP CARD === */}
+      <div className="bg-[#181820] border border-[#262630] rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
+        <div className="flex items-center gap-2">
+          <ShoppingBag className="w-4 h-4 text-[#a78bfa]" />
+          <div>
+            <h2 className="text-sm font-bold text-white leading-tight">Order ID Lookup</h2>
+            <p className="text-[11px] text-[#a1a1aa]">
+              Search any ORD_, SMM_, numeric ID, or provider order reference across Servers 1–7 &amp; SMM
+            </p>
+          </div>
+        </div>
+
+        <form onSubmit={handleOrderLookup} className="flex items-center gap-2">
+          <div className="relative flex-1 min-w-0">
+            <Search className="w-4 h-4 text-[#71717a] absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={orderLookupRef}
+              onChange={(e) => {
+                setOrderLookupRef(e.target.value);
+                if (orderLookupError) setOrderLookupError(null);
+              }}
+              placeholder="Enter ORD_123, SMM_45, or provider order ID..."
+              className="w-full bg-[#121218] border border-[#262630] rounded-xl pl-9 pr-3 py-2.5 text-xs text-white placeholder-[#71717a] focus:outline-none focus:border-[#7c3aed]"
+            />
+          </div>
+          <button
+            type="submit"
+            disabled={orderLookupLoading || !orderLookupRef.trim()}
+            className="px-4 py-2.5 rounded-xl bg-[#7c3aed] hover:bg-[#6d28d9] text-white text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer shrink-0"
+          >
+            {orderLookupLoading ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Search className="w-3.5 h-3.5" />}
+            <span>Lookup</span>
+          </button>
+        </form>
+
+        {orderLookupError && (
+          <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-300 font-medium">
+            {orderLookupError}
+          </div>
+        )}
+
+        {orderLookupResult && (
+          <div className="p-3.5 rounded-xl bg-[#121218] border border-[#262630] space-y-2.5 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="font-mono font-bold text-[#a78bfa]">
+                  {orderLookupResult.order_ref || `#${orderLookupResult.id}`}
+                </span>
+                {orderLookupResult.server && (
+                  <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-violet-500/15 text-violet-300 border border-violet-500/30">
+                    Server {String(orderLookupResult.server).replace(/server\s*/i, '')}
+                  </span>
+                )}
+                {orderLookupResult.refunded ? (
+                  <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                    Refunded{orderLookupResult.refund_amount ? ` (₹${orderLookupResult.refund_amount})` : ''}
+                  </span>
+                ) : (
+                  <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                    {orderLookupResult.status || (orderLookupResult.otp ? 'Completed' : 'Active')}
+                  </span>
+                )}
+              </div>
+              {orderLookupResult.user_id && (
+                <button
+                  type="button"
+                  onClick={() => handleJumpToOrderUser(orderLookupResult.user_id!)}
+                  className="px-3 py-1.5 rounded-lg bg-[#7c3aed]/20 hover:bg-[#7c3aed]/30 text-[#c4b5fd] text-[11px] font-bold cursor-pointer"
+                >
+                  Jump to User #{orderLookupResult.user_id}
+                </button>
+              )}
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1 border-t border-[#262630]/80">
+              <div>
+                <div className="text-[11px] text-[#71717a]">Buyer</div>
+                <div className="font-semibold text-white truncate">
+                  {orderLookupResult.name || orderLookupResult.username || `ID ${orderLookupResult.user_id || '—'}`}
+                </div>
+                {orderLookupResult.email && (
+                  <div className="text-[11px] text-[#a1a1aa] truncate">{orderLookupResult.email}</div>
+                )}
+              </div>
+              <div>
+                <div className="text-[11px] text-[#71717a]">Phone / Service</div>
+                <div className="font-mono text-white truncate">
+                  {orderLookupResult.phone || orderLookupResult.service_name || orderLookupResult.country || '—'}
+                </div>
+              </div>
+              <div>
+                <div className="text-[11px] text-[#71717a]">OTP Code</div>
+                <div className="font-mono font-bold text-emerald-400 truncate">
+                  {orderLookupResult.otp || '—'}
+                </div>
+              </div>
+              <div>
+                <div className="text-[11px] text-[#71717a]">Price / Source</div>
+                <div className="font-mono text-white">
+                  ₹{Number(orderLookupResult.price || 0).toFixed(2)}
+                  {orderLookupResult.source ? ` · ${orderLookupResult.source}` : ''}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
       {/* === 1. USER POPULATION SUMMARY OVERVIEW (Default View Inside Users Tab) === */}
       <div className="bg-[#181820] border border-[#262630] rounded-2xl p-4 sm:p-5 shadow-sm space-y-3.5">
         <div className="flex items-center justify-between gap-2 flex-wrap">

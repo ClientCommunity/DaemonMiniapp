@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Sparkles, X } from 'lucide-react';
+import { Zap, X } from 'lucide-react';
 import { LandingPageProps, ServiceItem } from './types';
 import { LandingHeader } from './sections/LandingHeader';
 import { HeroSection } from './sections/HeroSection';
@@ -205,7 +205,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginSuccess }) => {
       {hasPendingMergeToken && (
         <div className="w-full bg-gradient-to-r from-[#6D28D9] to-[#4F46E5] text-white px-4 py-2.5 text-xs sm:text-sm font-semibold flex items-center justify-between shadow-md relative z-40">
           <div className="max-w-6xl mx-auto flex items-center gap-2 justify-center flex-1">
-            <Sparkles className="w-4 h-4 shrink-0 text-amber-300 animate-pulse" />
+            <Zap className="w-4 h-4 shrink-0 text-amber-300" />
             <span>
               <strong>Fast Connect Active:</strong> Sign in or register below to automatically link your Telegram bot account &amp; combine balances!
             </span>

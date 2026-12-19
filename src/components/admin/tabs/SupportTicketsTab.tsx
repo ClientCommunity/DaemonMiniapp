@@ -3,6 +3,7 @@ import {
   ArrowLeft,
   CheckCircle2,
   Clock,
+  Image as ImageIcon,
   LifeBuoy,
   Loader2,
   MessageSquare,
@@ -84,9 +85,52 @@ export const SupportTicketsTab: React.FC = () => {
   const [pendingAction, setPendingAction] = useState<'resolved' | 'closed' | null>(null);
   const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
   const [replyText, setReplyText] = useState('');
+  const [replyFile, setReplyFile] = useState<File | null>(null);
+  const [replyPreview, setReplyPreview] = useState<string | null>(null);
   const [isSending, setIsSending] = useState(false);
   const [zoomedImg, setZoomedImg] = useState<string | null>(null);
   const chatEndRef = useRef<HTMLDivElement | null>(null);
+  const replyFileInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (replyPreview) {
+        window.URL.revokeObjectURL(replyPreview);
+      }
+    };
+  }, [replyPreview]);
+
+  const handleSelectAdminFile = (file: File | null) => {
+    if (replyFileInputRef.current) {
+      replyFileInputRef.current.value = '';
+    }
+    if (!file) return;
+    const allowed = ['image/jpeg', 'image/png', 'image/webp'];
+    if (!allowed.includes(file.type)) {
+      addToast('Please select a JPG, PNG, or WebP screenshot.', 'error', 'Invalid File');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      addToast('Screenshot must be under 5 MB.', 'error', 'File Too Large');
+      return;
+    }
+    if (replyPreview) {
+      window.URL.revokeObjectURL(replyPreview);
+    }
+    setReplyFile(file);
+    setReplyPreview(window.URL.createObjectURL(file));
+  };
+
+  const clearAdminFile = () => {
+    setReplyFile(null);
+    if (replyPreview) {
+      window.URL.revokeObjectURL(replyPreview);
+      setReplyPreview(null);
+    }
+    if (replyFileInputRef.current) {
+      replyFileInputRef.current.value = '';
+    }
+  };
 
   const loadTickets = useCallback(async () => {
     setIsLoadingList(true);
@@ -180,14 +224,20 @@ export const SupportTicketsTab: React.FC = () => {
   }, [messages.length]);
 
   const submitReply = async () => {
-    if (!selectedTicket || isSending || !replyText.trim()) return;
+    if (!selectedTicket || isSending || (!replyText.trim() && !replyFile)) return;
     setIsSending(true);
     try {
-      const res = await adminSupportApi.replyTicket(selectedTicket.id, replyText.trim());
+      const res = await adminSupportApi.replyTicket(
+        selectedTicket.id,
+        replyText.trim(),
+        undefined,
+        replyFile
+      );
       if (res?.success && res.ticket) {
         setSelectedTicket(res.ticket);
         setMessages(res.messages || []);
         setReplyText('');
+        clearAdminFile();
         void loadTickets();
       } else {
         addToast(res?.error || 'Failed to send reply.', 'error', 'Error');
@@ -330,19 +380,19 @@ export const SupportTicketsTab: React.FC = () => {
                     <div className="flex items-center justify-between gap-2 mb-1">
                       <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
                         <span className="text-[11px] font-mono font-bold text-[#a78bfa]">#{t.id}</span>
-                        <span className={`text-[9.5px] font-bold px-2 py-0.5 rounded-full ${st.cls}`}>
+                        <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${st.cls}`}>
                           {st.label}
                         </span>
-                        <span className="text-[9.5px] font-semibold px-1.5 py-0.5 rounded bg-white/[0.06] text-[#a1a1aa] border border-[#262630]">
+                        <span className="text-[11px] font-semibold px-1.5 py-0.5 rounded bg-white/[0.06] text-[#a1a1aa] border border-[#262630]">
                           {CATEGORY_LABEL[t.category] || t.category}
                         </span>
                         {t.order_id && (
-                          <span className="text-[9.5px] font-mono text-[#d4d4d8] bg-white/[0.06] px-1.5 py-0.5 rounded truncate">
+                          <span className="text-[11px] font-mono text-[#d4d4d8] bg-white/[0.06] px-1.5 py-0.5 rounded truncate">
                             {t.order_id}
                           </span>
                         )}
                       </div>
-                      <span className="text-[10px] text-[#71717a] shrink-0 whitespace-nowrap">
+                      <span className="text-[11px] text-[#71717a] shrink-0 whitespace-nowrap">
                         {formatRelativeTime(t.updated_at)}
                       </span>
                     </div>
@@ -527,28 +577,78 @@ export const SupportTicketsTab: React.FC = () => {
                 <div ref={chatEndRef} />
               </div>
 
-              <form onSubmit={handleSendReply} className="pt-2 border-t border-[#262630] flex items-end gap-2">
-                <textarea
-                  rows={1}
-                  value={replyText}
-                  onChange={(e) => setReplyText(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' && !e.shiftKey) {
-                      e.preventDefault();
-                      void submitReply();
-                    }
-                  }}
-                  placeholder="Write an admin reply... (Enter to send, user also gets a Telegram ping)"
-                  className="flex-1 bg-[#181820] border border-[#262630] rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-[#71717a] focus:outline-none focus:ring-2 focus:ring-[#7c3aed]/50 resize-none max-h-24"
-                />
-                <button
-                  type="submit"
-                  disabled={isSending || !replyText.trim()}
-                  className="px-4 py-2.5 rounded-xl bg-[#7c3aed] hover:bg-[#6d28d9] text-white text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-40 cursor-pointer"
-                >
-                  {isSending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
-                  <span>Reply</span>
-                </button>
+              <form onSubmit={handleSendReply} className="pt-2 border-t border-[#262630] space-y-2">
+                {replyFile && (
+                  <div className="flex items-start gap-2">
+                    {replyPreview ? (
+                      <div className="relative inline-block">
+                        <img
+                          src={replyPreview}
+                          alt="Admin attachment preview"
+                          className="max-h-20 rounded-xl border border-[#262630] object-cover"
+                        />
+                        <button
+                          type="button"
+                          onClick={clearAdminFile}
+                          aria-label="Remove attachment"
+                          className="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-rose-600 text-white flex items-center justify-center cursor-pointer shadow"
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-[#181822] border border-[#262630] text-[11px] text-white">
+                        <ImageIcon className="w-3.5 h-3.5 text-[#a78bfa]" />
+                        <span className="truncate max-w-[200px]">{replyFile.name}</span>
+                        <button type="button" onClick={clearAdminFile} className="text-rose-400 cursor-pointer">
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                <div className="flex items-end gap-2">
+                  <input
+                    ref={replyFileInputRef}
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={(e) => handleSelectAdminFile(e.target.files?.[0] || null)}
+                    className="hidden"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => replyFileInputRef.current?.click()}
+                    title="Attach screenshot (optional)"
+                    aria-label="Attach screenshot"
+                    className={`p-2.5 rounded-xl bg-[#181820] border border-[#262630] text-[#a78bfa] hover:text-white shrink-0 cursor-pointer ${
+                      replyFile ? 'ring-2 ring-[#7c3aed]' : ''
+                    }`}
+                  >
+                    <ImageIcon className="w-4 h-4" />
+                  </button>
+                  <textarea
+                    rows={1}
+                    value={replyText}
+                    onChange={(e) => setReplyText(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        void submitReply();
+                      }
+                    }}
+                    placeholder="Write an admin reply... (Enter to send)"
+                    className="flex-1 bg-[#181820] border border-[#262630] rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-[#71717a] focus:outline-none focus:ring-2 focus:ring-[#7c3aed]/50 resize-none max-h-24"
+                  />
+                  <button
+                    type="submit"
+                    disabled={isSending || (!replyText.trim() && !replyFile)}
+                    className="px-4 py-2.5 rounded-xl bg-[#7c3aed] hover:bg-[#6d28d9] text-white text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-40 cursor-pointer"
+                  >
+                    {isSending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
+                    <span>Reply</span>
+                  </button>
+                </div>
               </form>
             </>
           )}

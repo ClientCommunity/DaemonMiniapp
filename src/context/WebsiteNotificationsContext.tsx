@@ -7,7 +7,12 @@ import React, {
   useMemo,
   useRef,
 } from 'react';
-import { webBroadcastApi, WebsiteBroadcastRecord } from '../api/endpoints';
+import {
+  webBroadcastApi,
+  WebsiteBroadcastRecord,
+  notificationsApi,
+  NotificationItem,
+} from '../api/endpoints';
 import { isTelegramWebApp } from '../api/client';
 import { useApp } from './AppContext';
 
@@ -20,12 +25,17 @@ type BroadcastStateMap = Record<string, BroadcastLocalState>;
 
 export interface WebsiteNotificationsContextValue {
   isEnabled: boolean;
+  notifications: NotificationItem[];
   broadcasts: WebsiteBroadcastRecord[];
   loading: boolean;
+  notificationsError: string | null;
   unreadCount: number;
   isOpened: (id: number) => boolean;
   markOpened: (id: number) => void;
   markAllOpened: () => void;
+  markAsRead: (id: number | string, kind?: 'notification' | 'broadcast' | string) => Promise<void>;
+  markAllAsRead: () => Promise<void>;
+  refreshNotifications: () => Promise<void>;
   refreshBroadcasts: () => Promise<void>;
 
   // Auto-popup state (capped strictly at 1 or 2 views)
@@ -49,12 +59,17 @@ export interface WebsiteNotificationsContextValue {
 
 const NOOP_CONTEXT: WebsiteNotificationsContextValue = {
   isEnabled: false,
+  notifications: [],
   broadcasts: [],
   loading: false,
+  notificationsError: null,
   unreadCount: 0,
   isOpened: () => true,
   markOpened: () => {},
   markAllOpened: () => {},
+  markAsRead: async () => {},
+  markAllAsRead: async () => {},
+  refreshNotifications: async () => {},
   refreshBroadcasts: async () => {},
   activePopup: null,
   dismissPopup: () => {},
@@ -133,6 +148,9 @@ export const WebsiteNotificationsProvider: React.FC<{
   const sessionKey = `krish_web_broadcast_session_v1_${resolvedUserId || 'pending'}`;
 
   const [broadcasts, setBroadcasts] = useState<WebsiteBroadcastRecord[]>([]);
+  const [notifications, setNotifications] = useState<NotificationItem[]>([]);
+  const [serverUnreadCount, setServerUnreadCount] = useState<number | null>(null);
+  const [notificationsError, setNotificationsError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [stateMap, setStateMap] = useState<BroadcastStateMap>(() =>
     isUserReady ? readStateMap(storageKey) : {}
@@ -226,10 +244,36 @@ export const WebsiteNotificationsProvider: React.FC<{
     [isUserReady, sessionKey, storageKey]
   );
 
+  // Fetch unified server-backed notifications (works on BOTH Website & Telegram Mini App)
+  const refreshNotifications = useCallback(async () => {
+    if (!isUserReady) return;
+    setLoading(true);
+    try {
+      const res = await notificationsApi.list(50);
+      if (res?.success && Array.isArray(res.notifications)) {
+        setNotifications(res.notifications);
+        setServerUnreadCount(
+          typeof res.unread_count === 'number'
+            ? res.unread_count
+            : res.notifications.filter((n) => !n.is_read).length
+        );
+        setNotificationsError(null);
+      } else {
+        setNotificationsError(res?.error || null);
+      }
+    } catch {
+      // graceful offline / pre-deploy fallback using existing broadcast list
+      setNotificationsError('Could not refresh notifications right now.');
+    } finally {
+      setLoading(false);
+    }
+  }, [isUserReady]);
+
   // Fetch active broadcasts & auto-prune expired local entries + decide auto-popup (max 1x/2x)
   const refreshBroadcasts = useCallback(async () => {
-    if (isTg || !isUserReady) return;
-    setLoading(true);
+    if (!isUserReady) return;
+    void refreshNotifications();
+    if (isTg) return;
     try {
       const res = await webBroadcastApi.getActive();
       if (!res?.success || !Array.isArray(res.broadcasts)) return;
@@ -256,14 +300,12 @@ export const WebsiteNotificationsProvider: React.FC<{
       tryOpenEligiblePopup(list, cleanedMap);
     } catch {
       // silent network resilience
-    } finally {
-      setLoading(false);
     }
-  }, [isTg, isUserReady, storageKey, tryOpenEligiblePopup]);
+  }, [isTg, isUserReady, storageKey, tryOpenEligiblePopup, refreshNotifications]);
 
   // Initial load (strictly after user identity resolves) + 60-second background check while tab is visible
   useEffect(() => {
-    if (isTg || !isUserReady) return;
+    if (!isUserReady) return;
     refreshBroadcasts();
     const interval = setInterval(() => {
       if (document.visibilityState === 'visible') {
@@ -271,7 +313,7 @@ export const WebsiteNotificationsProvider: React.FC<{
       }
     }, 60_000);
     return () => clearInterval(interval);
-  }, [isTg, isUserReady, refreshBroadcasts]);
+  }, [isUserReady, refreshBroadcasts]);
 
   // When Terms / Merge Celebration modal closes, check if an eligible popup was waiting
   useEffect(() => {
@@ -441,19 +483,75 @@ export const WebsiteNotificationsProvider: React.FC<{
     }
   }, [pushSupported, addToast]);
 
+  const markAsRead = useCallback(
+    async (id: number | string, kind?: 'notification' | 'broadcast' | string) => {
+      const targetStr = String(id);
+      let wasUnread = false;
+      setNotifications((prev) =>
+        prev.map((n) => {
+          if (String(n.id) === targetStr && (!kind || !n.kind || n.kind === kind)) {
+            if (!n.is_read) wasUnread = true;
+            return { ...n, is_read: true };
+          }
+          return n;
+        })
+      );
+      if (wasUnread) {
+        setServerUnreadCount((c) => (typeof c === 'number' ? Math.max(0, c - 1) : c));
+      }
+      if (kind === 'broadcast') {
+        const numId = Number(id);
+        if (!Number.isNaN(numId)) {
+          markOpened(numId);
+        }
+      }
+      try {
+        const res = await notificationsApi.markRead(id, kind);
+        if (typeof res?.unread_count === 'number') {
+          setServerUnreadCount(res.unread_count);
+        }
+      } catch {
+        // graceful offline fallback; keep optimistic local state
+      }
+    },
+    [markOpened]
+  );
+
+  const markAllAsRead = useCallback(async () => {
+    setNotifications((prev) => prev.map((n) => ({ ...n, is_read: true })));
+    setServerUnreadCount(0);
+    markAllOpened();
+    try {
+      await notificationsApi.markAllRead();
+    } catch {
+      // graceful offline fallback
+    }
+  }, [markAllOpened]);
+
   const unreadCount = useMemo(() => {
+    if (typeof serverUnreadCount === 'number') {
+      return serverUnreadCount;
+    }
+    if (notifications.length > 0) {
+      return notifications.reduce((acc, n) => (n.is_read ? acc : acc + 1), 0);
+    }
     return broadcasts.reduce((acc, b) => (stateMap[String(b.id)]?.opened ? acc : acc + 1), 0);
-  }, [broadcasts, stateMap]);
+  }, [serverUnreadCount, notifications, broadcasts, stateMap]);
 
   const value = useMemo<WebsiteNotificationsContextValue>(
     () => ({
-      isEnabled: !isTg,
+      isEnabled: true,
+      notifications,
       broadcasts,
       loading,
+      notificationsError,
       unreadCount,
       isOpened,
       markOpened,
       markAllOpened,
+      markAsRead,
+      markAllAsRead,
+      refreshNotifications,
       refreshBroadcasts,
       activePopup,
       dismissPopup,
@@ -469,13 +567,17 @@ export const WebsiteNotificationsProvider: React.FC<{
       disablePush,
     }),
     [
-      isTg,
+      notifications,
       broadcasts,
       loading,
+      notificationsError,
       unreadCount,
       isOpened,
       markOpened,
       markAllOpened,
+      markAsRead,
+      markAllAsRead,
+      refreshNotifications,
       refreshBroadcasts,
       activePopup,
       dismissPopup,

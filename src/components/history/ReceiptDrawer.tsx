@@ -198,14 +198,13 @@ export const ReceiptDrawer: React.FC = () => {
             onClick={() => {
               const rawId = String(item.id || '');
               try {
-                sessionStorage.setItem('krish_open_support_tab', '1');
                 if (rawId && !rawId.startsWith('ACT_')) {
                   sessionStorage.setItem('krish_support_order_id', rawId);
                 }
               } catch {}
               closeReceiptDrawer();
+              setActiveTab('support');
               window.dispatchEvent(new Event('krish_open_support'));
-              setActiveTab('settings');
             }}
             className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-[#7c3aed]/15 hover:bg-[#7c3aed]/25 border border-[#7c3aed]/30 text-xs font-bold text-[#a78bfa] transition-all cursor-pointer"
           >

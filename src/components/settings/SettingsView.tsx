@@ -2,9 +2,6 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
   Shield,
   Key,
-  Lock,
-  Eye,
-  EyeOff,
   Copy,
   Check,
   Smartphone,
@@ -22,16 +19,13 @@ import {
   Mail,
   Send,
   AlertCircle,
-  LifeBuoy,
   ChevronDown,
   ChevronRight,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { webAuthApi, WebSettingsResponse } from '../../api/endpoints';
 import { isTelegramWebApp } from '../../api/client';
-import { SupportTicketsView } from '../support/SupportTicketsView';
 import { DeveloperApiSection } from './DeveloperApiSection';
-import { ActiveSessionsSection } from './ActiveSessionsSection';
 
 export const SettingsView: React.FC = () => {
   const {
@@ -50,15 +44,11 @@ export const SettingsView: React.FC = () => {
   const isIvory = theme === 'ivory';
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-  const [activeSubTab, setActiveSubTab] = useState<'telegram' | 'developer' | 'security' | 'profile' | 'preferences' | 'support'>(() => {
+  const [activeSubTab, setActiveSubTab] = useState<'telegram' | 'developer' | 'profile' | 'preferences'>(() => {
     try {
       if (sessionStorage.getItem('krish_open_telegram_tab') === '1') {
         sessionStorage.removeItem('krish_open_telegram_tab');
         return 'telegram';
-      }
-      if (sessionStorage.getItem('krish_open_support_tab') === '1') {
-        sessionStorage.removeItem('krish_open_support_tab');
-        return 'support';
       }
       if (sessionStorage.getItem('krish_open_developer_tab') === '1') {
         sessionStorage.removeItem('krish_open_developer_tab');
@@ -67,29 +57,8 @@ export const SettingsView: React.FC = () => {
     } catch {}
     return 'telegram';
   });
-  const [supportOrderId, setSupportOrderId] = useState<string | null>(() => {
-    try {
-      const oid = sessionStorage.getItem('krish_support_order_id');
-      if (oid) {
-        sessionStorage.removeItem('krish_support_order_id');
-        return oid;
-      }
-    } catch {}
-    return null;
-  });
 
   useEffect(() => {
-    const onOpenSupport = () => {
-      try {
-        sessionStorage.removeItem('krish_open_support_tab');
-        const oid = sessionStorage.getItem('krish_support_order_id');
-        if (oid) {
-          sessionStorage.removeItem('krish_support_order_id');
-          setSupportOrderId(oid);
-        }
-      } catch {}
-      setActiveSubTab('support');
-    };
     const onOpenTelegram = () => {
       try {
         sessionStorage.removeItem('krish_open_telegram_tab');
@@ -102,11 +71,9 @@ export const SettingsView: React.FC = () => {
       } catch {}
       setActiveSubTab('developer');
     };
-    window.addEventListener('krish_open_support', onOpenSupport);
     window.addEventListener('krish_open_telegram', onOpenTelegram);
     window.addEventListener('krish_open_developer', onOpenDeveloper);
     return () => {
-      window.removeEventListener('krish_open_support', onOpenSupport);
       window.removeEventListener('krish_open_telegram', onOpenTelegram);
       window.removeEventListener('krish_open_developer', onOpenDeveloper);
     };
@@ -115,19 +82,10 @@ export const SettingsView: React.FC = () => {
   // Profile data from backend
   const [settingsData, setSettingsData] = useState<WebSettingsResponse | null>(null);
   const [isLoadingSettings, setIsLoadingSettings] = useState(false);
-  const [settingsError, setSettingsError] = useState<string | null>(null);
 
   // Scroll/highlight ref when routed from Support email gate
   const emailLinkCardRef = useRef<HTMLDivElement | null>(null);
-  const [highlightEmailCard, setHighlightEmailCard] = useState(false);
-
-  // Change password state
-  const [currentPassword, setCurrentPassword] = useState('');
-  const [newPassword, setNewPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
-  const [isChangingPassword, setIsChangingPassword] = useState(false);
-  const [passwordNotice, setPasswordNotice] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [highlightEmailCard] = useState(false);
 
   // Telegram account connection state (Website view)
   const [telegramIdInput, setTelegramIdInput] = useState('');
@@ -182,20 +140,14 @@ export const SettingsView: React.FC = () => {
 
   const fetchSettings = useCallback(() => {
     setIsLoadingSettings(true);
-    setSettingsError(null);
     webAuthApi
       .getSettings()
       .then((res) => {
         if (res.success) {
           setSettingsData(res);
-        } else {
-          setSettingsError(res.error || 'Could not load account settings.');
         }
       })
-      .catch((err: unknown) => {
-        const respErr = (err as any)?.response?.data?.error;
-        setSettingsError(respErr || (err instanceof Error ? err.message : 'Could not load account settings.'));
-      })
+      .catch(() => {})
       .finally(() => setIsLoadingSettings(false));
   }, []);
 
@@ -221,17 +173,6 @@ export const SettingsView: React.FC = () => {
         .catch(() => {});
     }
   }, [fetchSettings]);
-
-  const handleConnectEmailFromSupport = useCallback(() => {
-    setActiveSubTab('telegram');
-    setHighlightEmailCard(true);
-    setTimeout(() => {
-      emailLinkCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }, 120);
-    setTimeout(() => {
-      setHighlightEmailCard(false);
-    }, 2600);
-  }, []);
 
   const handleCopyLink = (text: string) => {
     navigator.clipboard?.writeText(text);
@@ -352,60 +293,6 @@ export const SettingsView: React.FC = () => {
     setTimeout(() => setCopiedId(false), 2000);
   };
 
-  const hasPassword = settingsData?.has_password === true;
-  const isPasswordInfoReady = !isLoadingSettings && settingsData !== null;
-
-  const handleChangePassword = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (hasPassword && !currentPassword) {
-      setPasswordNotice({ type: 'error', text: 'Current password is required.' });
-      return;
-    }
-    if (!newPassword) {
-      setPasswordNotice({ type: 'error', text: 'New password is required.' });
-      return;
-    }
-    if (newPassword.length < 8) {
-      setPasswordNotice({ type: 'error', text: 'New password must be at least 8 characters.' });
-      return;
-    }
-    if (newPassword !== confirmPassword) {
-      setPasswordNotice({ type: 'error', text: 'New passwords do not match.' });
-      return;
-    }
-
-    setIsChangingPassword(true);
-    setPasswordNotice(null);
-
-    try {
-      const res = await webAuthApi.changePassword({
-        current_password: hasPassword ? currentPassword : '',
-        new_password: newPassword,
-      });
-      if (res.success) {
-        setPasswordNotice({
-          type: 'success',
-          text: hasPassword
-            ? 'Password updated successfully!'
-            : 'Password set successfully! You can now also log in using your email and password.',
-        });
-        setCurrentPassword('');
-        setNewPassword('');
-        setConfirmPassword('');
-        if (settingsData) {
-          setSettingsData({ ...settingsData, has_password: true });
-        }
-      } else {
-        setPasswordNotice({ type: 'error', text: res.error || 'Failed to change password.' });
-      }
-    } catch (err: unknown) {
-      const errMsg = (err as any)?.response?.data?.error || (err as any)?.message || 'Network error. Please try again.';
-      setPasswordNotice({ type: 'error', text: errMsg });
-    } finally {
-      setIsChangingPassword(false);
-    }
-  };
-
   const handleSendTelegramOtp = async (e: React.FormEvent) => {
     e.preventDefault();
     const cleanId = telegramIdInput.trim();
@@ -492,9 +379,8 @@ export const SettingsView: React.FC = () => {
   };
 
   const isTg = isTelegramWebApp();
-  const isLinked = Boolean(settingsData?.account_link);
 
-  type SubTab = 'telegram' | 'developer' | 'security' | 'profile' | 'preferences' | 'support';
+  type SubTab = 'telegram' | 'developer' | 'profile' | 'preferences';
 
   const navItems: { id: SubTab; label: string; icon: any; desc: string; badge?: string }[] = [
     {
@@ -510,22 +396,10 @@ export const SettingsView: React.FC = () => {
       desc: 'REST API keys & webhooks',
     },
     {
-      id: 'support',
-      label: 'Support Tickets',
-      icon: LifeBuoy,
-      desc: 'Open tickets & chat with admin',
-    },
-    {
       id: 'preferences',
       label: 'Theme & Currency',
       icon: Sliders,
       desc: 'Dark/Light mode & INR/USDT',
-    },
-    {
-      id: 'security' as SubTab,
-      label: 'Security',
-      icon: Key,
-      desc: 'Password & active sessions',
     },
     {
       id: 'profile',
@@ -840,14 +714,6 @@ export const SettingsView: React.FC = () => {
         <div className="md:col-span-9 min-w-0">
           <div className="space-y-4">
             {/* TAB 1: PROFILE DETAILS */}
-            {activeSubTab === 'support' && (
-              <SupportTicketsView
-                initialOrderId={supportOrderId}
-                onConsumedInitialOrder={() => setSupportOrderId(null)}
-                onConnectEmail={handleConnectEmailFromSupport}
-              />
-            )}
-
             {activeSubTab === 'profile' && (
               isLoadingSettings ? (
                 <div className="flex flex-col items-center justify-center py-16 space-y-3">
@@ -1144,215 +1010,6 @@ export const SettingsView: React.FC = () => {
                   </div>
                 </div>
               )
-            )}
-
-            {/* TAB 2: SECURITY (PASSWORD & ACTIVE LOGIN SESSIONS) */}
-            {activeSubTab === 'security' && (
-              <div className="space-y-5">
-                {isTg && !isLinked ? (
-                  <div
-                    className={`p-5 rounded-2xl border space-y-2.5 ${
-                      isIvory
-                        ? 'bg-[#FFFFFF] border-[#E8E6E0] shadow-sm'
-                        : isLight
-                        ? 'bg-[#FAF8FF] border-[#E5DCF4]'
-                        : 'bg-[#14141b] border-[#262630]'
-                    }`}
-                  >
-                    <h3 className={`text-base font-bold ${isIvory ? 'text-[#111827]' : isLight ? 'text-[#211536]' : 'text-white'}`}>
-                      Password &amp; Authentication
-                    </h3>
-                    <p className={`text-xs leading-relaxed ${isIvory ? 'text-[#6B7280]' : isLight ? 'text-[#74638B]' : 'text-zinc-400'}`}>
-                      Your Telegram Mini App account signs in automatically via Telegram — no password is needed here. To enable email &amp; password login on the web, connect your email under <strong>Backup &amp; Sync</strong>.
-                    </p>
-                    <button
-                      type="button"
-                      onClick={handleConnectEmailFromSupport}
-                      className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer transition-colors ${
-                        isIvory
-                          ? 'bg-[#14532D] hover:bg-[#166534] text-white'
-                          : 'bg-[#7C3AED] hover:bg-[#6D28D9] text-white'
-                      }`}
-                    >
-                      <span>Open Backup &amp; Sync</span>
-                      <ChevronRight className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                ) : !isPasswordInfoReady ? (
-                  <div
-                    className={`p-5 rounded-2xl border space-y-3 ${
-                      isIvory
-                        ? 'bg-[#FFFFFF] border-[#E8E6E0] shadow-sm'
-                        : isLight
-                        ? 'bg-[#FAF8FF] border-[#E5DCF4]'
-                        : 'bg-[#14141b] border-[#262630]'
-                    }`}
-                  >
-                    {settingsError ? (
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-                        <span className={isIvory || isLight ? 'text-rose-700 font-medium' : 'text-rose-300 font-medium'}>
-                          {settingsError}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={fetchSettings}
-                          className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer shrink-0 ${
-                            isIvory
-                              ? 'bg-[#F7F6F2] border border-[#E8E6E0] text-[#111827]'
-                              : isLight
-                              ? 'bg-white border border-[#E5DCF4] text-[#6D28D9]'
-                              : 'bg-[#1f1f2a] border border-[#2e2e3d] text-white'
-                          }`}
-                        >
-                          Retry
-                        </button>
-                      </div>
-                    ) : (
-                      <div className="flex items-center gap-2 text-xs text-zinc-400">
-                        <RefreshCw className="w-4 h-4 animate-spin" />
-                        <span>Loading password settings...</span>
-                      </div>
-                    )}
-                  </div>
-                ) : (
-                  <form
-                    onSubmit={handleChangePassword}
-                    className={isIvory ? 'p-5 rounded-2xl bg-[#FFFFFF] border border-[#E8E6E0] shadow-sm space-y-5' : 'space-y-5'}
-                  >
-                    <div>
-                      <h3 className={`text-base font-bold ${isIvory ? 'text-[#111827]' : isLight ? 'text-[#211536]' : 'text-white'}`}>
-                        Password &amp; Authentication
-                      </h3>
-                      <p className={`text-xs mt-0.5 ${isIvory ? 'text-[#6B7280]' : isLight ? 'text-[#74638B]' : 'text-zinc-400'}`}>
-                        {hasPassword
-                          ? 'Update your account password (min. 8 characters). Changing your password signs out other web sessions.'
-                          : 'Create a password (min. 8 characters) so you can also log in directly using your email and password.'}
-                      </p>
-                    </div>
-
-                    {passwordNotice && (
-                      <div
-                        className={`p-3.5 rounded-2xl text-xs font-semibold ${
-                          passwordNotice.type === 'success'
-                            ? isIvory || isLight
-                              ? 'bg-emerald-500/10 border border-emerald-500/30 text-emerald-700'
-                              : 'bg-emerald-500/10 border border-emerald-500/30 text-emerald-300'
-                            : isIvory || isLight
-                            ? 'bg-rose-500/10 border border-rose-500/30 text-rose-700'
-                            : 'bg-rose-500/10 border border-rose-500/30 text-rose-300'
-                        }`}
-                      >
-                        {passwordNotice.text}
-                      </div>
-                    )}
-
-                    {hasPassword && (
-                      <div>
-                        <label className={`block text-xs font-semibold mb-1.5 ${isIvory ? 'text-[#111827]' : isLight ? 'text-[#211536]' : 'text-zinc-300'}`}>
-                          Current Password
-                        </label>
-                        <div className="relative">
-                          <Lock className={`absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 ${isIvory ? 'text-[#6B7280]' : isLight ? 'text-[#74638B]' : 'text-zinc-500'}`} />
-                          <input
-                            type={showPassword ? 'text' : 'password'}
-                            autoComplete="current-password"
-                            required
-                            value={currentPassword}
-                            onChange={(e) => setCurrentPassword(e.target.value)}
-                            className={`w-full pl-10 pr-10 py-3 rounded-xl text-sm transition-all focus:outline-none focus:ring-2 ${
-                              isIvory
-                                ? 'bg-[#F7F6F2] border border-[#E8E6E0] text-[#111827] placeholder-[#9CA3AF] focus:border-[#14532D] focus:ring-[#14532D]/15'
-                                : isLight
-                                ? 'bg-[#FAF8FF] border border-[#E5DCF4] text-[#211536] placeholder-[#A494B8] focus:border-[#7C3AED] focus:ring-violet-500/30'
-                                : 'bg-[#1a1a24] border border-[#2a2a38] text-white placeholder-zinc-500 focus:border-violet-500 focus:ring-violet-500/30'
-                            }`}
-                            placeholder="••••••••"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => setShowPassword(!showPassword)}
-                            aria-label={showPassword ? 'Hide password' : 'Show password'}
-                            className={`absolute right-3.5 top-1/2 -translate-y-1/2 cursor-pointer ${isIvory ? 'text-[#6B7280] hover:text-[#111827]' : isLight ? 'text-[#74638B] hover:text-[#211536]' : 'text-zinc-500 hover:text-zinc-300'}`}
-                          >
-                            {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                          </button>
-                        </div>
-                      </div>
-                    )}
-
-                    <div>
-                      <label className={`block text-xs font-semibold mb-1.5 ${isIvory ? 'text-[#111827]' : isLight ? 'text-[#211536]' : 'text-zinc-300'}`}>
-                        {hasPassword ? 'New Password' : 'Create Password'}
-                      </label>
-                      <div className="relative">
-                        <Lock className={`absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 ${isIvory ? 'text-[#6B7280]' : isLight ? 'text-[#74638B]' : 'text-zinc-500'}`} />
-                        <input
-                          type={showPassword ? 'text' : 'password'}
-                          autoComplete="new-password"
-                          required
-                          minLength={8}
-                          value={newPassword}
-                          onChange={(e) => setNewPassword(e.target.value)}
-                          className={`w-full pl-10 pr-4 py-3 rounded-xl text-sm transition-all focus:outline-none focus:ring-2 ${
-                            isIvory
-                              ? 'bg-[#F7F6F2] border border-[#E8E6E0] text-[#111827] placeholder-[#9CA3AF] focus:border-[#14532D] focus:ring-[#14532D]/15'
-                              : isLight
-                              ? 'bg-[#FAF8FF] border border-[#E5DCF4] text-[#211536] placeholder-[#A494B8] focus:border-[#7C3AED] focus:ring-violet-500/30'
-                              : 'bg-[#1a1a24] border border-[#2a2a38] text-white placeholder-zinc-500 focus:border-violet-500 focus:ring-violet-500/30'
-                          }`}
-                          placeholder="Min. 8 characters"
-                        />
-                      </div>
-                      {newPassword.length > 0 && newPassword.length < 8 && (
-                        <p className={`text-[11px] mt-1 ${isIvory || isLight ? 'text-rose-600' : 'text-rose-300'}`}>
-                          {8 - newPassword.length} more character{8 - newPassword.length === 1 ? '' : 's'} required.
-                        </p>
-                      )}
-                    </div>
-
-                    <div>
-                      <label className={`block text-xs font-semibold mb-1.5 ${isIvory ? 'text-[#111827]' : isLight ? 'text-[#211536]' : 'text-zinc-300'}`}>
-                        {hasPassword ? 'Confirm New Password' : 'Confirm Password'}
-                      </label>
-                      <div className="relative">
-                        <Lock className={`absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 ${isIvory ? 'text-[#6B7280]' : isLight ? 'text-[#74638B]' : 'text-zinc-500'}`} />
-                        <input
-                          type={showPassword ? 'text' : 'password'}
-                          required
-                          value={confirmPassword}
-                          onChange={(e) => setConfirmPassword(e.target.value)}
-                          className={`w-full pl-10 pr-4 py-3 rounded-xl text-sm transition-all focus:outline-none focus:ring-2 ${
-                            isIvory
-                              ? 'bg-[#F7F6F2] border border-[#E8E6E0] text-[#111827] placeholder-[#9CA3AF] focus:border-[#14532D] focus:ring-[#14532D]/15'
-                              : isLight
-                              ? 'bg-[#FAF8FF] border border-[#E5DCF4] text-[#211536] placeholder-[#A494B8] focus:border-[#7C3AED] focus:ring-violet-500/30'
-                              : 'bg-[#1a1a24] border border-[#2a2a38] text-white placeholder-zinc-500 focus:border-violet-500 focus:ring-violet-500/30'
-                          }`}
-                          placeholder="••••••••"
-                        />
-                      </div>
-                    </div>
-
-                    <button
-                      type="submit"
-                      disabled={isChangingPassword || !newPassword || !confirmPassword || (hasPassword && !currentPassword)}
-                      className={
-                        isIvory
-                          ? 'w-full py-3.5 px-4 rounded-xl font-bold text-xs text-white bg-[#14532D] hover:bg-[#166534] transition-colors flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer shadow-sm'
-                          : 'w-full py-3.5 px-4 rounded-xl font-bold text-xs text-white bg-[#7C3AED] hover:bg-[#6D28D9] active:scale-[0.99] transition-all shadow-md shadow-[#7C3AED]/30 flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer'
-                      }
-                    >
-                      {isChangingPassword ? (
-                        <RefreshCw className="w-4 h-4 animate-spin" />
-                      ) : (
-                        <span>{hasPassword ? 'Update Password' : 'Set Account Password'}</span>
-                      )}
-                    </button>
-                  </form>
-                )}
-
-                <ActiveSessionsSection />
-              </div>
             )}
 
             {/* TAB 3: TELEGRAM BOT LINKING OR WEB BACKUP */}

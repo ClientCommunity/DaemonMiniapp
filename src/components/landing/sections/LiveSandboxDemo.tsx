@@ -115,15 +115,11 @@ export const LiveSandboxDemo: React.FC<LiveSandboxDemoProps> = ({ onOpenRates: _
         boxShadow: '0 16px 40px -8px rgba(109, 40, 217, 0.12), 0 4px 16px -2px rgba(109, 40, 217, 0.04)',
       }}
     >
-      {/* Top Ambient Glow */}
-      <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-violet-500 via-purple-500 to-indigo-500" />
-
       {/* Header Bar */}
       <div className="flex items-center justify-between pb-3.5 mb-3.5 border-b" style={{ borderColor: '#F0E9FF' }}>
         <div className="flex items-center gap-2">
-          <span className="relative flex h-2.5 w-2.5">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+          <span className="relative flex h-2 w-2">
+            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
           </span>
           <span className="text-xs font-bold uppercase tracking-wider" style={{ color: '#211536' }}>
             Live Carrier Sandbox
@@ -168,7 +164,7 @@ export const LiveSandboxDemo: React.FC<LiveSandboxDemoProps> = ({ onOpenRates: _
           <span className="text-[11px] font-medium" style={{ color: '#74638B' }}>
             Assigned Mobile Line
           </span>
-          <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-700">
+          <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-700">
             {active.carrier}
           </span>
         </div>
@@ -203,7 +199,7 @@ export const LiveSandboxDemo: React.FC<LiveSandboxDemoProps> = ({ onOpenRates: _
               Incoming SMS Received
             </span>
           </div>
-          <span className="text-[10px] text-zinc-400 font-mono">Just now</span>
+          <span className="text-[11px] text-zinc-400 font-mono">Just now</span>
         </div>
 
         <p className="text-xs leading-relaxed mb-3.5 font-sans" style={{ color: '#514364' }}>
@@ -213,7 +209,7 @@ export const LiveSandboxDemo: React.FC<LiveSandboxDemoProps> = ({ onOpenRates: _
         {/* Extracted OTP Badge with 1-Click Copy */}
         <div className="flex items-center justify-between p-2.5 rounded-xl bg-white shadow-sm">
           <div className="flex flex-col">
-            <span className="text-[10px] uppercase font-bold text-[#74638B] tracking-wider">
+            <span className="text-[11px] uppercase font-bold text-[#74638B] tracking-wider">
               Verification Code
             </span>
             <span className="text-xl font-black font-mono tracking-wider" style={{ color: '#6D28D9' }}>
@@ -268,7 +264,7 @@ export const LiveSandboxDemo: React.FC<LiveSandboxDemoProps> = ({ onOpenRates: _
           <span className="text-xs font-bold text-emerald-950">
             100% Automated Refund Guarantee
           </span>
-          <span className="text-[10.5px] text-emerald-800 leading-snug mt-0.5">
+          <span className="text-[11px] text-emerald-800 leading-snug mt-0.5">
             If no SMS arrives within the countdown window, funds are credited back to your balance automatically. Zero manual tickets needed.
           </span>
         </div>

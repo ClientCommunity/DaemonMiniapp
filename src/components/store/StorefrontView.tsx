@@ -11,7 +11,6 @@ import {
   ArrowLeft,
   ArrowRight,
   ShieldCheck,
-  Zap,
 } from 'lucide-react';
 
 interface ServerMeta {
@@ -354,7 +353,7 @@ export const StorefrontView: React.FC = () => {
                       >
                         {isEnabled ? priceText : 'Offline'}
                       </span>
-                      <span className="text-[10px] text-[#6B7280] tabular-nums">
+                      <span className="text-[11px] text-[#6B7280] tabular-nums">
                         {isEnabled ? (stat?.countLabel || srv.fallbackPrice) : 'Maintenance'}
                       </span>
                     </div>
@@ -445,17 +444,21 @@ export const StorefrontView: React.FC = () => {
               Pick a server below to browse &amp; buy
             </p>
           </div>
-          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#22c55e] bg-[#22c55e]/15 px-2.5 py-1 rounded-full shrink-0">
+          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#22c55e] bg-[#22c55e]/15 px-2.5 py-1 rounded-full shrink-0">
             <ShieldCheck className="w-3.5 h-3.5" />
             <span>Auto-Refund Guard</span>
           </span>
         </div>
 
-        {/* Compact 2-Row Physical Server Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5">
+        {/* Clean Server Directory Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
           {SERVERS.map((srv) => {
             const stat = serverStats[srv.id];
             const isEnabled = serverStatuses[srv.id] !== false;
+            const priceLabel =
+              stat?.minPrice !== null && stat?.minPrice !== undefined
+                ? `From ${formatPrice(stat.minPrice)}`
+                : srv.fallbackPrice;
             return (
               <div
                 key={srv.id}
@@ -464,92 +467,41 @@ export const StorefrontView: React.FC = () => {
                   isEnabled ? 'cursor-pointer' : 'opacity-55 cursor-not-allowed'
                 }`}
               >
-                {/* Crisp 3px Top Accent Bar */}
-                <div className={`h-[3px] w-full ${isEnabled ? srv.accentBar : 'bg-zinc-600'}`} />
-
-                <div className="p-3 flex flex-col gap-2.5">
-                  {/* ROW 1: Real Brand Icon + Title/Benefit + Value Badge */}
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <div className={`relative w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+                <div className="p-4 flex flex-col gap-3">
+                  {/* Title + 1-line benefit */}
+                  <div className="flex items-start justify-between gap-2.5">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className={`relative w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
                         isLight ? 'bg-slate-100' : 'bg-white/[0.06]'
                       }`}>
                         <PlatformIcon platform={srv.mainPlatform} className="w-5 h-5" />
-                        {isEnabled && srv.dotColor && (
-                          <span className={`absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ${srv.dotColor} ring-2 ${isLight ? 'ring-white' : 'ring-[#181820]'}`} />
-                        )}
-                        {isEnabled && srv.showZapOverlay && (
-                          <span className={`absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-amber-400 flex items-center justify-center ring-2 ${isLight ? 'ring-white' : 'ring-[#181820]'}`}>
-                            <Zap className="w-2.5 h-2.5 text-black fill-black" />
-                          </span>
-                        )}
                       </div>
                       <div className="flex flex-col min-w-0">
-                        <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#a1a1aa] leading-tight">
-                          {srv.id === 5 ? 'SMM' : `Server ${srv.id}`}
-                        </span>
-                        <span className="text-xs sm:text-[13px] font-extrabold text-white truncate">
+                        <span className="text-[13px] font-bold text-white truncate font-display">
                           {srv.name}
                         </span>
-                        <span className="text-[11px] text-[#a1a1aa] truncate">
+                        <span className="text-[11px] text-[#a1a1aa] truncate mt-0.5">
                           {isEnabled ? srv.benefit : 'Temporarily disabled for maintenance'}
                         </span>
                       </div>
                     </div>
 
-                    <span className={`text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-full shrink-0 ${
-                      isEnabled ? srv.badgeColor : 'bg-amber-500/15 text-amber-400'
-                    }`}>
-                      {isEnabled ? srv.badge : 'MAINTENANCE'}
-                    </span>
+                    {!isEnabled && (
+                      <span className="text-[11px] font-semibold uppercase px-2 py-0.5 rounded-full shrink-0 bg-amber-500/15 text-amber-400">
+                        Offline
+                      </span>
+                    )}
                   </div>
 
-                  {/* ROW 2: Real Social Media Icons / Micro-Tags + Live Price + 2.5D Open Button */}
-                  <div className="flex items-center justify-between gap-2 pt-0.5">
-                    <div className="flex items-center gap-2 min-w-0">
-                      {srv.socialIcons ? (
-                        <div className="flex items-center -space-x-1 shrink-0">
-                          {srv.socialIcons.map((iconCode) => (
-                            <div
-                              key={iconCode}
-                              className={`w-5 h-5 rounded-full flex items-center justify-center ring-1 ${
-                                isLight ? 'bg-white ring-slate-200' : 'bg-[#121217] ring-[#262630]'
-                              }`}
-                            >
-                              <PlatformIcon platform={iconCode} className="w-3.5 h-3.5" />
-                            </div>
-                          ))}
-                          {srv.moreLabel && (
-                            <span className={`ml-1.5 text-[9px] font-bold px-1.5 py-0.5 rounded-full ${
-                              isLight ? 'bg-slate-100 text-slate-600' : 'bg-white/[0.06] text-[#a1a1aa]'
-                            }`}>
-                              {srv.moreLabel}
-                            </span>
-                          )}
-                        </div>
-                      ) : srv.tags ? (
-                        <div className="flex items-center gap-1 shrink-0">
-                          {srv.tags.map((t) => (
-                            <span
-                              key={t}
-                              className={`text-[9.5px] font-semibold px-1.5 py-0.5 rounded-md ${
-                                isLight ? 'bg-slate-100 text-slate-700' : 'bg-white/[0.06] text-[#d4d4d8]'
-                              }`}
-                            >
-                              {t}
-                            </span>
-                          ))}
-                        </div>
-                      ) : null}
-
-                      <div className="flex flex-col leading-tight min-w-0">
-                        <span className="text-[10px] text-[#71717a] truncate">
-                          {stat?.countLabel || srv.fallbackCount}
-                        </span>
-                        <span className="text-[11px] font-extrabold text-[#22c55e] font-mono tabular-nums truncate">
-                          {stat?.minPrice !== null && stat?.minPrice !== undefined ? `From ${formatPrice(stat.minPrice)}` : srv.fallbackPrice}
-                        </span>
-                      </div>
+                  {/* Price + Open Button */}
+                  <div className="flex items-center justify-between gap-2 pt-2 border-t border-white/[0.06]">
+                    <div className="flex flex-col leading-tight min-w-0">
+                      <span className="text-[13px] font-semibold text-[#22c55e] font-mono tabular-nums truncate">
+                        {isEnabled ? priceLabel : 'Maintenance'}
+                      </span>
+                      <span className="text-[11px] text-[#a1a1aa] font-mono tabular-nums truncate">
+                        {isEnabled ? (stat?.countLabel || srv.fallbackCount) : `Server ${srv.id}`}
+                      </span>
                     </div>
 
                     <button
@@ -559,14 +511,14 @@ export const StorefrontView: React.FC = () => {
                         e.stopPropagation();
                         handleOpenServer(srv.id);
                       }}
-                      className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-[11px] font-bold shrink-0 ${
+                      className={`inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl text-xs font-semibold shrink-0 ${
                         isEnabled
                           ? 'btn-25d-primary cursor-pointer'
                           : 'bg-zinc-800 text-zinc-400 border border-zinc-700 cursor-not-allowed'
                       }`}
                     >
                       <span>{isEnabled ? 'Open' : 'Offline'}</span>
-                      {isEnabled && <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />}
+                      {isEnabled && <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />}
                     </button>
                   </div>
                 </div>
@@ -605,7 +557,7 @@ export const StorefrontView: React.FC = () => {
               <span className="text-xs sm:text-sm font-extrabold text-white truncate">
                 Server {activeMeta.id} · {activeMeta.name}
               </span>
-              <span className="text-[10px] text-[#a1a1aa] truncate hidden sm:block">
+              <span className="text-[11px] text-[#a1a1aa] truncate hidden sm:block">
                 {activeMeta.benefit}
               </span>
             </div>

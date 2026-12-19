@@ -54,12 +54,25 @@ import {
 
 const LOCAL_STORAGE_KEY = 'krish_telebot_miniapp_state_v2';
 
+export type AppTab =
+  | 'home'
+  | 'store'
+  | 'deposit'
+  | 'history'
+  | 'profile'
+  | 'settings'
+  | 'appearance'
+  | 'refer'
+  | 'security'
+  | 'support'
+  | 'notifications';
+
 export interface AppContextType {
   // State
   user: UserProfile;
   transferableBalance: number;
   currency: CurrencyPreference;
-  activeTab: 'home' | 'store' | 'deposit' | 'history' | 'profile' | 'settings' | 'appearance' | 'refer';
+  activeTab: AppTab;
   selectedServer: 1 | 2 | 3 | 4 | 5 | 6 | 7;
   activeOtpSession: ActiveOtpSession | null;
   activeNumbers: ActiveNumberItem[];
@@ -109,7 +122,7 @@ export interface AppContextType {
   closeServer2Modal: () => void;
 
   // Actions
-  setActiveTab: (tab: 'home' | 'store' | 'deposit' | 'history' | 'profile' | 'settings' | 'appearance' | 'refer') => void;
+  setActiveTab: (tab: AppTab) => void;
   setSelectedServer: (server: 1 | 2 | 3 | 4 | 5 | 6 | 7) => void;
   toggleCurrency: () => void;
   formatPrice: (amountInr: number) => string;
@@ -285,8 +298,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       return getSavedState('currency', 'INR');
     }
   });
-  const [activeTab, setActiveTab] = useState<'home' | 'store' | 'deposit' | 'history' | 'profile' | 'settings' | 'appearance' | 'refer'>(() =>
-    getSavedState('activeTab', 'home')
+  const [activeTab, setActiveTab] = useState<AppTab>(() =>
+    getSavedState<AppTab>('activeTab', 'home')
   );
   const [selectedServer, setSelectedServer] = useState<1 | 2 | 3 | 4 | 5 | 6 | 7>(() =>
     getSavedState('selectedServer', 1)

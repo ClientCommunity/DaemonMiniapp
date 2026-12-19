@@ -2,8 +2,17 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
+:root,
+html.dark {
   color-scheme: dark;
+  --bg: #0B0F17;
+  --surface: #121826;
+  --surface-muted: #182032;
+  --border: #232C3F;
+  --text: #F1F5F9;
+  --text-muted: #94A3B8;
+  --accent: #6366F1;
+  --positive: #10B981;
   --sat: env(safe-area-inset-top, 0px);
   --sab: env(safe-area-inset-bottom, 0px);
   --sal: env(safe-area-inset-left, 0px);
@@ -18,13 +27,18 @@
 body {
   margin: 0;
   padding: 0;
-  background-color: #0b0b0e;
-  color: #ffffff;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", sans-serif;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   user-select: text;
   -webkit-user-select: text;
   touch-action: manipulation;
   overflow-x: hidden;
+}
+
+.financial-metric {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-variant-numeric: tabular-nums zero;
 }
 
 /* Custom scrollbar hiding */
@@ -67,11 +81,19 @@ body {
 
 html.light {
   color-scheme: light;
+  --bg: #F8FAFC;
+  --surface: #FFFFFF;
+  --surface-muted: #F1F5F9;
+  --border: #E2E8F0;
+  --text: #0F172A;
+  --text-muted: #475569;
+  --accent: #4F46E5;
+  --positive: #059669;
 }
 
 html.light body {
-  background-color: #f6f7fb !important;
-  color: #0f172a !important;
+  background-color: var(--bg) !important;
+  color: var(--text) !important;
 }
 
 /* Base Surfaces & Layout Containers */
@@ -570,17 +592,14 @@ html.light .landing-google-btn span {
 }
 
 /* ==========================================================================
-   2.5D Tactile Button System (Zero Neon Glow, Clean Physical Depth)
+   Crisp Modern Button System (Flat with Subtle Hairline Depth)
    ========================================================================== */
 .btn-25d-primary {
-  background: linear-gradient(180deg, #8b5cf6 0%, #7c3aed 100%);
+  background: var(--accent, #6366F1);
   color: #ffffff;
-  border: none !important;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.28),
-    0 3px 0 #4c1d95,
-    0 6px 14px rgba(0, 0, 0, 0.35);
-  transition: transform 0.12s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.12s ease, filter 0.12s ease;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  transition: transform 0.12s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.12s ease, background-color 0.12s ease, filter 0.12s ease;
 }
 
 .btn-25d-primary:hover {
@@ -588,44 +607,32 @@ html.light .landing-google-btn span {
 }
 
 .btn-25d-primary:active {
-  transform: translateY(2px);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.2),
-    0 1px 0 #4c1d95,
-    0 2px 6px rgba(0, 0, 0, 0.3);
+  transform: translateY(1px);
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.2);
 }
 
 .btn-25d-secondary {
-  background: linear-gradient(180deg, #252534 0%, #1c1c28 100%);
-  color: #ffffff;
-  border: none !important;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.1),
-    0 3px 0 #0e0e14,
-    0 5px 12px rgba(0, 0, 0, 0.32);
-  transition: transform 0.12s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.12s ease, background 0.12s ease;
+  background: var(--surface-muted, #182032);
+  color: var(--text, #F1F5F9);
+  border: 1px solid var(--border, #232C3F);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14);
+  transition: transform 0.12s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.12s ease, background-color 0.12s ease, border-color 0.12s ease;
 }
 
 .btn-25d-secondary:hover {
-  background: linear-gradient(180deg, #2c2c3d 0%, #222230 100%);
+  background: #1f293d;
 }
 
 .btn-25d-secondary:active {
-  transform: translateY(2px);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.06),
-    0 1px 0 #0e0e14,
-    0 2px 5px rgba(0, 0, 0, 0.28);
+  transform: translateY(1px);
+  box-shadow: none;
 }
 
 .btn-25d-amber {
-  background: linear-gradient(180deg, #fbbf24 0%, #f59e0b 100%);
+  background: #f59e0b;
   color: #181002 !important;
-  border: none !important;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.45),
-    0 2px 0 #b45309,
-    0 4px 10px rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.16);
   transition: transform 0.12s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.12s ease, filter 0.12s ease;
 }
 
@@ -634,50 +641,36 @@ html.light .landing-google-btn span {
 }
 
 .btn-25d-amber:active {
-  transform: translateY(1.5px);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.3),
-    0 0.5px 0 #b45309,
-    0 1px 4px rgba(0, 0, 0, 0.22);
+  transform: translateY(1px);
+  box-shadow: none;
 }
 
 .btn-25d-emerald {
-  background: linear-gradient(180deg, #22c55e 0%, #16a34a 100%);
+  background: var(--positive, #10B981);
   color: #ffffff;
-  border: none !important;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.28),
-    0 3px 0 #15803d,
-    0 6px 14px rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
   transition: transform 0.12s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.12s ease, filter 0.12s ease;
 }
 
 .btn-25d-emerald:active {
-  transform: translateY(2px);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.18),
-    0 1px 0 #15803d,
-    0 2px 6px rgba(0, 0, 0, 0.25);
+  transform: translateY(1px);
+  box-shadow: none;
 }
 
 html.light .btn-25d-secondary {
-  background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%) !important;
-  color: #0f172a !important;
-  box-shadow:
-    inset 0 1px 0 #ffffff,
-    0 3px 0 #cbd5e1,
-    0 4px 10px rgba(15, 23, 42, 0.08) !important;
+  background: #FFFFFF !important;
+  color: #0F172A !important;
+  border: 1px solid #E2E8F0 !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05) !important;
 }
 
 html.light .btn-25d-secondary:hover {
-  background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%) !important;
+  background: #F1F5F9 !important;
 }
 
 html.light .btn-25d-secondary:active {
-  box-shadow:
-    inset 0 1px 0 #ffffff,
-    0 1px 0 #cbd5e1,
-    0 2px 4px rgba(15, 23, 42, 0.06) !important;
+  box-shadow: none !important;
 }
 
 /* ATM / Debit Card Surface (Rich dark metallic card in both Dark & Light mode) */
@@ -736,53 +729,35 @@ html.light .pinned-deal-pill:hover {
   background-color: #fffbeb !important;
 }
 
-/* Store Hub Server Cards (2.5D physical card feel in Dark & Light mode) */
+/* Store Hub Server Cards (Clean Hairline Surfaces) */
 .store-server-card {
-  background: linear-gradient(180deg, #222230 0%, #171722 100%);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.1),
-    0 4px 0 #0a0a10,
-    0 10px 20px rgba(0, 0, 0, 0.42);
-  transition: transform 0.12s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.12s ease, background 0.15s ease;
+  background: var(--surface, #121826);
+  border: 1px solid var(--border, #232C3F);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
 }
 .store-server-card:hover {
-  background: linear-gradient(180deg, #272738 0%, #1b1b28 100%);
-  transform: translateY(-1px);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.13),
-    0 5px 0 #0a0a10,
-    0 14px 24px rgba(0, 0, 0, 0.48);
+  background: var(--surface-muted, #182032);
+  border-color: rgba(99, 102, 241, 0.45);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.24);
 }
 .store-server-card:active {
-  transform: translateY(2px);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.06),
-    0 2px 0 #0a0a10,
-    0 4px 10px rgba(0, 0, 0, 0.35);
+  transform: translateY(1px);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
 }
 html.light .store-server-card {
-  background: linear-gradient(180deg, #ffffff 0%, #f4f6fb 100%) !important;
-  border: 1px solid #e2e8f0 !important;
-  box-shadow:
-    inset 0 1px 0 #ffffff,
-    0 4px 0 #cbd5e1,
-    0 8px 18px rgba(15, 23, 42, 0.08) !important;
+  background: #FFFFFF !important;
+  border: 1px solid #E2E8F0 !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
 }
 html.light .store-server-card:hover {
-  background: linear-gradient(180deg, #ffffff 0%, #eef2f8 100%) !important;
-  transform: translateY(-1px);
-  box-shadow:
-    inset 0 1px 0 #ffffff,
-    0 5px 0 #cbd5e1,
-    0 12px 24px rgba(15, 23, 42, 0.12) !important;
+  background: #F8FAFC !important;
+  border-color: #CBD5E1 !important;
+  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.06) !important;
 }
 html.light .store-server-card:active {
-  transform: translateY(2px);
-  box-shadow:
-    inset 0 1px 0 #ffffff,
-    0 2px 0 #cbd5e1,
-    0 4px 8px rgba(15, 23, 42, 0.08) !important;
+  transform: translateY(1px);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
 }
 html.light .pinned-deal-pill .pinned-s-badge {
   background-color: #fef3c7 !important;
@@ -799,11 +774,19 @@ html.light .pinned-deal-pill .pinned-hot-text {
 
 html.ivory {
   color-scheme: light;
+  --bg: #FAF9F5;
+  --surface: #FFFFFF;
+  --surface-muted: #F4F2EC;
+  --border: #E5E4DE;
+  --text: #1A1D1A;
+  --text-muted: #5C615C;
+  --accent: #14532D;
+  --positive: #15803D;
 }
 
 html.ivory body {
-  background-color: #F7F6F2 !important;
-  color: #111827 !important;
+  background-color: var(--bg) !important;
+  color: var(--text) !important;
 }
 
 /* Base Surfaces */

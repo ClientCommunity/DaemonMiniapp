@@ -87,12 +87,12 @@ export const LandingHeader: React.FC<LandingHeaderProps> = ({
           </div>
           <div className="flex flex-col">
             <span
-              className="text-base font-black tracking-tight leading-none group-hover:text-purple-900 transition-colors"
+              className="font-display text-base font-bold tracking-tight leading-none group-hover:text-purple-900 transition-colors"
               style={{ color: '#211536' }}
             >
               Daemon OTP
             </span>
-            <span className="text-[10px] font-medium" style={{ color: '#74638B' }}>
+            <span className="text-[11px] font-medium" style={{ color: '#74638B' }}>
               Virtual Numbers &amp; Sessions
             </span>
           </div>
