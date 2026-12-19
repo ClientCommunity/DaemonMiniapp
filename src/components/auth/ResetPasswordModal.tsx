@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { Lock, Eye, EyeOff, CheckCircle2, X, RefreshCw } from 'lucide-react';
 import { webAuthApi } from '../../api/endpoints';
 
@@ -40,9 +41,15 @@ export const ResetPasswordModal: React.FC<ResetPasswordModalProps> = ({
           setTokenError(res.error || 'This reset link has expired or is invalid.');
         }
       })
-      .catch(() => {
+      .catch((err: unknown) => {
         if (mounted) {
-          setTokenError('Unable to verify reset link. It may be expired or already used.');
+          const respErr = (err as any)?.response?.data?.error;
+          setTokenError(
+            respErr ||
+              (err instanceof Error && err.message
+                ? err.message
+                : 'Unable to verify reset link. It may be expired or already used.')
+          );
         }
       })
       .finally(() => {
@@ -54,12 +61,27 @@ export const ResetPasswordModal: React.FC<ResetPasswordModalProps> = ({
     };
   }, [isOpen, token]);
 
+  // Body scroll lock & Escape-to-close
+  useEffect(() => {
+    if (!isOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newPassword || newPassword.length < 6) {
-      setErrorMsg('Password must be at least 6 characters long.');
+    if (!newPassword || newPassword.length < 8) {
+      setErrorMsg('Password must be at least 8 characters long.');
       return;
     }
     if (newPassword !== confirmPassword) {
@@ -77,21 +99,28 @@ export const ResetPasswordModal: React.FC<ResetPasswordModalProps> = ({
       } else {
         setErrorMsg(res.error || 'Failed to update password.');
       }
-    } catch {
-      setErrorMsg('Network error. Please try again.');
+    } catch (err: unknown) {
+      const respErr = (err as any)?.response?.data?.error;
+      setErrorMsg(respErr || (err instanceof Error ? err.message : 'Network error. Please try again.'));
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="relative w-full max-w-md bg-white rounded-3xl p-6 sm:p-8 shadow-2xl border border-violet-100 flex flex-col text-[#211536]">
+  const modalNode = (
+    <div
+      className="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className="relative w-full max-w-md bg-white rounded-3xl p-6 sm:p-8 shadow-2xl border border-violet-100 flex flex-col text-[#211536]" role="dialog" aria-modal="true" aria-label="Reset Password">
         {/* Close Button */}
         <button
           onClick={onClose}
           type="button"
-          className="absolute top-5 right-5 p-2 rounded-xl text-zinc-400 hover:text-zinc-600 hover:bg-zinc-100 transition-colors"
+          className="absolute top-5 right-5 p-2 rounded-xl text-zinc-400 hover:text-zinc-600 hover:bg-zinc-100 transition-colors cursor-pointer"
+          aria-label="Close modal"
           title="Close modal"
         >
           <X className="w-5 h-5" />
@@ -146,7 +175,7 @@ export const ResetPasswordModal: React.FC<ResetPasswordModalProps> = ({
               </div>
               <h3 className="text-xl font-bold tracking-tight text-[#211536]">Set New Password</h3>
               <p className="text-xs text-zinc-500 mt-1 max-w-[320px]">
-                Choose a strong password with at least 6 characters.
+                Choose a strong password with at least 8 characters. Resetting your password signs out other web sessions.
               </p>
             </div>
 
@@ -165,20 +194,28 @@ export const ResetPasswordModal: React.FC<ResetPasswordModalProps> = ({
                   <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
                   <input
                     type={showPassword ? 'text' : 'password'}
+                    autoComplete="new-password"
                     required
+                    minLength={8}
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
-                    placeholder="••••••••"
+                    placeholder="Min. 8 characters"
                     className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-violet-50/40 border border-violet-200 text-sm text-[#211536] placeholder-zinc-400 focus:bg-white focus:border-violet-600 focus:outline-none focus:ring-4 focus:ring-violet-500/10 transition-all"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600"
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 cursor-pointer"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
+                {newPassword.length > 0 && newPassword.length < 8 && (
+                  <p className="text-[11px] text-rose-600 mt-1">
+                    {8 - newPassword.length} more character{8 - newPassword.length === 1 ? '' : 's'} required.
+                  </p>
+                )}
               </div>
 
               <div>
@@ -189,10 +226,12 @@ export const ResetPasswordModal: React.FC<ResetPasswordModalProps> = ({
                   <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
                   <input
                     type={showPassword ? 'text' : 'password'}
+                    autoComplete="new-password"
                     required
+                    minLength={8}
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
-                    placeholder="••••••••"
+                    placeholder="Re-enter new password"
                     className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-violet-50/40 border border-violet-200 text-sm text-[#211536] placeholder-zinc-400 focus:bg-white focus:border-violet-600 focus:outline-none focus:ring-4 focus:ring-violet-500/10 transition-all"
                   />
                 </div>
@@ -211,4 +250,6 @@ export const ResetPasswordModal: React.FC<ResetPasswordModalProps> = ({
       </div>
     </div>
   );
+
+  return typeof document !== 'undefined' ? createPortal(modalNode, document.body) : null;
 };

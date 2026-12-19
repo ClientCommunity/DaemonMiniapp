@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { Mail, ArrowRight, RefreshCw, X, ShieldCheck } from 'lucide-react';
 import { webAuthApi, WebAuthResponse } from '../../api/endpoints';
 
@@ -66,6 +67,21 @@ export const OtpVerificationModal: React.FC<OtpVerificationModalProps> = ({
     const timer = setInterval(() => setResendCooldown((prev) => prev - 1), 1000);
     return () => clearInterval(timer);
   }, [isOpen, resendCooldown]);
+
+  // Body scroll lock & Escape-to-close
+  useEffect(() => {
+    if (!isOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -188,21 +204,30 @@ export const OtpVerificationModal: React.FC<OtpVerificationModalProps> = ({
       } else {
         setErrorMsg(res.error || 'Failed to resend code.');
       }
-    } catch {
-      setErrorMsg('Unable to resend verification code right now.');
+    } catch (err: unknown) {
+      const respErr = (err as any)?.response?.data?.error;
+      setErrorMsg(
+        respErr || (err instanceof Error ? err.message : 'Unable to resend verification code right now.')
+      );
     } finally {
       setIsResending(false);
     }
   };
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="relative w-full max-w-md bg-white rounded-3xl p-6 sm:p-8 shadow-2xl border border-violet-100 flex flex-col text-[#211536]">
+  const modalNode = (
+    <div
+      className="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className="relative w-full max-w-md bg-white rounded-3xl p-6 sm:p-8 shadow-2xl border border-violet-100 flex flex-col text-[#211536]" role="dialog" aria-modal="true" aria-label="Verify Email">
         {/* Close Button */}
         <button
           onClick={onClose}
           type="button"
-          className="absolute top-5 right-5 p-2 rounded-xl text-zinc-400 hover:text-zinc-600 hover:bg-zinc-100 transition-colors"
+          className="absolute top-5 right-5 p-2 rounded-xl text-zinc-400 hover:text-zinc-600 hover:bg-zinc-100 transition-colors cursor-pointer"
+          aria-label="Close modal"
           title="Close modal"
         >
           <X className="w-5 h-5" />
@@ -295,4 +320,6 @@ export const OtpVerificationModal: React.FC<OtpVerificationModalProps> = ({
       </div>
     </div>
   );
+
+  return typeof document !== 'undefined' ? createPortal(modalNode, document.body) : null;
 };

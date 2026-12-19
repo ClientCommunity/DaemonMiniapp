@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { KeyRound, Mail, ArrowRight, X, CheckCircle2 } from 'lucide-react';
 import { webAuthApi } from '../../api/endpoints';
 
@@ -26,6 +27,21 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
     }
   }, [isOpen, initialEmail]);
 
+  // Body scroll lock & Escape-to-close
+  useEffect(() => {
+    if (!isOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -47,21 +63,28 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
       } else {
         setErrorMsg(res.error || 'Failed to request password reset.');
       }
-    } catch {
-      setErrorMsg('Network error. Please try again.');
+    } catch (err: unknown) {
+      const respErr = (err as any)?.response?.data?.error;
+      setErrorMsg(respErr || (err instanceof Error ? err.message : 'Network error. Please try again.'));
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="relative w-full max-w-md bg-white rounded-3xl p-6 sm:p-8 shadow-2xl border border-violet-100 flex flex-col text-[#211536]">
+  const modalNode = (
+    <div
+      className="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className="relative w-full max-w-md bg-white rounded-3xl p-6 sm:p-8 shadow-2xl border border-violet-100 flex flex-col text-[#211536]" role="dialog" aria-modal="true" aria-label="Forgot Password">
         {/* Close Button */}
         <button
           onClick={onClose}
           type="button"
-          className="absolute top-5 right-5 p-2 rounded-xl text-zinc-400 hover:text-zinc-600 hover:bg-zinc-100 transition-colors"
+          className="absolute top-5 right-5 p-2 rounded-xl text-zinc-400 hover:text-zinc-600 hover:bg-zinc-100 transition-colors cursor-pointer"
+          aria-label="Close modal"
           title="Close modal"
         >
           <X className="w-5 h-5" />
@@ -116,6 +139,7 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
                   <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
                   <input
                     type="email"
+                    autoComplete="email"
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
@@ -145,4 +169,6 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
       </div>
     </div>
   );
+
+  return typeof document !== 'undefined' ? createPortal(modalNode, document.body) : null;
 };

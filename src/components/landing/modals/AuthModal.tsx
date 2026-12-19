@@ -65,13 +65,22 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const [regPassword, setRegPassword] = useState('');
   const [regWhatsapp, setRegWhatsapp] = useState('');
   const [regTelegram, setRegTelegram] = useState('');
-  const [regAgreedTerms, setRegAgreedTerms] = useState(true);
+  const [regAgreedTerms, setRegAgreedTerms] = useState(false);
 
   // States
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [notice, setNotice] = useState<{ type: 'error' | 'success' | 'info'; text: string } | null>(null);
   const [gsiLoaded, setGsiLoaded] = useState(false);
+  const [gsiTimedOut, setGsiTimedOut] = useState(false);
   const googleBtnRef = useRef<HTMLDivElement>(null);
+
+  // Latest-value refs so Google GSI callback never captures stale closures
+  const pendingBuyItemRef = useRef(pendingBuyItem);
+  pendingBuyItemRef.current = pendingBuyItem;
+  const onLoginSuccessRef = useRef(onLoginSuccess);
+  onLoginSuccessRef.current = onLoginSuccess;
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   // Keep modal mode in sync with props
   useEffect(() => {
@@ -95,23 +104,30 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     }
   }, [isOpen, initialMode]);
 
-  // Lock body scroll
+  // Lock body scroll & Escape-to-close
   useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
+    if (!isOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onCloseRef.current();
+    };
+    window.addEventListener('keydown', handleKeyDown);
     return () => {
-      document.body.style.overflow = '';
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
     };
   }, [isOpen]);
 
-  // Initialize Google Sign-In inside modal
+  // Initialize Google Sign-In inside modal (with 10s timeout fallback)
   useEffect(() => {
     if (!isOpen) return;
 
-    let timer: ReturnType<typeof setTimeout> | null = null;
+    setGsiTimedOut(false);
+    let loaded = false;
+    let pollTimer: ReturnType<typeof setInterval> | null = null;
+    let timeoutTimer: ReturnType<typeof setTimeout> | null = null;
+
     const renderGsi = () => {
       try {
         const google = (window as unknown as {
@@ -143,8 +159,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             width: computedWidth,
             logo_alignment: 'left',
           });
+          loaded = true;
           setGsiLoaded(true);
-          if (timer) clearInterval(timer);
+          setGsiTimedOut(false);
+          if (pollTimer) clearInterval(pollTimer);
+          if (timeoutTimer) clearTimeout(timeoutTimer);
         }
       } catch (e) {
         console.error('Modal Google GSI render error:', e);
@@ -152,10 +171,17 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     };
 
     renderGsi();
-    timer = setInterval(renderGsi, 300);
+    if (!loaded) {
+      pollTimer = setInterval(renderGsi, 300);
+      timeoutTimer = setTimeout(() => {
+        if (pollTimer) clearInterval(pollTimer);
+        if (!loaded) setGsiTimedOut(true);
+      }, 10000);
+    }
 
     return () => {
-      if (timer) clearInterval(timer);
+      if (pollTimer) clearInterval(pollTimer);
+      if (timeoutTimer) clearTimeout(timeoutTimer);
     };
   }, [isOpen, mode]);
 
@@ -170,17 +196,22 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     try {
       const res: GoogleAuthResponse = await authApi.loginWithGoogle(response.credential);
       if (res.success && res.token && res.user) {
-        const targetTab = pendingBuyItem ? 'store' : undefined;
+        const targetTab = pendingBuyItemRef.current ? 'store' : undefined;
         setWebUserToken(res.token);
-        onClose();
-        onLoginSuccess(res.token, { ...res.user, account_merged: (res as any).account_merged }, targetTab);
+        onCloseRef.current();
+        onLoginSuccessRef.current(
+          res.token,
+          { ...res.user, account_merged: (res as any).account_merged },
+          targetTab
+        );
       } else {
         setNotice({ type: 'error', text: res.error || 'Failed to authenticate with Google.' });
       }
     } catch (err: unknown) {
+      const respErr = (err as any)?.response?.data?.error;
       setNotice({
         type: 'error',
-        text: err instanceof Error ? err.message : 'Google authentication network error.',
+        text: respErr || (err instanceof Error ? err.message : 'Google authentication network error.'),
       });
     } finally {
       setIsSubmitting(false);
@@ -216,9 +247,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         });
       }
     } catch (err: unknown) {
+      const respErr = (err as any)?.response?.data?.error;
       setNotice({
         type: 'error',
-        text: err instanceof Error ? err.message : 'Network error during sign in.',
+        text: respErr || (err instanceof Error ? err.message : 'Network error during sign in.'),
       });
     } finally {
       setIsSubmitting(false);
@@ -271,9 +303,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         });
       }
     } catch (err: unknown) {
+      const respErr = (err as any)?.response?.data?.error;
       setNotice({
         type: 'error',
-        text: err instanceof Error ? err.message : 'Network error during registration.',
+        text: respErr || (err instanceof Error ? err.message : 'Network error during registration.'),
       });
     } finally {
       setIsSubmitting(false);
@@ -283,10 +316,18 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   if (!isOpen) return null;
 
   const modalNode = (
-    <div className="fixed inset-0 z-[99999] flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm animate-fade-in select-none">
+    <div
+      className="fixed inset-0 z-[99999] flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm animate-fade-in select-none"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
       <div
         className="relative w-full max-w-md bg-white rounded-3xl border shadow-2xl flex flex-col max-h-[92vh] overflow-hidden text-[#211536]"
         style={{ borderColor: '#E5DCF4' }}
+        role="dialog"
+        aria-modal="true"
+        aria-label={mode === 'signin' ? 'Sign In' : 'Create Account'}
       >
         {/* Modal Header */}
         <div
@@ -402,8 +443,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           {/* 1-Click Google Sign In */}
           <div className="flex flex-col items-center justify-center pt-1">
             <div ref={googleBtnRef} className="min-h-[44px] flex justify-center w-full" />
-            {!gsiLoaded && (
+            {!gsiLoaded && !gsiTimedOut && (
               <p className="text-[10px] text-zinc-400 mt-1">Loading Google authentication...</p>
+            )}
+            {!gsiLoaded && gsiTimedOut && (
+              <p className="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 mt-1 text-center">
+                Google Sign-In is unavailable right now (blocked or offline). Please continue with email below.
+              </p>
             )}
           </div>
 
@@ -429,6 +475,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
                   <input
                     type="email"
+                    autoComplete="email"
                     value={loginEmail}
                     onChange={(e) => setLoginEmail(e.target.value)}
                     placeholder="name@example.com"
@@ -459,6 +506,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
                   <input
                     type={showPassword ? 'text' : 'password'}
+                    autoComplete="current-password"
                     value={loginPassword}
                     onChange={(e) => setLoginPassword(e.target.value)}
                     placeholder="••••••••"
@@ -469,7 +517,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600"
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 cursor-pointer"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -508,6 +557,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
                   <input
                     type="email"
+                    autoComplete="email"
                     value={regEmail}
                     onChange={(e) => setRegEmail(e.target.value)}
                     placeholder="name@example.com"
@@ -529,6 +579,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
                   <input
                     type={showPassword ? 'text' : 'password'}
+                    autoComplete="new-password"
                     value={regPassword}
                     onChange={(e) => setRegPassword(e.target.value)}
                     placeholder="Min. 8 characters"
@@ -540,11 +591,17 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600"
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 cursor-pointer"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
+                {regPassword.length > 0 && regPassword.length < 8 && (
+                  <p className="text-[11px] text-rose-600 mt-1">
+                    {8 - regPassword.length} more character{8 - regPassword.length === 1 ? '' : 's'} required.
+                  </p>
+                )}
               </div>
 
               <div className="grid grid-cols-2 gap-2">
@@ -607,7 +664,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
               <button
                 type="submit"
-                disabled={isSubmitting || !regAgreedTerms}
+                disabled={isSubmitting}
                 className="w-full min-h-[44px] py-2.5 px-4 rounded-xl font-bold text-xs text-white flex items-center justify-center gap-2 transition-all shadow-md active:scale-95 disabled:opacity-60 cursor-pointer mt-2"
                 style={{
                   backgroundColor: '#6D28D9',

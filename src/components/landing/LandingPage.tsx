@@ -20,8 +20,10 @@ import { ResetPasswordModal } from '../auth/ResetPasswordModal';
 
 import { authApi } from '../../api/endpoints';
 import { setWebUserToken } from '../../api/client';
+import { useApp } from '../../context/AppContext';
 
 export const LandingPage: React.FC<LandingPageProps> = ({ onLoginSuccess }) => {
+  const { addToast } = useApp();
   // Modal states
   const [isAuthModalOpen, setIsAuthModalOpen] = useState<boolean>(false);
   const [authModalMode, setAuthModalMode] = useState<'signin' | 'register'>('signin');
@@ -145,12 +147,24 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLoginSuccess }) => {
         if (res.success && res.token && res.user) {
           setWebUserToken(res.token);
           handleAuthSuccess(res.token, { ...res.user, account_merged: (res as any).account_merged });
+        } else {
+          addToast(
+            res.error || 'Google sign-in failed. Please try again or use email login.',
+            'error',
+            'Google Sign-In Failed'
+          );
         }
-      } catch (err) {
-        console.error('Google login failed:', err);
+      } catch (err: unknown) {
+        const respErr = (err as any)?.response?.data?.error;
+        addToast(
+          respErr ||
+            (err instanceof Error ? err.message : 'Google sign-in failed. Please try again.'),
+          'error',
+          'Google Sign-In Failed'
+        );
       }
     },
-    [handleAuthSuccess]
+    [handleAuthSuccess, addToast]
   );
 
   // OTP Verification Success

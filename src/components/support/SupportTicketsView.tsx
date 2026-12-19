@@ -71,6 +71,21 @@ const formatShortTime = (iso?: string): string => {
   });
 };
 
+const formatRelativeTime = (iso?: string): string => {
+  if (!iso) return '';
+  const ts = Date.parse(iso);
+  if (isNaN(ts)) return '';
+  const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+  if (diffSec < 60) return 'just now';
+  const diffMin = Math.floor(diffSec / 60);
+  if (diffMin < 60) return `${diffMin}m ago`;
+  const diffHr = Math.floor(diffMin / 60);
+  if (diffHr < 24) return `${diffHr}h ago`;
+  const diffDay = Math.floor(diffHr / 24);
+  if (diffDay < 7) return `${diffDay}d ago`;
+  return new Date(ts).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+};
+
 export const SupportAttachmentImage: React.FC<{
   attachmentUrl: string;
   onZoom?: (blobUrl: string) => void;
@@ -102,16 +117,16 @@ export const SupportAttachmentImage: React.FC<{
 
   if (failed) {
     return (
-      <div className="mt-2 px-2.5 py-1.5 rounded-lg bg-black/15 text-[11px] opacity-80 inline-flex items-center gap-1.5">
-        <ImageIcon className="w-3.5 h-3.5" />
+      <div className="mt-2 px-2.5 py-1.5 rounded-lg bg-white/15 border border-white/20 text-[11px] inline-flex items-center gap-1.5">
+        <ImageIcon className="w-3.5 h-3.5 shrink-0" />
         <span>Screenshot unavailable</span>
       </div>
     );
   }
   if (!blobUrl) {
     return (
-      <div className="mt-2 px-2.5 py-1.5 rounded-lg bg-black/15 text-[11px] opacity-80 inline-flex items-center gap-1.5">
-        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+      <div className="mt-2 px-2.5 py-1.5 rounded-lg bg-white/15 border border-white/20 text-[11px] inline-flex items-center gap-1.5">
+        <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
         <span>Loading screenshot...</span>
       </div>
     );
@@ -121,7 +136,7 @@ export const SupportAttachmentImage: React.FC<{
       src={blobUrl}
       alt="Ticket attachment"
       onClick={() => onZoom?.(blobUrl)}
-      className="mt-2 max-h-48 rounded-xl border border-black/10 object-cover cursor-pointer hover:opacity-90 transition-opacity"
+      className="mt-2 max-h-48 rounded-xl border border-white/20 object-cover cursor-pointer hover:opacity-90 transition-opacity"
     />
   );
 };
@@ -154,6 +169,7 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
   const [isCheckingEmail, setIsCheckingEmail] = useState<boolean>(!user?.email);
   const [connectedEmail, setConnectedEmail] = useState<string | null>(user?.email || null);
   const [isLoadingList, setIsLoadingList] = useState(true);
+  const [listError, setListError] = useState<string | null>(null);
   const [view, setView] = useState<'list' | 'create' | 'chat'>('list');
   const [listFilter, setListFilter] = useState<'all' | 'active' | 'closed'>('all');
   const [listSearch, setListSearch] = useState('');
@@ -164,6 +180,7 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
   const [selectedOrderId, setSelectedOrderId] = useState<string>('');
   const [subject, setSubject] = useState<string>('');
   const [message, setMessage] = useState<string>('');
+  const [formErrors, setFormErrors] = useState<{ subject?: string; message?: string }>({});
   const [screenshotFile, setScreenshotFile] = useState<File | null>(null);
   const [screenshotPreview, setScreenshotPreview] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -172,8 +189,10 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
   const [activeTicket, setActiveTicket] = useState<SupportTicket | null>(null);
   const [messages, setMessages] = useState<SupportMessage[]>([]);
   const [isLoadingThread, setIsLoadingThread] = useState(false);
+  const [threadError, setThreadError] = useState<string | null>(null);
   const [replyText, setReplyText] = useState('');
   const [replyFile, setReplyFile] = useState<File | null>(null);
+  const [replyPreview, setReplyPreview] = useState<string | null>(null);
   const [isSendingReply, setIsSendingReply] = useState(false);
   const [isStartingBotHandoff, setIsStartingBotHandoff] = useState(false);
   const [confirmClose, setConfirmClose] = useState(false);
@@ -182,7 +201,10 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const replyFileInputRef = useRef<HTMLInputElement | null>(null);
+  const chatScrollRef = useRef<HTMLDivElement | null>(null);
   const chatEndRef = useRef<HTMLDivElement | null>(null);
+  const isNearBottomRef = useRef<boolean>(true);
+  const lastTicketIdRef = useRef<number | null>(null);
 
   const recentOrders = useMemo(() => {
     return history
@@ -207,6 +229,7 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
 
   const loadTickets = useCallback(async () => {
     setIsLoadingList(true);
+    setListError(null);
     try {
       const res = await supportApi.listTickets();
       if (res?.success && Array.isArray(res.tickets)) {
@@ -217,9 +240,11 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
         if (res.connected_email !== undefined) {
           setConnectedEmail(res.connected_email);
         }
+      } else {
+        setListError(res?.error || 'Could not load support tickets. Please try again.');
       }
-    } catch {
-      // silent
+    } catch (err: any) {
+      setListError(err?.message || 'Network error while loading support tickets.');
     } finally {
       setIsLoadingList(false);
       setIsCheckingEmail(false);
@@ -230,51 +255,147 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
     void loadTickets();
   }, [loadTickets]);
 
+  // Listen for Telegram native BackButton event when inside chat/create sub-view
+  useEffect(() => {
+    try {
+      sessionStorage.setItem('krish_support_subview', view);
+    } catch {}
+    const onSupportBack = (e: Event) => {
+      if (view === 'chat' || view === 'create') {
+        e.preventDefault();
+        setView('list');
+        if (view === 'chat') {
+          void loadTickets();
+        }
+      }
+    };
+    window.addEventListener('krish_support_back', onSupportBack);
+    return () => {
+      window.removeEventListener('krish_support_back', onSupportBack);
+    };
+  }, [view, loadTickets]);
+
+  useEffect(() => {
+    return () => {
+      try {
+        sessionStorage.removeItem('krish_support_subview');
+      } catch {}
+    };
+  }, []);
+
+  // Escape key closes zoomed image lightbox
+  useEffect(() => {
+    if (!zoomedImg) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setZoomedImg(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [zoomedImg]);
+
   const openTicketChat = useCallback(async (ticketId: number, silent = false) => {
-    if (!silent) setIsLoadingThread(true);
+    if (!silent) {
+      setIsLoadingThread(true);
+      setThreadError(null);
+    }
     try {
       const res = await supportApi.getTicket(ticketId);
       if (res?.success && res.ticket) {
         setActiveTicket(res.ticket);
         setMessages(res.messages || []);
+        setThreadError(null);
         if (!silent) {
           setConfirmClose(false);
           setView('chat');
         }
       } else if (!silent) {
-        addToast(res?.error || 'Could not load ticket.', 'error', 'Error');
+        const msg = res?.error || 'Could not load ticket.';
+        setThreadError(msg);
+        addToast(msg, 'error', 'Error');
       }
     } catch (err: any) {
-      if (!silent) addToast(err?.message || 'Could not load ticket.', 'error', 'Error');
+      if (!silent) {
+        const msg = err?.message || 'Could not load ticket.';
+        setThreadError(msg);
+        addToast(msg, 'error', 'Error');
+      }
     } finally {
       if (!silent) setIsLoadingThread(false);
     }
   }, [addToast]);
 
-  // Pre-fill create flow when navigated from HistoryView with an orderId
+  // Consume deep-link ?ticket=<id> stored by App.tsx
   useEffect(() => {
-    if (initialOrderId) {
+    const consumeDeepLink = () => {
+      try {
+        const raw = sessionStorage.getItem('krish_open_ticket_id');
+        if (!raw) return;
+        sessionStorage.removeItem('krish_open_ticket_id');
+        const tid = Number(raw.trim());
+        if (Number.isInteger(tid) && tid > 0) {
+          void openTicketChat(tid);
+        }
+      } catch {}
+    };
+    consumeDeepLink();
+    window.addEventListener('krish_open_support', consumeDeepLink);
+    return () => window.removeEventListener('krish_open_support', consumeDeepLink);
+  }, [openTicketChat]);
+
+  // Pre-fill create flow when navigated from HistoryView/ReceiptDrawer
+  useEffect(() => {
+    if (!initialOrderId) return;
+    const rawId = String(initialOrderId).trim();
+    const matched = history.find((h) => String(h.id) === rawId);
+    const isActivity = rawId.startsWith('ACT_');
+    const isDeposit = matched?.category === 'deposit';
+    const isTransfer = matched?.category === 'transfer';
+
+    if (isDeposit) {
+      setSelectedTopicKey('deposit');
+      setTicketType('general');
+      setCategory('deposit');
+      setSelectedOrderId('');
+      setSubject(`Issue with Deposit ${rawId}`);
+    } else if (isTransfer || isActivity) {
+      setSelectedTopicKey('account');
+      setTicketType('general');
+      setCategory('general');
+      setSelectedOrderId('');
+      setSubject(isActivity ? 'Issue with account activity' : `Issue with Transfer ${rawId}`);
+    } else {
       setSelectedTopicKey('order');
       setTicketType('order');
       setCategory('order');
-      setSelectedOrderId(initialOrderId);
-      setSubject(`Issue with Order ${initialOrderId}`);
-      setView('create');
-      onConsumedInitialOrder?.();
+      setSelectedOrderId(rawId);
+      setSubject(`Issue with Order ${rawId}`);
     }
-  }, [initialOrderId, onConsumedInitialOrder]);
+    setFormErrors({});
+    setView('create');
+    onConsumedInitialOrder?.();
+  }, [initialOrderId, history, onConsumedInitialOrder]);
 
-  // Poll active ticket chat every 5s
+  // Smart 5s polling: pause when tab hidden, ticket closed, or mobile on list view
   useEffect(() => {
-    if (!activeTicket?.id || view === 'create') return;
+    if (!activeTicket?.id || view === 'create' || activeTicket.status === 'closed') return;
     const id = setInterval(() => {
+      if (typeof document !== 'undefined' && document.hidden) return;
+      if (view === 'list' && typeof window !== 'undefined' && window.innerWidth < 1024) return;
       void openTicketChat(activeTicket.id, true);
     }, 5000);
     return () => clearInterval(id);
-  }, [view, activeTicket?.id, openTicketChat]);
+  }, [view, activeTicket?.id, activeTicket?.status, openTicketChat]);
 
   useEffect(() => {
-    if (activeTicket?.id && view !== 'create') {
+    if (!activeTicket?.id || view === 'create') return;
+    const switchedTicket = lastTicketIdRef.current !== activeTicket.id;
+    if (switchedTicket) {
+      lastTicketIdRef.current = activeTicket.id;
+      isNearBottomRef.current = true;
+      chatEndRef.current?.scrollIntoView({ behavior: 'auto' });
+      return;
+    }
+    if (isNearBottomRef.current) {
       chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
     }
   }, [messages.length, activeTicket?.id, view]);
@@ -287,7 +408,21 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
     };
   }, [screenshotPreview]);
 
+  useEffect(() => {
+    return () => {
+      if (replyPreview) {
+        window.URL.revokeObjectURL(replyPreview);
+      }
+    };
+  }, [replyPreview]);
+
   const handleSelectWebsiteFile = (file: File | null, isReply = false) => {
+    if (isReply && replyFileInputRef.current) {
+      replyFileInputRef.current.value = '';
+    }
+    if (!isReply && fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
     if (!file) return;
     const allowed = ['image/jpeg', 'image/png', 'image/webp'];
     if (!allowed.includes(file.type)) {
@@ -299,7 +434,11 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
       return;
     }
     if (isReply) {
+      if (replyPreview) {
+        window.URL.revokeObjectURL(replyPreview);
+      }
       setReplyFile(file);
+      setReplyPreview(window.URL.createObjectURL(file));
     } else {
       if (screenshotPreview) {
         window.URL.revokeObjectURL(screenshotPreview);
@@ -314,14 +453,19 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
     if (isSubmitting) return;
     const subj = subject.trim();
     const msg = message.trim();
+    const nextErrors: { subject?: string; message?: string } = {};
     if (subj.length < 3) {
-      addToast('Please enter a short subject (min 3 characters).', 'warning', 'Subject Required');
-      return;
+      nextErrors.subject = 'Please enter a short subject (min 3 characters).';
     }
     if (msg.length < 3) {
-      addToast('Please describe your issue (min 3 characters).', 'warning', 'Message Required');
+      nextErrors.message = 'Please describe your issue (min 3 characters).';
+    }
+    if (Object.keys(nextErrors).length > 0) {
+      setFormErrors(nextErrors);
+      addToast(nextErrors.subject || nextErrors.message || 'Please fix form errors.', 'warning', 'Check Form');
       return;
     }
+    setFormErrors({});
 
     setIsSubmitting(true);
     try {
@@ -334,12 +478,14 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
       });
 
       if (res?.success && res.ticket) {
-        addToast(`Ticket #${res.ticket.id} created!`, 'success', 'Ticket Submitted');
+        addToast(`Ticket #${res.ticket.id} created! We typically reply within a few hours.`, 'success', 'Ticket Submitted');
         setSubject('');
         setMessage('');
+        setFormErrors({});
         setSelectedOrderId('');
         setScreenshotFile(null);
         setScreenshotPreview(null);
+        if (fileInputRef.current) fileInputRef.current.value = '';
         setActiveTicket(res.ticket);
         setMessages(res.messages || []);
         setConfirmClose(false);
@@ -373,6 +519,11 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
         setMessages(res.messages || []);
         setReplyText('');
         setReplyFile(null);
+        if (replyPreview) {
+          window.URL.revokeObjectURL(replyPreview);
+          setReplyPreview(null);
+        }
+        if (replyFileInputRef.current) replyFileInputRef.current.value = '';
         void loadTickets();
       } else {
         addToast(res?.error || 'Failed to send reply.', 'error', 'Error');
@@ -475,6 +626,45 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
       );
     }
 
+    if (listError && !user?.email) {
+      return (
+        <div className="flex-1 flex flex-col">
+          <div className={`px-4 py-3 border-b ${borderCls} flex items-center justify-between gap-2`}>
+            <button
+              type="button"
+              onClick={() => setView('list')}
+              className={`lg:hidden inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${secondaryBtnCls}`}
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Back</span>
+            </button>
+            <span className={`text-xs font-bold ${titleCls}`}>Connection Error</span>
+            <button
+              type="button"
+              onClick={() => setView('list')}
+              className={`hidden lg:inline-flex px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${secondaryBtnCls}`}
+            >
+              Cancel
+            </button>
+          </div>
+          <div className="flex-1 p-6 flex flex-col items-center justify-center text-center gap-3">
+            <div className="space-y-1 max-w-xs">
+              <h4 className={`text-sm font-extrabold ${titleCls}`}>Could Not Verify Account</h4>
+              <p className={`text-xs leading-relaxed ${mutedCls}`}>{listError}</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => void loadTickets()}
+              className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold cursor-pointer ${primaryBtnCls}`}
+            >
+              <RefreshCw className="w-3.5 h-3.5" />
+              <span>Retry</span>
+            </button>
+          </div>
+        </div>
+      );
+    }
+
     if (!emailConnected) {
       return (
         <div className="flex-1 flex flex-col">
@@ -482,12 +672,19 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
             <button
               type="button"
               onClick={() => setView('list')}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${secondaryBtnCls}`}
+              className={`lg:hidden inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${secondaryBtnCls}`}
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Back</span>
             </button>
             <span className={`text-xs font-bold ${titleCls}`}>Email Verification Required</span>
+            <button
+              type="button"
+              onClick={() => setView('list')}
+              className={`hidden lg:inline-flex px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${secondaryBtnCls}`}
+            >
+              Cancel
+            </button>
           </div>
           <div className="flex-1 p-6 flex flex-col items-center justify-center text-center gap-3">
             <div className={`w-12 h-12 rounded-2xl flex items-center justify-center ${
@@ -558,6 +755,12 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
                       setSelectedTopicKey(opt.key);
                       setCategory(opt.id);
                       setTicketType(opt.type);
+                      if (opt.type !== 'order') {
+                        setSelectedOrderId('');
+                        if (subject.startsWith('Issue with Order ')) {
+                          setSubject('');
+                        }
+                      }
                     }}
                     className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
                       selected
@@ -615,32 +818,54 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
 
           {/* Subject */}
           <div>
-            <label className={`block text-[11px] font-bold uppercase tracking-wider mb-1.5 ${mutedCls}`}>
-              2. Subject
-            </label>
+            <div className="flex items-center justify-between mb-1.5">
+              <label className={`text-[11px] font-bold uppercase tracking-wider ${mutedCls}`}>
+                2. Subject
+              </label>
+              <span className={`text-[10px] font-mono ${mutedCls}`}>{subject.length}/160</span>
+            </div>
             <input
               type="text"
               value={subject}
-              onChange={(e) => setSubject(e.target.value)}
-              maxLength={120}
+              onChange={(e) => {
+                setSubject(e.target.value);
+                if (formErrors.subject) setFormErrors((prev) => ({ ...prev, subject: undefined }));
+              }}
+              maxLength={160}
               placeholder="Short summary (e.g. OTP not received / Deposit pending)"
-              className={`w-full rounded-xl px-3.5 py-2.5 text-xs focus:outline-none ${inputCls}`}
+              className={`w-full rounded-xl px-3.5 py-2.5 text-xs focus:outline-none ${inputCls} ${
+                formErrors.subject ? '!border-rose-500' : ''
+              }`}
             />
+            {formErrors.subject && (
+              <p className="text-[11px] text-rose-500 mt-1">{formErrors.subject}</p>
+            )}
           </div>
 
           {/* Message */}
           <div>
-            <label className={`block text-[11px] font-bold uppercase tracking-wider mb-1.5 ${mutedCls}`}>
-              3. Message
-            </label>
+            <div className="flex items-center justify-between mb-1.5">
+              <label className={`text-[11px] font-bold uppercase tracking-wider ${mutedCls}`}>
+                3. Message
+              </label>
+              <span className={`text-[10px] font-mono ${mutedCls}`}>{message.length}/2000</span>
+            </div>
             <textarea
               rows={4}
               value={message}
-              onChange={(e) => setMessage(e.target.value)}
+              onChange={(e) => {
+                setMessage(e.target.value);
+                if (formErrors.message) setFormErrors((prev) => ({ ...prev, message: undefined }));
+              }}
               maxLength={2000}
               placeholder="Explain what happened and include any relevant details..."
-              className={`w-full rounded-xl px-3.5 py-2.5 text-xs focus:outline-none resize-none ${inputCls}`}
+              className={`w-full rounded-xl px-3.5 py-2.5 text-xs focus:outline-none resize-none ${inputCls} ${
+                formErrors.message ? '!border-rose-500' : ''
+              }`}
             />
+            {formErrors.message && (
+              <p className="text-[11px] text-rose-500 mt-1">{formErrors.message}</p>
+            )}
           </div>
 
           {/* Optional Screenshot */}
@@ -673,6 +898,7 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
                       onClick={() => {
                         setScreenshotFile(null);
                         setScreenshotPreview(null);
+                        if (fileInputRef.current) fileInputRef.current.value = '';
                       }}
                       className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-rose-600 text-white flex items-center justify-center cursor-pointer shadow"
                     >
@@ -719,7 +945,7 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
           <div className="space-y-1 max-w-xs">
             <h4 className={`text-sm font-extrabold ${titleCls}`}>Select a Conversation</h4>
             <p className={`text-xs ${mutedCls}`}>
-              Pick a ticket on the left to view replies, or start a new support ticket.
+              Pick a ticket on the left to view replies, or start a new support ticket. We typically reply within a few hours.
             </p>
           </div>
           <button
@@ -832,8 +1058,41 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
           </div>
         )}
 
+        {/* Resolved ticket notice */}
+        {activeTicket.status === 'resolved' && (
+          <div className={`px-3.5 py-2 border-b ${borderCls} text-[11px] shrink-0 ${
+            isIvory ? 'bg-emerald-50/70 text-[#14532D]' : isLight ? 'bg-emerald-50 text-emerald-800' : 'bg-emerald-500/10 text-emerald-300'
+          }`}>
+            This ticket is marked as <strong>Resolved</strong>. Replying below will reopen it for our team.
+          </div>
+        )}
+
+        {/* Thread load error banner */}
+        {threadError && (
+          <div className={`px-3.5 py-2 border-b ${borderCls} flex items-center justify-between gap-2 text-[11px] shrink-0 ${
+            isIvory || isLight ? 'bg-rose-50 text-rose-700' : 'bg-rose-500/10 text-rose-300'
+          }`}>
+            <span className="truncate">{threadError}</span>
+            <button
+              type="button"
+              onClick={() => void openTicketChat(activeTicket.id)}
+              className="font-bold underline shrink-0 cursor-pointer"
+            >
+              Retry
+            </button>
+          </div>
+        )}
+
         {/* Messenger Thread */}
-        <div className="flex-1 overflow-y-auto p-3.5 space-y-3 min-h-[260px] max-h-[54vh] lg:max-h-[430px]">
+        <div
+          ref={chatScrollRef}
+          onScroll={() => {
+            const el = chatScrollRef.current;
+            if (!el) return;
+            isNearBottomRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 100;
+          }}
+          className="flex-1 overflow-y-auto p-3.5 space-y-3 min-h-[260px] max-h-[54vh] lg:max-h-[430px]"
+        >
           {messages.map((m) => {
             const isUser = m.sender_role === 'user';
             const timeLabel = formatShortTime(m.created_at);
@@ -878,16 +1137,46 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
         ) : (
           <form onSubmit={handleSendReply} className={`p-3 border-t ${borderCls} space-y-2 shrink-0`}>
             {replyFile && (
-              <div className={`inline-flex items-center gap-2 px-2.5 py-1 rounded-lg border text-[11px] ${subSurfaceCls} ${titleCls}`}>
-                <ImageIcon className={`w-3.5 h-3.5 ${accentTextCls}`} />
-                <span className="truncate max-w-[200px]">{replyFile.name}</span>
-                <button
-                  type="button"
-                  onClick={() => setReplyFile(null)}
-                  className="text-rose-500 hover:text-rose-600 cursor-pointer"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
+              <div className="flex items-start gap-2">
+                {replyPreview ? (
+                  <div className="relative inline-block">
+                    <img
+                      src={replyPreview}
+                      alt="Reply attachment preview"
+                      className={`max-h-24 rounded-xl border object-cover ${borderCls}`}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setReplyFile(null);
+                        if (replyPreview) {
+                          window.URL.revokeObjectURL(replyPreview);
+                          setReplyPreview(null);
+                        }
+                        if (replyFileInputRef.current) replyFileInputRef.current.value = '';
+                      }}
+                      aria-label="Remove attachment"
+                      className="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-rose-600 text-white flex items-center justify-center cursor-pointer shadow"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  </div>
+                ) : (
+                  <div className={`inline-flex items-center gap-2 px-2.5 py-1 rounded-lg border text-[11px] ${subSurfaceCls} ${titleCls}`}>
+                    <ImageIcon className={`w-3.5 h-3.5 ${accentTextCls}`} />
+                    <span className="truncate max-w-[200px]">{replyFile.name}</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setReplyFile(null);
+                        if (replyFileInputRef.current) replyFileInputRef.current.value = '';
+                      }}
+                      className="text-rose-500 hover:text-rose-600 cursor-pointer"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                )}
               </div>
             )}
             <div className="flex items-end gap-2">
@@ -1001,11 +1290,24 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
         </div>
 
         {/* Clean Border-Divided Ticket Rows */}
-        <div className="flex-1 overflow-y-auto max-h-[56vh] lg:max-h-[460px] divide-y divide-inherit">
+        <div className="flex-1 overflow-y-auto max-h-[56vh] lg:max-h-[460px]">
           {isLoadingList ? (
             <div className={`p-8 flex items-center justify-center gap-2 text-xs ${mutedCls}`}>
               <Loader2 className={`w-4 h-4 animate-spin ${accentTextCls}`} />
               <span>Loading tickets...</span>
+            </div>
+          ) : listError ? (
+            <div className="p-8 text-center flex flex-col items-center gap-2.5">
+              <p className={`text-xs font-bold ${titleCls}`}>Unable to load tickets</p>
+              <p className={`text-[11px] max-w-xs ${mutedCls}`}>{listError}</p>
+              <button
+                type="button"
+                onClick={() => void loadTickets()}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer ${primaryBtnCls}`}
+              >
+                <RefreshCw className="w-3.5 h-3.5" />
+                <span>Retry</span>
+              </button>
             </div>
           ) : filteredTickets.length === 0 ? (
             <div className="p-8 text-center flex flex-col items-center gap-2">
@@ -1066,6 +1368,11 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
                       <Clock className="w-3.5 h-3.5 opacity-70" />
                     )}
                     <span>{t.message_count || 1} msg</span>
+                    {t.updated_at && (
+                      <span className="text-[9.5px] opacity-80 whitespace-nowrap">
+                        {formatRelativeTime(t.updated_at)}
+                      </span>
+                    )}
                   </div>
                 </button>
               );
@@ -1084,7 +1391,20 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
           onClick={() => setZoomedImg(null)}
           className="fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4"
         >
-          <img src={zoomedImg} alt="Zoomed screenshot" className="max-w-full max-h-[85vh] rounded-2xl" />
+          <button
+            type="button"
+            onClick={() => setZoomedImg(null)}
+            aria-label="Close zoomed screenshot"
+            className="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer"
+          >
+            <X className="w-5 h-5" />
+          </button>
+          <img
+            src={zoomedImg}
+            alt="Zoomed screenshot"
+            onClick={(e) => e.stopPropagation()}
+            className="max-w-full max-h-[85vh] rounded-2xl"
+          />
         </div>
       )}
     </div>

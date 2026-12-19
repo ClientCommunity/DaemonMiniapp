@@ -55,7 +55,7 @@ function getNormalizedRoute(): string {
   const normalized = path.replace(/\/+$/, '') || '/';
   return normalized.startsWith('/') ? normalized : `/${normalized}`;
 }
-import { isTelegramWebApp, getWebUserToken, setWebUserToken } from './api/client';
+import { isTelegramWebApp, getWebUserToken } from './api/client';
 import { downloadApi, webAuthApi } from './api/endpoints';
 import { MergeCelebrationModal } from './components/common/MergeCelebrationModal';
 import { WebsiteNotificationsProvider } from './context/WebsiteNotificationsContext';
@@ -113,16 +113,7 @@ const AppContent: React.FC<AppContentProps> = ({ currentRoute, onNavigate }) => 
   };
 
   const isTg = isTelegramWebApp();
-  const [webToken, setWebToken] = useState<string | null>(() => {
-    if (typeof window !== 'undefined') {
-      const search = window.location.search || '';
-      if (search.includes('action=reset-password')) {
-        setWebUserToken(null);
-        return null;
-      }
-    }
-    return getWebUserToken();
-  });
+  const [webToken, setWebToken] = useState<string | null>(() => getWebUserToken());
 
   useEffect(() => {
     const handleUnauthorized = () => {
@@ -192,6 +183,20 @@ const AppContent: React.FC<AppContentProps> = ({ currentRoute, onNavigate }) => 
         setActiveTab('deposit');
       } else if (startParam === 'deposit') {
         setActiveTab('deposit');
+      }
+
+      const ticketParam = params.get('ticket');
+      if (ticketParam && /^\d+$/.test(ticketParam.trim())) {
+        try {
+          sessionStorage.setItem('krish_open_support_tab', '1');
+          sessionStorage.setItem('krish_open_ticket_id', ticketParam.trim());
+        } catch {}
+        window.dispatchEvent(new Event('krish_open_support'));
+        setActiveTab('settings');
+        params.delete('ticket');
+        const nextSearch = params.toString();
+        const cleanUrl = `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ''}${window.location.hash || ''}`;
+        window.history.replaceState({}, document.title, cleanUrl);
       }
 
       const mToken = params.get('merge_token');

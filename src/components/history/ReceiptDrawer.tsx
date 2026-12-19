@@ -14,11 +14,12 @@ import {
   Key,
   LogOut,
   ShieldCheck,
+  LifeBuoy,
 } from 'lucide-react';
 import { PlatformIcon } from '../common/PlatformIcon';
 
 export const ReceiptDrawer: React.FC = () => {
-  const { selectedReceiptItem, closeReceiptDrawer, formatPrice, addToast, fetchOtpForNumber, logoutServer2Session } = useApp();
+  const { selectedReceiptItem, closeReceiptDrawer, formatPrice, addToast, fetchOtpForNumber, logoutServer2Session, setActiveTab } = useApp();
 
   const [copiedPhone, setCopiedPhone] = useState(false);
   const [copied2Fa, setCopied2Fa] = useState(false);
@@ -192,6 +193,25 @@ export const ReceiptDrawer: React.FC = () => {
               <span>Bot Session Logged Out — Only Your Login Remains</span>
             </div>
           )}
+          <button
+            type="button"
+            onClick={() => {
+              const rawId = String(item.id || '');
+              try {
+                sessionStorage.setItem('krish_open_support_tab', '1');
+                if (rawId && !rawId.startsWith('ACT_')) {
+                  sessionStorage.setItem('krish_support_order_id', rawId);
+                }
+              } catch {}
+              closeReceiptDrawer();
+              window.dispatchEvent(new Event('krish_open_support'));
+              setActiveTab('settings');
+            }}
+            className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-[#7c3aed]/15 hover:bg-[#7c3aed]/25 border border-[#7c3aed]/30 text-xs font-bold text-[#a78bfa] transition-all cursor-pointer"
+          >
+            <LifeBuoy className="w-3.5 h-3.5" />
+            <span>Report Issue / Need Help</span>
+          </button>
           <button
             onClick={closeReceiptDrawer}
             className="w-full py-2.5 rounded-xl bg-[#1f1f2a] border border-[#262630] text-xs font-semibold text-white hover:bg-[#262630]"

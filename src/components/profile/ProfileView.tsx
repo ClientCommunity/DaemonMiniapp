@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { useApp } from '../../context/AppContext';
 import { P2PTransferModal } from './P2PTransferModal';
 import {
@@ -24,6 +25,7 @@ import {
   Gift,
 } from 'lucide-react';
 import { isTelegramWebApp, setWebUserToken } from '../../api/client';
+import { webAuthApi } from '../../api/endpoints';
 import { useWebsiteNotifications } from '../../context/WebsiteNotificationsContext';
 
 export const ProfileView: React.FC = () => {
@@ -36,7 +38,19 @@ export const ProfileView: React.FC = () => {
 
   const [isTransferModalOpen, setIsTransferModalOpen] = useState(false);
   const [copiedId, setCopiedId] = useState(false);
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
   const isIvory = theme === 'ivory';
+  const isLight = theme === 'light';
+
+  useEffect(() => {
+    if (!showLogoutConfirm) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !isLoggingOut) setShowLogoutConfirm(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [showLogoutConfirm, isLoggingOut]);
 
   const handleOpenTerms = () => {
     const url = 'https://profather.in/DeamonOTPbot';
@@ -61,9 +75,98 @@ export const ProfileView: React.FC = () => {
   };
 
   const handleWebLogout = () => {
-    setWebUserToken(null);
-    window.location.reload();
+    setShowLogoutConfirm(true);
   };
+
+  const confirmWebLogout = async () => {
+    if (isLoggingOut) return;
+    setIsLoggingOut(true);
+    try {
+      await webAuthApi.logout();
+    } catch {
+      // Best-effort revocation; proceed with local sign-out
+    } finally {
+      setWebUserToken(null);
+      setShowLogoutConfirm(false);
+      setIsLoggingOut(false);
+      addToast('You have been signed out safely.', 'info', 'Signed Out');
+      setTimeout(() => {
+        window.location.reload();
+      }, 450);
+    }
+  };
+
+  const logoutModalNode =
+    showLogoutConfirm && typeof document !== 'undefined'
+      ? createPortal(
+          <div
+            className="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+            onClick={(e) => {
+              if (e.target === e.currentTarget && !isLoggingOut) setShowLogoutConfirm(false);
+            }}
+          >
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Confirm Sign Out"
+              className={`w-full max-w-sm rounded-2xl p-5 shadow-2xl border space-y-4 ${
+                isIvory
+                  ? 'bg-[#FFFFFF] border-[#E8E6E0] text-[#111827]'
+                  : isLight
+                  ? 'bg-white border-[#E5DCF4] text-[#211536]'
+                  : 'bg-[#181820] border-[#262630] text-white'
+              }`}
+            >
+              <div className="flex items-start gap-3">
+                <div
+                  className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+                    isIvory
+                      ? 'bg-red-50 border border-red-200 text-red-600'
+                      : 'bg-rose-500/15 border border-rose-500/30 text-rose-500'
+                  }`}
+                >
+                  <LogOut className="w-5 h-5" />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="text-sm font-bold">Sign Out of Account?</h3>
+                  <p
+                    className={`text-xs mt-1 leading-relaxed ${
+                      isIvory ? 'text-[#6B7280]' : isLight ? 'text-[#74638B]' : 'text-zinc-400'
+                    }`}
+                  >
+                    This will revoke your current browser session and return you to the sign-in screen.
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center justify-end gap-2 pt-1">
+                <button
+                  type="button"
+                  disabled={isLoggingOut}
+                  onClick={() => setShowLogoutConfirm(false)}
+                  className={`px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer ${
+                    isIvory
+                      ? 'bg-[#F7F6F2] border border-[#E8E6E0] text-[#374151] hover:bg-[#EFECE4]'
+                      : isLight
+                      ? 'bg-[#FAF8FF] border border-[#E5DCF4] text-[#514364] hover:bg-[#F3EEFF]'
+                      : 'bg-[#1f1f2a] border border-[#2e2e3d] text-zinc-300 hover:text-white'
+                  }`}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={isLoggingOut}
+                  onClick={confirmWebLogout}
+                  className="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white cursor-pointer disabled:opacity-60"
+                >
+                  {isLoggingOut ? 'Signing Out...' : 'Sign Out'}
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )
+      : null;
 
   const handleOpenDeveloperApi = () => {
     try {
@@ -384,6 +487,7 @@ export const ProfileView: React.FC = () => {
           isOpen={isTransferModalOpen}
           onClose={() => setIsTransferModalOpen(false)}
         />
+        {logoutModalNode}
       </div>
     );
   }
@@ -691,6 +795,7 @@ export const ProfileView: React.FC = () => {
         isOpen={isTransferModalOpen}
         onClose={() => setIsTransferModalOpen(false)}
       />
+      {logoutModalNode}
     </div>
   );
 };

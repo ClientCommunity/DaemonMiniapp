@@ -436,6 +436,8 @@ export const webAuthApi = {
     api.post<{ success: boolean; message?: string; error?: string }>('/api/web/auth/resend-otp', data),
   login: (data: { email: string; password: string }) =>
     api.post<WebAuthResponse>('/api/web/auth/login', data),
+  logout: () =>
+    api.post<{ success: boolean; message?: string; error?: string }>('/api/web/auth/logout', {}),
   forgotPassword: (data: { email: string; client_url?: string }) =>
     api.post<{ success: boolean; message?: string; error?: string }>('/api/web/auth/forgot-password', data),
   verifyResetToken: (token: string) =>

@@ -370,6 +370,10 @@ html.light .bg-\[\#22c55e\]\/10 div.text-white {
 /* Solid Colored Action Buttons & Badges MUST PRESERVE White Text */
 html.light button.bg-\[\#7c3aed\],
 html.light button.bg-\[\#7c3aed\] *,
+html.light div.bg-\[\#7c3aed\],
+html.light div.bg-\[\#7c3aed\] *,
+html.light div.bg-\[\#7C3AED\],
+html.light div.bg-\[\#7C3AED\] *,
 html.light button.bg-\[\#6d28d9\],
 html.light button.bg-\[\#6d28d9\] *,
 html.light button.from-\[\#7c3aed\],
@@ -405,6 +409,8 @@ html.light [data-theme-white] * {
 
 /* Explicit high specificity for text-white inside solid action buttons */
 html.light button.bg-\[\#7c3aed\] .text-white,
+html.light div.bg-\[\#7c3aed\] .text-white,
+html.light div.bg-\[\#7C3AED\] .text-white,
 html.light button.bg-\[\#6d28d9\] .text-white,
 html.light button.from-\[\#7c3aed\] .text-white,
 html.light a.bg-\[\#7c3aed\] .text-white,
@@ -529,6 +535,16 @@ html.light .glass-card {
 
 html.light .bg-\[\#181820\]:not(button):not(input):not(select):not([role="option"]) {
   box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px -1px rgba(0, 0, 0, 0.05);
+}
+
+/* Support chat received bubbles & dark-only cards in Light Mode */
+html.light .bg-\[\#1e1e2a\] {
+  background-color: #f3f0fa !important;
+  color: #0f172a !important;
+}
+
+html.light .border-\[\#2a2a38\] {
+  border-color: #e2dce8 !important;
 }
 
 /* ==========================================================================
@@ -874,6 +890,7 @@ html.ivory .border-\[\#1f1f2a\],
 html.ivory .border-\[\#232332\],
 html.ivory .border-\[\#2a2a38\],
 html.ivory .border-\[\#2a2a3c\],
+html.ivory .border-\[\#2e2e40\],
 html.ivory .border-\[\#323244\] {
   border-color: #E8E6E0 !important;
 }

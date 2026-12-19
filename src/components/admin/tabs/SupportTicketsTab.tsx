@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArrowLeft,
   CheckCircle2,
   Clock,
   LifeBuoy,
@@ -8,6 +9,7 @@ import {
   RefreshCw,
   Search,
   Send,
+  X,
 } from 'lucide-react';
 import { adminSupportApi } from '../../../api/adminApi';
 import { SupportAttachmentImage } from '../../support/SupportTicketsView';
@@ -33,16 +35,54 @@ const formatMsgTime = (iso?: string): string => {
   });
 };
 
+const formatRelativeTime = (iso?: string): string => {
+  if (!iso) return '';
+  const ts = Date.parse(iso);
+  if (isNaN(ts)) return '';
+  const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+  if (diffSec < 60) return 'just now';
+  const diffMin = Math.floor(diffSec / 60);
+  if (diffMin < 60) return `${diffMin}m ago`;
+  const diffHr = Math.floor(diffMin / 60);
+  if (diffHr < 24) return `${diffHr}h ago`;
+  const diffDay = Math.floor(diffHr / 24);
+  if (diffDay < 7) return `${diffDay}d ago`;
+  return new Date(ts).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+};
+
+const formatUserHandle = (t: SupportTicket): string => {
+  const email = (t as SupportTicket & { email?: string | null }).email?.trim();
+  const uname = t.username?.trim();
+  if (email) return email;
+  if (uname) {
+    return uname.includes('@') ? uname : `@${uname}`;
+  }
+  return `ID ${t.user_id}`;
+};
+
+const CATEGORY_LABEL: Record<string, string> = {
+  order: 'Order',
+  deposit: 'Deposit',
+  general: 'General',
+};
+
 export const SupportTicketsTab: React.FC = () => {
-  const { addToast } = useApp();
+  const { addToast, theme } = useApp();
+  const isLight = theme === 'light';
+  const isIvory = theme === 'ivory';
   const [tickets, setTickets] = useState<SupportTicket[]>([]);
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [isLoadingList, setIsLoadingList] = useState(true);
+  const [listError, setListError] = useState<string | null>(null);
 
   const [selectedTicket, setSelectedTicket] = useState<SupportTicket | null>(null);
   const [messages, setMessages] = useState<SupportMessage[]>([]);
   const [isLoadingThread, setIsLoadingThread] = useState(false);
+  const [threadError, setThreadError] = useState<string | null>(null);
+  const [mobileShowChat, setMobileShowChat] = useState(false);
+  const [pendingAction, setPendingAction] = useState<'resolved' | 'closed' | null>(null);
+  const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
   const [replyText, setReplyText] = useState('');
   const [isSending, setIsSending] = useState(false);
   const [zoomedImg, setZoomedImg] = useState<string | null>(null);
@@ -50,13 +90,16 @@ export const SupportTicketsTab: React.FC = () => {
 
   const loadTickets = useCallback(async () => {
     setIsLoadingList(true);
+    setListError(null);
     try {
       const res = await adminSupportApi.listTickets(statusFilter);
       if (res?.success && Array.isArray(res.tickets)) {
         setTickets(res.tickets);
+      } else {
+        setListError((res as { error?: string })?.error || 'Could not load support tickets.');
       }
-    } catch {
-      // silent
+    } catch (err: any) {
+      setListError(err?.message || 'Network error while loading support tickets.');
     } finally {
       setIsLoadingList(false);
     }
@@ -66,42 +109,71 @@ export const SupportTicketsTab: React.FC = () => {
     void loadTickets();
   }, [loadTickets]);
 
+  useEffect(() => {
+    if (!zoomedImg) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setZoomedImg(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [zoomedImg]);
+
   const filteredTickets = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     if (!q) return tickets;
-    return tickets.filter(
-      (t) =>
+    return tickets.filter((t) => {
+      const email = ((t as SupportTicket & { email?: string | null }).email || '').toLowerCase();
+      return (
         String(t.id).includes(q) ||
         String(t.user_id).includes(q) ||
         (t.username || '').toLowerCase().includes(q) ||
+        email.includes(q) ||
         (t.order_id || '').toLowerCase().includes(q) ||
         (t.subject || '').toLowerCase().includes(q) ||
         (t.last_message || '').toLowerCase().includes(q)
-    );
+      );
+    });
   }, [tickets, searchQuery]);
 
   const openThread = useCallback(async (ticketId: number, silent = false) => {
-    if (!silent) setIsLoadingThread(true);
+    if (!silent) {
+      setIsLoadingThread(true);
+      setThreadError(null);
+    }
     try {
       const res = await adminSupportApi.getTicket(ticketId);
       if (res?.success && res.ticket) {
         setSelectedTicket(res.ticket);
         setMessages(res.messages || []);
+        setThreadError(null);
+        if (!silent) {
+          setPendingAction(null);
+          setMobileShowChat(true);
+        }
+      } else if (!silent) {
+        const msg = res?.error || 'Could not load ticket thread.';
+        setThreadError(msg);
+        addToast(msg, 'error', 'Error');
       }
-    } catch {
-      // silent
+    } catch (err: any) {
+      if (!silent) {
+        const msg = err?.message || 'Could not load ticket thread.';
+        setThreadError(msg);
+        addToast(msg, 'error', 'Error');
+      }
     } finally {
       if (!silent) setIsLoadingThread(false);
     }
-  }, []);
+  }, [addToast]);
 
   useEffect(() => {
-    if (!selectedTicket?.id) return;
+    if (!selectedTicket?.id || selectedTicket.status === 'closed') return;
     const id = setInterval(() => {
+      if (typeof document !== 'undefined' && document.hidden) return;
       void openThread(selectedTicket.id, true);
     }, 5000);
     return () => clearInterval(id);
-  }, [selectedTicket?.id, openThread]);
+  }, [selectedTicket?.id, selectedTicket?.status, openThread]);
 
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -133,17 +205,23 @@ export const SupportTicketsTab: React.FC = () => {
   };
 
   const handleStatusChange = async (newStatus: SupportTicketStatus) => {
-    if (!selectedTicket) return;
+    if (!selectedTicket || isUpdatingStatus) return;
+    setIsUpdatingStatus(true);
     try {
       const res = await adminSupportApi.updateStatus(selectedTicket.id, newStatus);
       if (res?.success && res.ticket) {
         setSelectedTicket(res.ticket);
         setMessages(res.messages || []);
+        setPendingAction(null);
         addToast(`Ticket #${selectedTicket.id} marked ${newStatus.replace('_', ' ')}`, 'success', 'Status Updated');
         void loadTickets();
+      } else {
+        addToast(res?.error || 'Could not update status.', 'error', 'Error');
       }
     } catch (err: any) {
       addToast(err?.message || 'Could not update status.', 'error', 'Error');
+    } finally {
+      setIsUpdatingStatus(false);
     }
   };
 
@@ -189,8 +267,12 @@ export const SupportTicketsTab: React.FC = () => {
 
       {/* Unified Split Desk */}
       <div className="bg-[#14141d] border border-[#262630] rounded-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[480px]">
-        {/* Ticket Queue */}
-        <div className="lg:col-span-5 lg:border-r border-[#262630] flex flex-col max-h-[68vh]">
+        {/* Ticket Queue (hidden on mobile when viewing a thread) */}
+        <div
+          className={`lg:col-span-5 lg:border-r border-[#262630] flex flex-col max-h-[68vh] ${
+            mobileShowChat ? 'hidden lg:flex' : 'flex'
+          }`}
+        >
           <div className="p-3 border-b border-[#262630]">
             <div className="relative">
               <Search className="w-3.5 h-3.5 text-[#71717a] absolute left-3 top-1/2 -translate-y-1/2" />
@@ -198,7 +280,7 @@ export const SupportTicketsTab: React.FC = () => {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search #ID, user ID, @username, order..."
+                placeholder="Search #ID, email, @username, order..."
                 className="w-full bg-[#181822] border border-[#262630] rounded-xl pl-8 pr-3 py-2 text-xs text-white placeholder-[#71717a] focus:outline-none focus:border-[#7c3aed]"
               />
             </div>
@@ -210,6 +292,19 @@ export const SupportTicketsTab: React.FC = () => {
                 <Loader2 className="w-4 h-4 animate-spin text-[#a78bfa]" />
                 <span>Loading tickets...</span>
               </div>
+            ) : listError ? (
+              <div className="py-10 px-4 text-center flex flex-col items-center gap-2.5">
+                <p className="text-xs font-bold text-rose-400">Failed to load tickets</p>
+                <p className="text-[11px] text-[#a1a1aa] max-w-xs">{listError}</p>
+                <button
+                  type="button"
+                  onClick={() => void loadTickets()}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#7c3aed] text-white text-xs font-bold cursor-pointer"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" />
+                  <span>Retry</span>
+                </button>
+              </div>
             ) : filteredTickets.length === 0 ? (
               <div className="py-12 text-center text-xs text-[#71717a]">
                 No tickets match this filter.
@@ -218,20 +313,28 @@ export const SupportTicketsTab: React.FC = () => {
               filteredTickets.map((t) => {
                 const st = STATUS_BADGE[t.status] || STATUS_BADGE.open;
                 const isSelected = selectedTicket?.id === t.id;
+                const rowHoverCls = isIvory
+                  ? 'hover:bg-[#F7F6F2]'
+                  : isLight
+                  ? 'hover:bg-[#F5F2FF]'
+                  : 'hover:bg-white/[0.03]';
                 return (
                   <button
                     key={t.id}
                     type="button"
                     onClick={() => void openThread(t.id)}
                     className={`w-full px-3.5 py-3 text-left transition-colors cursor-pointer ${
-                      isSelected ? 'bg-[#7c3aed]/15' : 'hover:bg-white/[0.03]'
+                      isSelected ? 'bg-[#7c3aed]/15' : rowHoverCls
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2 mb-1">
-                      <div className="flex items-center gap-1.5 min-w-0">
+                      <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
                         <span className="text-[11px] font-mono font-bold text-[#a78bfa]">#{t.id}</span>
                         <span className={`text-[9.5px] font-bold px-2 py-0.5 rounded-full ${st.cls}`}>
                           {st.label}
+                        </span>
+                        <span className="text-[9.5px] font-semibold px-1.5 py-0.5 rounded bg-white/[0.06] text-[#a1a1aa] border border-[#262630]">
+                          {CATEGORY_LABEL[t.category] || t.category}
                         </span>
                         {t.order_id && (
                           <span className="text-[9.5px] font-mono text-[#d4d4d8] bg-white/[0.06] px-1.5 py-0.5 rounded truncate">
@@ -239,14 +342,21 @@ export const SupportTicketsTab: React.FC = () => {
                           </span>
                         )}
                       </div>
-                      <span className="text-[10px] text-[#71717a] shrink-0">
-                        {t.username ? `@${t.username}` : `ID ${t.user_id}`}
+                      <span className="text-[10px] text-[#71717a] shrink-0 whitespace-nowrap">
+                        {formatRelativeTime(t.updated_at)}
                       </span>
                     </div>
                     <div className="text-xs font-extrabold text-white truncate">{t.subject}</div>
-                    {t.last_message && (
-                      <div className="text-[11px] text-[#a1a1aa] truncate mt-0.5">{t.last_message}</div>
-                    )}
+                    <div className="flex items-center justify-between gap-2 mt-0.5">
+                      {t.last_message ? (
+                        <div className="text-[11px] text-[#a1a1aa] truncate">{t.last_message}</div>
+                      ) : (
+                        <span />
+                      )}
+                      <span className="text-[10px] text-[#71717a] shrink-0 truncate max-w-[140px]">
+                        {formatUserHandle(t)}
+                      </span>
+                    </div>
                   </button>
                 );
               })
@@ -255,7 +365,11 @@ export const SupportTicketsTab: React.FC = () => {
         </div>
 
         {/* Active Ticket Chat */}
-        <div className="lg:col-span-7 p-4 flex flex-col min-h-[420px] max-h-[68vh]">
+        <div
+          className={`lg:col-span-7 p-4 flex flex-col min-h-[420px] max-h-[68vh] ${
+            !mobileShowChat ? 'hidden lg:flex' : 'flex'
+          }`}
+        >
           {!selectedTicket ? (
             <div className="flex-1 flex flex-col items-center justify-center text-center text-[#71717a] gap-2">
               <MessageSquare className="w-8 h-8 opacity-60" />
@@ -264,39 +378,79 @@ export const SupportTicketsTab: React.FC = () => {
           ) : (
             <>
               <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#262630]">
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-xs font-mono font-bold text-[#a78bfa]">#{selectedTicket.id}</span>
-                    <span className="text-xs font-extrabold text-white truncate">{selectedTicket.subject}</span>
-                    {selectedTicket.order_id && (
-                      <span className="text-[10px] font-mono bg-[#7c3aed]/15 text-[#c084fc] px-2 py-0.5 rounded">
-                        Order: {selectedTicket.order_id}
-                      </span>
-                    )}
-                  </div>
-                  <div className="text-[11px] text-[#a1a1aa] mt-0.5">
-                    User: {selectedTicket.first_name || 'User'} {selectedTicket.username ? `(@${selectedTicket.username})` : ''} · ID {selectedTicket.user_id}
+                <div className="flex items-start gap-2 min-w-0">
+                  <button
+                    type="button"
+                    onClick={() => setMobileShowChat(false)}
+                    className="lg:hidden mt-0.5 p-1.5 rounded-lg bg-[#181820] border border-[#262630] text-[#a1a1aa] hover:text-white shrink-0 cursor-pointer"
+                    title="Back to queue"
+                  >
+                    <ArrowLeft className="w-4 h-4" />
+                  </button>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-xs font-mono font-bold text-[#a78bfa]">#{selectedTicket.id}</span>
+                      <span className="text-xs font-extrabold text-white truncate">{selectedTicket.subject}</span>
+                      {selectedTicket.order_id && (
+                        <span className="text-[10px] font-mono bg-[#7c3aed]/15 text-[#c084fc] px-2 py-0.5 rounded">
+                          Order: {selectedTicket.order_id}
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-[11px] text-[#a1a1aa] mt-0.5">
+                      User: {selectedTicket.first_name || 'User'} ({formatUserHandle(selectedTicket)}) · ID {selectedTicket.user_id}
+                    </div>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-2 flex-wrap">
-                  {selectedTicket.status !== 'resolved' && selectedTicket.status !== 'closed' && (
-                    <button
-                      type="button"
-                      onClick={() => void handleStatusChange('resolved')}
-                      className="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-emerald-600/20 hover:bg-emerald-600/30 text-[#22c55e] border border-emerald-500/30 cursor-pointer"
-                    >
-                      Resolve
-                    </button>
-                  )}
-                  {selectedTicket.status !== 'closed' && (
-                    <button
-                      type="button"
-                      onClick={() => void handleStatusChange('closed')}
-                      className="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-red-600/20 hover:bg-red-600/30 text-red-400 border border-red-500/30 cursor-pointer"
-                    >
-                      Close
-                    </button>
+                  {pendingAction ? (
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-[10.5px] text-[#a1a1aa] font-semibold">
+                        Mark {pendingAction}?
+                      </span>
+                      <button
+                        type="button"
+                        disabled={isUpdatingStatus}
+                        onClick={() => void handleStatusChange(pendingAction)}
+                        className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold text-white cursor-pointer disabled:opacity-50 ${
+                          pendingAction === 'closed'
+                            ? 'bg-red-600 hover:bg-red-500'
+                            : 'bg-emerald-600 hover:bg-emerald-500'
+                        }`}
+                      >
+                        {isUpdatingStatus ? 'Saving...' : 'Confirm'}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={isUpdatingStatus}
+                        onClick={() => setPendingAction(null)}
+                        className="px-2 py-1.5 rounded-xl text-[11px] font-semibold bg-[#181820] border border-[#262630] text-[#a1a1aa] hover:text-white cursor-pointer"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  ) : (
+                    <>
+                      {selectedTicket.status !== 'resolved' && selectedTicket.status !== 'closed' && (
+                        <button
+                          type="button"
+                          onClick={() => setPendingAction('resolved')}
+                          className="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-emerald-600/20 hover:bg-emerald-600/30 text-[#22c55e] border border-emerald-500/30 cursor-pointer"
+                        >
+                          Resolve
+                        </button>
+                      )}
+                      {selectedTicket.status !== 'closed' && (
+                        <button
+                          type="button"
+                          onClick={() => setPendingAction('closed')}
+                          className="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-red-600/20 hover:bg-red-600/30 text-red-400 border border-red-500/30 cursor-pointer"
+                        >
+                          Close
+                        </button>
+                      )}
+                    </>
                   )}
                   <select
                     value={selectedTicket.status}
@@ -318,6 +472,19 @@ export const SupportTicketsTab: React.FC = () => {
                   </button>
                 </div>
               </div>
+
+              {threadError && (
+                <div className="mt-2 px-3 py-2 rounded-xl bg-rose-500/10 border border-rose-500/30 flex items-center justify-between gap-2 text-[11px] text-rose-400">
+                  <span className="truncate">{threadError}</span>
+                  <button
+                    type="button"
+                    onClick={() => void openThread(selectedTicket.id)}
+                    className="font-bold underline shrink-0 cursor-pointer"
+                  >
+                    Retry
+                  </button>
+                </div>
+              )}
 
               <div className="flex-1 overflow-y-auto py-3 space-y-3">
                 {messages.map((m) => {
@@ -393,7 +560,20 @@ export const SupportTicketsTab: React.FC = () => {
           onClick={() => setZoomedImg(null)}
           className="fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4"
         >
-          <img src={zoomedImg} alt="Zoomed ticket attachment" className="max-w-full max-h-[85vh] rounded-2xl" />
+          <button
+            type="button"
+            onClick={() => setZoomedImg(null)}
+            aria-label="Close zoomed screenshot"
+            className="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer"
+          >
+            <X className="w-5 h-5" />
+          </button>
+          <img
+            src={zoomedImg}
+            alt="Zoomed ticket attachment"
+            onClick={(e) => e.stopPropagation()}
+            className="max-w-full max-h-[85vh] rounded-2xl"
+          />
         </div>
       )}
     </div>

@@ -649,18 +649,21 @@ export const HistoryView: React.FC = () => {
                           type="button"
                           onClick={(e) => {
                             e.stopPropagation();
+                            const rawId = String(item.id || '');
                             try {
                               sessionStorage.setItem('krish_open_support_tab', '1');
-                              sessionStorage.setItem('krish_support_order_id', String(item.id));
+                              if (rawId && !rawId.startsWith('ACT_')) {
+                                sessionStorage.setItem('krish_support_order_id', rawId);
+                              }
                             } catch {}
                             window.dispatchEvent(new Event('krish_open_support'));
                             setActiveTab('settings');
                           }}
-                          title="Open support ticket for this order"
+                          title="Open support ticket for this item"
                           className={
                             isIvory
-                              ? 'text-[9px] px-2 py-0.5 rounded-full font-bold bg-[#F7F6F2] border border-[#E8E6E0] text-[#374151] hover:bg-[#ECFDF5] hover:text-[#14532D] hover:border-[#BBF7D0] transition-colors cursor-pointer'
-                              : 'text-[9px] px-2 py-0.5 rounded-full font-bold bg-[#7c3aed]/15 text-[#a78bfa] hover:bg-[#7c3aed]/25 transition-colors cursor-pointer'
+                              ? 'text-[10.5px] px-2.5 py-1.5 min-h-[30px] rounded-full font-bold bg-[#F7F6F2] border border-[#E8E6E0] text-[#374151] hover:bg-[#ECFDF5] hover:text-[#14532D] hover:border-[#BBF7D0] transition-colors cursor-pointer'
+                              : 'text-[10.5px] px-2.5 py-1.5 min-h-[30px] rounded-full font-bold bg-[#7c3aed]/15 text-[#a78bfa] hover:bg-[#7c3aed]/25 transition-colors cursor-pointer'
                           }
                         >
                           Support

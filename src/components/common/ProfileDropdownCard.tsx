@@ -15,6 +15,7 @@ import {
   Moon,
   Code,
   Palette,
+  LifeBuoy,
 } from 'lucide-react';
 
 export interface ProfileDropdownCardProps {
@@ -274,6 +275,44 @@ export const ProfileDropdownCard: React.FC<ProfileDropdownCardProps> = ({
                 }`}
               >
                 1-Click merge, tickets &amp; security
+              </span>
+            </div>
+          </div>
+          <ChevronRight className="w-4 h-4 opacity-60 shrink-0 ml-1" />
+        </button>
+
+        {/* OPTION 2b: Support Tickets */}
+        <button
+          type="button"
+          onClick={() => {
+            try {
+              sessionStorage.setItem('krish_open_support_tab', '1');
+              window.dispatchEvent(new Event('krish_open_support'));
+            } catch {}
+            handleNavigate('settings');
+          }}
+          className={`w-full flex items-center justify-between p-2.5 rounded-xl transition-all cursor-pointer text-left ${
+            isLight
+              ? 'hover:bg-violet-50 text-[#514364] hover:text-[#211536]'
+              : 'hover:bg-[#1f1f2b] text-zinc-300 hover:text-white'
+          }`}
+        >
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div
+              className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                isLight ? 'bg-violet-100/70 text-[#7C3AED]' : 'bg-[#252536] text-violet-400'
+              }`}
+            >
+              <LifeBuoy className="w-4 h-4" />
+            </div>
+            <div className="flex flex-col min-w-0">
+              <span className="text-xs font-bold leading-tight">Support Tickets</span>
+              <span
+                className={`text-[10px] leading-tight truncate ${
+                  isLight ? 'text-[#74638B]' : 'text-zinc-500'
+                }`}
+              >
+                Chat with support &amp; track issues
               </span>
             </div>
           </div>

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
   Shield,
   Key,
@@ -115,6 +115,11 @@ export const SettingsView: React.FC = () => {
   // Profile data from backend
   const [settingsData, setSettingsData] = useState<WebSettingsResponse | null>(null);
   const [isLoadingSettings, setIsLoadingSettings] = useState(false);
+  const [settingsError, setSettingsError] = useState<string | null>(null);
+
+  // Scroll/highlight ref when routed from Support email gate
+  const emailLinkCardRef = useRef<HTMLDivElement | null>(null);
+  const [highlightEmailCard, setHighlightEmailCard] = useState(false);
 
   // Change password state
   const [currentPassword, setCurrentPassword] = useState('');
@@ -175,15 +180,27 @@ export const SettingsView: React.FC = () => {
     }
   };
 
-  useEffect(() => {
+  const fetchSettings = useCallback(() => {
     setIsLoadingSettings(true);
+    setSettingsError(null);
     webAuthApi
       .getSettings()
       .then((res) => {
-        if (res.success) setSettingsData(res);
+        if (res.success) {
+          setSettingsData(res);
+        } else {
+          setSettingsError(res.error || 'Could not load account settings.');
+        }
       })
-      .catch(() => {})
+      .catch((err: unknown) => {
+        const respErr = (err as any)?.response?.data?.error;
+        setSettingsError(respErr || (err instanceof Error ? err.message : 'Could not load account settings.'));
+      })
       .finally(() => setIsLoadingSettings(false));
+  }, []);
+
+  useEffect(() => {
+    fetchSettings();
 
     if (isTelegramWebApp()) {
       webAuthApi
@@ -203,6 +220,17 @@ export const SettingsView: React.FC = () => {
         })
         .catch(() => {});
     }
+  }, [fetchSettings]);
+
+  const handleConnectEmailFromSupport = useCallback(() => {
+    setActiveSubTab('telegram');
+    setHighlightEmailCard(true);
+    setTimeout(() => {
+      emailLinkCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 120);
+    setTimeout(() => {
+      setHighlightEmailCard(false);
+    }, 2600);
   }, []);
 
   const handleCopyLink = (text: string) => {
@@ -324,7 +352,8 @@ export const SettingsView: React.FC = () => {
     setTimeout(() => setCopiedId(false), 2000);
   };
 
-  const hasPassword = settingsData?.has_password ?? true;
+  const hasPassword = settingsData?.has_password === true;
+  const isPasswordInfoReady = !isLoadingSettings && settingsData !== null;
 
   const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -336,8 +365,8 @@ export const SettingsView: React.FC = () => {
       setPasswordNotice({ type: 'error', text: 'New password is required.' });
       return;
     }
-    if (newPassword.length < 6) {
-      setPasswordNotice({ type: 'error', text: 'New password must be at least 6 characters.' });
+    if (newPassword.length < 8) {
+      setPasswordNotice({ type: 'error', text: 'New password must be at least 8 characters.' });
       return;
     }
     if (newPassword !== confirmPassword) {
@@ -526,10 +555,20 @@ export const SettingsView: React.FC = () => {
           <span className="text-xs font-medium text-[#6B7280] truncate">
             {user.firstName} &middot; <span className="font-mono">ID {user.telegramId}</span>
           </span>
-        ) : (
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/15 text-[#22c55e]">
+        ) : settingsData?.is_verified && (settingsData?.email || user.email) ? (
+          <span
+            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold ${
+              isLight
+                ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+                : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+            }`}
+          >
             <CheckCircle2 className="w-3.5 h-3.5" />
-            <span>Active &amp; Verified</span>
+            <span>Email Verified</span>
+          </span>
+        ) : (
+          <span className={`text-xs font-medium truncate ${isLight ? 'text-[#74638B]' : 'text-zinc-400'}`}>
+            {user.firstName} &middot; <span className="font-mono">ID {user.telegramId}</span>
           </span>
         )}
       </div>
@@ -671,39 +710,129 @@ export const SettingsView: React.FC = () => {
               </div>
             </>
           ) : (
-            <div className="flex md:flex-col gap-1.5 overflow-x-auto no-scrollbar pb-1">
-              {navItems.map((item) => {
-                const Icon = item.icon;
-                const isActive = activeSubTab === item.id;
-                const hasBadge = 'badge' in item && Boolean(item.badge);
+            <>
+              {/* Mobile Collapsible Sub-menu Selector (Dark / Light) */}
+              {(() => {
+                const activeItem = navItems.find((i) => i.id === activeSubTab) || navItems[0];
+                const ActiveIcon = activeItem.icon;
                 return (
-                  <button
-                    key={item.id}
-                    onClick={() => setActiveSubTab(item.id)}
-                    className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left transition-all shrink-0 md:w-full cursor-pointer ${
-                      isActive
-                        ? 'btn-25d-primary font-bold'
-                        : 'btn-25d-secondary text-[#a1a1aa] hover:text-white'
-                    }`}
-                  >
-                    <Icon className="w-4 h-4 shrink-0" />
-                    <div className="flex flex-col min-w-0 flex-1">
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-xs font-bold truncate">{item.label}</span>
-                        {hasBadge && (
-                          <span className="text-[9px] uppercase font-bold px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-400">
-                            {item.badge}
-                          </span>
-                        )}
+                  <div className="md:hidden">
+                    <button
+                      type="button"
+                      onClick={() => setIsMobileMenuOpen((prev) => !prev)}
+                      className={`w-full p-3 rounded-2xl border shadow-sm flex items-center justify-between gap-3 cursor-pointer ${
+                        isLight
+                          ? 'bg-white border-[#E5DCF4] text-[#211536]'
+                          : 'bg-[#14141b] border-[#262630] text-white'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div
+                          className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
+                            isLight
+                              ? 'bg-violet-100 text-[#7C3AED] border border-[#E5DCF4]'
+                              : 'bg-[#7c3aed]/20 text-[#a78bfa] border border-[#7c3aed]/30'
+                          }`}
+                        >
+                          <ActiveIcon className="w-4 h-4" />
+                        </div>
+                        <div className="text-left min-w-0">
+                          <div className="text-xs font-bold truncate">{activeItem.label}</div>
+                          <div className={`text-[11px] truncate ${isLight ? 'text-[#74638B]' : 'text-zinc-400'}`}>
+                            {activeItem.desc}
+                          </div>
+                        </div>
                       </div>
-                      <span className={`hidden md:block text-[10px] truncate ${isActive ? 'text-white/80' : 'text-[#71717a]'}`}>
-                        {item.desc}
-                      </span>
-                    </div>
-                  </button>
+                      <ChevronDown
+                        className={`w-4 h-4 shrink-0 transition-transform duration-200 ${
+                          isLight ? 'text-[#74638B]' : 'text-zinc-400'
+                        } ${isMobileMenuOpen ? 'rotate-180' : ''}`}
+                      />
+                    </button>
+
+                    {isMobileMenuOpen && (
+                      <div
+                        className={`mt-2 rounded-2xl border shadow-sm overflow-hidden divide-y ${
+                          isLight
+                            ? 'bg-white border-[#E5DCF4] divide-[#E5DCF4]'
+                            : 'bg-[#14141b] border-[#262630] divide-[#262630]'
+                        }`}
+                      >
+                        {navItems.map((item) => {
+                          const Icon = item.icon;
+                          const isActive = activeSubTab === item.id;
+                          return (
+                            <button
+                              key={item.id}
+                              type="button"
+                              onClick={() => {
+                                setActiveSubTab(item.id);
+                                setIsMobileMenuOpen(false);
+                              }}
+                              className={`w-full px-3.5 py-2.5 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer ${
+                                isActive
+                                  ? isLight
+                                    ? 'bg-[#FAF8FF] text-[#6D28D9]'
+                                    : 'bg-[#7c3aed]/15 text-[#c4b5fd]'
+                                  : isLight
+                                  ? 'bg-white hover:bg-[#FAF8FF] text-[#514364]'
+                                  : 'bg-[#14141b] hover:bg-[#1a1a24] text-zinc-300'
+                              }`}
+                            >
+                              <div className="flex items-center gap-2.5 min-w-0">
+                                <Icon className="w-4 h-4 shrink-0" />
+                                <div className="min-w-0">
+                                  <div className="text-xs font-bold truncate">{item.label}</div>
+                                  <div className={`text-[10px] truncate ${isLight ? 'text-[#74638B]' : 'text-zinc-400'}`}>
+                                    {item.desc}
+                                  </div>
+                                </div>
+                              </div>
+                              {isActive && <Check className="w-3.5 h-3.5 shrink-0" />}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
                 );
-              })}
-            </div>
+              })()}
+
+              {/* Desktop Vertical Settings Sidebar (Dark / Light) */}
+              <div className="hidden md:flex flex-col gap-1.5 pb-1">
+                {navItems.map((item) => {
+                  const Icon = item.icon;
+                  const isActive = activeSubTab === item.id;
+                  const hasBadge = 'badge' in item && Boolean(item.badge);
+                  return (
+                    <button
+                      key={item.id}
+                      onClick={() => setActiveSubTab(item.id)}
+                      className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left transition-all shrink-0 w-full cursor-pointer ${
+                        isActive
+                          ? 'btn-25d-primary font-bold'
+                          : 'btn-25d-secondary text-[#a1a1aa] hover:text-white'
+                      }`}
+                    >
+                      <Icon className="w-4 h-4 shrink-0" />
+                      <div className="flex flex-col min-w-0 flex-1">
+                        <div className="flex items-center gap-1.5">
+                          <span className="text-xs font-bold truncate">{item.label}</span>
+                          {hasBadge && (
+                            <span className="text-[9px] uppercase font-bold px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-400">
+                              {item.badge}
+                            </span>
+                          )}
+                        </div>
+                        <span className={`text-[10px] truncate ${isActive ? 'text-white/80' : 'text-[#71717a]'}`}>
+                          {item.desc}
+                        </span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </>
           )}
         </div>
 
@@ -715,7 +844,7 @@ export const SettingsView: React.FC = () => {
               <SupportTicketsView
                 initialOrderId={supportOrderId}
                 onConsumedInitialOrder={() => setSupportOrderId(null)}
-                onConnectEmail={() => setActiveSubTab('telegram')}
+                onConnectEmail={handleConnectEmailFromSupport}
               />
             )}
 
@@ -1020,7 +1149,72 @@ export const SettingsView: React.FC = () => {
             {/* TAB 2: SECURITY (PASSWORD & ACTIVE LOGIN SESSIONS) */}
             {activeSubTab === 'security' && (
               <div className="space-y-5">
-                {(!isTg || isLinked) && (
+                {isTg && !isLinked ? (
+                  <div
+                    className={`p-5 rounded-2xl border space-y-2.5 ${
+                      isIvory
+                        ? 'bg-[#FFFFFF] border-[#E8E6E0] shadow-sm'
+                        : isLight
+                        ? 'bg-[#FAF8FF] border-[#E5DCF4]'
+                        : 'bg-[#14141b] border-[#262630]'
+                    }`}
+                  >
+                    <h3 className={`text-base font-bold ${isIvory ? 'text-[#111827]' : isLight ? 'text-[#211536]' : 'text-white'}`}>
+                      Password &amp; Authentication
+                    </h3>
+                    <p className={`text-xs leading-relaxed ${isIvory ? 'text-[#6B7280]' : isLight ? 'text-[#74638B]' : 'text-zinc-400'}`}>
+                      Your Telegram Mini App account signs in automatically via Telegram — no password is needed here. To enable email &amp; password login on the web, connect your email under <strong>Backup &amp; Sync</strong>.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={handleConnectEmailFromSupport}
+                      className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer transition-colors ${
+                        isIvory
+                          ? 'bg-[#14532D] hover:bg-[#166534] text-white'
+                          : 'bg-[#7C3AED] hover:bg-[#6D28D9] text-white'
+                      }`}
+                    >
+                      <span>Open Backup &amp; Sync</span>
+                      <ChevronRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                ) : !isPasswordInfoReady ? (
+                  <div
+                    className={`p-5 rounded-2xl border space-y-3 ${
+                      isIvory
+                        ? 'bg-[#FFFFFF] border-[#E8E6E0] shadow-sm'
+                        : isLight
+                        ? 'bg-[#FAF8FF] border-[#E5DCF4]'
+                        : 'bg-[#14141b] border-[#262630]'
+                    }`}
+                  >
+                    {settingsError ? (
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                        <span className={isIvory || isLight ? 'text-rose-700 font-medium' : 'text-rose-300 font-medium'}>
+                          {settingsError}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={fetchSettings}
+                          className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer shrink-0 ${
+                            isIvory
+                              ? 'bg-[#F7F6F2] border border-[#E8E6E0] text-[#111827]'
+                              : isLight
+                              ? 'bg-white border border-[#E5DCF4] text-[#6D28D9]'
+                              : 'bg-[#1f1f2a] border border-[#2e2e3d] text-white'
+                          }`}
+                        >
+                          Retry
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="flex items-center gap-2 text-xs text-zinc-400">
+                        <RefreshCw className="w-4 h-4 animate-spin" />
+                        <span>Loading password settings...</span>
+                      </div>
+                    )}
+                  </div>
+                ) : (
                   <form
                     onSubmit={handleChangePassword}
                     className={isIvory ? 'p-5 rounded-2xl bg-[#FFFFFF] border border-[#E8E6E0] shadow-sm space-y-5' : 'space-y-5'}
@@ -1031,8 +1225,8 @@ export const SettingsView: React.FC = () => {
                       </h3>
                       <p className={`text-xs mt-0.5 ${isIvory ? 'text-[#6B7280]' : isLight ? 'text-[#74638B]' : 'text-zinc-400'}`}>
                         {hasPassword
-                          ? 'Update your account password. Choose a strong combination of at least 6 characters.'
-                          : 'Create a password for your account so you can also log in directly using your email and password.'}
+                          ? 'Update your account password (min. 8 characters). Changing your password signs out other web sessions.'
+                          : 'Create a password (min. 8 characters) so you can also log in directly using your email and password.'}
                       </p>
                     </div>
 
@@ -1040,8 +1234,12 @@ export const SettingsView: React.FC = () => {
                       <div
                         className={`p-3.5 rounded-2xl text-xs font-semibold ${
                           passwordNotice.type === 'success'
-                            ? 'bg-emerald-500/10 border border-emerald-500/30 text-emerald-700'
-                            : 'bg-rose-500/10 border border-rose-500/30 text-rose-600'
+                            ? isIvory || isLight
+                              ? 'bg-emerald-500/10 border border-emerald-500/30 text-emerald-700'
+                              : 'bg-emerald-500/10 border border-emerald-500/30 text-emerald-300'
+                            : isIvory || isLight
+                            ? 'bg-rose-500/10 border border-rose-500/30 text-rose-700'
+                            : 'bg-rose-500/10 border border-rose-500/30 text-rose-300'
                         }`}
                       >
                         {passwordNotice.text}
@@ -1057,6 +1255,7 @@ export const SettingsView: React.FC = () => {
                           <Lock className={`absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 ${isIvory ? 'text-[#6B7280]' : isLight ? 'text-[#74638B]' : 'text-zinc-500'}`} />
                           <input
                             type={showPassword ? 'text' : 'password'}
+                            autoComplete="current-password"
                             required
                             value={currentPassword}
                             onChange={(e) => setCurrentPassword(e.target.value)}
@@ -1072,7 +1271,8 @@ export const SettingsView: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => setShowPassword(!showPassword)}
-                            className={`absolute right-3.5 top-1/2 -translate-y-1/2 ${isIvory ? 'text-[#6B7280] hover:text-[#111827]' : isLight ? 'text-[#74638B] hover:text-[#211536]' : 'text-zinc-500 hover:text-zinc-300'}`}
+                            aria-label={showPassword ? 'Hide password' : 'Show password'}
+                            className={`absolute right-3.5 top-1/2 -translate-y-1/2 cursor-pointer ${isIvory ? 'text-[#6B7280] hover:text-[#111827]' : isLight ? 'text-[#74638B] hover:text-[#211536]' : 'text-zinc-500 hover:text-zinc-300'}`}
                           >
                             {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                           </button>
@@ -1088,7 +1288,9 @@ export const SettingsView: React.FC = () => {
                         <Lock className={`absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 ${isIvory ? 'text-[#6B7280]' : isLight ? 'text-[#74638B]' : 'text-zinc-500'}`} />
                         <input
                           type={showPassword ? 'text' : 'password'}
+                          autoComplete="new-password"
                           required
+                          minLength={8}
                           value={newPassword}
                           onChange={(e) => setNewPassword(e.target.value)}
                           className={`w-full pl-10 pr-4 py-3 rounded-xl text-sm transition-all focus:outline-none focus:ring-2 ${
@@ -1098,9 +1300,14 @@ export const SettingsView: React.FC = () => {
                               ? 'bg-[#FAF8FF] border border-[#E5DCF4] text-[#211536] placeholder-[#A494B8] focus:border-[#7C3AED] focus:ring-violet-500/30'
                               : 'bg-[#1a1a24] border border-[#2a2a38] text-white placeholder-zinc-500 focus:border-violet-500 focus:ring-violet-500/30'
                           }`}
-                          placeholder="••••••••"
+                          placeholder="Min. 8 characters"
                         />
                       </div>
+                      {newPassword.length > 0 && newPassword.length < 8 && (
+                        <p className={`text-[11px] mt-1 ${isIvory || isLight ? 'text-rose-600' : 'text-rose-300'}`}>
+                          {8 - newPassword.length} more character{8 - newPassword.length === 1 ? '' : 's'} required.
+                        </p>
+                      )}
                     </div>
 
                     <div>
@@ -1200,8 +1407,12 @@ export const SettingsView: React.FC = () => {
                         <div
                           className={`p-3.5 rounded-2xl text-xs font-semibold flex items-center gap-2 ${
                             backupNotice.type === 'success'
-                              ? 'bg-emerald-500/10 border border-emerald-500/30 text-emerald-700'
-                              : 'bg-rose-500/10 border border-rose-500/30 text-rose-600'
+                              ? isIvory || isLight
+                                ? 'bg-emerald-500/10 border border-emerald-500/30 text-emerald-700'
+                                : 'bg-emerald-500/10 border border-emerald-500/30 text-emerald-300'
+                              : isIvory || isLight
+                              ? 'bg-rose-500/10 border border-rose-500/30 text-rose-700'
+                              : 'bg-rose-500/10 border border-rose-500/30 text-rose-300'
                           }`}
                         >
                           {backupNotice.type === 'success' ? (
@@ -1325,29 +1536,44 @@ export const SettingsView: React.FC = () => {
 
                       {/* OPTION 2: BACKUP WITH EMAIL (ASYNC / FUTURE MERGE) */}
                       <div
+                        ref={emailLinkCardRef}
                         className={`p-5 rounded-3xl border transition-all space-y-3.5 ${
                           isIvory
                             ? 'bg-[#FFFFFF] border-[#E8E6E0] shadow-sm'
                             : isLight
                             ? 'bg-[#FAF8FF] border-[#E5DCF4] shadow-sm'
                             : 'bg-[#181824] border-[#2e2e40] shadow-md shadow-violet-500/5'
+                        } ${
+                          highlightEmailCard
+                            ? isIvory
+                              ? 'ring-2 ring-[#14532D] ring-offset-2 ring-offset-[#F7F6F2]'
+                              : 'ring-2 ring-[#7C3AED] ring-offset-2 ring-offset-transparent'
+                            : ''
                         }`}
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div className="flex items-center gap-2.5">
-                            <div className="w-9 h-9 rounded-xl bg-blue-500/15 text-blue-400 flex items-center justify-center shrink-0">
+                            <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+                              isIvory
+                                ? 'bg-[#ECFDF5] border border-[#BBF7D0] text-[#14532D]'
+                                : 'bg-blue-500/15 text-blue-400'
+                            }`}>
                               <Mail className="w-5 h-5" />
                             </div>
                             <div>
                               <div className="flex items-center gap-2">
-                                <h4 className={`text-sm font-bold ${isLight ? 'text-[#211536]' : 'text-white'}`}>
+                                <h4 className={`text-sm font-bold ${isIvory ? 'text-[#111827]' : isLight ? 'text-[#211536]' : 'text-white'}`}>
                                   Backup with Email
                                 </h4>
-                                <span className="text-[9px] uppercase font-mono font-black px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-400 border border-blue-500/30">
+                                <span className={`text-[9px] uppercase font-mono font-black px-2 py-0.5 rounded-full border ${
+                                  isIvory
+                                    ? 'bg-[#ECFDF5] text-[#14532D] border-[#BBF7D0]'
+                                    : 'bg-blue-500/15 text-blue-400 border-blue-500/30'
+                                }`}>
                                   Safe for Future
                                 </span>
                               </div>
-                              <p className={`text-[11px] mt-0.5 ${isLight ? 'text-[#74638B]' : 'text-zinc-400'}`}>
+                              <p className={`text-[11px] mt-0.5 ${isIvory ? 'text-[#6B7280]' : isLight ? 'text-[#74638B]' : 'text-zinc-400'}`}>
                                 Save your email now. Merge automatically whenever you create a website account.
                               </p>
                             </div>
@@ -1356,21 +1582,29 @@ export const SettingsView: React.FC = () => {
 
                         {pendingBackupEmail && !isEditingBackupEmail ? (
                           <div className={`p-4 rounded-2xl border space-y-2.5 ${
-                            isLight ? 'bg-white border-emerald-500/30' : 'bg-[#121218] border-emerald-500/30'
+                            isIvory
+                              ? 'bg-[#F7F6F2] border-[#E8E6E0]'
+                              : isLight
+                              ? 'bg-white border-emerald-500/30'
+                              : 'bg-[#121218] border-emerald-500/30'
                           }`}>
                             <div className="flex items-center justify-between">
-                              <span className={`text-[11px] uppercase font-mono font-semibold ${isLight ? 'text-[#74638B]' : 'text-zinc-400'}`}>
+                              <span className={`text-[11px] uppercase font-mono font-semibold ${isIvory ? 'text-[#6B7280]' : isLight ? 'text-[#74638B]' : 'text-zinc-400'}`}>
                                 Registered Backup Email
                               </span>
-                              <span className="text-[10px] font-bold text-emerald-500 bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 rounded-full flex items-center gap-1">
+                              <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1 border ${
+                                isIvory
+                                  ? 'text-[#14532D] bg-[#ECFDF5] border-[#BBF7D0]'
+                                  : 'text-emerald-500 bg-emerald-500/15 border-emerald-500/30'
+                              }`}>
                                 <Check className="w-3 h-3" />
                                 Verified &amp; Protected
                               </span>
                             </div>
-                            <div className={`text-sm font-bold font-mono ${isLight ? 'text-[#211536]' : 'text-white'}`}>
+                            <div className={`text-sm font-bold font-mono ${isIvory ? 'text-[#111827]' : isLight ? 'text-[#211536]' : 'text-white'}`}>
                               {pendingBackupEmail}
                             </div>
-                            <p className={`text-[11px] leading-relaxed ${isLight ? 'text-[#74638B]' : 'text-zinc-400'}`}>
+                            <p className={`text-[11px] leading-relaxed ${isIvory ? 'text-[#4B5563]' : isLight ? 'text-[#74638B]' : 'text-zinc-400'}`}>
                               Your account is safe. Whenever you visit <span className="font-bold">daemonx.in</span> and log in or register with this email, your balances and orders will link automatically.
                             </p>
                             <button
@@ -1380,7 +1614,13 @@ export const SettingsView: React.FC = () => {
                                 setBackupEmailInput(pendingBackupEmail);
                                 setBackupOtpSent(false);
                               }}
-                              className={`text-xs font-semibold ${isLight ? 'text-[#7C3AED] hover:underline' : 'text-violet-400 hover:underline'}`}
+                              className={`text-xs font-semibold cursor-pointer ${
+                                isIvory
+                                  ? 'text-[#14532D] hover:underline'
+                                  : isLight
+                                  ? 'text-[#7C3AED] hover:underline'
+                                  : 'text-violet-400 hover:underline'
+                              }`}
                             >
                               Change Backup Email &rarr;
                             </button>
@@ -1388,21 +1628,23 @@ export const SettingsView: React.FC = () => {
                         ) : !backupOtpSent ? (
                           <form onSubmit={handleRequestBackupOtp} className="space-y-3">
                             <div>
-                              <label className={`block text-xs font-semibold mb-1.5 ${isLight ? 'text-[#211536]' : 'text-zinc-300'}`}>
+                              <label className={`block text-xs font-semibold mb-1.5 ${isIvory ? 'text-[#111827]' : isLight ? 'text-[#211536]' : 'text-zinc-300'}`}>
                                 Enter Your Email Address
                               </label>
                               <div className="relative">
-                                <Mail className={`absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 ${isLight ? 'text-[#74638B]' : 'text-zinc-500'}`} />
+                                <Mail className={`absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 ${isIvory ? 'text-[#6B7280]' : isLight ? 'text-[#74638B]' : 'text-zinc-500'}`} />
                                 <input
                                   type="email"
                                   required
                                   value={backupEmailInput}
                                   onChange={(e) => setBackupEmailInput(e.target.value)}
                                   placeholder="name@gmail.com"
-                                  className={`w-full pl-10 pr-4 py-3 rounded-xl text-xs transition-all focus:outline-none focus:ring-2 focus:ring-violet-500/30 ${
-                                    isLight
-                                      ? 'bg-white border border-[#E5DCF4] text-[#211536] placeholder-[#A494B8] focus:border-[#7C3AED]'
-                                      : 'bg-[#121218] border border-[#2e2e40] text-white placeholder-zinc-500 focus:border-violet-500'
+                                  className={`w-full pl-10 pr-4 py-3 rounded-xl text-xs transition-all focus:outline-none focus:ring-2 ${
+                                    isIvory
+                                      ? 'bg-[#F7F6F2] border border-[#E8E6E0] text-[#111827] placeholder-[#9CA3AF] focus:border-[#14532D] focus:ring-[#14532D]/15'
+                                      : isLight
+                                      ? 'bg-white border border-[#E5DCF4] text-[#211536] placeholder-[#A494B8] focus:border-[#7C3AED] focus:ring-violet-500/30'
+                                      : 'bg-[#121218] border border-[#2e2e40] text-white placeholder-zinc-500 focus:border-violet-500 focus:ring-violet-500/30'
                                   }`}
                                 />
                               </div>
@@ -1538,21 +1780,27 @@ export const SettingsView: React.FC = () => {
                         {/* ID Copy Card */}
                         <div
                           className={`p-3.5 rounded-2xl border flex items-center justify-between ${
-                            isLight ? 'bg-white border-[#E5DCF4]' : 'bg-[#121218] border-[#262635]'
+                            isIvory
+                              ? 'bg-[#F7F6F2] border-[#E8E6E0]'
+                              : isLight
+                              ? 'bg-white border-[#E5DCF4]'
+                              : 'bg-[#121218] border-[#262635]'
                           }`}
                         >
                           <div>
-                            <span className={`text-[10px] uppercase font-mono tracking-wider ${isLight ? 'text-[#74638B]' : 'text-zinc-500'}`}>
+                            <span className={`text-[10px] uppercase font-mono tracking-wider ${isIvory ? 'text-[#6B7280]' : isLight ? 'text-[#74638B]' : 'text-zinc-500'}`}>
                               Your Telegram Numeric ID
                             </span>
-                            <div className={`text-sm font-bold font-mono mt-0.5 ${isLight ? 'text-[#211536]' : 'text-white'}`}>
+                            <div className={`text-sm font-bold font-mono mt-0.5 ${isIvory ? 'text-[#111827]' : isLight ? 'text-[#211536]' : 'text-white'}`}>
                               {user.telegramId || user.id}
                             </div>
                           </div>
                           <button
                             onClick={() => handleCopy(String(user.telegramId || user.id))}
-                            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
-                              isLight
+                            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                              isIvory
+                                ? 'bg-[#FFFFFF] hover:bg-[#ECFDF5] text-[#14532D] border border-[#E8E6E0]'
+                                : isLight
                                 ? 'bg-violet-50 hover:bg-violet-100 text-[#7C3AED] border border-[#E5DCF4]'
                                 : 'bg-[#222230] hover:bg-[#2c2c3e] text-zinc-300'
                             }`}
@@ -1563,12 +1811,16 @@ export const SettingsView: React.FC = () => {
                         </div>
 
                         <div className={`p-3.5 rounded-2xl border text-xs text-left w-full space-y-1.5 ${
-                          isLight ? 'bg-white border-[#E5DCF4] text-[#514364]' : 'bg-[#121218] border-[#262635] text-zinc-400'
+                          isIvory
+                            ? 'bg-[#F7F6F2] border-[#E8E6E0] text-[#374151]'
+                            : isLight
+                            ? 'bg-white border-[#E5DCF4] text-[#514364]'
+                            : 'bg-[#121218] border-[#262635] text-zinc-400'
                         }`}>
-                          <p className="font-semibold text-[11px] text-violet-400">Manual steps:</p>
+                          <p className={`font-semibold text-[11px] ${isIvory ? 'text-[#14532D]' : 'text-violet-400'}`}>Manual steps:</p>
                           <p>1. Open <span className="font-bold">daemonx.in</span> in any browser.</p>
                           <p>2. Log in or create a website account.</p>
-                          <p>3. Go to <span className="font-bold">Settings &rarr; Telegram Account</span> and paste your ID (<span className="font-mono font-bold text-violet-400">{user.telegramId || user.id}</span>).</p>
+                          <p>3. Go to <span className="font-bold">Settings &rarr; Telegram Sync</span> and paste your ID (<span className={`font-mono font-bold ${isIvory ? 'text-[#14532D]' : 'text-violet-400'}`}>{user.telegramId || user.id}</span>).</p>
                         </div>
 
                         <a
@@ -1596,7 +1848,16 @@ export const SettingsView: React.FC = () => {
                   )}
                 </div>
               ) : (
-                <div className={isIvory ? 'p-5 rounded-2xl bg-[#FFFFFF] border border-[#E8E6E0] shadow-sm space-y-5' : 'space-y-6'}>
+                <div
+                  ref={emailLinkCardRef}
+                  className={`${isIvory ? 'p-5 rounded-2xl bg-[#FFFFFF] border border-[#E8E6E0] shadow-sm space-y-5' : 'space-y-6'} ${
+                    highlightEmailCard
+                      ? isIvory
+                        ? 'ring-2 ring-[#14532D] ring-offset-2 ring-offset-[#F7F6F2] rounded-2xl'
+                        : 'ring-2 ring-[#7C3AED] ring-offset-2 ring-offset-transparent rounded-2xl'
+                      : ''
+                  }`}
+                >
                   <div>
                     <h3 className={`text-base font-bold ${isIvory ? 'text-[#111827]' : isLight ? 'text-[#211536]' : 'text-white'}`}>
                       Telegram Bot Integration
@@ -1610,8 +1871,12 @@ export const SettingsView: React.FC = () => {
                     <div
                       className={`p-3.5 rounded-2xl text-xs font-semibold ${
                         tgNotice.type === 'success'
-                          ? 'bg-emerald-500/10 border border-emerald-500/30 text-emerald-700'
-                          : 'bg-rose-500/10 border border-rose-500/30 text-rose-600'
+                          ? isIvory || isLight
+                            ? 'bg-emerald-500/10 border border-emerald-500/30 text-emerald-700'
+                            : 'bg-emerald-500/10 border border-emerald-500/30 text-emerald-300'
+                          : isIvory || isLight
+                          ? 'bg-rose-500/10 border border-rose-500/30 text-rose-700'
+                          : 'bg-rose-500/10 border border-rose-500/30 text-rose-300'
                       }`}
                     >
                       {tgNotice.text}
@@ -1691,7 +1956,7 @@ export const SettingsView: React.FC = () => {
                   ) : (
                     <form onSubmit={handleVerifyTelegramLink} className="space-y-4">
                       <div>
-                        <label className={`block text-xs font-semibold mb-1.5 ${isLight ? 'text-[#211536]' : 'text-zinc-300'}`}>
+                        <label className={`block text-xs font-semibold mb-1.5 ${isIvory ? 'text-[#111827]' : isLight ? 'text-[#211536]' : 'text-zinc-300'}`}>
                           Enter 6-Digit Telegram Bot Code
                         </label>
                         <input
@@ -1701,10 +1966,12 @@ export const SettingsView: React.FC = () => {
                           value={telegramOtpInput}
                           onChange={(e) => setTelegramOtpInput(e.target.value.replace(/\D/g, ''))}
                           placeholder="••••••"
-                          className={`w-full px-4 py-3 rounded-xl text-center text-xl font-bold font-mono tracking-widest transition-all focus:outline-none focus:ring-2 focus:ring-violet-500/30 ${
-                            isLight
-                              ? 'bg-[#FAF8FF] border border-[#E5DCF4] text-[#211536] placeholder-[#A494B8] focus:border-[#7C3AED]'
-                              : 'bg-[#1a1a24] border border-[#2a2a38] text-white placeholder-zinc-600 focus:border-violet-500'
+                          className={`w-full px-4 py-3 rounded-xl text-center text-xl font-bold font-mono tracking-widest transition-all focus:outline-none focus:ring-2 ${
+                            isIvory
+                              ? 'bg-[#F7F6F2] border border-[#E8E6E0] text-[#111827] placeholder-[#9CA3AF] focus:border-[#14532D] focus:ring-[#14532D]/15'
+                              : isLight
+                              ? 'bg-[#FAF8FF] border border-[#E5DCF4] text-[#211536] placeholder-[#A494B8] focus:border-[#7C3AED] focus:ring-violet-500/30'
+                              : 'bg-[#1a1a24] border border-[#2a2a38] text-white placeholder-zinc-600 focus:border-violet-500 focus:ring-violet-500/30'
                           }`}
                         />
                       </div>
@@ -1713,15 +1980,21 @@ export const SettingsView: React.FC = () => {
                         <button
                           type="submit"
                           disabled={isLinkingTg || telegramOtpInput.length !== 6}
-                          className="flex-1 py-3.5 px-4 rounded-xl font-bold text-xs text-white bg-emerald-600 hover:bg-emerald-700 transition-all flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer shadow-md shadow-emerald-600/30"
+                          className={
+                            isIvory
+                              ? 'flex-1 py-3.5 px-4 rounded-xl font-bold text-xs text-white bg-[#14532D] hover:bg-[#166534] transition-colors flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer shadow-sm'
+                              : 'flex-1 py-3.5 px-4 rounded-xl font-bold text-xs text-white bg-emerald-600 hover:bg-emerald-700 transition-all flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer shadow-md shadow-emerald-600/30'
+                          }
                         >
                           {isLinkingTg ? <RefreshCw className="w-4 h-4 animate-spin" /> : <span>Verify &amp; Link Accounts</span>}
                         </button>
                         <button
                           type="button"
                           onClick={() => setTelegramOtpSent(false)}
-                          className={`py-3.5 px-4 rounded-xl font-semibold text-xs transition-colors ${
-                            isLight
+                          className={`py-3.5 px-4 rounded-xl font-semibold text-xs transition-colors cursor-pointer ${
+                            isIvory
+                              ? 'bg-[#F7F6F2] hover:bg-[#EFECE4] text-[#374151] border border-[#E8E6E0]'
+                              : isLight
                               ? 'bg-white hover:bg-violet-50 text-[#514364] border border-[#E5DCF4]'
                               : 'bg-[#1f1f2b] hover:bg-[#262635] text-zinc-300 border border-[#2a2a38]'
                           }`}

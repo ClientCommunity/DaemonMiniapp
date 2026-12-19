@@ -88,6 +88,18 @@ export const TelegramShell: React.FC<TelegramShellProps> = ({
               onCloseTransferModal();
               return;
             }
+            if (activeTab === 'settings') {
+              try {
+                const subview = sessionStorage.getItem('krish_support_subview');
+                if (subview === 'chat' || subview === 'create') {
+                  const ev = new Event('krish_support_back', { cancelable: true });
+                  window.dispatchEvent(ev);
+                  if (ev.defaultPrevented) {
+                    return;
+                  }
+                }
+              } catch {}
+            }
             if (activeTab !== 'home') {
               setActiveTab('home');
             }

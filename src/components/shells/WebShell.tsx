@@ -1,5 +1,7 @@
 import React from 'react';
 import { useApp } from '../../context/AppContext';
+import { setWebUserToken } from '../../api/client';
+import { webAuthApi } from '../../api/endpoints';
 import { Header } from '../Header';
 import { BottomNav } from '../common/BottomNav';
 import { ToastContainer } from '../common/Toast';
@@ -24,6 +26,7 @@ import {
   Settings,
   LifeBuoy,
   Gift,
+  LogOut,
 } from 'lucide-react';
 
 export interface WebShellProps {
@@ -57,10 +60,46 @@ export const WebShell: React.FC<WebShellProps> = ({
   hasAcceptedTerms,
   onAcceptTerms,
 }) => {
-  const { activeTab, setActiveTab, theme } = useApp();
+  const { activeTab, setActiveTab, theme, addToast } = useApp();
   const [isDrawerOpen, setIsDrawerOpen] = React.useState(false);
+  const [isSupportActive, setIsSupportActive] = React.useState(false);
   const isLight = theme === 'light';
   const isIvory = theme === 'ivory';
+
+  React.useEffect(() => {
+    const onOpenSupport = () => setIsSupportActive(true);
+    const onOpenOther = () => setIsSupportActive(false);
+    window.addEventListener('krish_open_support', onOpenSupport);
+    window.addEventListener('krish_open_telegram', onOpenOther);
+    window.addEventListener('krish_open_developer', onOpenOther);
+    return () => {
+      window.removeEventListener('krish_open_support', onOpenSupport);
+      window.removeEventListener('krish_open_telegram', onOpenOther);
+      window.removeEventListener('krish_open_developer', onOpenOther);
+    };
+  }, []);
+
+  React.useEffect(() => {
+    if (activeTab !== 'settings') {
+      setIsSupportActive(false);
+    }
+  }, [activeTab]);
+
+  const handleSignOut = async () => {
+    try {
+      await webAuthApi.logout();
+    } catch {
+      // best-effort server revocation
+    }
+    setWebUserToken(null);
+    try {
+      localStorage.removeItem('krish_web_user_token');
+      sessionStorage.removeItem('krish_merge_token');
+      localStorage.removeItem('krish_merge_token');
+    } catch {}
+    addToast('Signed out successfully.', 'info', 'Signed Out');
+    window.location.reload();
+  };
 
   return (
     <div
@@ -96,12 +135,18 @@ export const WebShell: React.FC<WebShellProps> = ({
         <div className="flex items-center gap-1.5 flex-1">
           {navTabs.map((tab) => {
             const Icon = tab.icon;
-            const isActive = tab.id === 'support' ? false : activeTab === tab.id;
+            const isActive =
+              tab.id === 'support'
+                ? activeTab === 'settings' && isSupportActive
+                : tab.id === 'settings'
+                ? activeTab === 'settings' && !isSupportActive
+                : activeTab === tab.id;
             return (
               <button
                 key={tab.id}
                 onClick={() => {
                   if (tab.id === 'support') {
+                    setIsSupportActive(true);
                     try {
                       sessionStorage.setItem('krish_open_support_tab', '1');
                       window.dispatchEvent(new Event('krish_open_support'));
@@ -109,10 +154,7 @@ export const WebShell: React.FC<WebShellProps> = ({
                     setActiveTab('settings');
                   } else {
                     if (tab.id === 'settings') {
-                      try {
-                        sessionStorage.setItem('krish_open_telegram_tab', '1');
-                        window.dispatchEvent(new Event('krish_open_telegram'));
-                      } catch {}
+                      setIsSupportActive(false);
                     }
                     setActiveTab(tab.id);
                   }
@@ -134,6 +176,19 @@ export const WebShell: React.FC<WebShellProps> = ({
               </button>
             );
           })}
+          <button
+            type="button"
+            onClick={handleSignOut}
+            title="Sign Out"
+            className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-semibold transition-all cursor-pointer shrink-0 ${
+              isIvory || isLight
+                ? 'text-rose-600 hover:bg-rose-50'
+                : 'text-rose-400 hover:bg-rose-500/10'
+            }`}
+          >
+            <LogOut className="w-4 h-4 shrink-0" />
+            <span className="hidden xl:inline">Sign Out</span>
+          </button>
         </div>
       </nav>
 
