@@ -7,13 +7,10 @@ import {
   RefreshCw,
   CheckCircle2,
   Bell,
-  Mail,
-  Send,
   LogOut,
   Trash2,
   AlertTriangle,
   ChevronRight,
-  Globe,
   X,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
@@ -313,7 +310,11 @@ export const SecurityView: React.FC = () => {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           {/* Email */}
           <div className={`p-3 rounded-xl flex items-center gap-2.5 ${subCls}`}>
-            <Mail className={`w-4 h-4 shrink-0 ${isEmailVerified ? 'text-emerald-500' : mutedCls}`} />
+            <img
+              src={`${import.meta.env.BASE_URL}icons/gmail.svg`}
+              alt="Email"
+              className={`w-5 h-5 shrink-0 object-contain ${!isEmailVerified ? 'grayscale opacity-50' : ''}`}
+            />
             <div className="min-w-0">
               <div className={`text-xs font-bold ${titleCls}`}>Email</div>
               <div className={`text-[11px] truncate ${mutedCls}`}>
@@ -324,7 +325,11 @@ export const SecurityView: React.FC = () => {
 
           {/* Google */}
           <div className={`p-3 rounded-xl flex items-center gap-2.5 ${subCls}`}>
-            <Globe className={`w-4 h-4 shrink-0 ${connectedEmail ? 'text-emerald-500' : mutedCls}`} />
+            <img
+              src={`${import.meta.env.BASE_URL}icons/google.svg`}
+              alt="Google Sign-In"
+              className={`w-5 h-5 shrink-0 object-contain ${!connectedEmail ? 'grayscale opacity-50' : ''}`}
+            />
             <div className="min-w-0">
               <div className={`text-xs font-bold ${titleCls}`}>Google Sign-In</div>
               <div className={`text-[11px] truncate ${mutedCls}`}>
@@ -335,7 +340,11 @@ export const SecurityView: React.FC = () => {
 
           {/* Telegram */}
           <div className={`p-3 rounded-xl flex items-center gap-2.5 ${subCls}`}>
-            <Send className={`w-4 h-4 shrink-0 ${hasTelegram ? 'text-emerald-500' : mutedCls}`} />
+            <img
+              src={`${import.meta.env.BASE_URL}icons/telegram.svg`}
+              alt="Telegram"
+              className={`w-5 h-5 shrink-0 object-contain ${!hasTelegram ? 'grayscale opacity-50' : ''}`}
+            />
             <div className="min-w-0">
               <div className={`text-xs font-bold ${titleCls}`}>Telegram</div>
               <div className={`text-[11px] truncate ${mutedCls}`}>
