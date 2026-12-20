@@ -2,7 +2,6 @@ import React, { useEffect } from 'react';
 import {
   Activity,
   Bell,
-  Code,
   Clock,
   Home,
   Settings,
@@ -208,7 +207,7 @@ export const HamburgerDrawer: React.FC<HamburgerDrawerProps> = ({ isOpen, onClos
               className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm text-[#374151] hover:bg-[#F7F6F2] font-medium transition-colors cursor-pointer"
             >
               <span className="flex items-center gap-3">
-                <Code className="w-4 h-4 shrink-0 text-[#14532D]" />
+                <img src={`${import.meta.env.BASE_URL}icons/developer-code.svg`} alt="Developer API" className="w-5 h-5 shrink-0 object-contain" />
                 <span>Developer API</span>
               </span>
               <span className="text-[11px] font-mono font-bold px-1.5 py-0.5 rounded-full bg-[#ECFDF5] text-[#14532D]">

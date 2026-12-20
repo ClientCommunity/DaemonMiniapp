@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Code brackets and slash icon">
+  <defs>
+    <linearGradient id="codeGradient" x1="8%" y1="35%" x2="92%" y2="65%">
+      <stop offset="0%" stop-color="#2792EC" />
+      <stop offset="32%" stop-color="#3B6EE5" />
+      <stop offset="68%" stop-color="#5332D9" />
+      <stop offset="100%" stop-color="#6B10CC" />
+    </linearGradient>
+  </defs>
+  <g transform="translate(64, 64)">
+    <g fill="none" stroke="url(#codeGradient)" stroke-width="12.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M-24,-25 L-49,-2 L-24,21" />
+      <path d="M12,-35 L-11,35" />
+      <path d="M25,-25 L50,-2 L25,21" />
+    </g>
+  </g>
+</svg>

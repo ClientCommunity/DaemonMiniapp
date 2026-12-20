@@ -13,7 +13,6 @@ import {
   Check,
   Sun,
   Moon,
-  Code,
   Shield,
   Bell,
 } from 'lucide-react';
@@ -426,7 +425,7 @@ export const ProfileDropdownCard: React.FC<ProfileDropdownCardProps> = ({
                 isLight ? 'bg-violet-100/70 text-[#7C3AED]' : 'bg-[#252536] text-violet-400'
               }`}
             >
-              <Code className="w-4 h-4" />
+              <img src={`${import.meta.env.BASE_URL}icons/developer-code.svg`} alt="Developer API" className="w-5 h-5 object-contain" />
             </div>
             <div className="flex flex-col min-w-0">
               <div className="flex items-center gap-1.5">
