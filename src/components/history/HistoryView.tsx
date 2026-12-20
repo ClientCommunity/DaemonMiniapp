@@ -287,7 +287,7 @@ export const HistoryView: React.FC = () => {
               All virtual numbers, account credentials, and top-ups
             </span>
           </div>
-          <span className="text-xs font-mono font-bold text-[#14532D] bg-[#ECFDF5] border border-[#BBF7D0] px-2.5 py-1 rounded-full">
+          <span className="text-[11px] font-mono font-bold uppercase tracking-[0.12em] text-[#111827] whitespace-nowrap shrink-0">
             {history.length} Records
           </span>
         </div>
@@ -299,7 +299,9 @@ export const HistoryView: React.FC = () => {
               All virtual numbers, account credentials, and top-ups
             </span>
           </div>
-          <span className="text-xs font-mono font-bold text-[#a78bfa] bg-[#7c3aed]/15 px-2.5 py-1 rounded-full">
+          <span className={`text-[11px] font-mono font-bold uppercase tracking-[0.12em] whitespace-nowrap shrink-0 ${
+            theme === 'light' ? 'text-slate-900' : 'text-zinc-200'
+          }`}>
             {history.length} Records
           </span>
         </div>
