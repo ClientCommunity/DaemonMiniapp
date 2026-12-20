@@ -5,7 +5,6 @@ import {
   ArrowLeft,
   Check,
   Copy,
-  Gift,
   Share2,
   Sliders,
   Sparkles,
@@ -99,7 +98,7 @@ export const ReferralsView: React.FC = () => {
           </button>
           <div>
             <h2 className={`text-base sm:text-lg font-extrabold tracking-tight flex items-center gap-2 ${titleCls}`}>
-              <Gift className={`w-4 h-4 ${isIvory ? 'text-[#14532D]' : isLight ? 'text-[#7C3AED]' : 'text-[#a78bfa]'}`} />
+              <img src={`${import.meta.env.BASE_URL}icons/gift.svg`} alt="Refer & Earn" className="w-6 h-6 shrink-0 object-contain" />
               <span>Refer &amp; Earn</span>
             </h2>
             <p className={`text-[11px] ${mutedCls}`}>

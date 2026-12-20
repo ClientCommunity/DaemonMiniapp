@@ -4,7 +4,6 @@ import {
   Bell,
   Code,
   Clock,
-  Gift,
   Home,
   Settings,
   Shield,
@@ -260,7 +259,7 @@ export const HamburgerDrawer: React.FC<HamburgerDrawerProps> = ({ isOpen, onClos
                   : 'text-[#374151] hover:bg-[#F7F6F2] font-medium'
               }`}
             >
-              <Gift className="w-4 h-4 shrink-0 text-[#14532D]" />
+              <img src={`${import.meta.env.BASE_URL}icons/gift.svg`} alt="Refer & Earn" className="w-5 h-5 shrink-0 object-contain" />
               <span>Refer &amp; Earn</span>
             </button>
           </div>
