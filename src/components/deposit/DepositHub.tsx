@@ -11,7 +11,6 @@ import {
   ShieldCheck,
   Zap,
   Building,
-  Coins,
   AlertTriangle,
   Clock,
   RotateCcw,
@@ -2915,7 +2914,11 @@ export const DepositHub: React.FC = () => {
                             : 'btn-25d-secondary text-[#a1a1aa] hover:text-white'
                         }`}
                       >
-                        <Coins className="w-3.5 h-3.5" />
+                        <img
+                          src={`${import.meta.env.BASE_URL}icons/${m.name.toLowerCase().includes('cwallet') ? 'cwallet.svg' : 'crypto-coins.svg'}`}
+                          alt={m.name}
+                          className={`w-4 h-4 shrink-0 object-contain ${m.name.toLowerCase().includes('cwallet') ? 'rounded' : ''}`}
+                        />
                         {m.name}
                       </button>
                     );
@@ -2934,7 +2937,11 @@ export const DepositHub: React.FC = () => {
                   <div className="p-4 rounded-2xl bg-[#181820] flex flex-col text-left shadow-sm">
                     <div className="flex items-center justify-between mb-3">
                       <span className="text-sm font-bold text-white flex items-center gap-2">
-                        <Coins className="w-4 h-4 text-amber-400" />
+                        <img
+                          src={`${import.meta.env.BASE_URL}icons/${activeManualMethod.name.toLowerCase().includes('cwallet') ? 'cwallet.svg' : 'crypto-coins.svg'}`}
+                          alt={activeManualMethod.name}
+                          className={`w-5 h-5 shrink-0 object-contain ${activeManualMethod.name.toLowerCase().includes('cwallet') ? 'rounded' : ''}`}
+                        />
                         {activeManualMethod.name}
                       </span>
                       <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-[#22c55e]/15 text-[#22c55e] font-semibold">
@@ -3013,8 +3020,12 @@ export const DepositHub: React.FC = () => {
                             className="store-server-card w-full p-4 rounded-2xl flex items-center justify-between gap-3 text-left cursor-pointer"
                           >
                             <div className="flex items-center gap-3 min-w-0">
-                              <div className="w-10 h-10 rounded-xl bg-[#7c3aed]/20 flex items-center justify-center shrink-0">
-                                <Coins className="w-5 h-5 text-[#a78bfa]" />
+                              <div className="w-10 h-10 rounded-xl bg-transparent flex items-center justify-center shrink-0">
+                                <img
+                                  src={`${import.meta.env.BASE_URL}icons/crypto-coins.svg`}
+                                  alt="Select Chain"
+                                  className="w-8 h-8 object-contain"
+                                />
                               </div>
                               <div className="flex flex-col min-w-0">
                                 <span className="text-xs sm:text-sm font-extrabold text-white">
