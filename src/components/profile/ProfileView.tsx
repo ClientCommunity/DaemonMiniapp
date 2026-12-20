@@ -18,7 +18,6 @@ import {
   Settings,
   Bell,
   Code,
-  Palette,
   ChevronRight,
   Wallet,
   Gift,
@@ -393,8 +392,8 @@ export const ProfileView: React.FC = () => {
             className="w-full px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-[#F7F6F2] transition-colors text-left cursor-pointer"
           >
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-9 h-9 rounded-xl bg-[#ECFDF5] border border-[#BBF7D0] flex items-center justify-center shrink-0">
-                <Palette className="w-4 h-4 text-[#14532D]" />
+              <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0">
+                <img src={`${import.meta.env.BASE_URL}icons/palette.svg`} alt="Appearance" className="w-8 h-8 object-contain" />
               </div>
               <div className="min-w-0">
                 <div className="text-xs font-bold text-[#111827]">Appearance</div>

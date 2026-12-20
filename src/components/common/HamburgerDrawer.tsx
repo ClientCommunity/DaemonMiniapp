@@ -6,7 +6,6 @@ import {
   Clock,
   Gift,
   Home,
-  Palette,
   Settings,
   Shield,
   ShoppingBag,
@@ -228,7 +227,7 @@ export const HamburgerDrawer: React.FC<HamburgerDrawerProps> = ({ isOpen, onClos
               }`}
             >
               <span className="flex items-center gap-3">
-                <Palette className={`w-4 h-4 shrink-0 ${activeTab === 'appearance' ? 'text-[#14532D]' : 'text-[#6B7280]'}`} />
+                <img src={`${import.meta.env.BASE_URL}icons/palette.svg`} alt="Appearance" className="w-5 h-5 shrink-0 object-contain" />
                 <span>Appearance</span>
               </span>
               <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#F7F6F2] border border-[#E8E6E0] text-[#14532D]">

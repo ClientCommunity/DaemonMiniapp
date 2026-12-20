@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowLeft, Check, Moon, Palette, Sparkles, Sun } from 'lucide-react';
+import { ArrowLeft, Check, Moon, Sparkles, Sun } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { hapticFeedback } from '../../utils/haptics';
 
@@ -106,7 +106,7 @@ export const AppearanceView: React.FC = () => {
               : 'bg-[#7c3aed]/15 text-[#c4b5fd]'
           }`}
         >
-          <Palette className="w-3.5 h-3.5" />
+          <img src={`${import.meta.env.BASE_URL}icons/palette.svg`} alt="Theme" className="w-4 h-4 object-contain" />
           <span>Active: {THEME_OPTIONS.find((t) => t.id === theme)?.name}</span>
         </span>
       </div>

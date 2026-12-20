@@ -14,7 +14,6 @@ import {
   Sun,
   Moon,
   Code,
-  Palette,
   Shield,
   Bell,
 } from 'lucide-react';
@@ -475,7 +474,7 @@ export const ProfileDropdownCard: React.FC<ProfileDropdownCardProps> = ({
               }`}
             >
               {theme === 'ivory' ? (
-                <Palette className="w-4 h-4 text-[#14532D]" />
+                <img src={`${import.meta.env.BASE_URL}icons/palette.svg`} alt="Theme" className="w-5 h-5 object-contain" />
               ) : theme === 'dark' ? (
                 <Sun className="w-4 h-4 text-[#f59e0b]" />
               ) : (
