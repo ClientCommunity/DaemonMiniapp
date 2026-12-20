@@ -1737,7 +1737,11 @@ export const DepositHub: React.FC = () => {
                     OFFER +{bscUsdtBonusPercent}%
                   </span>
                 )}
-                <Zap className={`w-4 h-4 shrink-0 ${selectedMethod === 'usdt_bep20_auto' && bscUsdtEnabled ? 'text-[#14532D]' : 'text-[#6B7280]'}`} />
+                <img
+                  src={`${import.meta.env.BASE_URL}icons/tether.svg`}
+                  alt="USDT BEP-20"
+                  className={`w-4 h-4 shrink-0 rounded-full object-contain ${!bscUsdtEnabled ? 'grayscale opacity-50' : ''}`}
+                />
                 <div className="min-w-0 flex-1">
                   <div className="text-xs font-extrabold truncate">USDT Auto</div>
                   <div className="text-[10px] opacity-75 truncate">{!bscUsdtEnabled ? 'Disabled' : 'BEP-20'}</div>
@@ -1907,9 +1911,13 @@ export const DepositHub: React.FC = () => {
               )}
               <div className="flex items-center gap-3 min-w-0">
                 <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
-                  !bscUsdtEnabled ? 'bg-[#262630]/40' : 'bg-amber-500/20'
+                  !bscUsdtEnabled ? 'bg-[#262630]/40' : 'bg-[#26A17B]/15'
                 }`}>
-                  <Zap className={`w-5 h-5 ${!bscUsdtEnabled ? 'text-[#71717a]' : 'text-amber-400'}`} />
+                  <img
+                    src={`${import.meta.env.BASE_URL}icons/tether.svg`}
+                    alt="USDT BEP-20"
+                    className={`w-5 h-5 rounded-full object-contain ${!bscUsdtEnabled ? 'grayscale opacity-50' : ''}`}
+                  />
                 </div>
                 <div className="flex flex-col min-w-0">
                   <div className="flex items-center gap-1.5">
@@ -2492,7 +2500,11 @@ export const DepositHub: React.FC = () => {
               <div className="flex items-center justify-between gap-2">
                 <div>
                   <h4 className="text-sm font-extrabold text-white flex items-center gap-1.5">
-                    <Zap className="w-4 h-4 text-amber-400" />
+                    <img
+                      src={`${import.meta.env.BASE_URL}icons/tether.svg`}
+                      alt="USDT BEP-20"
+                      className="w-4 h-4 shrink-0 rounded-full object-contain"
+                    />
                     USDT (BEP-20) Instant AutoPay
                   </h4>
                   <p className="text-[11px] text-[#a1a1aa] mt-0.5">
