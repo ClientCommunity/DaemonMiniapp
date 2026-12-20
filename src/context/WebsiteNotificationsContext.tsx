@@ -273,12 +273,13 @@ export const WebsiteNotificationsProvider: React.FC<{
   const refreshBroadcasts = useCallback(async () => {
     if (!isUserReady) return;
     void refreshNotifications();
-    if (isTg) return;
     try {
       const res = await webBroadcastApi.getActive();
       if (!res?.success || !Array.isArray(res.broadcasts)) return;
       const list = res.broadcasts;
       setBroadcasts(list);
+
+      if (isTg) return;
 
       // Prune expired IDs from localStorage so it never grows unbounded
       const activeIdSet = new Set(list.map((b) => String(b.id)));
@@ -317,10 +318,10 @@ export const WebsiteNotificationsProvider: React.FC<{
 
   // When Terms / Merge Celebration modal closes, check if an eligible popup was waiting
   useEffect(() => {
-    if (!suppressAutoPopup && isUserReady && broadcasts.length > 0) {
+    if (!isTg && !suppressAutoPopup && isUserReady && broadcasts.length > 0) {
       tryOpenEligiblePopup(broadcasts, readStateMap(storageKey));
     }
-  }, [suppressAutoPopup, isUserReady, broadcasts, storageKey, tryOpenEligiblePopup]);
+  }, [isTg, suppressAutoPopup, isUserReady, broadcasts, storageKey, tryOpenEligiblePopup]);
 
   // Check VAPID availability & existing Service Worker Push subscription once
   useEffect(() => {

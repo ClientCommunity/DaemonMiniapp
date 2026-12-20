@@ -120,8 +120,8 @@ export const WebShell: React.FC<WebShellProps> = ({
         isIvory
           ? 'bg-[#F7F6F2] text-[#111827]'
           : isLight
-          ? 'bg-[#FAF8FF] text-[#211536]'
-          : 'bg-[#0b0b0e] text-white'
+          ? 'bg-[#F8FAFC] text-[#211536]'
+          : 'bg-[#0B0F17] text-white'
       }`}
     >
       {/* Toast Notifications */}

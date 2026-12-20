@@ -382,7 +382,7 @@ export const Header: React.FC<HeaderProps> = ({ isWeb = false, onOpenDrawer }) =
               title={`Switch Currency (Current: ${currency})`}
               aria-label="Toggle currency between INR and USDT"
             >
-              <span className="text-[10px] font-bold font-mono text-[#a78bfa] group-hover:text-[#c4b5fd] whitespace-nowrap">
+              <span className="text-[11px] font-bold font-mono text-[#a78bfa] group-hover:text-[#c4b5fd] whitespace-nowrap">
                 {currency === 'INR' ? '₹ INR' : '$ USDT'}
               </span>
               <ArrowLeftRight className="w-2.5 h-2.5 text-[#71717a] group-hover:text-white transition-colors shrink-0" />
@@ -445,7 +445,7 @@ export const Header: React.FC<HeaderProps> = ({ isWeb = false, onOpenDrawer }) =
             {unreadCount > 0 && (
               <span
                 className={`absolute top-1 right-1 w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ${
-                  isLight ? 'ring-white' : 'ring-[#121217]'
+                  isLight ? 'ring-white' : 'ring-[#121826]'
                 }`}
               />
             )}
