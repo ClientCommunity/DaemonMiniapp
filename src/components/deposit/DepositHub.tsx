@@ -2538,7 +2538,9 @@ export const DepositHub: React.FC = () => {
                     )}
                   </p>
                 </div>
-                <span className="px-2.5 py-1 rounded-full bg-emerald-500/15 text-[#22c55e] text-[10px] font-bold uppercase tracking-wider">
+                <span className={`text-[10px] font-mono font-bold uppercase tracking-[0.14em] whitespace-nowrap shrink-0 ${
+                  isIvory ? 'text-[#111827]' : theme === 'light' ? 'text-slate-900' : 'text-zinc-200'
+                }`}>
                   BSC Network
                 </span>
               </div>
