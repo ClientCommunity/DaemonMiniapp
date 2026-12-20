@@ -735,8 +735,12 @@ export const ProfileView: React.FC = () => {
       {/* Official Terms & Usage Policies Card */}
       <div className="p-4 mb-4 rounded-2xl bg-[#181820] border border-[#262630] flex items-center justify-between shadow-sm">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-[#7c3aed]/15 border border-[#7c3aed]/30 flex items-center justify-center shrink-0">
-            <ShieldCheck className="w-4 h-4 text-[#a78bfa]" />
+          <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0">
+            <img
+              src={`${import.meta.env.BASE_URL}icons/terms.svg`}
+              alt="Terms & Conditions"
+              className="w-9 h-9 object-contain"
+            />
           </div>
           <div className="flex flex-col">
             <span className="text-xs font-bold text-white">Terms & Conditions</span>

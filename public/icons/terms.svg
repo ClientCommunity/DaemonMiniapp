@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Stacked document notes icon">
+  <defs>
+    <linearGradient id="backCardGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1A94EC" />
+      <stop offset="100%" stop-color="#1263C7" />
+    </linearGradient>
+    <linearGradient id="frontCardGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#67CEFF" />
+      <stop offset="100%" stop-color="#279BE8" />
+    </linearGradient>
+    <filter id="frontShadow" x="-20%" y="-15%" width="145%" height="140%">
+      <feDropShadow dx="-2" dy="2" stdDeviation="3" flood-color="#0B4A99" flood-opacity="0.18" />
+    </filter>
+  </defs>
+  <g transform="translate(64, 64)">
+    <g transform="translate(-35, -49)">
+      <rect x="0" y="0" width="54" height="79" rx="7" fill="url(#backCardGrad)" />
+      <g fill="#64A7EB" opacity="0.72">
+        <rect x="8" y="16" width="16" height="7.5" rx="3.75" />
+        <rect x="8" y="31" width="16" height="7.5" rx="3.75" />
+        <rect x="8" y="46" width="16" height="7.5" rx="3.75" />
+        <rect x="8" y="61" width="16" height="7.5" rx="3.75" />
+      </g>
+    </g>
+    <g transform="translate(-19, -37)" filter="url(#frontShadow)">
+      <rect x="0" y="0" width="54" height="79" rx="7" fill="url(#frontCardGrad)" />
+      <g fill="#FFFFFF">
+        <rect x="9" y="16" width="36" height="7.5" rx="3.75" />
+        <rect x="9" y="31" width="26" height="7.5" rx="3.75" />
+        <rect x="9" y="46" width="36" height="7.5" rx="3.75" />
+        <rect x="9" y="61" width="25" height="7.5" rx="3.75" />
+      </g>
+    </g>
+  </g>
+</svg>
