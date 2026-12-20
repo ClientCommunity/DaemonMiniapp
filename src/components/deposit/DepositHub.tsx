@@ -27,6 +27,7 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import { hapticFeedback } from '../../utils/haptics';
+import { PaymentSuccessModal, PaymentSuccessData } from './PaymentSuccessModal';
 
 interface VerifyingDepositState {
   depositId: number;
@@ -242,8 +243,9 @@ function parseCryptoPaymentNetworks(raw: string, isCwalletMethod = false): Parse
 }
 
 export const DepositHub: React.FC = () => {
-  const { user, currency, submitDeposit, addToast, activeInvoice, setActiveInvoice, refreshUser, refreshHistory, theme } = useApp();
+  const { user, currency, submitDeposit, addToast, activeInvoice, setActiveInvoice, refreshUser, refreshHistory, setActiveTab, theme } = useApp();
   const isIvory = theme === 'ivory';
+  const [paymentSuccess, setPaymentSuccess] = useState<PaymentSuccessData | null>(null);
   const bscStorageKey = user?.id ? `krish_bsc_invoice_${user.id}` : 'krish_bsc_invoice';
 
   const [selectedMethod, setSelectedMethod] = useState<PaymentMethodType>(() => {
@@ -539,8 +541,14 @@ export const DepositHub: React.FC = () => {
         if (!active || !res?.success) return;
         if (res.verified || res.status === 'verified') {
           hapticFeedback.success();
+          const creditedAmt = Number(res.amount_inr || bscInvoice.amount_inr || 0);
+          setPaymentSuccess({
+            amountInr: creditedAmt,
+            methodLabel: 'USDT (BEP-20) AutoPay',
+            referenceId: String(bscInvoice.invoice_id || ''),
+          });
           addToast(
-            `USDT (BEP-20) payment verified! ₹${res.amount_inr || bscInvoice.amount_inr} credited to your wallet.`,
+            `USDT (BEP-20) payment verified! ₹${creditedAmt} credited to your wallet.`,
             'success',
             'Auto-Credited'
           );
@@ -613,8 +621,14 @@ export const DepositHub: React.FC = () => {
       const res = await depositApi.manualVerifyBsc(bscInvoice.invoice_id);
       if (res?.success && (res.verified || res.status === 'verified')) {
         hapticFeedback.success();
+        const creditedAmt = Number(res.amount_inr || bscInvoice.amount_inr || 0);
+        setPaymentSuccess({
+          amountInr: creditedAmt,
+          methodLabel: 'USDT (BEP-20) AutoPay',
+          referenceId: String(bscInvoice.invoice_id || ''),
+        });
         addToast(
-          `Payment verified! ₹${res.amount_inr || bscInvoice.amount_inr} credited to your wallet.`,
+          `Payment verified! ₹${creditedAmt} credited to your wallet.`,
           'success',
           'Payment Confirmed'
         );
@@ -810,6 +824,11 @@ export const DepositHub: React.FC = () => {
           const finalAmt = st.amount || verifyingDeposit.amount;
           const finalRef = st.utr || verifyingDeposit.utr;
           hapticFeedback.success();
+          setPaymentSuccess({
+            amountInr: Number(finalAmt || 0),
+            methodLabel: verifyingDeposit.method === 'fampay' ? 'UPI Auto (Instant QR)' : 'Auto-Verified Deposit',
+            referenceId: finalRef ? String(finalRef) : undefined,
+          });
           addToast(
             `Payment verified! ₹${finalAmt} credited to your wallet.`,
             'success',
@@ -913,12 +932,18 @@ export const DepositHub: React.FC = () => {
         // Refresh status immediately in case it just verified or escalated during click
         const st = await depositApi.getManualStatus(verifyingDeposit.depositId).catch(() => null);
         if (st && st.status === 'success') {
+          const creditedAmt = Number(st.amount || verifyingDeposit.amount || 0);
           await refreshUser();
           setVerifyingDeposit(null);
           setActiveInvoice(null);
           setUtrNumber('');
+          setPaymentSuccess({
+            amountInr: creditedAmt,
+            methodLabel: verifyingDeposit.method === 'fampay' ? 'UPI Auto (Instant QR)' : 'Auto-Verified Deposit',
+            referenceId: verifyingDeposit.utr || undefined,
+          });
           addToast(
-            `Payment verified! ₹${st.amount || verifyingDeposit.amount} already credited.`,
+            `Payment verified! ₹${creditedAmt} already credited.`,
             'success',
             'Auto-Verified'
           );
@@ -942,12 +967,18 @@ export const DepositHub: React.FC = () => {
         // Backend returned HTTP 400 (e.g. already processed): sync latest deposit status immediately
         const st = await depositApi.getManualStatus(verifyingDeposit.depositId).catch(() => null);
         if (st && st.status === 'success') {
+          const creditedAmt = Number(st.amount || verifyingDeposit.amount || 0);
           await refreshUser();
           setVerifyingDeposit(null);
           setActiveInvoice(null);
           setUtrNumber('');
+          setPaymentSuccess({
+            amountInr: creditedAmt,
+            methodLabel: verifyingDeposit.method === 'fampay' ? 'UPI Auto (Instant QR)' : 'Auto-Verified Deposit',
+            referenceId: verifyingDeposit.utr || undefined,
+          });
           addToast(
-            `Payment verified! ₹${st.amount || verifyingDeposit.amount} already credited.`,
+            `Payment verified! ₹${creditedAmt} already credited.`,
             'success',
             'Auto-Verified'
           );
@@ -1033,6 +1064,11 @@ export const DepositHub: React.FC = () => {
       if (res && res.success) {
         if (res.auto_verified || res.status === 'success') {
           hapticFeedback.success();
+          setPaymentSuccess({
+            amountInr: Number(payAmount || 0),
+            methodLabel: selectedMethod === 'fampay' ? 'UPI Auto (Instant QR)' : 'Auto-Verified Deposit',
+            referenceId: refCheck.normalized || undefined,
+          });
           addToast(
             res.message || `Payment of ₹${payAmount} auto-verified! Your balance has been credited.`,
             'success',
@@ -3366,6 +3402,19 @@ export const DepositHub: React.FC = () => {
           </div>
         </div>
       )}
+      <PaymentSuccessModal
+        data={paymentSuccess}
+        theme={theme}
+        onClose={() => setPaymentSuccess(null)}
+        onGoToStore={() => {
+          setPaymentSuccess(null);
+          setActiveTab('store');
+        }}
+        onViewHistory={() => {
+          setPaymentSuccess(null);
+          setActiveTab('history');
+        }}
+      />
     </div>
   );
 };

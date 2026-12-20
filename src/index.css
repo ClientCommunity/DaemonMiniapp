@@ -1164,3 +1164,12 @@ html.ivory .bg-gradient-to-r.from-\[\#121217\] {
     transform: none;
   }
 }
+
+@keyframes payment-success-countdown {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
