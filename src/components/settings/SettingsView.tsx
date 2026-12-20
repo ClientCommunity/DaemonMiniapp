@@ -1033,24 +1033,53 @@ export const SettingsView: React.FC = () => {
                         ? 'bg-emerald-50/70'
                         : 'bg-emerald-500/[0.06]'
                     }`}>
-                      <div className={`verified-check-badge w-14 h-14 rounded-2xl flex items-center justify-center ${
-                        isIvory ? 'bg-[#ECFDF5] border border-[#BBF7D0] text-[#14532D]' : 'bg-emerald-500/15 text-emerald-400'
-                      }`}>
-                        <svg viewBox="0 0 48 48" fill="none" className="w-9 h-9" aria-hidden="true">
+                      <div className="verified-seal-wrap w-16 h-16 my-1">
+                        <span
+                          className="verified-seal-halo"
+                          style={{
+                            borderColor: isIvory ? 'rgba(20, 83, 45, 0.45)' : 'rgba(16, 185, 129, 0.55)',
+                          }}
+                        />
+                        <svg
+                          viewBox="0 0 64 64"
+                          fill="none"
+                          className="verified-seal-badge w-16 h-16 relative z-10 drop-shadow-[0_6px_16px_rgba(16,185,129,0.32)]"
+                          aria-hidden="true"
+                        >
+                          <defs>
+                            <linearGradient id="verifiedSealGrad" x1="12" y1="8" x2="52" y2="56" gradientUnits="userSpaceOnUse">
+                              <stop offset="0%" stopColor={isIvory ? '#166534' : '#34d399'} />
+                              <stop offset="100%" stopColor={isIvory ? '#14532D' : '#059669'} />
+                            </linearGradient>
+                          </defs>
+                          {/* Subtle rotating outer dashed ring */}
                           <circle
-                            className="verified-check-circle"
-                            cx="24"
-                            cy="24"
-                            r="20"
-                            stroke="currentColor"
-                            strokeWidth="2.8"
-                            strokeLinecap="round"
+                            className="verified-seal-ring"
+                            cx="32"
+                            cy="32"
+                            r="29"
+                            stroke={isIvory ? '#14532D' : '#10b981'}
+                            strokeOpacity="0.45"
+                            strokeWidth="1.5"
+                            strokeDasharray="4 4"
                           />
+                          {/* Solid emerald gradient disc */}
+                          <circle cx="32" cy="32" r="24" fill="url(#verifiedSealGrad)" />
+                          {/* Crisp inner highlight ring */}
+                          <circle
+                            cx="32"
+                            cy="32"
+                            r="20.5"
+                            stroke="#FFFFFF"
+                            strokeOpacity="0.28"
+                            strokeWidth="1.2"
+                          />
+                          {/* Bold animated white checkmark */}
                           <path
                             className="verified-check-mark"
-                            d="M15 24.5L21 30.5L33.5 18"
-                            stroke="currentColor"
-                            strokeWidth="3.2"
+                            d="M21.5 32.5L28.5 39.5L43 24.5"
+                            stroke="#FFFFFF"
+                            strokeWidth="4.2"
                             strokeLinecap="round"
                             strokeLinejoin="round"
                           />

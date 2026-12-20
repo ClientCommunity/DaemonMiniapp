@@ -1073,10 +1073,19 @@ html.ivory .bg-gradient-to-r.from-\[\#121217\] {
 
 
 
-/* Animated Verified Checkmark (Account Merged) */
-@keyframes verified-circle-draw {
-  to {
-    stroke-dashoffset: 0;
+/* Animated Verified Seal (Account Merged) */
+@keyframes verified-seal-pop {
+  0% {
+    transform: scale(0.75);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
   }
 }
 
@@ -1086,40 +1095,68 @@ html.ivory .bg-gradient-to-r.from-\[\#121217\] {
   }
 }
 
-@keyframes verified-badge-pop {
+@keyframes verified-halo-pulse {
   0% {
-    transform: scale(0.86);
+    transform: scale(0.92);
+    opacity: 0.55;
+  }
+  70% {
+    transform: scale(1.48);
     opacity: 0;
   }
-  65% {
-    transform: scale(1.06);
-    opacity: 1;
-  }
   100% {
-    transform: scale(1);
-    opacity: 1;
+    transform: scale(1.48);
+    opacity: 0;
   }
 }
 
-.verified-check-badge {
-  animation: verified-badge-pop 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+@keyframes verified-ring-rotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
-.verified-check-circle {
-  stroke-dasharray: 126;
-  stroke-dashoffset: 126;
-  animation: verified-circle-draw 0.52s cubic-bezier(0.65, 0, 0.45, 1) 0.08s forwards;
+.verified-seal-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.verified-seal-halo {
+  position: absolute;
+  inset: 2px;
+  border-radius: 9999px;
+  border: 2px solid rgba(16, 185, 129, 0.55);
+  animation: verified-halo-pulse 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  pointer-events: none;
+}
+
+.verified-seal-badge {
+  animation: verified-seal-pop 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.verified-seal-ring {
+  transform-origin: 32px 32px;
+  animation: verified-ring-rotate 18s linear infinite;
 }
 
 .verified-check-mark {
-  stroke-dasharray: 34;
-  stroke-dashoffset: 34;
-  animation: verified-check-draw 0.34s cubic-bezier(0.65, 0, 0.45, 1) 0.42s forwards;
+  stroke-dasharray: 42;
+  stroke-dashoffset: 42;
+  animation: verified-check-draw 0.45s cubic-bezier(0.65, 0, 0.45, 1) 0.25s forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .verified-check-badge,
-  .verified-check-circle,
+  .verified-seal-halo,
+  .verified-seal-ring {
+    animation: none;
+    opacity: 0;
+  }
+  .verified-seal-badge,
   .verified-check-mark {
     animation: none;
     stroke-dashoffset: 0;
