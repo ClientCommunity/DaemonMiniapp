@@ -558,7 +558,7 @@ export const SecurityView: React.FC = () => {
           <button
             type="button"
             onClick={() => setShowLogoutAllModal(true)}
-            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border border-rose-500/35 bg-rose-500/10 text-rose-500 hover:bg-rose-500/20 cursor-pointer shrink-0"
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition-all active:scale-[0.98] cursor-pointer shrink-0"
           >
             <LogOut className="w-3.5 h-3.5" />
             <span>Log Out All</span>
@@ -580,7 +580,7 @@ export const SecurityView: React.FC = () => {
               setDeleteResult(null);
               setShowDeleteModal(true);
             }}
-            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border border-rose-500/35 text-rose-500 hover:bg-rose-500/10 cursor-pointer shrink-0"
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold bg-red-700 hover:bg-red-800 text-white shadow-sm transition-all active:scale-[0.98] cursor-pointer shrink-0"
           >
             <Trash2 className="w-3.5 h-3.5" />
             <span>Request Deletion</span>
