@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import lottie, { AnimationItem } from 'lottie-web';
+import lottie, { AnimationItem } from 'lottie-web/build/player/lottie_light';
 import { X, ArrowRight, ReceiptText } from 'lucide-react';
 import paymentSuccessAnim from '../../assets/payment-success.json';
 
