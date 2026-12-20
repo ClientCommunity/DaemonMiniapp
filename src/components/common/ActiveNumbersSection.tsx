@@ -308,7 +308,7 @@ const ActiveNumberCard: React.FC<ActiveNumberCardProps> = ({ item }) => {
             <div className="flex items-center gap-1.5">
               <Radio className="w-3.5 h-3.5 text-[#8b5cf6] animate-pulse" />
               <span className="text-[11px] font-bold text-white uppercase tracking-wider">
-                Telegram Login Code
+                {server <= 2 ? 'Telegram Login Code' : `${serviceName || 'OTP'} Verification Code`}
               </span>
             </div>
             <span className="text-[10px] text-zinc-400">Waiting for login attempt</span>
@@ -323,7 +323,11 @@ const ActiveNumberCard: React.FC<ActiveNumberCardProps> = ({ item }) => {
             {isFetchingOtp ? (
               <>
                 <RefreshCw className="w-4 h-4 animate-spin" />
-                <span>Checking Telegram for Login Code...</span>
+                <span>
+                  {server <= 2
+                    ? 'Checking Telegram for Login Code...'
+                    : `Checking ${serviceName || 'provider'} for OTP...`}
+                </span>
               </>
             ) : cooldown > 0 ? (
               <>
@@ -341,7 +345,7 @@ const ActiveNumberCard: React.FC<ActiveNumberCardProps> = ({ item }) => {
           <p className="text-[10px] text-center text-[#a1a1aa] leading-tight">
             {server <= 2
               ? '1. Enter phone in Nicegram / Turrit / Graph / VidoGram / Plus (not official Telegram/X)'
-              : '1. Enter phone into Telegram'}{' '}
+              : `1. Enter phone into ${serviceName || 'the app'}`}{' '}
             &rarr; 2. Tap <strong>Get OTP Code</strong> above &rarr; 3. Enter 2FA if requested.
           </p>
         </div>

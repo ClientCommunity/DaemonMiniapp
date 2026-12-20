@@ -1568,6 +1568,9 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     const phoneOrId = activeOtpSession.phone || orderId;
     const serverNum = activeOtpSession.server;
 
+    // Skip polling placeholder strings while POST /api/buy is still allocating a number
+    if (!phoneOrId || phoneOrId.toLowerCase().startsWith('allocating')) return;
+
     // Immediate status check on mount / app re-open
     const checkImmediately = async () => {
       try {
