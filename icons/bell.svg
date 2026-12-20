@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Notification bell icon">
+  <defs>
+    <linearGradient id="bellGrad" x1="18%" y1="12%" x2="82%" y2="88%">
+      <stop offset="0%" stop-color="#60AEFA" />
+      <stop offset="52%" stop-color="#358CE8" />
+      <stop offset="100%" stop-color="#1D70D2" />
+    </linearGradient>
+    <linearGradient id="clapperGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3388E6" />
+      <stop offset="100%" stop-color="#1E71D2" />
+    </linearGradient>
+  </defs>
+  <g transform="translate(64, 64)">
+    <path d="M-6.5,-36.5 A6.5,6.5 0 0,1 6.5,-36.5 V-30.5 C18.5,-26.5 26.5,-15.8 26.5,-2.5 V6.5 C26.5,14.5 30,19.5 36.8,24.2 A6.2,6.2 0 0,1 33.2,35.5 H-33.2 A6.2,6.2 0 0,1 -36.8,24.2 C-30,19.5 -26.5,14.5 -26.5,6.5 V-2.5 C-26.5,-15.8 -18.5,-26.5 -6.5,-30.5 Z" fill="url(#bellGrad)" />
+    <path d="M-11.5,39.5 H11.5 A11.5,11.5 0 0,1 -11.5,39.5 Z" fill="url(#clapperGrad)" />
+  </g>
+</svg>
