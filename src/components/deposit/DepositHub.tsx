@@ -25,7 +25,6 @@ import {
   Send,
   ArrowLeft,
   ChevronRight,
-  Wallet,
 } from 'lucide-react';
 import { hapticFeedback } from '../../utils/haptics';
 
@@ -1833,9 +1832,13 @@ export const DepositHub: React.FC = () => {
             >
               <div className="flex items-center gap-3 min-w-0">
                 <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
-                  !fampayEnabled ? 'bg-[#262630]/40' : 'bg-[#7c3aed]/20'
+                  !fampayEnabled ? 'bg-[#262630]/40' : 'bg-white/90'
                 }`}>
-                  <Zap className={`w-5 h-5 ${!fampayEnabled ? 'text-[#71717a]' : 'text-[#a78bfa]'}`} />
+                  <img
+                    src={`${import.meta.env.BASE_URL}icons/upi.svg`}
+                    alt="UPI Auto"
+                    className={`h-4 w-auto max-w-[30px] object-contain ${!fampayEnabled ? 'grayscale opacity-50' : ''}`}
+                  />
                 </div>
                 <div className="flex flex-col min-w-0">
                   <div className="flex items-center gap-1.5">
@@ -1874,9 +1877,13 @@ export const DepositHub: React.FC = () => {
             >
               <div className="flex items-center gap-3 min-w-0">
                 <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
-                  !upiEnabled ? 'bg-[#262630]/40' : 'bg-blue-500/20'
+                  !upiEnabled ? 'bg-[#262630]/40' : 'bg-white/90'
                 }`}>
-                  <Building className={`w-5 h-5 ${!upiEnabled ? 'text-[#71717a]' : 'text-blue-400'}`} />
+                  <img
+                    src={`${import.meta.env.BASE_URL}icons/upi.svg`}
+                    alt="UPI Direct"
+                    className={`h-4 w-auto max-w-[30px] object-contain ${!upiEnabled ? 'grayscale opacity-50' : ''}`}
+                  />
                 </div>
                 <div className="flex flex-col min-w-0">
                   <div className="flex items-center gap-1.5">
@@ -1972,9 +1979,13 @@ export const DepositHub: React.FC = () => {
             >
               <div className="flex items-center gap-3 min-w-0">
                 <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
-                  !cwalletEnabled ? 'bg-[#262630]/40' : 'bg-emerald-500/20'
+                  !cwalletEnabled ? 'bg-[#262630]/40' : 'bg-[#121212]'
                 }`}>
-                  <Wallet className={`w-5 h-5 ${!cwalletEnabled ? 'text-[#71717a]' : 'text-[#22c55e]'}`} />
+                  <img
+                    src={`${import.meta.env.BASE_URL}icons/cwallet.svg`}
+                    alt="Cwallet"
+                    className={`w-7 h-7 rounded-lg object-contain ${!cwalletEnabled ? 'grayscale opacity-50' : ''}`}
+                  />
                 </div>
                 <div className="flex flex-col min-w-0">
                   <div className="flex items-center gap-1.5">
