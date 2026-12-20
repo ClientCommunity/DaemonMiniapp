@@ -6,7 +6,6 @@ import {
   Clock,
   Gift,
   Home,
-  LifeBuoy,
   Palette,
   Settings,
   Shield,
@@ -172,7 +171,11 @@ export const HamburgerDrawer: React.FC<HamburgerDrawerProps> = ({ isOpen, onClos
                   : 'text-[#374151] hover:bg-[#F7F6F2] font-medium'
               }`}
             >
-              <LifeBuoy className={`w-4 h-4 shrink-0 ${activeTab === 'support' ? 'text-[#14532D]' : 'text-[#14532D]'}`} />
+              <img
+                src={`${import.meta.env.BASE_URL}icons/support-24-7.svg`}
+                alt="Support Tickets"
+                className="w-5 h-5 shrink-0 object-contain"
+              />
               <span>Support Tickets</span>
             </button>
 

@@ -5,7 +5,6 @@ import {
   CheckCircle2,
   Clock,
   Image as ImageIcon,
-  LifeBuoy,
   Loader2,
   Mail,
   MessageSquare,
@@ -1287,7 +1286,11 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
         {/* Inbox Header */}
         <div className={`px-4 py-3 border-b ${borderCls} flex items-center justify-between gap-2`}>
           <div className="flex items-center gap-2 min-w-0">
-            <LifeBuoy className={`w-4 h-4 shrink-0 ${accentTextCls}`} />
+            <img
+              src={`${import.meta.env.BASE_URL}icons/support-24-7.svg`}
+              alt="Support Desk"
+              className="w-6 h-6 shrink-0 object-contain"
+            />
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
                 <h3 className={`text-sm font-extrabold truncate ${titleCls}`}>Support Desk</h3>

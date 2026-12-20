@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { useAdmin } from '../context/AdminContext';
-import { BadgeCheck, ArrowLeftRight, RefreshCw, ShieldAlert, Store, Sun, Moon, ChevronDown, Bell, Menu, LifeBuoy } from 'lucide-react';
+import { BadgeCheck, ArrowLeftRight, RefreshCw, ShieldAlert, Store, Sun, Moon, ChevronDown, Bell, Menu } from 'lucide-react';
 import { hapticFeedback } from '../utils/haptics';
 import { ProfileDropdownCard } from './common/ProfileDropdownCard';
 import { useWebsiteNotifications } from '../context/WebsiteNotificationsContext';
@@ -170,7 +170,7 @@ export const Header: React.FC<HeaderProps> = ({ isWeb = false, onOpenDrawer }) =
                 title="Support Tickets"
                 aria-label="Open support tickets"
               >
-                <LifeBuoy className="w-4 h-4" />
+                <img src={`${import.meta.env.BASE_URL}icons/support-24-7.svg`} alt="Support Tickets" className="w-5 h-5 object-contain" />
               </button>
             )}
 
@@ -423,7 +423,7 @@ export const Header: React.FC<HeaderProps> = ({ isWeb = false, onOpenDrawer }) =
               title="Support Tickets"
               aria-label="Open support tickets"
             >
-              <LifeBuoy className="w-4 h-4" />
+              <img src={`${import.meta.env.BASE_URL}icons/support-24-7.svg`} alt="Support Tickets" className="w-5 h-5 object-contain" />
             </button>
           )}
 
