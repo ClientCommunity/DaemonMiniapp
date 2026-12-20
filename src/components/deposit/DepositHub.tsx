@@ -1677,7 +1677,11 @@ export const DepositHub: React.FC = () => {
                     : 'bg-[#FFFFFF] border-transparent text-[#374151] hover:bg-[#F7F6F2] cursor-pointer'
                 }`}
               >
-                <Zap className={`w-4 h-4 shrink-0 ${selectedMethod === 'fampay' && fampayEnabled ? 'text-[#14532D]' : 'text-[#6B7280]'}`} />
+                <img
+                  src={`${import.meta.env.BASE_URL}icons/upi.svg`}
+                  alt="UPI Auto"
+                  className={`h-3.5 w-auto max-w-[34px] shrink-0 object-contain ${!fampayEnabled ? 'grayscale opacity-50' : ''}`}
+                />
                 <div className="min-w-0">
                   <div className="text-xs font-extrabold truncate">UPI Auto</div>
                   <div className="text-[10px] opacity-75 truncate">{!fampayEnabled ? 'Disabled' : 'Instant QR'}</div>
@@ -1703,7 +1707,11 @@ export const DepositHub: React.FC = () => {
                     : 'bg-[#FFFFFF] border-transparent text-[#374151] hover:bg-[#F7F6F2] cursor-pointer'
                 }`}
               >
-                <Building className={`w-4 h-4 shrink-0 ${selectedMethod === 'upi_direct' && upiEnabled ? 'text-[#14532D]' : 'text-[#6B7280]'}`} />
+                <img
+                  src={`${import.meta.env.BASE_URL}icons/upi.svg`}
+                  alt="UPI Direct"
+                  className={`h-3.5 w-auto max-w-[34px] shrink-0 object-contain ${!upiEnabled ? 'grayscale opacity-50' : ''}`}
+                />
                 <div className="min-w-0">
                   <div className="text-xs font-extrabold truncate">UPI Direct</div>
                   <div className="text-[10px] opacity-75 truncate">{!upiEnabled ? 'Disabled' : 'Any UPI App'}</div>
