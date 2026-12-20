@@ -393,7 +393,7 @@ export const Server1Lzt: React.FC = () => {
             title="Refresh Server 1 stock"
             aria-label="Refresh Server 1 stock"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${isRefreshingStock || isServerLoading[1] ? `animate-spin ${isIvory ? 'text-[#14532D]' : 'text-[#a78bfa]'}` : isIvory ? 'text-[#14532D]' : 'text-[#c084fc]'}`} />
+            <RefreshCw className={`w-3.5 h-3.5 ${isRefreshingStock || isServerLoading[1] ? `animate-spin ${isIvory ? 'text-[#14532D]' : 'text-blue-400'}` : isIvory ? 'text-[#14532D]' : 'text-blue-400'}`} />
           </button>
           <button
             type="button"
@@ -402,7 +402,7 @@ export const Server1Lzt: React.FC = () => {
               activeFilterCount > 0
                 ? isIvory
                   ? 'bg-[#14532D] hover:bg-[#166534] text-white border border-[#14532D]'
-                  : 'btn-25d-primary'
+                  : 'bg-blue-600 hover:bg-blue-700 text-white shadow-sm'
                 : isIvory
                 ? 'bg-[#FFFFFF] border border-[#E8E6E0] text-[#6B7280] hover:text-[#111827] hover:bg-[#F7F6F2]'
                 : 'btn-25d-secondary text-[#a1a1aa] hover:text-white'
@@ -412,7 +412,7 @@ export const Server1Lzt: React.FC = () => {
             <SlidersHorizontal className="w-3.5 h-3.5" />
             <span>Filters</span>
             {activeFilterCount > 0 && (
-              <span className={`w-4 h-4 rounded-full text-white text-[11px] font-extrabold flex items-center justify-center ${isIvory ? 'bg-white/20' : 'bg-[#7c3aed]'}`}>
+              <span className={`w-4 h-4 rounded-full text-white text-[11px] font-extrabold flex items-center justify-center ${isIvory ? 'bg-white/20' : 'bg-white/20'}`}>
                 {activeFilterCount}
               </span>
             )}
@@ -434,23 +434,23 @@ export const Server1Lzt: React.FC = () => {
         <button
           type="button"
           onClick={openFilterModal}
-          className={`px-2 py-1 rounded-lg border font-medium shrink-0 flex items-center gap-1.5 transition-all ${
+          className={`px-2 py-1 rounded-lg font-medium shrink-0 flex items-center gap-1.5 transition-all ${
             filters.spam === 'no'
               ? isIvory
-                ? 'bg-[#ECFDF5] border-[#BBF7D0] text-[#14532D]'
-                : 'bg-emerald-500/10 border-emerald-500/30 text-[#22c55e]'
+                ? 'bg-blue-50 text-blue-700'
+                : 'bg-blue-500/10 text-blue-400'
               : filters.spam === 'yes'
               ? isIvory
-                ? 'bg-rose-50 border-rose-200 text-rose-700'
-                : 'bg-rose-500/10 border-rose-500/30 text-[#ef4444]'
+                ? 'bg-rose-50 text-rose-700'
+                : 'bg-rose-500/10 text-[#ef4444]'
               : isIvory
-              ? 'bg-[#FFFFFF] border-[#E8E6E0] text-[#6B7280]'
-              : 'bg-[#181820] border-[#262630] text-[#a1a1aa]'
+              ? 'bg-[#FFFFFF] text-[#6B7280]'
+              : 'bg-[#181820] text-[#a1a1aa]'
           }`}
         >
           <span>Spam:</span>
           <span className="font-bold flex items-center gap-1">
-            {filters.spam === 'no' && <span className={`w-1.5 h-1.5 rounded-full ${isIvory ? 'bg-[#14532D]' : 'bg-emerald-400'}`} />}
+            {filters.spam === 'no' && <span className={`w-1.5 h-1.5 rounded-full ${isIvory ? 'bg-blue-600' : 'bg-blue-400'}`} />}
             {filters.spam === 'yes' && <span className={`w-1.5 h-1.5 rounded-full ${isIvory ? 'bg-rose-600' : 'bg-rose-400'}`} />}
             {filters.spam === 'no' ? 'Clean (No Spam)' : filters.spam === 'yes' ? 'Spam Only' : 'Any Status'}
           </span>
@@ -459,23 +459,23 @@ export const Server1Lzt: React.FC = () => {
         <button
           type="button"
           onClick={openFilterModal}
-          className={`px-2 py-1 rounded-lg border font-medium shrink-0 flex items-center gap-1.5 transition-all ${
+          className={`px-2 py-1 rounded-lg font-medium shrink-0 flex items-center gap-1.5 transition-all ${
             filters.geoblock === 'no'
               ? isIvory
-                ? 'bg-[#ECFDF5] border-[#BBF7D0] text-[#14532D]'
-                : 'bg-emerald-500/10 border-emerald-500/30 text-[#22c55e]'
+                ? 'bg-blue-50 text-blue-700'
+                : 'bg-blue-500/10 text-blue-400'
               : filters.geoblock === 'yes'
               ? isIvory
-                ? 'bg-rose-50 border-rose-200 text-rose-700'
-                : 'bg-rose-500/10 border-rose-500/30 text-[#ef4444]'
+                ? 'bg-rose-50 text-rose-700'
+                : 'bg-rose-500/10 text-[#ef4444]'
               : isIvory
-              ? 'bg-[#FFFFFF] border-[#E8E6E0] text-[#6B7280]'
-              : 'bg-[#181820] border-[#262630] text-[#a1a1aa]'
+              ? 'bg-[#FFFFFF] text-[#6B7280]'
+              : 'bg-[#181820] text-[#a1a1aa]'
           }`}
         >
           <span>Geo-block:</span>
           <span className="font-bold flex items-center gap-1">
-            {filters.geoblock === 'no' && <span className={`w-1.5 h-1.5 rounded-full ${isIvory ? 'bg-[#14532D]' : 'bg-emerald-400'}`} />}
+            {filters.geoblock === 'no' && <span className={`w-1.5 h-1.5 rounded-full ${isIvory ? 'bg-blue-600' : 'bg-blue-400'}`} />}
             {filters.geoblock === 'yes' && <span className={`w-1.5 h-1.5 rounded-full ${isIvory ? 'bg-rose-600' : 'bg-rose-400'}`} />}
             {filters.geoblock === 'no' ? 'No Geo-Block' : filters.geoblock === 'yes' ? 'Geo-Blocked Only' : 'Any'}
           </span>
@@ -484,23 +484,23 @@ export const Server1Lzt: React.FC = () => {
         <button
           type="button"
           onClick={openFilterModal}
-          className={`px-2 py-1 rounded-lg border font-medium shrink-0 flex items-center gap-1.5 transition-all ${
+          className={`px-2 py-1 rounded-lg font-medium shrink-0 flex items-center gap-1.5 transition-all ${
             filters.login_mail === 'yes'
               ? isIvory
-                ? 'bg-[#ECFDF5] border-[#BBF7D0] text-[#14532D]'
-                : 'bg-emerald-500/10 border-emerald-500/30 text-[#22c55e]'
+                ? 'bg-blue-50 text-blue-700'
+                : 'bg-blue-500/10 text-blue-400'
               : filters.login_mail === 'no'
               ? isIvory
-                ? 'bg-rose-50 border-rose-200 text-rose-700'
-                : 'bg-rose-500/10 border-rose-500/30 text-[#ef4444]'
+                ? 'bg-rose-50 text-rose-700'
+                : 'bg-rose-500/10 text-[#ef4444]'
               : isIvory
-              ? 'bg-[#FFFFFF] border-[#E8E6E0] text-[#6B7280]'
-              : 'bg-[#181820] border-[#262630] text-[#a1a1aa]'
+              ? 'bg-[#FFFFFF] text-[#6B7280]'
+              : 'bg-[#181820] text-[#a1a1aa]'
           }`}
         >
           <span>Mail:</span>
           <span className="font-bold flex items-center gap-1">
-            {filters.login_mail === 'yes' && <span className={`w-1.5 h-1.5 rounded-full ${isIvory ? 'bg-[#14532D]' : 'bg-emerald-400'}`} />}
+            {filters.login_mail === 'yes' && <span className={`w-1.5 h-1.5 rounded-full ${isIvory ? 'bg-blue-600' : 'bg-blue-400'}`} />}
             {filters.login_mail === 'no' && <span className={`w-1.5 h-1.5 rounded-full ${isIvory ? 'bg-rose-600' : 'bg-rose-400'}`} />}
             {filters.login_mail === 'yes' ? 'Included' : filters.login_mail === 'no' ? 'None' : 'Any'}
           </span>
@@ -509,18 +509,18 @@ export const Server1Lzt: React.FC = () => {
         <button
           type="button"
           onClick={openFilterModal}
-          className={`px-2 py-1 rounded-lg border font-medium shrink-0 flex items-center gap-1.5 transition-all ${
+          className={`px-2 py-1 rounded-lg font-medium shrink-0 flex items-center gap-1.5 transition-all ${
             filters.premium === 'yes'
               ? isIvory
-                ? 'bg-amber-50 border-amber-200 text-amber-800'
-                : 'bg-amber-500/10 border-amber-500/30 text-[#f59e0b]'
+                ? 'bg-amber-50 text-amber-800'
+                : 'bg-amber-500/10 text-[#f59e0b]'
               : filters.premium === 'no'
               ? isIvory
-                ? 'bg-sky-50 border-sky-200 text-sky-800'
-                : 'bg-sky-500/10 border-sky-500/30 text-[#38bdf8]'
+                ? 'bg-sky-50 text-sky-800'
+                : 'bg-sky-500/10 text-[#38bdf8]'
               : isIvory
-              ? 'bg-[#FFFFFF] border-[#E8E6E0] text-[#6B7280]'
-              : 'bg-[#181820] border-[#262630] text-[#a1a1aa]'
+              ? 'bg-[#FFFFFF] text-[#6B7280]'
+              : 'bg-[#181820] text-[#a1a1aa]'
           }`}
         >
           <span>Prem:</span>
@@ -533,14 +533,14 @@ export const Server1Lzt: React.FC = () => {
         <button
           type="button"
           onClick={openFilterModal}
-          className={`px-2 py-1 rounded-lg border font-medium shrink-0 flex items-center gap-1 transition-all ${
+          className={`px-2 py-1 rounded-lg font-medium shrink-0 flex items-center gap-1 transition-all ${
             filters.offline !== 'any'
               ? isIvory
-                ? 'bg-[#ECFDF5] border-[#BBF7D0] text-[#14532D]'
-                : 'bg-[#7c3aed]/20 border-[#7c3aed]/40 text-[#c084fc]'
+                ? 'bg-blue-50 text-blue-700'
+                : 'bg-blue-500/15 text-blue-400'
               : isIvory
-              ? 'bg-[#FFFFFF] border-[#E8E6E0] text-[#6B7280]'
-              : 'bg-[#181820] border-[#262630] text-[#a1a1aa]'
+              ? 'bg-[#FFFFFF] text-[#6B7280]'
+              : 'bg-[#181820] text-[#a1a1aa]'
           }`}
         >
           <span>Offline:</span>
@@ -550,23 +550,23 @@ export const Server1Lzt: React.FC = () => {
         <button
           type="button"
           onClick={openFilterModal}
-          className={`px-2 py-1 rounded-lg border font-medium shrink-0 flex items-center gap-1.5 transition-all ${
+          className={`px-2 py-1 rounded-lg font-medium shrink-0 flex items-center gap-1.5 transition-all ${
             filters.twofa === 'yes'
               ? isIvory
-                ? 'bg-amber-50 border-amber-200 text-amber-800'
-                : 'bg-amber-500/10 border-amber-500/30 text-[#f59e0b]'
+                ? 'bg-amber-50 text-amber-800'
+                : 'bg-amber-500/10 text-[#f59e0b]'
               : filters.twofa === 'any'
               ? isIvory
-                ? 'bg-sky-50 border-sky-200 text-sky-800'
-                : 'bg-sky-500/10 border-sky-500/30 text-[#38bdf8]'
+                ? 'bg-sky-50 text-sky-800'
+                : 'bg-sky-500/10 text-[#38bdf8]'
               : isIvory
-              ? 'bg-[#ECFDF5] border-[#BBF7D0] text-[#14532D]'
-              : 'bg-emerald-500/10 border-emerald-500/30 text-[#22c55e]'
+              ? 'bg-blue-50 text-blue-700'
+              : 'bg-blue-500/10 text-blue-400'
           }`}
         >
           <span>2FA:</span>
           <span className="font-bold flex items-center gap-1">
-            {(!filters.twofa || filters.twofa === 'no') && <span className={`w-1.5 h-1.5 rounded-full ${isIvory ? 'bg-[#14532D]' : 'bg-emerald-400'}`} />}
+            {(!filters.twofa || filters.twofa === 'no') && <span className={`w-1.5 h-1.5 rounded-full ${isIvory ? 'bg-blue-600' : 'bg-blue-400'}`} />}
             {filters.twofa === 'yes' && <span className={`w-1.5 h-1.5 rounded-full ${isIvory ? 'bg-amber-600' : 'bg-amber-400'}`} />}
             {filters.twofa === 'yes' ? 'With 2FA' : filters.twofa === 'any' ? 'Any' : 'Without 2FA'}
           </span>
@@ -575,14 +575,14 @@ export const Server1Lzt: React.FC = () => {
         <button
           type="button"
           onClick={openFilterModal}
-          className={`px-2 py-1 rounded-lg border font-medium shrink-0 flex items-center gap-1 transition-all ${
+          className={`px-2 py-1 rounded-lg font-medium shrink-0 flex items-center gap-1 transition-all ${
             (filters.published_from && filters.published_from !== 'any') || (filters.published_to && filters.published_to !== 'any')
               ? isIvory
-                ? 'bg-[#ECFDF5] border-[#BBF7D0] text-[#14532D]'
-                : 'bg-[#7c3aed]/20 border-[#7c3aed]/40 text-[#c084fc]'
+                ? 'bg-blue-50 text-blue-700'
+                : 'bg-blue-500/15 text-blue-400'
               : isIvory
-              ? 'bg-[#FFFFFF] border-[#E8E6E0] text-[#6B7280]'
-              : 'bg-[#181820] border-[#262630] text-[#a1a1aa]'
+              ? 'bg-[#FFFFFF] text-[#6B7280]'
+              : 'bg-[#181820] text-[#a1a1aa]'
           }`}
         >
           <Calendar className="w-3 h-3 shrink-0" />
@@ -604,7 +604,7 @@ export const Server1Lzt: React.FC = () => {
             className={`flex items-center justify-between p-3.5 rounded-2xl border transition-all cursor-pointer active:scale-[0.99] ${
               isIvory
                 ? 'bg-[#FFFFFF] border-[#E8E6E0] hover:border-[#14532D]/40 shadow-sm'
-                : 'bg-[#181820] border-[#262630] hover:border-[#7c3aed]/50'
+                : 'bg-[#181820] border-[#262630] hover:border-blue-500/50'
             }`}
           >
             <div className="flex items-center gap-3">
@@ -613,7 +613,7 @@ export const Server1Lzt: React.FC = () => {
                 <div className="flex items-center gap-1.5">
                   <span className={`text-sm font-bold ${isIvory ? 'text-[#111827]' : 'text-white'}`}>{item.country}</span>
                   {!isIvory && activeFilterCount > 0 && (
-                    <span className="text-[11px] px-1.5 py-0.2 rounded bg-[#7c3aed]/20 text-[#c084fc] border border-[#7c3aed]/30 font-semibold flex items-center gap-0.5">
+                    <span className="text-[11px] px-1.5 py-0.2 rounded bg-blue-500/15 text-blue-400 border border-blue-500/30 font-semibold flex items-center gap-0.5">
                       <SlidersHorizontal className="w-2.5 h-2.5" />
                       <span>{activeFilterCount} Criteria</span>
                     </span>
@@ -639,7 +639,7 @@ export const Server1Lzt: React.FC = () => {
                 className={`flex items-center gap-1 text-white text-xs font-semibold px-3 py-1.5 rounded-xl shadow-sm transition-all active:scale-95 ${
                   isIvory
                     ? 'bg-[#14532D] hover:bg-[#166534]'
-                    : 'bg-[#7c3aed] hover:bg-[#6d28d9]'
+                    : 'bg-blue-600 hover:bg-blue-700'
                 }`}
               >
                 <ShoppingBag className="w-3.5 h-3.5" />
@@ -673,7 +673,7 @@ export const Server1Lzt: React.FC = () => {
                 className={`mt-1 text-xs border font-semibold px-3 py-1.5 rounded-xl transition-all ${
                   isIvory
                     ? 'bg-[#ECFDF5] hover:bg-[#D1FAE5] border-[#BBF7D0] text-[#14532D]'
-                    : 'bg-[#7c3aed]/20 hover:bg-[#7c3aed]/30 border-[#7c3aed]/40 text-[#c084fc]'
+                    : 'bg-blue-500/15 hover:bg-blue-500/25 border-blue-500/40 text-blue-400'
                 }`}
               >
                 Adjust Filters
@@ -1248,7 +1248,7 @@ export const Server1Lzt: React.FC = () => {
                   className={`w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-white font-bold text-xs transition-all active:scale-95 disabled:opacity-50 ${
                     isIvory
                       ? 'bg-[#14532D] hover:bg-[#166534] shadow-sm'
-                      : 'bg-[#7c3aed] hover:bg-[#6d28d9] shadow-violet-glow-sm'
+                      : 'bg-blue-600 hover:bg-blue-700 shadow-sm'
                   }`}
                 >
                   {isFetchingOtp ? (
@@ -1343,7 +1343,7 @@ export const Server1Lzt: React.FC = () => {
               className={`py-3 rounded-xl text-white font-extrabold text-xs active:scale-95 transition-all flex items-center justify-center gap-1.5 disabled:opacity-50 ${
                 isIvory
                   ? 'bg-[#14532D] hover:bg-[#166534] shadow-sm'
-                  : 'bg-gradient-to-r from-[#7c3aed] to-[#6d28d9] hover:from-[#6d28d9] hover:to-[#5b21b6] shadow-violet-glow-sm'
+                  : 'bg-blue-600 hover:bg-blue-700 shadow-sm'
               }`}
             >
               <Check className="w-4 h-4 stroke-[3]" />
@@ -1373,7 +1373,7 @@ export const Server1Lzt: React.FC = () => {
                     tempFilters.spam === opt.val
                       ? isIvory
                         ? 'bg-[#ECFDF5] border-[#14532D] text-[#14532D] ring-1 ring-[#14532D]/20'
-                        : 'bg-[#7c3aed]/25 border-[#8b5cf6] text-white shadow-violet-glow-sm ring-1 ring-[#8b5cf6]/50'
+                        : 'bg-blue-600/20 border-blue-500 text-white shadow-sm ring-1 ring-blue-500/50'
                       : isIvory
                       ? 'bg-[#F7F6F2] border-[#E8E6E0] text-[#6B7280] hover:text-[#111827]'
                       : 'bg-[#181820] border-[#262630] text-[#a1a1aa] hover:text-white'
@@ -1409,7 +1409,7 @@ export const Server1Lzt: React.FC = () => {
                     tempFilters.geoblock === opt.val
                       ? isIvory
                         ? 'bg-[#ECFDF5] border-[#14532D] text-[#14532D] ring-1 ring-[#14532D]/20'
-                        : 'bg-[#7c3aed]/25 border-[#8b5cf6] text-white shadow-violet-glow-sm ring-1 ring-[#8b5cf6]/50'
+                        : 'bg-blue-600/20 border-blue-500 text-white shadow-sm ring-1 ring-blue-500/50'
                       : isIvory
                       ? 'bg-[#F7F6F2] border-[#E8E6E0] text-[#6B7280] hover:text-[#111827]'
                       : 'bg-[#181820] border-[#262630] text-[#a1a1aa] hover:text-white'
@@ -1445,7 +1445,7 @@ export const Server1Lzt: React.FC = () => {
                     tempFilters.login_mail === opt.val
                       ? isIvory
                         ? 'bg-[#ECFDF5] border-[#14532D] text-[#14532D] ring-1 ring-[#14532D]/20'
-                        : 'bg-[#7c3aed]/25 border-[#8b5cf6] text-white shadow-violet-glow-sm ring-1 ring-[#8b5cf6]/50'
+                        : 'bg-blue-600/20 border-blue-500 text-white shadow-sm ring-1 ring-blue-500/50'
                       : isIvory
                       ? 'bg-[#F7F6F2] border-[#E8E6E0] text-[#6B7280] hover:text-[#111827]'
                       : 'bg-[#181820] border-[#262630] text-[#a1a1aa] hover:text-white'
@@ -1481,7 +1481,7 @@ export const Server1Lzt: React.FC = () => {
                     tempFilters.premium === opt.val
                       ? isIvory
                         ? 'bg-[#ECFDF5] border-[#14532D] text-[#14532D] ring-1 ring-[#14532D]/20'
-                        : 'bg-[#7c3aed]/25 border-[#8b5cf6] text-white shadow-violet-glow-sm ring-1 ring-[#8b5cf6]/50'
+                        : 'bg-blue-600/20 border-blue-500 text-white shadow-sm ring-1 ring-blue-500/50'
                       : isIvory
                       ? 'bg-[#F7F6F2] border-[#E8E6E0] text-[#6B7280] hover:text-[#111827]'
                       : 'bg-[#181820] border-[#262630] text-[#a1a1aa] hover:text-white'
@@ -1517,7 +1517,7 @@ export const Server1Lzt: React.FC = () => {
                     (tempFilters.twofa || 'no') === opt.val
                       ? isIvory
                         ? 'bg-[#ECFDF5] border-[#14532D] text-[#14532D] ring-1 ring-[#14532D]/20'
-                        : 'bg-[#7c3aed]/25 border-[#8b5cf6] text-white shadow-violet-glow-sm ring-1 ring-[#8b5cf6]/50'
+                        : 'bg-blue-600/20 border-blue-500 text-white shadow-sm ring-1 ring-blue-500/50'
                       : isIvory
                       ? 'bg-[#F7F6F2] border-[#E8E6E0] text-[#6B7280] hover:text-[#111827]'
                       : 'bg-[#181820] border-[#262630] text-[#a1a1aa] hover:text-white'
@@ -1559,7 +1559,7 @@ export const Server1Lzt: React.FC = () => {
                     tempFilters.offline === opt.val && !isCustomActive
                       ? isIvory
                         ? 'bg-[#ECFDF5] border-[#14532D] text-[#14532D] font-bold'
-                        : 'bg-[#7c3aed]/25 border-[#8b5cf6] text-white shadow-violet-glow-sm font-bold'
+                        : 'bg-blue-600/20 border-blue-500 text-white shadow-sm font-bold'
                       : isIvory
                       ? 'bg-[#F7F6F2] border-[#E8E6E0] text-[#6B7280] hover:text-[#111827] text-xs'
                       : 'bg-[#181820] border-[#262630] text-[#a1a1aa] hover:text-white text-xs'
@@ -1577,7 +1577,7 @@ export const Server1Lzt: React.FC = () => {
                   isCustomActive
                     ? isIvory
                       ? 'bg-[#ECFDF5] border-[#14532D] ring-1 ring-[#14532D]/20'
-                      : 'bg-[#7c3aed]/20 border-[#8b5cf6] ring-1 ring-[#8b5cf6]/50'
+                      : 'bg-blue-600/15 border-blue-500 ring-1 ring-blue-500/50'
                     : isIvory
                     ? 'bg-[#F7F6F2] border-[#E8E6E0] focus-within:border-[#14532D]'
                     : 'bg-[#181820] border-[#262630] focus-within:border-[#8b5cf6]/60'
@@ -1629,7 +1629,7 @@ export const Server1Lzt: React.FC = () => {
                   (tempFilters.published_to && tempFilters.published_to !== 'any')
                     ? isIvory
                       ? 'bg-[#ECFDF5] border-[#14532D] text-[#14532D] ring-1 ring-[#14532D]/20'
-                      : 'bg-[#7c3aed]/25 border-[#8b5cf6] text-white shadow-violet-glow-sm'
+                      : 'bg-blue-600/20 border-blue-500 text-white shadow-sm'
                     : isIvory
                     ? 'bg-[#F7F6F2] border-[#E8E6E0] text-[#374151] hover:border-[#14532D]/40'
                     : 'bg-[#181820] border-[#262630] text-[#d4d4d8] hover:border-[#8b5cf6]/50'
