@@ -2064,9 +2064,13 @@ export const DepositHub: React.FC = () => {
             >
               <div className="flex items-center gap-3 min-w-0">
                 <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
-                  !cwalletEnabled ? 'bg-[#262630]/40' : 'bg-amber-500/20'
+                  !cwalletEnabled ? 'bg-[#262630]/40' : 'bg-transparent'
                 }`}>
-                  <Coins className={`w-5 h-5 ${!cwalletEnabled ? 'text-[#71717a]' : 'text-amber-400'}`} />
+                  <img
+                    src={`${import.meta.env.BASE_URL}icons/crypto-coins.svg`}
+                    alt="Crypto / USDT"
+                    className={`w-9 h-9 object-contain ${!cwalletEnabled ? 'grayscale opacity-50' : ''}`}
+                  />
                 </div>
                 <div className="flex flex-col min-w-0">
                   <div className="flex items-center gap-1.5">
