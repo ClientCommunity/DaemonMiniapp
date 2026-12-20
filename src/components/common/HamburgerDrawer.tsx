@@ -1,9 +1,7 @@
 import React, { useEffect } from 'react';
 import {
-  Bell,
   Clock,
   Home,
-  Shield,
   ShoppingBag,
   User,
   Wallet,
@@ -134,7 +132,7 @@ export const HamburgerDrawer: React.FC<HamburgerDrawerProps> = ({ isOpen, onClos
               }`}
             >
               <span className="flex items-center gap-3">
-                <Bell className={`w-4 h-4 shrink-0 ${activeTab === 'notifications' ? 'text-[#14532D]' : 'text-[#6B7280]'}`} />
+                <img src={`${import.meta.env.BASE_URL}icons/bell.svg`} alt="Notifications" className="w-5 h-5 shrink-0 object-contain" />
                 <span>Notifications</span>
               </span>
               {unreadCount > 0 && (
@@ -153,7 +151,7 @@ export const HamburgerDrawer: React.FC<HamburgerDrawerProps> = ({ isOpen, onClos
                   : 'text-[#374151] hover:bg-[#F7F6F2] font-medium'
               }`}
             >
-              <Shield className={`w-4 h-4 shrink-0 ${activeTab === 'security' ? 'text-[#14532D]' : 'text-[#6B7280]'}`} />
+              <img src={`${import.meta.env.BASE_URL}icons/security-shield.svg`} alt="Security" className="w-5 h-5 shrink-0 object-contain" />
               <span>Security</span>
             </button>
 

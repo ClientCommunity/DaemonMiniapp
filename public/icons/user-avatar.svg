@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="User avatar profile icon">
+  <defs>
+    <linearGradient id="avatarGrad" x1="20%" y1="10%" x2="70%" y2="90%">
+      <stop offset="0%" stop-color="#55A7FF" />
+      <stop offset="50%" stop-color="#348CEB" />
+      <stop offset="100%" stop-color="#1B71E4" />
+    </linearGradient>
+  </defs>
+  <g transform="translate(64, 61)">
+    <circle cx="0" cy="-24.5" r="23.5" fill="url(#avatarGrad)" />
+    <path d="M-45,26.5 C-45,11 -25,0 0,0 C25,0 45,11 45,26.5 C45,31.5 41,35 36,35 H-36 C-41,35 -45,31.5 -45,26.5 Z" fill="url(#avatarGrad)" />
+  </g>
+</svg>

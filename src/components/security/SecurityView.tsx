@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
-  Shield,
   Lock,
   Eye,
   EyeOff,
@@ -276,7 +275,7 @@ export const SecurityView: React.FC = () => {
               : 'bg-[#7c3aed]/15 text-[#a78bfa]'
           }`}
         >
-          <Shield className="w-5 h-5" />
+          <img src={`${import.meta.env.BASE_URL}icons/security-shield.svg`} alt="Security" className="w-6 h-6 object-contain" />
         </div>
         <div>
           <h1 className={`text-base sm:text-lg font-extrabold tracking-tight ${titleCls}`}>

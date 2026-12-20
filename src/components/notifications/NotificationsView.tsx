@@ -1,6 +1,5 @@
 import React, { useMemo, useState } from 'react';
 import {
-  Bell,
   CheckCheck,
   RefreshCw,
   ShoppingBag,
@@ -178,7 +177,7 @@ export const NotificationsView: React.FC = () => {
                 : 'bg-[#7c3aed]/15 text-[#a78bfa]'
             }`}
           >
-            <Bell className="w-5 h-5" />
+            <img src={`${import.meta.env.BASE_URL}icons/bell.svg`} alt="Notifications" className="w-6 h-6 object-contain" />
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2">

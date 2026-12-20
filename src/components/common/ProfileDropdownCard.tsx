@@ -3,7 +3,6 @@ import { useApp, AppTab } from '../../context/AppContext';
 import { useWebsiteNotifications } from '../../context/WebsiteNotificationsContext';
 import { isTelegramWebApp, setWebUserToken } from '../../api/client';
 import {
-  User,
   LogOut,
   BadgeCheck,
   ChevronRight,
@@ -12,8 +11,6 @@ import {
   Check,
   Sun,
   Moon,
-  Shield,
-  Bell,
 } from 'lucide-react';
 
 export interface ProfileDropdownCardProps {
@@ -217,7 +214,7 @@ export const ProfileDropdownCard: React.FC<ProfileDropdownCardProps> = ({
                   : 'bg-[#252536] text-violet-400'
               }`}
             >
-              <User className="w-4 h-4" />
+              <img src={`${import.meta.env.BASE_URL}icons/user-avatar.svg`} alt="Account Overview" className="w-5 h-5 object-contain" />
             </div>
             <div className="flex flex-col min-w-0">
               <div className="flex items-center gap-1.5">
@@ -301,7 +298,7 @@ export const ProfileDropdownCard: React.FC<ProfileDropdownCardProps> = ({
                   : 'bg-[#252536] text-violet-400'
               }`}
             >
-              <Shield className="w-4 h-4" />
+              <img src={`${import.meta.env.BASE_URL}icons/security-shield.svg`} alt="Security" className="w-5 h-5 object-contain" />
             </div>
             <div className="flex flex-col min-w-0">
               <span className="text-xs font-bold leading-tight">Security</span>
@@ -339,7 +336,7 @@ export const ProfileDropdownCard: React.FC<ProfileDropdownCardProps> = ({
                   : 'bg-[#252536] text-violet-400'
               }`}
             >
-              <Bell className="w-4 h-4" />
+              <img src={`${import.meta.env.BASE_URL}icons/bell.svg`} alt="Notifications" className="w-5 h-5 object-contain" />
             </div>
             <div className="flex flex-col min-w-0">
               <div className="flex items-center gap-1.5">

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { useAdmin } from '../context/AdminContext';
-import { BadgeCheck, ArrowLeftRight, RefreshCw, ShieldAlert, Store, Sun, Moon, ChevronDown, Bell, Menu } from 'lucide-react';
+import { BadgeCheck, ArrowLeftRight, RefreshCw, ShieldAlert, Store, Sun, Moon, ChevronDown, Menu } from 'lucide-react';
 import { hapticFeedback } from '../utils/haptics';
 import { ProfileDropdownCard } from './common/ProfileDropdownCard';
 import { useWebsiteNotifications } from '../context/WebsiteNotificationsContext';
@@ -185,7 +185,7 @@ export const Header: React.FC<HeaderProps> = ({ isWeb = false, onOpenDrawer }) =
               title={unreadCount > 0 ? `${unreadCount} unread notifications` : 'Notifications'}
               aria-label="Open notifications"
             >
-              <Bell className="w-4 h-4" />
+              <img src={`${import.meta.env.BASE_URL}icons/bell.svg`} alt="Notifications" className="w-5 h-5 object-contain" />
               {unreadCount > 0 && (
                 <span className="absolute top-0.5 right-0.5 w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ring-[#F7F6F2]" />
               )}
@@ -441,7 +441,7 @@ export const Header: React.FC<HeaderProps> = ({ isWeb = false, onOpenDrawer }) =
             title={unreadCount > 0 ? `${unreadCount} unread notifications` : 'Notifications'}
             aria-label="Open notifications"
           >
-            <Bell className="w-4 h-4" />
+            <img src={`${import.meta.env.BASE_URL}icons/bell.svg`} alt="Notifications" className="w-5 h-5 object-contain" />
             {unreadCount > 0 && (
               <span
                 className={`absolute top-1 right-1 w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ${

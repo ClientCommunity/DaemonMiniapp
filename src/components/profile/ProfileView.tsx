@@ -15,7 +15,6 @@ import {
   Moon,
   ShieldCheck,
   ExternalLink,
-  Bell,
   ChevronRight,
   Wallet,
 } from 'lucide-react';
@@ -240,7 +239,7 @@ export const ProfileView: React.FC = () => {
                   title={unreadCount > 0 ? `${unreadCount} unread notifications` : 'Notifications'}
                   aria-label="Open notifications"
                 >
-                  <Bell className="w-4 h-4" />
+                  <img src={`${import.meta.env.BASE_URL}icons/bell.svg`} alt="Notifications" className="w-5 h-5 object-contain" />
                   {unreadCount > 0 && (
                     <span className="absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 rounded-full bg-rose-600 text-white text-[9px] font-extrabold flex items-center justify-center ring-2 ring-[#FFFFFF]">
                       {unreadCount > 9 ? '9+' : unreadCount}
@@ -558,7 +557,7 @@ export const ProfileView: React.FC = () => {
                 title={unreadCount > 0 ? `${unreadCount} unread notifications` : 'Notifications'}
                 aria-label="Open notifications"
               >
-                <Bell className="w-4 h-4" />
+                <img src={`${import.meta.env.BASE_URL}icons/bell.svg`} alt="Notifications" className="w-5 h-5 object-contain" />
                 {unreadCount > 0 && (
                   <span className="absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 rounded-full bg-rose-500 text-white text-[9px] font-extrabold flex items-center justify-center ring-2 ring-[#181820] animate-pulse">
                     {unreadCount > 9 ? '9+' : unreadCount}
