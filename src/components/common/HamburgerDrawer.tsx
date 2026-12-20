@@ -1,9 +1,5 @@
 import React, { useEffect } from 'react';
 import {
-  Clock,
-  Home,
-  ShoppingBag,
-  User,
   Wallet,
   X,
 } from 'lucide-react';
@@ -34,13 +30,14 @@ export const HamburgerDrawer: React.FC<HamburgerDrawerProps> = ({ isOpen, onClos
   const primaryItems: {
     id: 'home' | 'store' | 'deposit' | 'history' | 'profile';
     label: string;
-    icon: React.FC<{ className?: string }>;
+    iconSrc?: string;
+    icon?: React.FC<{ className?: string }>;
   }[] = [
-    { id: 'home', label: 'Home', icon: Home },
-    { id: 'store', label: 'Store', icon: ShoppingBag },
+    { id: 'home', label: 'Home', iconSrc: `${import.meta.env.BASE_URL}icons/nav-home.svg` },
+    { id: 'store', label: 'Store', iconSrc: `${import.meta.env.BASE_URL}icons/nav-store.svg` },
     { id: 'deposit', label: 'Deposit', icon: Wallet },
-    { id: 'history', label: 'History', icon: Clock },
-    { id: 'profile', label: 'Profile', icon: User },
+    { id: 'history', label: 'History', iconSrc: `${import.meta.env.BASE_URL}icons/nav-history.svg` },
+    { id: 'profile', label: 'Profile', iconSrc: `${import.meta.env.BASE_URL}icons/user-avatar.svg` },
   ];
 
   const handleNav = (tab: AppTab) => {
@@ -106,7 +103,11 @@ export const HamburgerDrawer: React.FC<HamburgerDrawerProps> = ({ isOpen, onClos
                       : 'text-[#374151] hover:bg-[#F7F6F2] font-medium'
                   }`}
                 >
-                  <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-[#14532D]' : 'text-[#6B7280]'}`} />
+                  {item.iconSrc ? (
+                    <img src={item.iconSrc} alt={item.label} className="w-5 h-5 shrink-0 object-contain" />
+                  ) : Icon ? (
+                    <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-[#14532D]' : 'text-[#6B7280]'}`} />
+                  ) : null}
                   <span>{item.label}</span>
                 </button>
               );
