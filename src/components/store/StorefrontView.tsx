@@ -477,9 +477,20 @@ export const StorefrontView: React.FC = () => {
                         <PlatformIcon platform={srv.mainPlatform} className="w-5 h-5" />
                       </div>
                       <div className="flex flex-col min-w-0">
-                        <span className="text-[13px] font-bold text-white truncate font-display">
-                          {srv.name}
-                        </span>
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          <span
+                            className={`text-[11px] font-bold font-mono px-1.5 py-0.5 rounded-md shrink-0 ${
+                              isLight
+                                ? 'bg-slate-100 text-slate-600'
+                                : 'bg-white/[0.08] text-zinc-300'
+                            }`}
+                          >
+                            Server {srv.id}
+                          </span>
+                          <span className="text-[13px] font-bold text-white truncate font-display">
+                            {srv.name}
+                          </span>
+                        </div>
                         <span className="text-[11px] text-[#a1a1aa] truncate mt-0.5">
                           {isEnabled ? srv.benefit : 'Temporarily disabled for maintenance'}
                         </span>
