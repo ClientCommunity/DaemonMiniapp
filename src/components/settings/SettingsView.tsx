@@ -1033,10 +1033,28 @@ export const SettingsView: React.FC = () => {
                         ? 'bg-emerald-50/70'
                         : 'bg-emerald-500/[0.06]'
                     }`}>
-                      <div className={`w-12 h-12 rounded-2xl flex items-center justify-center ${
-                        isIvory ? 'bg-[#ECFDF5] border border-[#BBF7D0] text-[#14532D]' : 'bg-emerald-500/20 text-emerald-500'
+                      <div className={`verified-check-badge w-14 h-14 rounded-2xl flex items-center justify-center ${
+                        isIvory ? 'bg-[#ECFDF5] border border-[#BBF7D0] text-[#14532D]' : 'bg-emerald-500/15 text-emerald-400'
                       }`}>
-                        <CheckCircle2 className="w-6 h-6" />
+                        <svg viewBox="0 0 48 48" fill="none" className="w-9 h-9" aria-hidden="true">
+                          <circle
+                            className="verified-check-circle"
+                            cx="24"
+                            cy="24"
+                            r="20"
+                            stroke="currentColor"
+                            strokeWidth="2.8"
+                            strokeLinecap="round"
+                          />
+                          <path
+                            className="verified-check-mark"
+                            d="M15 24.5L21 30.5L33.5 18"
+                            stroke="currentColor"
+                            strokeWidth="3.2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
                       </div>
                       <div>
                         <h4 className={`text-base font-bold ${isIvory ? 'text-[#111827]' : isLight ? 'text-[#211536]' : 'text-white'}`}>

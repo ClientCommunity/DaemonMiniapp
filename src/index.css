@@ -1072,3 +1072,58 @@ html.ivory .bg-gradient-to-r.from-\[\#121217\] {
 
 
 
+
+/* Animated Verified Checkmark (Account Merged) */
+@keyframes verified-circle-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes verified-check-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes verified-badge-pop {
+  0% {
+    transform: scale(0.86);
+    opacity: 0;
+  }
+  65% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.verified-check-badge {
+  animation: verified-badge-pop 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.verified-check-circle {
+  stroke-dasharray: 126;
+  stroke-dashoffset: 126;
+  animation: verified-circle-draw 0.52s cubic-bezier(0.65, 0, 0.45, 1) 0.08s forwards;
+}
+
+.verified-check-mark {
+  stroke-dasharray: 34;
+  stroke-dashoffset: 34;
+  animation: verified-check-draw 0.34s cubic-bezier(0.65, 0, 0.45, 1) 0.42s forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .verified-check-badge,
+  .verified-check-circle,
+  .verified-check-mark {
+    animation: none;
+    stroke-dashoffset: 0;
+    opacity: 1;
+    transform: none;
+  }
+}
