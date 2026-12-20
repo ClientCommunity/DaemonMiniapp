@@ -1,8 +1,12 @@
 import React from 'react';
 import { useApp } from '../../context/AppContext';
-import { PlusCircle, Smartphone, UserCheck, Rocket } from 'lucide-react';
 import { hapticFeedback } from '../../utils/haptics';
-import { IvoryAccountsIcon, IvoryBuyOtpIcon, IvorySmmBoostIcon } from '../common/IvoryIcons';
+import {
+  IvoryAccountsIcon,
+  IvoryBuyOtpIcon,
+  IvoryDepositIcon,
+  IvorySmmBoostIcon,
+} from '../common/IvoryIcons';
 
 export const QuickActions: React.FC = () => {
   const { setActiveTab, setSelectedServer, theme } = useApp();
@@ -25,33 +29,25 @@ export const QuickActions: React.FC = () => {
     {
       label: 'Add Cash',
       sub: 'Crypto & UPI',
-      icon: PlusCircle,
-      iconColor: 'text-[#22c55e]',
-      bgColor: 'bg-[#22c55e]/15',
+      icon: IvoryDepositIcon,
       onClick: () => handleAction('deposit'),
     },
     {
       label: 'Buy OTP',
       sub: 'Fast Numbers',
-      icon: Smartphone,
-      iconColor: 'text-[#a78bfa]',
-      bgColor: 'bg-[#7c3aed]/20',
+      icon: IvoryBuyOtpIcon,
       onClick: () => handleAction('store', 3),
     },
     {
       label: 'Accounts',
       sub: 'Sessions & 2FA',
-      icon: UserCheck,
-      iconColor: 'text-sky-400',
-      bgColor: 'bg-sky-500/15',
+      icon: IvoryAccountsIcon,
       onClick: () => handleAction('store', 2),
     },
     {
       label: 'SMM Boost',
       sub: 'Growth Tools',
-      icon: Rocket,
-      iconColor: 'text-amber-400',
-      bgColor: 'bg-amber-500/15',
+      icon: IvorySmmBoostIcon,
       onClick: () => handleAction('store', 5),
     },
   ];
@@ -109,8 +105,8 @@ export const QuickActions: React.FC = () => {
             onClick={action.onClick}
             className="btn-25d-secondary flex flex-col items-center p-2.5 rounded-xl group cursor-pointer"
           >
-            <div className={`w-9 h-9 rounded-xl flex items-center justify-center mb-1.5 transition-transform group-hover:scale-105 ${action.bgColor}`}>
-              <Icon className={`w-4 h-4 ${action.iconColor}`} />
+            <div className="w-10 h-10 flex items-center justify-center mb-1.5 transition-transform group-hover:scale-105">
+              <Icon className="w-10 h-10" />
             </div>
             <span className="text-[11px] font-bold text-center tracking-tight truncate w-full">
               {action.label}
