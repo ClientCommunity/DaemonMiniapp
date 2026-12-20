@@ -17,7 +17,6 @@ import {
   ExternalLink,
   Settings,
   Bell,
-  LifeBuoy,
   Code,
   Palette,
   ChevronRight,
@@ -418,8 +417,12 @@ export const ProfileView: React.FC = () => {
             className="w-full px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-[#F7F6F2] transition-colors text-left cursor-pointer"
           >
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-9 h-9 rounded-xl bg-[#ECFDF5] border border-[#BBF7D0] flex items-center justify-center shrink-0">
-                <LifeBuoy className="w-4 h-4 text-[#14532D]" />
+              <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0">
+                <img
+                  src={`${import.meta.env.BASE_URL}icons/support-24-7.svg`}
+                  alt="Support Tickets"
+                  className="w-9 h-9 object-contain"
+                />
               </div>
               <div className="min-w-0">
                 <div className="text-xs font-bold text-[#111827]">Support Tickets</div>
@@ -676,8 +679,12 @@ export const ProfileView: React.FC = () => {
       {/* Support Tickets Card */}
       <div className="p-4 mb-4 rounded-2xl bg-[#181820] border border-[#262630] flex items-center justify-between shadow-sm">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-[#7c3aed]/15 border border-[#7c3aed]/30 flex items-center justify-center shrink-0">
-            <LifeBuoy className="w-4 h-4 text-[#a78bfa]" />
+          <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0">
+            <img
+              src={`${import.meta.env.BASE_URL}icons/support-24-7.svg`}
+              alt="Support Tickets"
+              className="w-9 h-9 object-contain"
+            />
           </div>
           <div className="flex flex-col">
             <span className="text-xs font-bold text-white">Support Tickets</span>
