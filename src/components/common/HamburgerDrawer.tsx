@@ -1,6 +1,5 @@
 import React, { useEffect } from 'react';
 import {
-  Activity,
   Bell,
   Clock,
   Home,
@@ -244,7 +243,7 @@ export const HamburgerDrawer: React.FC<HamburgerDrawerProps> = ({ isOpen, onClos
               }}
               className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-[#374151] hover:bg-[#F7F6F2] font-medium transition-colors cursor-pointer"
             >
-              <Activity className="w-4 h-4 shrink-0 text-[#14532D]" />
+              <img src={`${import.meta.env.BASE_URL}icons/active-pulse.svg`} alt="Active Numbers" className="w-5 h-5 shrink-0 object-contain" />
               <span>Active Numbers</span>
             </button>
 
