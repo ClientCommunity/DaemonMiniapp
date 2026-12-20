@@ -4,7 +4,6 @@ import {
   Bell,
   Clock,
   Home,
-  Settings,
   Shield,
   ShoppingBag,
   User,
@@ -191,7 +190,7 @@ export const HamburgerDrawer: React.FC<HamburgerDrawerProps> = ({ isOpen, onClos
                   : 'text-[#374151] hover:bg-[#F7F6F2] font-medium'
               }`}
             >
-              <Settings className="w-4 h-4 shrink-0 text-[#6B7280]" />
+              <img src={`${import.meta.env.BASE_URL}icons/settings-gear.svg`} alt="Settings" className="w-5 h-5 shrink-0 object-contain" />
               <span>Settings</span>
             </button>
 

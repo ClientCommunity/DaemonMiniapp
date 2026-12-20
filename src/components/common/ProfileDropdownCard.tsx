@@ -4,7 +4,6 @@ import { useWebsiteNotifications } from '../../context/WebsiteNotificationsConte
 import { isTelegramWebApp, setWebUserToken } from '../../api/client';
 import {
   User,
-  Settings,
   LogOut,
   BadgeCheck,
   ChevronRight,
@@ -264,7 +263,7 @@ export const ProfileDropdownCard: React.FC<ProfileDropdownCardProps> = ({
                   : 'bg-[#252536] text-violet-400'
               }`}
             >
-              <Settings className="w-4 h-4" />
+              <img src={`${import.meta.env.BASE_URL}icons/settings-gear.svg`} alt="Settings" className="w-5 h-5 object-contain" />
             </div>
             <div className="flex flex-col min-w-0">
               <span className="text-xs font-bold leading-tight">Settings &amp; Backup</span>
