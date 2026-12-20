@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Gift box icon">
+  <g transform="translate(64, 64)">
+    <path d="M-15.5,-38.5 C-33,-38.5 -35,-52 -17,-52 C-5,-52 -1,-41 -1,-38.5 C-1,-41 3,-52 15,-52 C33,-52 31,-38.5 13.5,-38.5 C2,-38.5 0,-35 0,-35 C0,-35 -2,-38.5 -15.5,-38.5 Z" fill="none" stroke="#2B6EF2" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+    <rect x="-44.5" y="-13" width="89" height="53" rx="10" fill="#E2E9F7" />
+    <rect x="-44.5" y="-13" width="89" height="7.5" fill="#CAD5EC" />
+    <rect x="-13" y="-13" width="26" height="53" fill="#2B6EF2" />
+    <rect x="-13" y="-13" width="26" height="7.5" fill="#1C54D4" />
+    <path d="M-44.5,25 V30 C-44.5,35.5 -40,40 -34.5,40 H34.5 C40,40 44.5,35.5 44.5,30 V25 Z" fill="#E2E9F7" />
+    <path d="M-13,25 V40 H13 V25 Z" fill="#2B6EF2" />
+    <path d="M-13,30 C-13,35.5 -8.5,40 -3,40 H3 C8.5,40 13,35.5 13,30 V25 H-13 Z" fill="#2B6EF2" />
+    <rect x="-53" y="-38.5" width="106" height="26" rx="9" fill="#E9EEFA" />
+    <rect x="-23.5" y="-38.5" width="47" height="26" fill="#3882F6" />
+  </g>
+</svg>
