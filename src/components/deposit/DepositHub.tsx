@@ -1775,7 +1775,11 @@ export const DepositHub: React.FC = () => {
                     : 'bg-[#FFFFFF] border-transparent text-[#374151] hover:bg-[#F7F6F2] cursor-pointer'
                 }`}
               >
-                <Coins className={`w-4 h-4 shrink-0 ${selectedMethod === 'usdt_bep20' && cwalletEnabled ? 'text-[#14532D]' : 'text-[#6B7280]'}`} />
+                <img
+                  src={`${import.meta.env.BASE_URL}icons/cwallet.svg`}
+                  alt="Cwallet"
+                  className={`w-4 h-4 shrink-0 rounded object-contain ${!cwalletEnabled ? 'grayscale opacity-50' : ''}`}
+                />
                 <div className="min-w-0">
                   <div className="text-xs font-extrabold truncate">Cwallet / Crypto</div>
                   <div className="text-[10px] opacity-75 truncate">{!cwalletEnabled ? 'Disabled' : 'Manual'}</div>
