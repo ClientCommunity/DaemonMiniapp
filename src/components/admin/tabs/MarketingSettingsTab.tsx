@@ -22,6 +22,15 @@ import {
 
 export const MarketingSettingsTab: React.FC = () => {
   const { addToast } = useApp();
+  const [loadFailedSections, setLoadFailedSections] = useState<string[]>([]);
+
+  const recordLoadError = useCallback((label: string) => {
+    setLoadFailedSections((prev) => (prev.includes(label) ? prev : [...prev, label]));
+  }, []);
+
+  const clearLoadError = useCallback((label: string) => {
+    setLoadFailedSections((prev) => (prev.includes(label) ? prev.filter((item) => item !== label) : prev));
+  }, []);
   const { confirm, dialog: confirmDialog } = useAdminConfirmDialog();
 
   // ============================================================================
@@ -35,11 +44,12 @@ export const MarketingSettingsTab: React.FC = () => {
       const res = await adminApi.getBotStatus();
       if (res?.success) {
         setBotStatus(res.bot_status === 'off' ? 'off' : 'on');
+        clearLoadError('Bot Status');
       }
     } catch {
-      addToast('Failed to load bot status', 'error');
+      recordLoadError('Bot Status');
     }
-  }, [addToast]);
+  }, [clearLoadError, recordLoadError]);
 
   const handleToggleBotStatus = async () => {
     const nextStatus = botStatus === 'on' ? 'off' : 'on';
@@ -91,11 +101,12 @@ export const MarketingSettingsTab: React.FC = () => {
         setResellerSettings(res.settings);
         setMinMarginInput(String(res.settings.min_margin || 5));
         setMaxMarginInput(String(res.settings.max_margin || 100));
+        clearLoadError('Reseller');
       }
     } catch {
-      addToast('Failed to load reseller settings', 'error');
+      recordLoadError('Reseller');
     }
-  }, [addToast]);
+  }, [clearLoadError, recordLoadError]);
 
   const handleSaveResellerSettings = async () => {
     const minM = parseFloat(minMarginInput);
@@ -150,11 +161,12 @@ export const MarketingSettingsTab: React.FC = () => {
       if (res?.success) {
         setForceJoinStatus(res.status === 'off' ? 'off' : 'on');
         setForceChannels(res.channels || '-1003186256877, -1003350590878');
+        clearLoadError('Force-Join');
       }
     } catch {
-      addToast('Failed to load force-join settings', 'error');
+      recordLoadError('Force-Join');
     }
-  }, [addToast]);
+  }, [clearLoadError, recordLoadError]);
 
   const handleSaveForceJoin = async () => {
     setForceJoinLoading(true);
@@ -193,13 +205,14 @@ export const MarketingSettingsTab: React.FC = () => {
       if (res?.success) {
         setAdminLogChannel(res.admin_log_channel_id || '-1003970256704');
         setPublicLogChannel(res.public_log_channel_id || '-1003186256877');
+        clearLoadError('Channels');
       }
     } catch {
-      addToast('Failed to load channel settings', 'error');
+      recordLoadError('Channels');
     } finally {
       setChannelsLoading(false);
     }
-  }, [addToast]);
+  }, [clearLoadError, recordLoadError]);
 
   const handleSaveChannels = async () => {
     setChannelsSaving(true);
@@ -238,13 +251,14 @@ export const MarketingSettingsTab: React.FC = () => {
       const res = await adminApi.getPromoCodes();
       if (res?.success && res.promo_codes) {
         setPromoCodes(res.promo_codes);
+        clearLoadError('Promo Codes');
       }
     } catch {
-      addToast('Failed to load promo codes', 'error');
+      recordLoadError('Promo Codes');
     } finally {
       setPromoLoading(false);
     }
-  }, [addToast]);
+  }, [clearLoadError, recordLoadError]);
 
   const handleGenerateRandomCode = () => {
     const rand = Math.random().toString(36).substring(2, 8).toUpperCase();
@@ -352,6 +366,28 @@ export const MarketingSettingsTab: React.FC = () => {
 
   return (
     <div className="space-y-6 pb-12 animate-in fade-in duration-200">
+      {loadFailedSections.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-2 bg-[#ef4444]/10 border border-[#ef4444]/30 rounded-xl px-3.5 py-2.5 text-xs text-[#ef4444]">
+          <span className="font-medium">
+            Failed to load: {loadFailedSections.join(', ')}. Showing defaults until refreshed.
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              setLoadFailedSections([]);
+              void loadBotStatus();
+              void loadResellerSettings();
+              void loadForceJoinSettings();
+              void loadChannelsSettings();
+              void loadPromoCodes();
+              void loadDbStats();
+            }}
+            className="min-h-[36px] px-3 rounded-lg bg-[#ef4444]/20 hover:bg-[#ef4444]/30 text-white font-semibold cursor-pointer transition-colors"
+          >
+            Retry All
+          </button>
+        </div>
+      )}
       {/* 1. Master Bot Status Card */}
       <div className="bg-[#181820] border border-[#262630] rounded-2xl p-5 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="space-y-1">

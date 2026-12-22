@@ -71,7 +71,7 @@ const CATEGORY_LABEL: Record<string, string> = {
 
 export const SupportTicketsTab: React.FC = () => {
   const { addToast, theme } = useApp();
-  const { openUserInAdmin } = useAdmin();
+  const { openUserInAdmin, activeAdminTab, refreshUrgentBadges } = useAdmin();
   const isLight = theme === 'light';
   const isIvory = theme === 'ivory';
   const [tickets, setTickets] = useState<SupportTicket[]>([]);
@@ -86,7 +86,7 @@ export const SupportTicketsTab: React.FC = () => {
   const [threadError, setThreadError] = useState<string | null>(null);
   const [mobileShowChat, setMobileShowChat] = useState(false);
 
-  useAdminBackButton(mobileShowChat, () => setMobileShowChat(false));
+  useAdminBackButton(activeAdminTab === 'tickets' && mobileShowChat, () => setMobileShowChat(false));
   const [pendingAction, setPendingAction] = useState<'resolved' | 'closed' | null>(null);
   const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
   const [replyText, setReplyText] = useState('');
@@ -216,13 +216,13 @@ export const SupportTicketsTab: React.FC = () => {
   }, [addToast]);
 
   useEffect(() => {
-    if (!selectedTicket?.id || selectedTicket.status === 'closed') return;
+    if (activeAdminTab !== 'tickets' || !selectedTicket?.id || selectedTicket.status === 'closed') return;
     const id = setInterval(() => {
       if (typeof document !== 'undefined' && document.hidden) return;
       void openThread(selectedTicket.id, true);
     }, 5000);
     return () => clearInterval(id);
-  }, [selectedTicket?.id, selectedTicket?.status, openThread]);
+  }, [activeAdminTab, selectedTicket?.id, selectedTicket?.status, openThread]);
 
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -270,6 +270,7 @@ export const SupportTicketsTab: React.FC = () => {
         setPendingAction(null);
         addToast(`Ticket #${selectedTicket.id} marked ${newStatus.replace('_', ' ')}`, 'success', 'Status Updated');
         void loadTickets();
+        void refreshUrgentBadges();
       } else {
         addToast(res?.error || 'Could not update status.', 'error', 'Error');
       }

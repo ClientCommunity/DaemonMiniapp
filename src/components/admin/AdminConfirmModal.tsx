@@ -206,7 +206,7 @@ export const AdminConfirmModal: React.FC<AdminConfirmModalProps> = ({
                 />
               </div>
               {validationError && (
-                <p className="text-base sm:text-[11px] text-[#ef4444] mt-1.5 font-medium">
+                <p className="text-xs sm:text-[11px] text-[#ef4444] mt-1.5 font-medium">
                   {validationError}
                 </p>
               )}

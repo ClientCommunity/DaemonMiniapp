@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef, ReactNode } from 'react';
 import { adminApi, adminSupportApi, AdminPermissions } from '../api/adminApi';
 import { getAdminToken, setAdminToken, isTelegramWebApp } from '../api/client';
 const AdminEntryChoiceModal = React.lazy(() =>
@@ -102,29 +102,35 @@ export const AdminProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   const [permissions, setPermissions] = useState<AdminPermissions | null>(null);
   const [pendingUserLookup, setPendingUserLookup] = useState<string | null>(null);
   const [urgentBadges, setUrgentBadges] = useState<Partial<Record<AdminTab, number>>>({});
+  const badgeSeqRef = useRef(0);
 
   const refreshUrgentBadges = useCallback(async () => {
+    const reqSeq = ++badgeSeqRef.current;
     try {
       const [overviewRes, ticketsRes] = await Promise.allSettled([
         adminApi.getOverview(),
         adminSupportApi.listTickets('open'),
       ]);
-      const next: Partial<Record<AdminTab, number>> = {};
+      if (reqSeq !== badgeSeqRef.current) return;
+
+      const patch: Partial<Record<AdminTab, number>> = {};
       if (
         overviewRes.status === 'fulfilled' &&
         overviewRes.value?.stats &&
         typeof overviewRes.value.stats.pending_deposits === 'number'
       ) {
-        next.payments = overviewRes.value.stats.pending_deposits;
+        patch.payments = overviewRes.value.stats.pending_deposits;
       }
       if (
         ticketsRes.status === 'fulfilled' &&
         ticketsRes.value?.success &&
         Array.isArray(ticketsRes.value.tickets)
       ) {
-        next.tickets = ticketsRes.value.tickets.length;
+        patch.tickets = ticketsRes.value.tickets.length;
       }
-      setUrgentBadges(next);
+      if (Object.keys(patch).length > 0) {
+        setUrgentBadges((prev) => ({ ...prev, ...patch }));
+      }
     } catch {
       // Non-blocking badge refresh
     }

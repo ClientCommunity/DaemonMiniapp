@@ -47,6 +47,7 @@ export const AdminDashboard: React.FC = () => {
   );
 
   // Track visited tabs so they stay mounted (preserves search/filter/scroll state)
+  // and scroll to top so deep-links/tab switches always start cleanly in view
   useEffect(() => {
     setVisitedTabs((prev) => {
       if (prev.has(activeAdminTab)) return prev;
@@ -54,6 +55,9 @@ export const AdminDashboard: React.FC = () => {
       next.add(activeAdminTab);
       return next;
     });
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
   }, [activeAdminTab]);
 
   // Fetch lightweight pending-deposit & open-ticket alert badges once on dashboard mount
