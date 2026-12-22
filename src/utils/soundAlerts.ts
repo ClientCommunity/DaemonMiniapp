@@ -75,29 +75,61 @@ function playToneSequence(
 
 const playedOtpOrderIds = new Set<string>();
 
-/** Soft, crisp tactile click sound for buttons and interactive controls. */
+let lastClickSoundAt = 0;
+
+/** Crisp subtle mouse-click / tactile key-tap sound for buttons, cards, and interactive controls. */
 export function playClickSound(): void {
   try {
+    const nowMs = Date.now();
+    if (nowMs - lastClickSoundAt < 35) return;
+    lastClickSoundAt = nowMs;
+
     const ctx = getAudioContext();
     if (!ctx) return;
     if (ctx.state === 'suspended') {
       void ctx.resume();
     }
     const now = ctx.currentTime;
+
+    // 1. Short crisp noise snap (mouse switch / keycap transient)
+    const sampleCount = Math.max(1, Math.floor(ctx.sampleRate * 0.012));
+    const noiseBuffer = ctx.createBuffer(1, sampleCount, ctx.sampleRate);
+    const data = noiseBuffer.getChannelData(0);
+    for (let i = 0; i < sampleCount; i++) {
+      const decay = 1 - i / sampleCount;
+      data[i] = (Math.random() * 2 - 1) * decay * decay;
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = noiseBuffer;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(2400, now);
+    filter.Q.setValueAtTime(1.6, now);
+
+    const noiseGain = ctx.createGain();
+    noiseGain.gain.setValueAtTime(0.08, now);
+    noiseGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.012);
+
+    noise.connect(filter);
+    filter.connect(noiseGain);
+    noiseGain.connect(ctx.destination);
+    noise.start(now);
+
+    // 2. Tiny tactile body thump
     const osc = ctx.createOscillator();
-    const gainNode = ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(880, now);
-    osc.frequency.exponentialRampToValueAtTime(440, now + 0.04);
+    const oscGain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(1500, now);
+    osc.frequency.exponentialRampToValueAtTime(420, now + 0.016);
 
-    gainNode.gain.setValueAtTime(0.0001, now);
-    gainNode.gain.exponentialRampToValueAtTime(0.045, now + 0.006);
-    gainNode.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
+    oscGain.gain.setValueAtTime(0.04, now);
+    oscGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.018);
 
-    osc.connect(gainNode);
-    gainNode.connect(ctx.destination);
+    osc.connect(oscGain);
+    oscGain.connect(ctx.destination);
     osc.start(now);
-    osc.stop(now + 0.05);
+    osc.stop(now + 0.02);
   } catch {
     // Ignore audio playback errors
   }
