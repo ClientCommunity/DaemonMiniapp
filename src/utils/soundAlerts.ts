@@ -67,6 +67,36 @@ function playToneSequence(
   }
 }
 
+const playedOtpOrderIds = new Set<string>();
+
+/** Soft, crisp tactile click sound for buttons and interactive controls. */
+export function playClickSound(): void {
+  try {
+    const ctx = getAudioContext();
+    if (!ctx) return;
+    if (ctx.state === 'suspended') {
+      void ctx.resume();
+    }
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gainNode = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(880, now);
+    osc.frequency.exponentialRampToValueAtTime(440, now + 0.04);
+
+    gainNode.gain.setValueAtTime(0.0001, now);
+    gainNode.gain.exponentialRampToValueAtTime(0.045, now + 0.006);
+    gainNode.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
+
+    osc.connect(gainNode);
+    gainNode.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.05);
+  } catch {
+    // Ignore audio playback errors
+  }
+}
+
 /** Crisp two-tone chime when a virtual number is successfully allocated. */
 export function playNumberPurchasedSound(): void {
   playToneSequence([
@@ -81,5 +111,29 @@ export function playOtpArrivedSound(): void {
     { freq: 783.99, delay: 0, duration: 0.13, type: 'sine', gain: 0.22 },
     { freq: 987.77, delay: 0.11, duration: 0.13, type: 'sine', gain: 0.22 },
     { freq: 1174.66, delay: 0.22, duration: 0.28, type: 'sine', gain: 0.25 },
+  ]);
+}
+
+/** Play OTP arrived chime at most once per orderId across AppContext & ActiveOtpCard. */
+export function playOtpArrivedSoundOnce(orderId?: string): void {
+  const key = String(orderId || '').trim();
+  if (key) {
+    if (playedOtpOrderIds.has(key)) return;
+    playedOtpOrderIds.add(key);
+    if (playedOtpOrderIds.size > 100) {
+      const oldest = playedOtpOrderIds.values().next().value;
+      if (oldest) playedOtpOrderIds.delete(oldest);
+    }
+  }
+  playOtpArrivedSound();
+}
+
+/** Warm ascending celebratory arpeggio when an automatic payment completes. */
+export function playPaymentCompletedSound(): void {
+  playToneSequence([
+    { freq: 523.25, delay: 0, duration: 0.12, type: 'triangle', gain: 0.18 },
+    { freq: 659.25, delay: 0.09, duration: 0.12, type: 'triangle', gain: 0.2 },
+    { freq: 783.99, delay: 0.18, duration: 0.14, type: 'sine', gain: 0.22 },
+    { freq: 1046.5, delay: 0.28, duration: 0.32, type: 'sine', gain: 0.25 },
   ]);
 }

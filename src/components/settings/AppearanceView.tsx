@@ -1,10 +1,10 @@
 import React from 'react';
-import { ArrowLeft, Check, Moon, Sparkles, Sun } from 'lucide-react';
+import { ArrowLeft, Check, Gift, Moon, Sparkles, Sun } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { hapticFeedback } from '../../utils/haptics';
 
 interface ThemeOption {
-  id: 'ivory' | 'dark' | 'light';
+  id: 'ivory' | 'dark' | 'light' | 'offer';
   name: string;
   tagline: string;
   navLabel: string;
@@ -73,6 +73,23 @@ const THEME_OPTIONS: ThemeOption[] = [
       hasDrawer: false,
     },
   },
+  {
+    id: 'offer',
+    name: 'Offer Theme',
+    tagline: 'Festive ruby & gold gift-style theme with celebratory ribbon accents.',
+    navLabel: 'Gift Edition',
+    swatches: ['#1A0B14', '#26111E', '#F59E0B', '#EC4899'],
+    preview: {
+      bg: '#1A0B14',
+      card: '#26111E',
+      border: '#4A1F38',
+      accent: '#F59E0B',
+      softAccent: '#3D152C',
+      text: '#FFF7ED',
+      muted: '#D6B4C8',
+      hasDrawer: false,
+    },
+  },
 ];
 
 export const AppearanceView: React.FC = () => {
@@ -80,7 +97,7 @@ export const AppearanceView: React.FC = () => {
   const isIvory = theme === 'ivory';
   const isLight = theme === 'light';
 
-  const handleSelectTheme = (id: 'ivory' | 'dark' | 'light') => {
+  const handleSelectTheme = (id: 'ivory' | 'dark' | 'light' | 'offer') => {
     hapticFeedback.selection();
     setTheme(id);
   };
@@ -120,7 +137,7 @@ export const AppearanceView: React.FC = () => {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
         {THEME_OPTIONS.map((opt) => {
           const isSelected = theme === opt.id;
           const p = opt.preview;
@@ -229,6 +246,8 @@ export const AppearanceView: React.FC = () => {
                       <Sparkles className="w-3.5 h-3.5 text-[#14532D]" />
                     ) : opt.id === 'dark' ? (
                       <Moon className="w-3.5 h-3.5 text-[#a78bfa]" />
+                    ) : opt.id === 'offer' ? (
+                      <Gift className="w-3.5 h-3.5 text-amber-400" />
                     ) : (
                       <Sun className="w-3.5 h-3.5 text-amber-500" />
                     )}

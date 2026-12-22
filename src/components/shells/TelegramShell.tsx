@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { Gift } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { useAdmin } from '../../context/AdminContext';
 import { Header } from '../Header';
@@ -64,6 +65,7 @@ export const TelegramShell: React.FC<TelegramShellProps> = ({
     return null;
   });
   const isIvory = theme === 'ivory';
+  const isOffer = theme === 'offer';
 
   useEffect(() => {
     const onOpenSupport = () => {
@@ -181,6 +183,15 @@ export const TelegramShell: React.FC<TelegramShellProps> = ({
       {/* Toast Notifications */}
       <ToastContainer />
 
+      {/* Festive Gift-Style Ribbon (Offer Theme only) */}
+      {isOffer && (
+        <div className="offer-gift-ribbon w-full px-3 py-1.5 flex items-center justify-center gap-2 text-[11px] font-bold text-amber-50 tracking-wide">
+          <Gift className="w-3.5 h-3.5 shrink-0 text-amber-200" />
+          <span>Special Offer Edition — Extra Rewards Active</span>
+          <Gift className="w-3.5 h-3.5 shrink-0 text-amber-200" />
+        </div>
+      )}
+
       {/* Persistent Sticky Header with Telegram profile & testing switcher for admins */}
       <Header onOpenDrawer={() => setIsDrawerOpen(true)} />
 
@@ -194,27 +205,29 @@ export const TelegramShell: React.FC<TelegramShellProps> = ({
 
       {/* Main View Container */}
       <main className={`flex-1 px-4 pt-2 overflow-y-auto no-scrollbar ${isIvory ? 'pb-8' : 'pb-28'}`}>
-        {activeTab === 'home' && (
-          <DashboardView onOpenTransferModal={onOpenTransferModal} />
-        )}
-        {activeTab === 'store' && <StorefrontView />}
-        {activeTab === 'deposit' && <DepositHub />}
-        {activeTab === 'history' && <HistoryView />}
-        {activeTab === 'profile' && <ProfileView />}
-        {activeTab === 'settings' && <SettingsView />}
-        {activeTab === 'security' && <SecurityView />}
-        {activeTab === 'support' && (
-          <div className="w-full py-2 pb-10">
-            <SupportTicketsView
-              initialOrderId={supportOrderId}
-              onConsumedInitialOrder={() => setSupportOrderId(null)}
-              onConnectEmail={handleConnectEmailFromSupport}
-            />
-          </div>
-        )}
-        {activeTab === 'notifications' && <NotificationsView />}
-        {activeTab === 'appearance' && <AppearanceView />}
-        {activeTab === 'refer' && <ReferralsView />}
+        <div key={activeTab} className="animate-fade-in">
+          {activeTab === 'home' && (
+            <DashboardView onOpenTransferModal={onOpenTransferModal} />
+          )}
+          {activeTab === 'store' && <StorefrontView />}
+          {activeTab === 'deposit' && <DepositHub />}
+          {activeTab === 'history' && <HistoryView />}
+          {activeTab === 'profile' && <ProfileView />}
+          {activeTab === 'settings' && <SettingsView />}
+          {activeTab === 'security' && <SecurityView />}
+          {activeTab === 'support' && (
+            <div className="w-full py-2 pb-10">
+              <SupportTicketsView
+                initialOrderId={supportOrderId}
+                onConsumedInitialOrder={() => setSupportOrderId(null)}
+                onConnectEmail={handleConnectEmailFromSupport}
+              />
+            </div>
+          )}
+          {activeTab === 'notifications' && <NotificationsView />}
+          {activeTab === 'appearance' && <AppearanceView />}
+          {activeTab === 'refer' && <ReferralsView />}
+        </div>
       </main>
 
       {/* Persistent Sticky Bottom Navigation Bar (Dark & Light modes only) */}

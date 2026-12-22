@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef, ReactNode } from 'react';
-import { unlockAudio, playNumberPurchasedSound } from '../utils/soundAlerts';
+import { unlockAudio, playNumberPurchasedSound, playOtpArrivedSoundOnce } from '../utils/soundAlerts';
 import {
   UserProfile,
   CurrencyPreference,
@@ -180,9 +180,9 @@ export interface AppContextType {
   refreshVirtualServer: (serverId: 3 | 4 | 6 | 7) => Promise<void>;
 
   // Theme
-  theme: 'dark' | 'light' | 'ivory';
+  theme: 'dark' | 'light' | 'ivory' | 'offer';
   toggleTheme: () => void;
-  setTheme: (theme: 'dark' | 'light' | 'ivory') => void;
+  setTheme: (theme: 'dark' | 'light' | 'ivory' | 'offer') => void;
 
   // Data Refreshers
   refreshStore: () => Promise<void>;
@@ -211,10 +211,10 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     }
   };
 
-  const [theme, setThemeState] = useState<'dark' | 'light' | 'ivory'>(() => {
+  const [theme, setThemeState] = useState<'dark' | 'light' | 'ivory' | 'offer'>(() => {
     try {
       const saved = localStorage.getItem('krish_theme');
-      if (saved === 'light' || saved === 'dark' || saved === 'ivory') return saved;
+      if (saved === 'light' || saved === 'dark' || saved === 'ivory' || saved === 'offer') return saved;
       if (typeof window !== 'undefined' && window.Telegram?.WebApp?.colorScheme === 'light') {
         return 'light';
       }
@@ -227,20 +227,30 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   useEffect(() => {
     try {
       const root = document.documentElement;
-      root.classList.remove('dark', 'light', 'ivory');
+      root.classList.remove('dark', 'light', 'ivory', 'offer');
       if (theme === 'ivory') {
         root.classList.add('ivory');
         root.style.colorScheme = 'light';
       } else if (theme === 'light') {
         root.classList.add('light');
         root.style.colorScheme = 'light';
+      } else if (theme === 'offer') {
+        root.classList.add('dark', 'offer');
+        root.style.colorScheme = 'dark';
       } else {
         root.classList.add('dark');
         root.style.colorScheme = 'dark';
       }
       localStorage.setItem('krish_theme', theme);
 
-      const themeBg = theme === 'ivory' ? '#F7F6F2' : theme === 'light' ? '#ffffff' : '#0b0b0e';
+      const themeBg =
+        theme === 'ivory'
+          ? '#F7F6F2'
+          : theme === 'light'
+          ? '#ffffff'
+          : theme === 'offer'
+          ? '#1A0B14'
+          : '#0b0b0e';
       const metaThemeColor = document.querySelector('meta[name="theme-color"]');
       if (metaThemeColor) {
         metaThemeColor.setAttribute('content', themeBg);
@@ -257,10 +267,12 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   }, [theme]);
 
   const toggleTheme = useCallback(() => {
-    setThemeState((prev) => (prev === 'dark' ? 'light' : prev === 'light' ? 'ivory' : 'dark'));
+    setThemeState((prev) =>
+      prev === 'dark' ? 'light' : prev === 'light' ? 'ivory' : prev === 'ivory' ? 'offer' : 'dark'
+    );
   }, []);
 
-  const setTheme = useCallback((newTheme: 'dark' | 'light' | 'ivory') => {
+  const setTheme = useCallback((newTheme: 'dark' | 'light' | 'ivory' | 'offer') => {
     setThemeState(newTheme);
   }, []);
 
@@ -479,15 +491,16 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
 
   // Toast System (capped to maximum 2 concurrent toasts to prevent Android WebView GPU crash)
   const addToast = useCallback(
-    (message: string, type: ToastType = 'info', title?: string, durationMs: number = 3000) => {
+    (message: string, type: ToastType = 'info', title?: string, durationMs?: number) => {
+      const effectiveDuration = durationMs ?? (type === 'success' ? 800 : 3000);
       const id = `toast_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
-      const newToast: ToastMessage = { id, type, title, message, durationMs };
+      const newToast: ToastMessage = { id, type, title, message, durationMs: effectiveDuration };
       setToasts((prev) => [...prev.slice(-1), newToast]);
 
-      if (durationMs > 0) {
+      if (effectiveDuration > 0) {
         setTimeout(() => {
           setToasts((prev) => prev.filter((t) => t.id !== id));
-        }, durationMs);
+        }, effectiveDuration);
       }
     },
     []
@@ -1583,6 +1596,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
               window.Telegram.WebApp.HapticFeedback.notificationOccurred('success');
             }
           } catch {}
+          playOtpArrivedSoundOnce(orderId);
           addToast(`SMS Code received for ${phoneOrId}: ${receivedCode}`, 'success', 'OTP Code Arrived!');
           setHistory((hPrev) =>
             hPrev.map((item) =>
@@ -1631,6 +1645,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
           } catch {
             // ignore
           }
+          playOtpArrivedSoundOnce(orderId);
           addToast(`SMS Code received for ${phoneOrId}: ${receivedCode}`, 'success', 'OTP Code Arrived!');
           setHistory((hPrev) =>
             hPrev.map((item) =>

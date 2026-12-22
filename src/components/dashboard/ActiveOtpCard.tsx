@@ -4,7 +4,7 @@ import { otpApi } from '../../api/endpoints';
 import { Copy, Check, Clock, Radio, XCircle, CheckCircle2, Zap, ArrowRight } from 'lucide-react';
 import { PlatformIcon } from '../common/PlatformIcon';
 import { hapticFeedback } from '../../utils/haptics';
-import { playOtpArrivedSound } from '../../utils/soundAlerts';
+import { playOtpArrivedSoundOnce } from '../../utils/soundAlerts';
 
 export const ActiveOtpCard: React.FC = () => {
   const {
@@ -28,10 +28,10 @@ export const ActiveOtpCard: React.FC = () => {
   useEffect(() => {
     if (activeOtpSession?.status === 'received' && prevStatusRef.current !== 'received') {
       hapticFeedback.success();
-      playOtpArrivedSound();
+      playOtpArrivedSoundOnce(activeOtpSession?.orderId);
     }
     prevStatusRef.current = activeOtpSession?.status || null;
-  }, [activeOtpSession?.status]);
+  }, [activeOtpSession?.status, activeOtpSession?.orderId]);
 
   if (!activeOtpSession) return null;
   if (

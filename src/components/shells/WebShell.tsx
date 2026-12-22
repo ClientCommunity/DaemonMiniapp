@@ -71,6 +71,7 @@ export const WebShell: React.FC<WebShellProps> = ({
   });
   const isLight = theme === 'light';
   const isIvory = theme === 'ivory';
+  const isOffer = theme === 'offer';
 
   React.useEffect(() => {
     const onOpenSupport = () => {
@@ -126,6 +127,15 @@ export const WebShell: React.FC<WebShellProps> = ({
     >
       {/* Toast Notifications */}
       <ToastContainer />
+
+      {/* Festive Gift-Style Ribbon (Offer Theme only) */}
+      {isOffer && (
+        <div className="offer-gift-ribbon -mx-3 sm:-mx-6 lg:-mx-8 px-4 py-1.5 flex items-center justify-center gap-2 text-[11px] sm:text-xs font-bold text-amber-50 tracking-wide">
+          <Gift className="w-3.5 h-3.5 shrink-0 text-amber-200" />
+          <span>Special Offer Edition — Extra Rewards Active</span>
+          <Gift className="w-3.5 h-3.5 shrink-0 text-amber-200" />
+        </div>
+      )}
 
       {/* Header with Website layout (Brand on left, Profile & Balance on right) */}
       <Header isWeb={true} onOpenDrawer={() => setIsDrawerOpen(true)} />
@@ -191,27 +201,29 @@ export const WebShell: React.FC<WebShellProps> = ({
 
       {/* Main View Container: responsive pb-24 on mobile vs pb-8 on desktop */}
       <main className={`flex-1 w-full pt-2 overflow-y-auto no-scrollbar ${isIvory ? 'pb-8' : 'pb-24 md:pb-8'}`}>
-        {activeTab === 'home' && (
-          <DashboardView onOpenTransferModal={onOpenTransferModal} />
-        )}
-        {activeTab === 'store' && <StorefrontView />}
-        {activeTab === 'deposit' && <DepositHub />}
-        {activeTab === 'history' && <HistoryView />}
-        {activeTab === 'profile' && <ProfileView />}
-        {activeTab === 'settings' && <SettingsView />}
-        {activeTab === 'security' && <SecurityView />}
-        {activeTab === 'support' && (
-          <div className="w-full max-w-5xl mx-auto py-2 sm:py-4 pb-10">
-            <SupportTicketsView
-              initialOrderId={supportOrderId}
-              onConsumedInitialOrder={() => setSupportOrderId(null)}
-              onConnectEmail={handleConnectEmailFromSupport}
-            />
-          </div>
-        )}
-        {activeTab === 'notifications' && <NotificationsView />}
-        {activeTab === 'appearance' && <AppearanceView />}
-        {activeTab === 'refer' && <ReferralsView />}
+        <div key={activeTab} className="animate-fade-in">
+          {activeTab === 'home' && (
+            <DashboardView onOpenTransferModal={onOpenTransferModal} />
+          )}
+          {activeTab === 'store' && <StorefrontView />}
+          {activeTab === 'deposit' && <DepositHub />}
+          {activeTab === 'history' && <HistoryView />}
+          {activeTab === 'profile' && <ProfileView />}
+          {activeTab === 'settings' && <SettingsView />}
+          {activeTab === 'security' && <SecurityView />}
+          {activeTab === 'support' && (
+            <div className="w-full max-w-5xl mx-auto py-2 sm:py-4 pb-10">
+              <SupportTicketsView
+                initialOrderId={supportOrderId}
+                onConsumedInitialOrder={() => setSupportOrderId(null)}
+                onConnectEmail={handleConnectEmailFromSupport}
+              />
+            </div>
+          )}
+          {activeTab === 'notifications' && <NotificationsView />}
+          {activeTab === 'appearance' && <AppearanceView />}
+          {activeTab === 'refer' && <ReferralsView />}
+        </div>
       </main>
 
       {/* Bottom Navigation (Dark & Light modes on mobile viewports) */}

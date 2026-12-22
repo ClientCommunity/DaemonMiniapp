@@ -794,7 +794,7 @@ export const Server2Sessions: React.FC = () => {
           setPublishedFrom(from);
           setPublishedTo(to);
         }}
-        theme={theme}
+        theme={theme === 'offer' ? 'dark' : theme}
         title="Session Publication Date"
         subtitle="Filter by when the session was uploaded for sale"
       />

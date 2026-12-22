@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import lottie, { AnimationItem } from 'lottie-web/build/player/lottie_light';
 import { X, ArrowRight, ReceiptText } from 'lucide-react';
 import paymentSuccessAnim from '../../assets/payment-success.json';
+import { playPaymentCompletedSound } from '../../utils/soundAlerts';
 
 export interface PaymentSuccessData {
   amountInr: number;
@@ -12,7 +13,7 @@ export interface PaymentSuccessData {
 
 interface PaymentSuccessModalProps {
   data: PaymentSuccessData | null;
-  theme: 'dark' | 'light' | 'ivory';
+  theme: 'dark' | 'light' | 'ivory' | 'offer';
   onClose: () => void;
   onGoToStore: () => void;
   onViewHistory: () => void;
@@ -34,6 +35,7 @@ export const PaymentSuccessModal: React.FC<PaymentSuccessModalProps> = ({
 
   useEffect(() => {
     if (!data) return;
+    playPaymentCompletedSound();
 
     const timer = window.setTimeout(() => {
       onClose();
