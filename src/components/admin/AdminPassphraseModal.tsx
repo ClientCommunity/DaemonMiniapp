@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useAdmin } from '../../context/AdminContext';
 import { KeyRound, Eye, EyeOff, Loader2, AlertCircle, X } from 'lucide-react';
+import { useAdminOverlayBehavior } from './useAdminBackButton';
 
 export interface AdminPassphraseModalProps {
   isOpen?: boolean;
@@ -24,10 +25,6 @@ export const AdminPassphraseModal: React.FC<AdminPassphraseModalProps> = ({
 
   const isVisible = propIsOpen !== undefined ? propIsOpen : admin.showPassphraseModal;
 
-  if (!isVisible) {
-    return null;
-  }
-
   const handleCancel = () => {
     setPassphrase('');
     setLocalError(null);
@@ -37,6 +34,12 @@ export const AdminPassphraseModal: React.FC<AdminPassphraseModalProps> = ({
       admin.enterUserMode();
     }
   };
+
+  useAdminOverlayBehavior(isVisible, handleCancel, admin.isAuthenticating);
+
+  if (!isVisible) {
+    return null;
+  }
 
   const handleSubmit = async (e?: React.FormEvent) => {
     if (e) {
@@ -65,7 +68,7 @@ export const AdminPassphraseModal: React.FC<AdminPassphraseModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#0b0b0e]/90 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 bg-[#0b0b0e]/90 backdrop-blur-md flex items-center justify-center p-4 pb-[max(16px,env(safe-area-inset-bottom))] animate-in fade-in duration-200"
       role="dialog"
       aria-modal="true"
       aria-labelledby="passphrase-modal-title"

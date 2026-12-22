@@ -10,6 +10,7 @@ import {
 import { useApp } from '../../../context/AppContext';
 import { useAdmin } from '../../../context/AdminContext';
 import { useAdminConfirmDialog } from '../AdminConfirmModal';
+import { useAdminOverlayBehavior } from '../useAdminBackButton';
 import {
   Search,
   Wallet,
@@ -164,6 +165,12 @@ export const UserManagementTab: React.FC = () => {
   const [adjustReason, setAdjustReason] = useState('Admin manual adjustment');
   const [pendingAdjustment, setPendingAdjustment] = useState<PendingBalanceAdjustment | null>(null);
   const [adjustSubmitting, setAdjustSubmitting] = useState(false);
+
+  useAdminOverlayBehavior(
+    Boolean(user && pendingAdjustment),
+    () => setPendingAdjustment(null),
+    adjustSubmitting
+  );
 
   // Ban State
   const [banSubmitting, setBanSubmitting] = useState(false);
@@ -1250,7 +1257,7 @@ export const UserManagementTab: React.FC = () => {
       {/* === 4. MANDATORY BALANCE ADJUSTMENT CONFIRMATION MODAL === */}
       {user && pendingAdjustment && previewBalances && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-150"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 pb-[max(16px,env(safe-area-inset-bottom))] bg-black/80 backdrop-blur-sm animate-in fade-in duration-150"
           onClick={() => {
             if (!adjustSubmitting) setPendingAdjustment(null);
           }}

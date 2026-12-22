@@ -7,21 +7,58 @@ interface TelegramBackButton {
   offClick: (cb: () => void) => void;
 }
 
-function getTelegramBackButton(): TelegramBackButton | null {
+interface TelegramHapticFeedback {
+  impactOccurred?: (style: 'light' | 'medium' | 'heavy' | 'rigid' | 'soft') => void;
+  notificationOccurred?: (type: 'error' | 'success' | 'warning') => void;
+  selectionChanged?: () => void;
+}
+
+function getTelegramWebApp(): {
+  BackButton?: TelegramBackButton;
+  HapticFeedback?: TelegramHapticFeedback;
+} | null {
   try {
     const tg = (
       window as unknown as {
-        Telegram?: { WebApp?: { BackButton?: TelegramBackButton } };
+        Telegram?: {
+          WebApp?: {
+            BackButton?: TelegramBackButton;
+            HapticFeedback?: TelegramHapticFeedback;
+          };
+        };
       }
     )?.Telegram;
-    const bb = tg?.WebApp?.BackButton;
-    if (bb && typeof bb.show === 'function' && typeof bb.hide === 'function') {
-      return bb;
+    return tg?.WebApp ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function getTelegramBackButton(): TelegramBackButton | null {
+  const bb = getTelegramWebApp()?.BackButton;
+  if (bb && typeof bb.show === 'function' && typeof bb.hide === 'function') {
+    return bb;
+  }
+  return null;
+}
+
+/**
+ * Fires a native Telegram Mini App haptic cue when available (no-op on web).
+ */
+export function triggerAdminHaptic(
+  kind: 'light' | 'medium' | 'success' | 'error' | 'warning'
+): void {
+  try {
+    const hf = getTelegramWebApp()?.HapticFeedback;
+    if (!hf) return;
+    if (kind === 'light' || kind === 'medium') {
+      hf.impactOccurred?.(kind);
+    } else {
+      hf.notificationOccurred?.(kind);
     }
   } catch {
     // Ignore outside Telegram WebApp
   }
-  return null;
 }
 
 type BackEntry = { id: symbol; onBack: () => void };
@@ -78,6 +115,43 @@ export function useAdminBackButton(active: boolean, onBack: () => void): void {
         backStack.splice(idx, 1);
       }
       syncTelegramBackButton();
+    };
+  }, [active]);
+}
+
+/**
+ * Reusable modal overlay hygiene: Telegram BackButton, Escape-to-close, and body scroll lock.
+ */
+export function useAdminOverlayBehavior(
+  active: boolean,
+  onClose: () => void,
+  disabled = false
+): void {
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+  const disabledRef = useRef(disabled);
+  disabledRef.current = disabled;
+
+  useAdminBackButton(active, () => {
+    if (!disabledRef.current) onCloseRef.current();
+  });
+
+  useEffect(() => {
+    if (!active) return;
+
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !disabledRef.current) {
+        onCloseRef.current();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
     };
   }, [active]);
 }

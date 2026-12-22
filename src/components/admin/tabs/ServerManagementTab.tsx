@@ -60,7 +60,7 @@ export const ServerManagementTab: React.FC = () => {
         setPinnedList(res.pinned);
       }
     } catch {
-      // silent
+      console.warn('Failed to refresh pinned services list');
     }
   }, []);
 
@@ -461,9 +461,9 @@ export const ServerManagementTab: React.FC = () => {
         setRubRateInput(String(res.rates.rub_inr_rate || 1.05));
       }
     } catch {
-      // silent
+      addToast('Failed to load exchange rates — using cached defaults', 'error');
     }
-  }, []);
+  }, [addToast]);
 
   const handleSaveExchangeRates = async () => {
     const usdt = parseFloat(usdtRateInput);

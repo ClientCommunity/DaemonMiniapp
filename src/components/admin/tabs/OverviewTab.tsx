@@ -19,9 +19,10 @@ import {
 } from 'lucide-react';
 
 export const OverviewTab: React.FC = () => {
-  const { setActiveAdminTab } = useAdmin();
+  const { setActiveAdminTab, refreshUrgentBadges } = useAdmin();
   const [stats, setStats] = useState<AdminOverviewStats | null>(null);
   const [providerBalances, setProviderBalances] = useState<ProviderBalances | null>(null);
+  const [providersAvailable, setProvidersAvailable] = useState<boolean | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [refreshing, setRefreshing] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
@@ -54,8 +55,13 @@ export const OverviewTab: React.FC = () => {
 
       if (providersRes.status === 'fulfilled' && providersRes.value?.provider_balances) {
         setProviderBalances(providersRes.value.provider_balances);
+        setProvidersAvailable(true);
+      } else {
+        setProviderBalances(null);
+        setProvidersAvailable(false);
       }
 
+      void refreshUrgentBadges();
       setLastUpdated(new Date().toLocaleTimeString());
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Failed to load system metrics';
@@ -64,7 +70,7 @@ export const OverviewTab: React.FC = () => {
       setLoading(false);
       setRefreshing(false);
     }
-  }, []);
+  }, [refreshUrgentBadges]);
 
   useEffect(() => {
     fetchOverviewData();
@@ -167,9 +173,10 @@ export const OverviewTab: React.FC = () => {
         </div>
 
         {/* Card 4: Pending Deposits Review */}
-        <div
+        <button
+          type="button"
           onClick={() => setActiveAdminTab('payments')}
-          className="bg-[#181820] border border-[#262630] rounded-2xl p-4 shadow-sm hover:border-[#f59e0b]/50 transition-all cursor-pointer group"
+          className="text-left bg-[#181820] border border-[#262630] rounded-2xl p-4 shadow-sm hover:border-[#f59e0b]/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7c3aed] transition-all cursor-pointer group"
         >
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-medium text-[#a1a1aa]">Pending UTR Reviews</span>
@@ -191,7 +198,7 @@ export const OverviewTab: React.FC = () => {
             <span>Manual deposit review queue</span>
             <ArrowUpRight className="w-3.5 h-3.5 text-[#71717a] group-hover:text-white" />
           </p>
-        </div>
+        </button>
       </div>
 
       {/* Secondary Row: Wallet Liabilities & Stock Inventory */}
@@ -295,8 +302,20 @@ export const OverviewTab: React.FC = () => {
             </div>
           </div>
 
-          <span className="text-[11px] px-2.5 py-1 rounded-full bg-[#121217] border border-[#262630] text-[#a1a1aa] font-medium">
-            4 Providers Active
+          <span
+            className={`text-[11px] px-2.5 py-1 rounded-full border font-medium ${
+              providersAvailable === true
+                ? 'bg-[#22c55e]/10 border-[#22c55e]/25 text-[#22c55e]'
+                : providersAvailable === false
+                ? 'bg-[#f59e0b]/10 border-[#f59e0b]/25 text-[#f59e0b]'
+                : 'bg-[#121217] border-[#262630] text-[#a1a1aa]'
+            }`}
+          >
+            {loading
+              ? 'Checking...'
+              : providersAvailable === true
+              ? 'Balances Loaded'
+              : 'Unavailable'}
           </span>
         </div>
 
@@ -305,8 +324,18 @@ export const OverviewTab: React.FC = () => {
           <div className="bg-[#121217] border border-[#262630] rounded-xl p-3.5 flex flex-col justify-between hover:border-[#3b3b4a] transition-all">
             <div className="flex items-center justify-between mb-2">
               <span className="text-xs font-semibold text-white">Server 1 (LZT)</span>
-              <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#22c55e]/10 text-[#22c55e] border border-[#22c55e]/20 font-medium">
-                Active
+              <span
+                className={`text-[10px] px-1.5 py-0.5 rounded border font-medium ${
+                  providersAvailable && providerBalances?.lzt_balance !== undefined
+                    ? 'bg-[#22c55e]/10 text-[#22c55e] border-[#22c55e]/20'
+                    : 'bg-[#f59e0b]/10 text-[#f59e0b] border-[#f59e0b]/20'
+                }`}
+              >
+                {loading
+                  ? '...'
+                  : providersAvailable && providerBalances?.lzt_balance !== undefined
+                  ? 'Active'
+                  : 'N/A'}
               </span>
             </div>
             <div className="text-lg font-bold text-white tracking-tight">
@@ -314,7 +343,7 @@ export const OverviewTab: React.FC = () => {
                 ? '...'
                 : providerBalances?.lzt_balance !== undefined
                 ? String(providerBalances.lzt_balance)
-                : 'Configured'}
+                : '—'}
             </div>
             <span className="text-[10px] text-[#71717a] mt-1">LZT Market 2FA Accounts</span>
           </div>
@@ -323,8 +352,18 @@ export const OverviewTab: React.FC = () => {
           <div className="bg-[#121217] border border-[#262630] rounded-xl p-3.5 flex flex-col justify-between hover:border-[#3b3b4a] transition-all">
             <div className="flex items-center justify-between mb-2">
               <span className="text-xs font-semibold text-white">Server 3 (DGOTP)</span>
-              <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#22c55e]/10 text-[#22c55e] border border-[#22c55e]/20 font-medium">
-                API Ready
+              <span
+                className={`text-[10px] px-1.5 py-0.5 rounded border font-medium ${
+                  providersAvailable && providerBalances?.dgotp_balance !== undefined
+                    ? 'bg-[#22c55e]/10 text-[#22c55e] border-[#22c55e]/20'
+                    : 'bg-[#f59e0b]/10 text-[#f59e0b] border-[#f59e0b]/20'
+                }`}
+              >
+                {loading
+                  ? '...'
+                  : providersAvailable && providerBalances?.dgotp_balance !== undefined
+                  ? 'API Ready'
+                  : 'N/A'}
               </span>
             </div>
             <div className="text-lg font-bold text-[#22c55e] tracking-tight">
@@ -332,7 +371,7 @@ export const OverviewTab: React.FC = () => {
                 ? '...'
                 : providerBalances?.dgotp_balance !== undefined
                 ? formatCurrency(providerBalances.dgotp_balance)
-                : '₹0.00'}
+                : '—'}
             </div>
             <span className="text-[10px] text-[#71717a] mt-1">Virtual Numbers Provider</span>
           </div>
@@ -341,8 +380,18 @@ export const OverviewTab: React.FC = () => {
           <div className="bg-[#121217] border border-[#262630] rounded-xl p-3.5 flex flex-col justify-between hover:border-[#3b3b4a] transition-all">
             <div className="flex items-center justify-between mb-2">
               <span className="text-xs font-semibold text-white">Server 4 (Tempora)</span>
-              <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#22c55e]/10 text-[#22c55e] border border-[#22c55e]/20 font-medium">
-                API Ready
+              <span
+                className={`text-[10px] px-1.5 py-0.5 rounded border font-medium ${
+                  providersAvailable && providerBalances?.temporasms_balance !== undefined
+                    ? 'bg-[#22c55e]/10 text-[#22c55e] border-[#22c55e]/20'
+                    : 'bg-[#f59e0b]/10 text-[#f59e0b] border-[#f59e0b]/20'
+                }`}
+              >
+                {loading
+                  ? '...'
+                  : providersAvailable && providerBalances?.temporasms_balance !== undefined
+                  ? 'API Ready'
+                  : 'N/A'}
               </span>
             </div>
             <div className="text-lg font-bold text-[#22c55e] tracking-tight">
@@ -350,7 +399,7 @@ export const OverviewTab: React.FC = () => {
                 ? '...'
                 : providerBalances?.temporasms_balance !== undefined
                 ? formatCurrency(providerBalances.temporasms_balance)
-                : '₹0.00'}
+                : '—'}
             </div>
             <span className="text-[10px] text-[#71717a] mt-1">Temporary OTP Carrier</span>
           </div>
@@ -359,8 +408,18 @@ export const OverviewTab: React.FC = () => {
           <div className="bg-[#121217] border border-[#262630] rounded-xl p-3.5 flex flex-col justify-between hover:border-[#3b3b4a] transition-all">
             <div className="flex items-center justify-between mb-2">
               <span className="text-xs font-semibold text-white">Server 5 (SMM Hub)</span>
-              <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#8b5cf6]/10 text-[#8b5cf6] border border-[#8b5cf6]/20 font-medium">
-                Multi-Panel
+              <span
+                className={`text-[10px] px-1.5 py-0.5 rounded border font-medium ${
+                  providersAvailable && providerBalances?.smm_balance !== undefined
+                    ? 'bg-[#8b5cf6]/10 text-[#8b5cf6] border-[#8b5cf6]/20'
+                    : 'bg-[#f59e0b]/10 text-[#f59e0b] border-[#f59e0b]/20'
+                }`}
+              >
+                {loading
+                  ? '...'
+                  : providersAvailable && providerBalances?.smm_balance !== undefined
+                  ? 'Multi-Panel'
+                  : 'N/A'}
               </span>
             </div>
             <div className="text-lg font-bold text-white tracking-tight">
@@ -368,7 +427,7 @@ export const OverviewTab: React.FC = () => {
                 ? '...'
                 : providerBalances?.smm_balance !== undefined
                 ? String(providerBalances.smm_balance)
-                : 'Ready'}
+                : '—'}
             </div>
             <span className="text-[10px] text-[#71717a] mt-1">Social Boost Panels</span>
           </div>

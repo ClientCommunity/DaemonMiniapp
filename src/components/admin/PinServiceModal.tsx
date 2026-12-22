@@ -784,7 +784,7 @@ export const PinServiceModal: React.FC<PinServiceModalProps> = ({
         setHasMoreS5(Boolean(res.has_more));
       }
     } catch {
-      // keep existing loaded pages intact on transient Load More error
+      addToast('Failed to load more services', 'error');
     } finally {
       if (reqSeq === s5RequestSeqRef.current) {
         setIsLoadingMoreS5(false);

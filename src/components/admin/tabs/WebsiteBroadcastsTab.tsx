@@ -5,6 +5,7 @@ import {
 } from '../../../api/adminApi';
 import { useApp } from '../../../context/AppContext';
 import { useAdminConfirmDialog } from '../AdminConfirmModal';
+import { useAdminOverlayBehavior } from '../useAdminBackButton';
 import {
   BellRing,
   Send,
@@ -75,6 +76,8 @@ export const WebsiteBroadcastsTab: React.FC = () => {
   // Confirmation & Action State
   const [confirmOpen, setConfirmOpen] = useState<boolean>(false);
   const [publishing, setPublishing] = useState<boolean>(false);
+
+  useAdminOverlayBehavior(confirmOpen, () => setConfirmOpen(false), publishing);
   const [savingDefault, setSavingDefault] = useState<boolean>(false);
   const [deletingId, setDeletingId] = useState<number | null>(null);
 
@@ -670,7 +673,7 @@ export const WebsiteBroadcastsTab: React.FC = () => {
       {/* === 4. PUBLISH CONFIRMATION MODAL === */}
       {confirmOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-150"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 pb-[max(16px,env(safe-area-inset-bottom))] bg-black/80 backdrop-blur-sm animate-in fade-in duration-150"
           onClick={() => {
             if (!publishing) setConfirmOpen(false);
           }}

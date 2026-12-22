@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useAdmin } from '../../context/AdminContext';
 import { Shield, ShoppingBag, Sliders, ArrowRight, Sparkles, Info } from 'lucide-react';
 
@@ -23,6 +23,15 @@ export const AdminEntryChoiceModal: React.FC<AdminEntryChoiceModalProps> = ({
 
   const isVisible = propIsOpen !== undefined ? propIsOpen : admin.showEntryChoiceModal;
 
+  useEffect(() => {
+    if (!isVisible) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [isVisible]);
+
   if (!isVisible) {
     return null;
   }
@@ -45,7 +54,7 @@ export const AdminEntryChoiceModal: React.FC<AdminEntryChoiceModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#0b0b0e]/85 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 bg-[#0b0b0e]/85 backdrop-blur-md flex items-center justify-center p-4 pb-[max(16px,env(safe-area-inset-bottom))] animate-in fade-in duration-200"
       role="dialog"
       aria-modal="true"
       aria-labelledby="entry-choice-title"

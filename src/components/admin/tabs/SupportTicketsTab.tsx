@@ -17,7 +17,7 @@ import { SupportAttachmentImage } from '../../support/SupportTicketsView';
 import { SupportMessage, SupportTicket, SupportTicketStatus } from '../../../types';
 import { useApp } from '../../../context/AppContext';
 import { useAdmin } from '../../../context/AdminContext';
-import { useAdminBackButton } from '../useAdminBackButton';
+import { useAdminBackButton, useAdminOverlayBehavior, triggerAdminHaptic } from '../useAdminBackButton';
 
 const STATUS_BADGE: Record<SupportTicketStatus, { label: string; cls: string }> = {
   open: { label: 'Open', cls: 'bg-amber-500/15 text-amber-400 border border-amber-500/25' },
@@ -94,6 +94,9 @@ export const SupportTicketsTab: React.FC = () => {
   const [replyPreview, setReplyPreview] = useState<string | null>(null);
   const [isSending, setIsSending] = useState(false);
   const [zoomedImg, setZoomedImg] = useState<string | null>(null);
+  const shouldForceScrollRef = useRef(false);
+
+  useAdminOverlayBehavior(Boolean(zoomedImg), () => setZoomedImg(null));
   const chatEndRef = useRef<HTMLDivElement | null>(null);
   const replyFileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -219,13 +222,23 @@ export const SupportTicketsTab: React.FC = () => {
     if (activeAdminTab !== 'tickets' || !selectedTicket?.id || selectedTicket.status === 'closed') return;
     const id = setInterval(() => {
       if (typeof document !== 'undefined' && document.hidden) return;
+      if (typeof window !== 'undefined' && window.innerWidth < 1024 && !mobileShowChat) return;
       void openThread(selectedTicket.id, true);
     }, 5000);
     return () => clearInterval(id);
-  }, [activeAdminTab, selectedTicket?.id, selectedTicket?.status, openThread]);
+  }, [activeAdminTab, selectedTicket?.id, selectedTicket?.status, mobileShowChat, openThread]);
 
   useEffect(() => {
-    chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    const el = chatEndRef.current;
+    if (!el) return;
+    const container = el.parentElement;
+    const isNearBottom =
+      !container ||
+      container.scrollHeight - container.scrollTop - container.clientHeight < 120;
+    if (shouldForceScrollRef.current || isNearBottom) {
+      shouldForceScrollRef.current = false;
+      el.scrollIntoView({ behavior: 'smooth' });
+    }
   }, [messages.length]);
 
   const submitReply = async () => {
@@ -239,15 +252,19 @@ export const SupportTicketsTab: React.FC = () => {
         replyFile
       );
       if (res?.success && res.ticket) {
+        shouldForceScrollRef.current = true;
+        triggerAdminHaptic('success');
         setSelectedTicket(res.ticket);
         setMessages(res.messages || []);
         setReplyText('');
         clearAdminFile();
         void loadTickets();
       } else {
+        triggerAdminHaptic('error');
         addToast(res?.error || 'Failed to send reply.', 'error', 'Error');
       }
     } catch (err: any) {
+      triggerAdminHaptic('error');
       addToast(err?.message || 'Failed to send reply.', 'error', 'Error');
     } finally {
       setIsSending(false);
@@ -265,6 +282,7 @@ export const SupportTicketsTab: React.FC = () => {
     try {
       const res = await adminSupportApi.updateStatus(selectedTicket.id, newStatus);
       if (res?.success && res.ticket) {
+        triggerAdminHaptic('success');
         setSelectedTicket(res.ticket);
         setMessages(res.messages || []);
         setPendingAction(null);
@@ -623,6 +641,24 @@ export const SupportTicketsTab: React.FC = () => {
                   </div>
                 )}
 
+                {/* Quick Canned Replies */}
+                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                  {[
+                    { label: 'Send UTR', text: 'Please share the exact 12-digit UTR / payment screenshot so we can verify this quickly.' },
+                    { label: 'Checking', text: 'We are checking this with our team right now and will update you shortly.' },
+                    { label: 'Refunded', text: 'This order has been refunded to your wallet balance. Please check your wallet history.' },
+                  ].map((chip) => (
+                    <button
+                      key={chip.label}
+                      type="button"
+                      onClick={() => setReplyText((prev) => (prev ? `${prev} ${chip.text}` : chip.text))}
+                      className="min-h-[32px] px-2.5 rounded-lg bg-[#181820] hover:bg-[#22222d] border border-[#262630] text-[11px] font-semibold text-[#a1a1aa] hover:text-white whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+                    >
+                      + {chip.label}
+                    </button>
+                  ))}
+                </div>
+
                 <div className="flex items-end gap-2">
                   <input
                     ref={replyFileInputRef}
@@ -673,13 +709,13 @@ export const SupportTicketsTab: React.FC = () => {
       {zoomedImg && (
         <div
           onClick={() => setZoomedImg(null)}
-          className="fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4"
+          className="fixed inset-0 z-[70] bg-black/90 flex items-center justify-center p-4 pb-[max(16px,env(safe-area-inset-bottom))]"
         >
           <button
             type="button"
             onClick={() => setZoomedImg(null)}
             aria-label="Close zoomed screenshot"
-            className="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer"
+            className="absolute top-[max(16px,env(safe-area-inset-top))] right-4 min-h-[44px] min-w-[44px] rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>

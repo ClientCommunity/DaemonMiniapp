@@ -4,6 +4,7 @@ import { PinnedServiceItem } from '../../../api/endpoints';
 import { useApp } from '../../../context/AppContext';
 import { PinServiceModal, PreselectedServiceInfo } from '../PinServiceModal';
 import { useAdminConfirmDialog } from '../AdminConfirmModal';
+import { useAdminOverlayBehavior } from '../useAdminBackButton';
 import {
   Pin,
   Plus,
@@ -32,6 +33,12 @@ export const PinnedServicesTab: React.FC = () => {
   const [broadcastMessage, setBroadcastMessage] = useState('');
   const [broadcastButtonLabel, setBroadcastButtonLabel] = useState('');
   const [broadcasting, setBroadcasting] = useState(false);
+
+  useAdminOverlayBehavior(
+    Boolean(broadcastTarget),
+    () => setBroadcastTarget(null),
+    broadcasting
+  );
 
   const loadPinned = useCallback(async () => {
     setLoading(true);
@@ -326,16 +333,27 @@ export const PinnedServicesTab: React.FC = () => {
 
       {/* Broadcast Modal */}
       {broadcastTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-[#181820] border border-[#262630] rounded-2xl p-6 max-w-lg w-full shadow-2xl space-y-4">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 pb-[max(16px,env(safe-area-inset-bottom))] bg-black/75 backdrop-blur-sm animate-in fade-in duration-200"
+          onClick={() => {
+            if (!broadcasting) setBroadcastTarget(null);
+          }}
+        >
+          <div
+            className="bg-[#181820] border border-[#262630] rounded-2xl p-5 sm:p-6 max-w-lg w-full shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="flex items-center justify-between pb-3 border-b border-[#262630]">
               <div className="flex items-center gap-2">
                 <Megaphone className="w-5 h-5 text-[#38bdf8]" />
                 <h4 className="text-sm font-bold text-white">Broadcast Pinned Service</h4>
               </div>
               <button
+                type="button"
+                disabled={broadcasting}
                 onClick={() => setBroadcastTarget(null)}
-                className="text-[#a1a1aa] hover:text-white"
+                aria-label="Close broadcast dialog"
+                className="min-h-[40px] min-w-[40px] -mr-2 rounded-xl inline-flex items-center justify-center text-[#a1a1aa] hover:text-white hover:bg-[#22222d] disabled:opacity-50"
               >
                 <X className="w-4 h-4" />
               </button>

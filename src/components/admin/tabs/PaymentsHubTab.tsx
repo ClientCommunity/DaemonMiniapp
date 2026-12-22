@@ -8,7 +8,7 @@ import {
 import { useApp } from '../../../context/AppContext';
 import { useAdmin } from '../../../context/AdminContext';
 import { useAdminConfirmDialog } from '../AdminConfirmModal';
-import { useAdminBackButton } from '../useAdminBackButton';
+import { useAdminBackButton, useAdminOverlayBehavior, triggerAdminHaptic } from '../useAdminBackButton';
 import {
   CreditCard,
   CheckCircle2,
@@ -239,6 +239,20 @@ export const PaymentsHubTab: React.FC = () => {
     userId: number;
   } | null>(null);
 
+  // Per-action in-flight guards to prevent duplicate mutations on slow mobile networks
+  const [creatingFampay, setCreatingFampay] = useState(false);
+  const [busyFampayId, setBusyFampayId] = useState<number | null>(null);
+  const [creatingCustom, setCreatingCustom] = useState(false);
+  const [busyCustomId, setBusyCustomId] = useState<number | null>(null);
+  const [savingBscSettings, setSavingBscSettings] = useState(false);
+  const [savingMinDeposits, setSavingMinDeposits] = useState(false);
+
+  useAdminOverlayBehavior(
+    Boolean(rejectModalOpen && rejectingDeposit),
+    () => setRejectModalOpen(false),
+    processingId !== null
+  );
+
   useEffect(() => {
     if (!proofLightbox) return;
     const onKey = (ev: KeyboardEvent) => {
@@ -279,6 +293,7 @@ export const PaymentsHubTab: React.FC = () => {
     try {
       const res = await adminApi.approveDeposit(depId, dep.amount);
       if (res?.success) {
+        triggerAdminHaptic('success');
         addToast(`Deposit #${depId} approved and credited ₹${dep.amount}!`, 'success');
         setPendingDeposits((prev) => prev.filter((d) => (d.deposit_id ?? (d as any).id) !== depId));
         setProofLightbox((curr) => (curr?.depositId === depId ? null : curr));
@@ -316,6 +331,7 @@ export const PaymentsHubTab: React.FC = () => {
     try {
       const res = await adminApi.rejectDeposit(depId, rejectReason.trim());
       if (res?.success) {
+        triggerAdminHaptic('warning');
         addToast(`Deposit #${depId} rejected.`, 'info');
         setPendingDeposits((prev) => prev.filter((d) => (d.deposit_id ?? (d as any).id) !== depId));
         setProofLightbox((curr) => (curr?.depositId === depId ? null : curr));
@@ -420,6 +436,8 @@ export const PaymentsHubTab: React.FC = () => {
   };
 
   const handleToggleFampay = async (id: number) => {
+    if (busyFampayId === id) return;
+    setBusyFampayId(id);
     try {
       const res = await adminApi.toggleFampayGateway(id);
       if (res?.success) {
@@ -430,10 +448,13 @@ export const PaymentsHubTab: React.FC = () => {
       }
     } catch {
       addToast('Failed to toggle FamPay gateway', 'error');
+    } finally {
+      setBusyFampayId((curr) => (curr === id ? null : curr));
     }
   };
 
   const handleDeleteFampay = async (id: number) => {
+    if (busyFampayId === id) return;
     const ok = await confirm({
       title: 'Delete FamPay Gateway',
       message: 'Are you sure you want to delete this FamPay gateway?',
@@ -441,6 +462,7 @@ export const PaymentsHubTab: React.FC = () => {
       variant: 'danger',
     });
     if (!ok) return;
+    setBusyFampayId(id);
     try {
       const res = await adminApi.deleteFampayGateway(id);
       if (res?.success) {
@@ -449,15 +471,19 @@ export const PaymentsHubTab: React.FC = () => {
       }
     } catch {
       addToast('Failed to delete FamPay gateway', 'error');
+    } finally {
+      setBusyFampayId((curr) => (curr === id ? null : curr));
     }
   };
 
   const handleCreateFampay = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (creatingFampay) return;
     if (!newFpName || !newFpUpi) {
       addToast('Gateway Name and UPI ID are required', 'error');
       return;
     }
+    setCreatingFampay(true);
     try {
       const res = await adminApi.createFampayGateway({
         name: newFpName.trim(),
@@ -479,6 +505,8 @@ export const PaymentsHubTab: React.FC = () => {
       }
     } catch {
       addToast('Failed to create FamPay gateway', 'error');
+    } finally {
+      setCreatingFampay(false);
     }
   };
 
@@ -502,6 +530,8 @@ export const PaymentsHubTab: React.FC = () => {
   }, [addToast]);
 
   const handleToggleCustomPayment = async (id: number) => {
+    if (busyCustomId === id) return;
+    setBusyCustomId(id);
     try {
       const res = await adminApi.toggleCustomPayment(id);
       if (res?.success) {
@@ -512,10 +542,13 @@ export const PaymentsHubTab: React.FC = () => {
       }
     } catch {
       addToast('Failed to toggle custom payment', 'error');
+    } finally {
+      setBusyCustomId((curr) => (curr === id ? null : curr));
     }
   };
 
   const handleDeleteCustomPayment = async (id: number) => {
+    if (busyCustomId === id) return;
     const ok = await confirm({
       title: 'Delete Custom Payment',
       message: 'Are you sure you want to delete this custom payment method?',
@@ -523,6 +556,7 @@ export const PaymentsHubTab: React.FC = () => {
       variant: 'danger',
     });
     if (!ok) return;
+    setBusyCustomId(id);
     try {
       const res = await adminApi.deleteCustomPayment(id);
       if (res?.success) {
@@ -531,15 +565,19 @@ export const PaymentsHubTab: React.FC = () => {
       }
     } catch {
       addToast('Failed to delete custom payment', 'error');
+    } finally {
+      setBusyCustomId((curr) => (curr === id ? null : curr));
     }
   };
 
   const handleCreateCustomPayment = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (creatingCustom) return;
     if (!newCpName.trim()) {
       addToast('Payment name is required', 'error');
       return;
     }
+    setCreatingCustom(true);
     try {
       const res = await adminApi.createCustomPayment({
         name: newCpName.trim(),
@@ -555,6 +593,8 @@ export const PaymentsHubTab: React.FC = () => {
       }
     } catch {
       addToast('Failed to create custom payment', 'error');
+    } finally {
+      setCreatingCustom(false);
     }
   };
 
@@ -648,6 +688,7 @@ export const PaymentsHubTab: React.FC = () => {
   };
 
   const handleSaveBscSettings = async () => {
+    if (savingBscSettings) return;
     const rate = parseFloat(usdtInrRate);
     const minCw = parseInt(minCwDep, 10);
     const bonusPct = parseFloat(bscBonusPercent);
@@ -659,6 +700,7 @@ export const PaymentsHubTab: React.FC = () => {
       addToast('Bonus offer percentage must be between 0% and 100%.', 'error');
       return;
     }
+    setSavingBscSettings(true);
     try {
       const res = await adminApi.updateMinDepositSettings({
         usdt_inr_rate: rate,
@@ -670,6 +712,8 @@ export const PaymentsHubTab: React.FC = () => {
       }
     } catch {
       addToast('Failed to save USDT (BEP-20) settings', 'error');
+    } finally {
+      setSavingBscSettings(false);
     }
   };
 
@@ -718,6 +762,8 @@ export const PaymentsHubTab: React.FC = () => {
   };
 
   const handleSaveMinDepositSettings = async () => {
+    if (savingMinDeposits) return;
+    setSavingMinDeposits(true);
     try {
       const res = await adminApi.updateMinDepositSettings({
         min_deposit: parseFloat(minDeposit) || 50,
@@ -730,6 +776,8 @@ export const PaymentsHubTab: React.FC = () => {
       }
     } catch {
       addToast('Failed to update minimum deposit settings', 'error');
+    } finally {
+      setSavingMinDeposits(false);
     }
   };
 
@@ -1141,9 +1189,10 @@ export const PaymentsHubTab: React.FC = () => {
             </div>
             <button
               type="submit"
-              className="bg-[#22c55e] hover:bg-[#16a34a] text-black font-bold px-4 py-2 rounded-xl text-xs transition-all shadow-sm"
+              disabled={creatingFampay}
+              className="bg-[#22c55e] hover:bg-[#16a34a] text-black font-bold px-4 py-2 rounded-xl text-xs transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              Save Gateway
+              {creatingFampay ? 'Saving...' : 'Save Gateway'}
             </button>
           </form>
 
@@ -1163,7 +1212,8 @@ export const PaymentsHubTab: React.FC = () => {
                   <div className="flex items-center gap-2">
                     <button
                       onClick={() => handleToggleFampay(g.id)}
-                      className={`text-[10px] font-bold px-2.5 py-1 rounded-full border ${
+                      disabled={busyFampayId === g.id}
+                      className={`text-[10px] font-bold px-2.5 py-1 rounded-full border disabled:opacity-50 ${
                         g.enabled
                           ? 'bg-[#22c55e]/15 text-[#22c55e] border-[#22c55e]/30'
                           : 'bg-[#ef4444]/15 text-[#ef4444] border-[#ef4444]/30'
@@ -1173,7 +1223,9 @@ export const PaymentsHubTab: React.FC = () => {
                     </button>
                     <button
                       onClick={() => handleDeleteFampay(g.id)}
-                      className="text-[#ef4444] p-1 hover:bg-[#ef4444]/10 rounded-lg min-h-[40px] min-w-[40px] inline-flex items-center justify-center"
+                      disabled={busyFampayId === g.id}
+                      aria-label={`Delete ${g.name}`}
+                      className="text-[#ef4444] p-1 hover:bg-[#ef4444]/10 rounded-lg min-h-[40px] min-w-[40px] inline-flex items-center justify-center disabled:opacity-50"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -1311,7 +1363,8 @@ export const PaymentsHubTab: React.FC = () => {
 
             <button
               onClick={handleSaveBscSettings}
-              className="bg-[#7c3aed] hover:bg-[#6d28d9] text-white font-bold px-5 py-2 rounded-xl text-xs transition-all cursor-pointer"
+              disabled={savingBscSettings}
+              className="bg-[#7c3aed] hover:bg-[#6d28d9] text-white font-bold px-5 py-2 rounded-xl text-xs transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
               Save USDT Rate & Min Deposit
             </button>
@@ -1552,9 +1605,10 @@ export const PaymentsHubTab: React.FC = () => {
             </div>
             <button
               type="submit"
-              className="bg-[#22c55e] hover:bg-[#16a34a] text-black font-bold px-4 py-2 rounded-xl text-xs transition-all shadow-sm"
+              disabled={creatingCustom}
+              className="bg-[#22c55e] hover:bg-[#16a34a] text-black font-bold px-4 py-2 rounded-xl text-xs transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              Create Payment Gateway
+              {creatingCustom ? 'Creating...' : 'Create Payment Gateway'}
             </button>
           </form>
 
@@ -1572,7 +1626,8 @@ export const PaymentsHubTab: React.FC = () => {
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => handleToggleCustomPayment(p.id)}
-                    className={`text-[10px] font-bold px-2.5 py-1 rounded-full border ${
+                    disabled={busyCustomId === p.id}
+                    className={`text-[10px] font-bold px-2.5 py-1 rounded-full border disabled:opacity-50 ${
                       p.enabled
                         ? 'bg-[#22c55e]/15 text-[#22c55e] border-[#22c55e]/30'
                         : 'bg-[#ef4444]/15 text-[#ef4444] border-[#ef4444]/30'
@@ -1582,7 +1637,9 @@ export const PaymentsHubTab: React.FC = () => {
                   </button>
                   <button
                     onClick={() => handleDeleteCustomPayment(p.id)}
-                    className="text-[#ef4444] p-1 hover:bg-[#ef4444]/10 rounded-lg min-h-[40px] min-w-[40px] inline-flex items-center justify-center"
+                    disabled={busyCustomId === p.id}
+                    aria-label={`Delete ${p.name}`}
+                    className="text-[#ef4444] p-1 hover:bg-[#ef4444]/10 rounded-lg min-h-[40px] min-w-[40px] inline-flex items-center justify-center disabled:opacity-50"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -1711,9 +1768,10 @@ export const PaymentsHubTab: React.FC = () => {
 
           <button
             onClick={handleSaveMinDepositSettings}
-            className="bg-[#7c3aed] hover:bg-[#6d28d9] text-white font-bold px-6 py-2.5 rounded-xl text-xs transition-all shadow-md cursor-pointer"
+            disabled={savingMinDeposits}
+            className="bg-[#7c3aed] hover:bg-[#6d28d9] text-white font-bold px-6 py-2.5 rounded-xl text-xs transition-all shadow-md cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            Save Minimum Deposit Limits
+            {savingMinDeposits ? 'Saving...' : 'Save Minimum Deposit Limits'}
           </button>
         </div>
       )}
@@ -1730,8 +1788,16 @@ export const PaymentsHubTab: React.FC = () => {
 
       {/* Reject Modal */}
       {rejectModalOpen && rejectingDeposit && (
-        <div className="fixed inset-0 z-50 bg-[#0b0b0e]/85 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="w-full max-w-sm bg-[#181820] border border-[#262630] rounded-2xl p-5 shadow-2xl space-y-4">
+        <div
+          className="fixed inset-0 z-50 bg-[#0b0b0e]/85 backdrop-blur-md flex items-center justify-center p-4 pb-[max(16px,env(safe-area-inset-bottom))]"
+          onClick={() => {
+            if (processingId === null) setRejectModalOpen(false);
+          }}
+        >
+          <div
+            className="w-full max-w-sm bg-[#181820] border border-[#262630] rounded-2xl p-5 shadow-2xl space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-[#ef4444]/15 border border-[#ef4444]/30 flex items-center justify-center text-[#ef4444]">
                 <XCircle className="w-5 h-5" />
@@ -1756,16 +1822,20 @@ export const PaymentsHubTab: React.FC = () => {
 
             <div className="flex items-center gap-2">
               <button
+                type="button"
+                disabled={processingId !== null}
                 onClick={() => setRejectModalOpen(false)}
-                className="flex-1 bg-[#121217] hover:bg-[#20202a] text-[#a1a1aa] font-semibold py-2 rounded-xl text-xs"
+                className="flex-1 min-h-[42px] bg-[#121217] hover:bg-[#20202a] text-[#a1a1aa] font-semibold py-2 rounded-xl text-xs disabled:opacity-50"
               >
                 Cancel
               </button>
               <button
+                type="button"
+                disabled={processingId !== null}
                 onClick={handleConfirmReject}
-                className="flex-1 bg-[#ef4444] hover:bg-[#dc2626] text-white font-bold py-2 rounded-xl text-xs shadow-md"
+                className="flex-1 min-h-[42px] bg-[#ef4444] hover:bg-[#dc2626] text-white font-bold py-2 rounded-xl text-xs shadow-md disabled:opacity-50"
               >
-                Confirm Rejection
+                {processingId !== null ? 'Rejecting...' : 'Confirm Rejection'}
               </button>
             </div>
           </div>

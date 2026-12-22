@@ -3,7 +3,7 @@ import { X, ShoppingBag, LogOut, RefreshCw, Copy, ChevronRight, AlertCircle } fr
 import { AdminTab, useAdmin } from '../../context/AdminContext';
 import { useApp } from '../../context/AppContext';
 import { ADMIN_TABS } from './AdminNav';
-import { useAdminBackButton } from './useAdminBackButton';
+import { useAdminBackButton, triggerAdminHaptic } from './useAdminBackButton';
 
 export interface AdminDrawerProps {
   isOpen: boolean;
@@ -43,6 +43,7 @@ export const AdminDrawer: React.FC<AdminDrawerProps> = ({ isOpen, onClose, badge
   }, [isOpen, onClose]);
 
   const handleSelectTab = (tab: AdminTab) => {
+    triggerAdminHaptic('light');
     setActiveAdminTab(tab);
     onClose();
   };
