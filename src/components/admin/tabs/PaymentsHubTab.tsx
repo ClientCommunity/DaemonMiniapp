@@ -6,7 +6,9 @@ import {
   CustomPayment,
 } from '../../../api/adminApi';
 import { useApp } from '../../../context/AppContext';
+import { useAdmin } from '../../../context/AdminContext';
 import { useAdminConfirmDialog } from '../AdminConfirmModal';
+import { useAdminBackButton } from '../useAdminBackButton';
 import {
   CreditCard,
   CheckCircle2,
@@ -133,6 +135,8 @@ const ProofLightboxModal: React.FC<ProofLightboxModalProps> = ({
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<boolean>(false);
 
+  useAdminBackButton(true, onClose);
+
   useEffect(() => {
     let active = true;
     let createdUrl: string | null = null;
@@ -185,7 +189,7 @@ const ProofLightboxModal: React.FC<ProofLightboxModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg bg-[#1f1f2b] hover:bg-[#2a2a3a] text-[#a1a1aa] hover:text-white cursor-pointer"
+            className="p-1.5 rounded-lg bg-[#1f1f2b] hover:bg-[#2a2a3a] text-[#a1a1aa] hover:text-white cursor-pointer min-h-[36px] min-w-[36px] inline-flex items-center justify-center"
             aria-label="Close screenshot viewer"
           >
             <X className="w-4 h-4" />
@@ -216,6 +220,7 @@ const ProofLightboxModal: React.FC<ProofLightboxModalProps> = ({
 
 export const PaymentsHubTab: React.FC = () => {
   const { addToast } = useApp();
+  const { openUserInAdmin, refreshUrgentBadges } = useAdmin();
   const { confirm, dialog: confirmDialog } = useAdminConfirmDialog();
   const [activeSection, setActiveSection] = useState<'pending' | 'fampay' | 'bsc' | 'custom' | 'limits'>('pending');
 
@@ -277,6 +282,7 @@ export const PaymentsHubTab: React.FC = () => {
         addToast(`Deposit #${depId} approved and credited ₹${dep.amount}!`, 'success');
         setPendingDeposits((prev) => prev.filter((d) => (d.deposit_id ?? (d as any).id) !== depId));
         setProofLightbox((curr) => (curr?.depositId === depId ? null : curr));
+        void refreshUrgentBadges();
       } else {
         addToast(res?.message || (res as any)?.error || 'Failed to approve deposit', 'error');
       }
@@ -286,6 +292,7 @@ export const PaymentsHubTab: React.FC = () => {
       if (/already|not found/i.test(msg)) {
         setPendingDeposits((prev) => prev.filter((d) => (d.deposit_id ?? (d as any).id) !== depId));
         setProofLightbox((curr) => (curr?.depositId === depId ? null : curr));
+        void refreshUrgentBadges();
       }
     } finally {
       setProcessingId(null);
@@ -312,6 +319,7 @@ export const PaymentsHubTab: React.FC = () => {
         addToast(`Deposit #${depId} rejected.`, 'info');
         setPendingDeposits((prev) => prev.filter((d) => (d.deposit_id ?? (d as any).id) !== depId));
         setProofLightbox((curr) => (curr?.depositId === depId ? null : curr));
+        void refreshUrgentBadges();
         setRejectModalOpen(false);
         setRejectingDeposit(null);
       } else {
@@ -323,6 +331,7 @@ export const PaymentsHubTab: React.FC = () => {
       if (/already|not found/i.test(msg)) {
         setPendingDeposits((prev) => prev.filter((d) => (d.deposit_id ?? (d as any).id) !== depId));
         setProofLightbox((curr) => (curr?.depositId === depId ? null : curr));
+        void refreshUrgentBadges();
         setRejectModalOpen(false);
         setRejectingDeposit(null);
       }
@@ -851,9 +860,18 @@ export const PaymentsHubTab: React.FC = () => {
                 {/* Header: User & Amount */}
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <span className="text-[11px] font-mono text-[#8b5cf6] block">
-                      Order #{depId} • User #{dep.user_id}
-                    </span>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-[11px] font-mono text-[#8b5cf6]">
+                        Order #{depId} • User #{dep.user_id}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => openUserInAdmin(String(dep.user_id))}
+                        className="text-[10px] font-bold text-[#a78bfa] hover:text-white bg-[#7c3aed]/15 hover:bg-[#7c3aed]/30 border border-[#7c3aed]/30 px-2 py-0.5 rounded-lg transition-colors cursor-pointer"
+                      >
+                        View User
+                      </button>
+                    </div>
                     <h4 className="text-sm font-bold text-white truncate">
                       {dep.user_name
                         ? dep.user_name
@@ -926,7 +944,7 @@ export const PaymentsHubTab: React.FC = () => {
                     {dep.utr && (
                       <button
                         onClick={() => handleCopy(dep.utr, 'Transaction ID')}
-                        className="p-1.5 rounded-lg bg-[#181820] hover:bg-[#22222d] text-[#a1a1aa] hover:text-white transition-colors cursor-pointer shrink-0"
+                        className="p-1.5 rounded-lg bg-[#181820] hover:bg-[#22222d] text-[#a1a1aa] hover:text-white transition-colors cursor-pointer shrink-0 min-h-[36px] min-w-[36px] inline-flex items-center justify-center"
                         title="Copy Transaction ID"
                       >
                         <Copy className="w-4 h-4" />
@@ -1034,57 +1052,92 @@ export const PaymentsHubTab: React.FC = () => {
               Add FamPay Instant QR Gateway
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-              <input
-                type="text"
-                placeholder="Gateway Name (e.g. FamPay Primary)"
-                value={newFpName}
-                onChange={(e) => setNewFpName(e.target.value)}
-                required
-                className="bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-xs text-white outline-none"
-              />
-              <input
-                type="text"
-                placeholder="UPI ID (e.g. user@fam)"
-                value={newFpUpi}
-                onChange={(e) => setNewFpUpi(e.target.value)}
-                required
-                className="bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-xs text-white outline-none"
-              />
-              <input
-                type="text"
-                placeholder="Display Name (e.g. Deamon Store)"
-                value={newFpPayName}
-                onChange={(e) => setNewFpPayName(e.target.value)}
-                className="bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-xs text-white outline-none"
-              />
-              <input
-                type="number"
-                placeholder="Min Deposit (₹)"
-                value={newFpMin}
-                onChange={(e) => setNewFpMin(e.target.value)}
-                className="bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-xs text-white outline-none"
-              />
-              <input
-                type="number"
-                placeholder="Max Deposit (₹)"
-                value={newFpMax}
-                onChange={(e) => setNewFpMax(e.target.value)}
-                className="bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-xs text-white outline-none"
-              />
-              <input
-                type="email"
-                placeholder="IMAP Gmail (Optional for Auto-verify)"
-                value={newFpGmail}
-                onChange={(e) => setNewFpGmail(e.target.value)}
-                className="bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-xs text-white outline-none"
-              />
-              <input
-                type="password"
-                placeholder="Gmail 16-char App Password (Optional)"
-                value={newFpAppPass}
-                onChange={(e) => setNewFpAppPass(e.target.value)}
-                className="bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-xs text-white outline-none font-mono"
-              />
+              <div>
+                <label className="text-[10px] font-semibold text-[#a1a1aa] block mb-1">
+                  Gateway Name
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. FamPay Primary"
+                  value={newFpName}
+                  onChange={(e) => setNewFpName(e.target.value)}
+                  required
+                  className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-base sm:text-xs text-white outline-none"
+                />
+              </div>
+              <div>
+                <label className="text-[10px] font-semibold text-[#a1a1aa] block mb-1">
+                  UPI ID
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. user@fam"
+                  value={newFpUpi}
+                  onChange={(e) => setNewFpUpi(e.target.value)}
+                  required
+                  className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-base sm:text-xs text-white outline-none"
+                />
+              </div>
+              <div>
+                <label className="text-[10px] font-semibold text-[#a1a1aa] block mb-1">
+                  Display Name
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. Deamon Store"
+                  value={newFpPayName}
+                  onChange={(e) => setNewFpPayName(e.target.value)}
+                  className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-base sm:text-xs text-white outline-none"
+                />
+              </div>
+              <div>
+                <label className="text-[10px] font-semibold text-[#a1a1aa] block mb-1">
+                  Min Deposit (₹)
+                </label>
+                <input
+                  type="number"
+                  placeholder="Min amount"
+                  value={newFpMin}
+                  onChange={(e) => setNewFpMin(e.target.value)}
+                  className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-base sm:text-xs text-white outline-none"
+                />
+              </div>
+              <div>
+                <label className="text-[10px] font-semibold text-[#a1a1aa] block mb-1">
+                  Max Deposit (₹)
+                </label>
+                <input
+                  type="number"
+                  placeholder="Max amount"
+                  value={newFpMax}
+                  onChange={(e) => setNewFpMax(e.target.value)}
+                  className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-base sm:text-xs text-white outline-none"
+                />
+              </div>
+              <div>
+                <label className="text-[10px] font-semibold text-[#a1a1aa] block mb-1">
+                  IMAP Gmail (Optional)
+                </label>
+                <input
+                  type="email"
+                  placeholder="For auto-verify"
+                  value={newFpGmail}
+                  onChange={(e) => setNewFpGmail(e.target.value)}
+                  className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-base sm:text-xs text-white outline-none"
+                />
+              </div>
+              <div>
+                <label className="text-[10px] font-semibold text-[#a1a1aa] block mb-1">
+                  Gmail App Password (Optional)
+                </label>
+                <input
+                  type="password"
+                  placeholder="16-char app password"
+                  value={newFpAppPass}
+                  onChange={(e) => setNewFpAppPass(e.target.value)}
+                  className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-base sm:text-xs text-white outline-none font-mono"
+                />
+              </div>
             </div>
             <button
               type="submit"
@@ -1120,7 +1173,7 @@ export const PaymentsHubTab: React.FC = () => {
                     </button>
                     <button
                       onClick={() => handleDeleteFampay(g.id)}
-                      className="text-[#ef4444] p-1 hover:bg-[#ef4444]/10 rounded-lg"
+                      className="text-[#ef4444] p-1 hover:bg-[#ef4444]/10 rounded-lg min-h-[40px] min-w-[40px] inline-flex items-center justify-center"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -1197,7 +1250,7 @@ export const PaymentsHubTab: React.FC = () => {
                     step="0.5"
                     value={usdtInrRate}
                     onChange={(e) => setUsdtInrRate(e.target.value)}
-                    className="flex-1 bg-[#181820] border border-[#262630] rounded-lg px-3 py-1.5 text-sm font-bold text-white outline-none"
+                    className="flex-1 bg-[#181820] border border-[#262630] rounded-lg px-3 py-1.5 text-base sm:text-sm font-bold text-white outline-none"
                   />
                 </div>
               </div>
@@ -1212,7 +1265,7 @@ export const PaymentsHubTab: React.FC = () => {
                     type="number"
                     value={minCwDep}
                     onChange={(e) => setMinCwDep(e.target.value)}
-                    className="flex-1 bg-[#181820] border border-[#262630] rounded-lg px-3 py-1.5 text-sm font-bold text-white outline-none"
+                    className="flex-1 bg-[#181820] border border-[#262630] rounded-lg px-3 py-1.5 text-base sm:text-sm font-bold text-white outline-none"
                   />
                 </div>
               </div>
@@ -1237,7 +1290,7 @@ export const PaymentsHubTab: React.FC = () => {
                       max="100"
                       value={bscBonusPercent}
                       onChange={(e) => setBscBonusPercent(e.target.value)}
-                      className="w-32 bg-[#181820] border border-[#262630] rounded-lg px-3 py-1.5 text-sm font-bold text-white outline-none"
+                      className="w-32 bg-[#181820] border border-[#262630] rounded-lg px-3 py-1.5 text-base sm:text-sm font-bold text-white outline-none"
                     />
                     <span className="text-xs font-bold text-amber-400">% extra credit on verified USDT Auto deposits</span>
                   </div>
@@ -1341,7 +1394,7 @@ export const PaymentsHubTab: React.FC = () => {
                   value={withdrawAddress}
                   onChange={(e) => setWithdrawAddress(e.target.value)}
                   placeholder="0x..."
-                  className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3.5 py-2.5 text-xs font-mono text-white outline-none focus:border-[#7c3aed]"
+                  className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3.5 py-2.5 text-base sm:text-xs font-mono text-white outline-none focus:border-[#7c3aed]"
                 />
               </div>
 
@@ -1364,7 +1417,7 @@ export const PaymentsHubTab: React.FC = () => {
                   value={withdrawAmount}
                   onChange={(e) => setWithdrawAmount(e.target.value)}
                   placeholder="0.00"
-                  className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3.5 py-2.5 text-sm font-bold font-mono text-white outline-none focus:border-[#7c3aed]"
+                  className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3.5 py-2.5 text-base sm:text-sm font-bold font-mono text-white outline-none focus:border-[#7c3aed]"
                 />
               </div>
             </div>
@@ -1459,28 +1512,43 @@ export const PaymentsHubTab: React.FC = () => {
               Add Custom Payment Method
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <input
-                type="text"
-                placeholder="Payment Name (e.g. Cwallet ID / Binance Pay)"
-                value={newCpName}
-                onChange={(e) => setNewCpName(e.target.value)}
-                required
-                className="bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-xs text-white outline-none"
-              />
-              <input
-                type="text"
-                placeholder="Custom Instructions / Caption"
-                value={newCpCaption}
-                onChange={(e) => setNewCpCaption(e.target.value)}
-                className="bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-xs text-white outline-none"
-              />
-              <input
-                type="text"
-                placeholder="QR Image File ID or URL"
-                value={newCpQr}
-                onChange={(e) => setNewCpQr(e.target.value)}
-                className="bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-xs text-white outline-none"
-              />
+              <div>
+                <label className="text-[10px] font-semibold text-[#a1a1aa] block mb-1">
+                  Payment Name
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. Cwallet ID / Binance Pay"
+                  value={newCpName}
+                  onChange={(e) => setNewCpName(e.target.value)}
+                  required
+                  className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-base sm:text-xs text-white outline-none"
+                />
+              </div>
+              <div>
+                <label className="text-[10px] font-semibold text-[#a1a1aa] block mb-1">
+                  Instructions / Caption
+                </label>
+                <input
+                  type="text"
+                  placeholder="Payment instructions for users"
+                  value={newCpCaption}
+                  onChange={(e) => setNewCpCaption(e.target.value)}
+                  className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-base sm:text-xs text-white outline-none"
+                />
+              </div>
+              <div>
+                <label className="text-[10px] font-semibold text-[#a1a1aa] block mb-1">
+                  QR Image File ID / URL
+                </label>
+                <input
+                  type="text"
+                  placeholder="Telegram file_id or HTTPS URL"
+                  value={newCpQr}
+                  onChange={(e) => setNewCpQr(e.target.value)}
+                  className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-base sm:text-xs text-white outline-none"
+                />
+              </div>
             </div>
             <button
               type="submit"
@@ -1514,7 +1582,7 @@ export const PaymentsHubTab: React.FC = () => {
                   </button>
                   <button
                     onClick={() => handleDeleteCustomPayment(p.id)}
-                    className="text-[#ef4444] p-1 hover:bg-[#ef4444]/10 rounded-lg"
+                    className="text-[#ef4444] p-1 hover:bg-[#ef4444]/10 rounded-lg min-h-[40px] min-w-[40px] inline-flex items-center justify-center"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -1590,7 +1658,7 @@ export const PaymentsHubTab: React.FC = () => {
                   type="number"
                   value={minDeposit}
                   onChange={(e) => setMinDeposit(e.target.value)}
-                  className="flex-1 bg-[#181820] border border-[#262630] rounded-lg px-3 py-1.5 text-sm font-bold text-white outline-none"
+                  className="flex-1 bg-[#181820] border border-[#262630] rounded-lg px-3 py-1.5 text-base sm:text-sm font-bold text-white outline-none"
                 />
               </div>
             </div>
@@ -1605,7 +1673,7 @@ export const PaymentsHubTab: React.FC = () => {
                   type="number"
                   value={minUpiDep}
                   onChange={(e) => setMinUpiDep(e.target.value)}
-                  className="flex-1 bg-[#181820] border border-[#262630] rounded-lg px-3 py-1.5 text-sm font-bold text-white outline-none"
+                  className="flex-1 bg-[#181820] border border-[#262630] rounded-lg px-3 py-1.5 text-base sm:text-sm font-bold text-white outline-none"
                 />
               </div>
             </div>
@@ -1620,7 +1688,7 @@ export const PaymentsHubTab: React.FC = () => {
                   type="number"
                   value={minCwDep}
                   onChange={(e) => setMinCwDep(e.target.value)}
-                  className="flex-1 bg-[#181820] border border-[#262630] rounded-lg px-3 py-1.5 text-sm font-bold text-white outline-none"
+                  className="flex-1 bg-[#181820] border border-[#262630] rounded-lg px-3 py-1.5 text-base sm:text-sm font-bold text-white outline-none"
                 />
               </div>
             </div>
@@ -1635,7 +1703,7 @@ export const PaymentsHubTab: React.FC = () => {
                   type="number"
                   value={fampayMinDep}
                   onChange={(e) => setFampayMinDep(e.target.value)}
-                  className="flex-1 bg-[#181820] border border-[#262630] rounded-lg px-3 py-1.5 text-sm font-bold text-white outline-none"
+                  className="flex-1 bg-[#181820] border border-[#262630] rounded-lg px-3 py-1.5 text-base sm:text-sm font-bold text-white outline-none"
                 />
               </div>
             </div>
@@ -1682,7 +1750,7 @@ export const PaymentsHubTab: React.FC = () => {
                 rows={3}
                 value={rejectReason}
                 onChange={(e) => setRejectReason(e.target.value)}
-                className="w-full bg-[#121217] border border-[#262630] rounded-xl p-2.5 text-xs text-white outline-none"
+                className="w-full bg-[#121217] border border-[#262630] rounded-xl p-2.5 text-base sm:text-xs text-white outline-none"
               />
             </div>
 

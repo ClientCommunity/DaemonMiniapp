@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { useApp } from '../../context/AppContext';
 import { useAdminConfirmDialog } from './AdminConfirmModal';
+import { useAdminBackButton } from './useAdminBackButton';
 import { adminApi } from '../../api/adminApi';
 import { PinnedServiceItem, storeApi } from '../../api/endpoints';
 import { adaptServer1Item, adaptServer2Item } from '../../api/adapters';
@@ -197,6 +198,8 @@ export const PinServiceModal: React.FC<PinServiceModalProps> = ({
 }) => {
   const { addToast } = useApp();
   const { confirm, dialog: confirmDialog } = useAdminConfirmDialog();
+
+  useAdminBackButton(isOpen, onClose);
   const listScrollRef = useRef<HTMLDivElement | null>(null);
   const allAppsContainerRef = useRef<HTMLDivElement | null>(null);
   const fetchedServersRef = useRef<Record<number, boolean>>({});
@@ -1165,8 +1168,8 @@ export const PinServiceModal: React.FC<PinServiceModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-150">
-      <div className="bg-[#181820] border border-[#262635] w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+    <div className="fixed inset-0 z-50 flex items-stretch sm:items-center justify-center p-0 sm:p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-150">
+      <div className="bg-[#181820] border-0 sm:border sm:border-[#262635] w-full sm:max-w-2xl rounded-none sm:rounded-2xl shadow-2xl overflow-hidden flex flex-col h-full sm:h-auto max-h-screen sm:max-h-[92vh]">
         {/* Modal Header */}
         <div className="px-5 py-3.5 border-b border-[#262630] flex items-center justify-between bg-[#14141a]">
           <div className="flex items-center gap-2.5">
@@ -1189,7 +1192,7 @@ export const PinServiceModal: React.FC<PinServiceModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="text-[#a1a1aa] hover:text-white p-1.5 rounded-lg hover:bg-[#20202a] transition-colors"
+            className="text-[#a1a1aa] hover:text-white p-1.5 rounded-lg hover:bg-[#20202a] transition-colors min-h-[36px] min-w-[36px] inline-flex items-center justify-center"
           >
             <X className="w-5 h-5" />
           </button>
@@ -1303,7 +1306,7 @@ export const PinServiceModal: React.FC<PinServiceModalProps> = ({
                       })`}
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      className="w-full bg-[#121217] border border-[#262630] focus:border-amber-500/60 rounded-xl pl-9 pr-8 py-2 text-xs text-white placeholder-[#71717a] outline-none transition-colors"
+                      className="w-full bg-[#121217] border border-[#262630] focus:border-amber-500/60 rounded-xl pl-9 pr-8 py-2 text-base sm:text-xs text-white placeholder-[#71717a] outline-none transition-colors"
                     />
                     {searchQuery && (
                       <button
@@ -1327,7 +1330,7 @@ export const PinServiceModal: React.FC<PinServiceModalProps> = ({
                       onChange={(e) => setSortOrder(e.target.value as SortOption)}
                       aria-label="Sort services"
                       style={DARK_SELECT_STYLE}
-                      className="bg-[#121217] border border-[#262630] focus:border-amber-500/60 rounded-xl pl-8 pr-6 py-2 text-[11px] font-semibold text-white outline-none appearance-none cursor-pointer"
+                      className="bg-[#121217] border border-[#262630] focus:border-amber-500/60 rounded-xl pl-8 pr-6 py-2 text-base sm:text-[11px] font-semibold text-white outline-none appearance-none cursor-pointer"
                     >
                       <option value="default" className={DARK_OPTION_CLASS}>
                         Default
@@ -1496,7 +1499,7 @@ export const PinServiceModal: React.FC<PinServiceModalProps> = ({
                           onChange={(e) => setOtpCountryFilter(e.target.value)}
                           aria-label="Filter by country"
                           style={DARK_SELECT_STYLE}
-                          className="w-full bg-[#181820] border border-[#262630] focus:border-amber-500/60 rounded-lg pl-8 pr-6 py-1.5 text-[11px] font-semibold text-white outline-none appearance-none cursor-pointer truncate"
+                          className="w-full bg-[#181820] border border-[#262630] focus:border-amber-500/60 rounded-lg pl-8 pr-6 py-1.5 text-base sm:text-[11px] font-semibold text-white outline-none appearance-none cursor-pointer truncate"
                         >
                           <option value="all" className={DARK_OPTION_CLASS}>
                             All Countries ({otpFilterMeta.countries.length})
@@ -1521,14 +1524,14 @@ export const PinServiceModal: React.FC<PinServiceModalProps> = ({
                                 value={allAppsSearch}
                                 onChange={(e) => setAllAppsSearch(e.target.value)}
                                 placeholder="Find any app (Uber, Tinder, PayPal, Amazon...)"
-                                className="w-full bg-[#121217] border border-[#262630] focus:border-amber-500/60 rounded-lg pl-8 pr-2.5 py-1.5 text-[11px] text-white placeholder-[#71717a] outline-none"
+                                className="w-full bg-[#121217] border border-[#262630] focus:border-amber-500/60 rounded-lg pl-8 pr-2.5 py-1.5 text-base sm:text-[11px] text-white placeholder-[#71717a] outline-none"
                                 autoFocus
                               />
                             </div>
                             <button
                               type="button"
                               onClick={() => setIsAllAppsOpen(false)}
-                              className="p-1.5 rounded-lg text-[#a1a1aa] hover:text-white hover:bg-[#232330]"
+                              className="p-1.5 rounded-lg text-[#a1a1aa] hover:text-white hover:bg-[#232330] min-h-[36px] min-w-[36px] inline-flex items-center justify-center"
                               aria-label="Close app picker"
                             >
                               <X className="w-3.5 h-3.5" />
@@ -1613,7 +1616,7 @@ export const PinServiceModal: React.FC<PinServiceModalProps> = ({
                           onChange={(e) => setS5Category(e.target.value)}
                           aria-label="Filter by SMM category"
                           style={DARK_SELECT_STYLE}
-                          className="w-full bg-[#181820] border border-[#262630] focus:border-amber-500/60 rounded-lg pl-8 pr-6 py-1.5 text-[11px] font-semibold text-white outline-none appearance-none cursor-pointer truncate"
+                          className="w-full bg-[#181820] border border-[#262630] focus:border-amber-500/60 rounded-lg pl-8 pr-6 py-1.5 text-base sm:text-[11px] font-semibold text-white outline-none appearance-none cursor-pointer truncate"
                         >
                           <option value="all" className={DARK_OPTION_CLASS}>
                             All Categories ({filteredS5Categories.length})
@@ -1816,7 +1819,7 @@ export const PinServiceModal: React.FC<PinServiceModalProps> = ({
                       }))
                     }
                     placeholder="e.g. 101, tg, wa, US"
-                    className="w-full bg-[#181820] border border-[#262630] rounded-lg px-3 py-1.5 text-xs text-white font-mono outline-none"
+                    className="w-full bg-[#181820] border border-[#262630] rounded-lg px-3 py-1.5 text-base sm:text-xs text-white font-mono outline-none"
                   />
                 </div>
                 <div>
@@ -1834,7 +1837,7 @@ export const PinServiceModal: React.FC<PinServiceModalProps> = ({
                       }))
                     }
                     placeholder="e.g. Instagram Followers Instant"
-                    className="w-full bg-[#181820] border border-[#262630] rounded-lg px-3 py-1.5 text-xs text-white outline-none"
+                    className="w-full bg-[#181820] border border-[#262630] rounded-lg px-3 py-1.5 text-base sm:text-xs text-white outline-none"
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-2">
@@ -1852,7 +1855,7 @@ export const PinServiceModal: React.FC<PinServiceModalProps> = ({
                         }))
                       }
                       placeholder="e.g. Instagram"
-                      className="w-full bg-[#181820] border border-[#262630] rounded-lg px-3 py-1.5 text-xs text-white outline-none"
+                      className="w-full bg-[#181820] border border-[#262630] rounded-lg px-3 py-1.5 text-base sm:text-xs text-white outline-none"
                     />
                   </div>
                   <div>
@@ -1869,7 +1872,7 @@ export const PinServiceModal: React.FC<PinServiceModalProps> = ({
                         }))
                       }
                       placeholder="e.g. India"
-                      className="w-full bg-[#181820] border border-[#262630] rounded-lg px-3 py-1.5 text-xs text-white outline-none"
+                      className="w-full bg-[#181820] border border-[#262630] rounded-lg px-3 py-1.5 text-base sm:text-xs text-white outline-none"
                     />
                   </div>
                 </div>
@@ -1939,7 +1942,7 @@ export const PinServiceModal: React.FC<PinServiceModalProps> = ({
                   value={badge}
                   onChange={(e) => setBadge(e.target.value)}
                   placeholder="e.g. 50% Off, Fast, VIP"
-                  className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-xs text-white outline-none"
+                  className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-base sm:text-xs text-white outline-none"
                 />
               </div>
               <div>
@@ -1951,7 +1954,7 @@ export const PinServiceModal: React.FC<PinServiceModalProps> = ({
                   value={displayOrder}
                   onChange={(e) => setDisplayOrder(e.target.value)}
                   placeholder="0"
-                  className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-xs text-white outline-none"
+                  className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-base sm:text-xs text-white outline-none"
                 />
               </div>
             </div>

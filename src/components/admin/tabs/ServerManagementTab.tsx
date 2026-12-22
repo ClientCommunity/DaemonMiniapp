@@ -863,7 +863,7 @@ export const ServerManagementTab: React.FC = () => {
                   placeholder="Paste new LZT Bearer token..."
                   value={s1NewToken}
                   onChange={(e) => setS1NewToken(e.target.value)}
-                  className="w-full bg-[#121217] border border-[#262630] focus:border-[#7c3aed] rounded-xl px-3.5 py-2 text-xs text-white placeholder-[#71717a] outline-none"
+                  className="w-full bg-[#121217] border border-[#262630] focus:border-[#7c3aed] rounded-xl px-3.5 py-2 text-base sm:text-xs text-white placeholder-[#71717a] outline-none"
                 />
                 <button
                   onClick={handleUpdateS1Token}
@@ -895,7 +895,7 @@ export const ServerManagementTab: React.FC = () => {
                   placeholder="20"
                   value={s1GlobalMarkupInput}
                   onChange={(e) => setS1GlobalMarkupInput(e.target.value)}
-                  className="flex-1 bg-[#121217] border border-[#262630] focus:border-[#7c3aed] rounded-xl px-3.5 py-2 text-xs text-white outline-none"
+                  className="flex-1 bg-[#121217] border border-[#262630] focus:border-[#7c3aed] rounded-xl px-3.5 py-2 text-base sm:text-xs text-white outline-none"
                 />
                 <button
                   onClick={handleUpdateS1GlobalMarkup}
@@ -997,14 +997,14 @@ export const ServerManagementTab: React.FC = () => {
                 value={s1CountryCode}
                 onChange={(e) => setS1CountryCode(e.target.value.toUpperCase())}
                 maxLength={4}
-                className="w-24 bg-[#181820] border border-[#262630] rounded-lg px-2.5 py-1.5 text-xs text-white uppercase outline-none"
+                className="w-24 bg-[#181820] border border-[#262630] rounded-lg px-2.5 py-1.5 text-base sm:text-xs text-white uppercase outline-none"
               />
               <input
                 type="number"
                 placeholder="Markup % (0 to delete)"
                 value={s1CountryMarkup}
                 onChange={(e) => setS1CountryMarkup(e.target.value)}
-                className="w-40 bg-[#181820] border border-[#262630] rounded-lg px-2.5 py-1.5 text-xs text-white outline-none"
+                className="w-40 bg-[#181820] border border-[#262630] rounded-lg px-2.5 py-1.5 text-base sm:text-xs text-white outline-none"
               />
               <button
                 onClick={handleSetCountryMarkup}
@@ -1156,7 +1156,7 @@ export const ServerManagementTab: React.FC = () => {
                     <select
                       value={s2SingleTier}
                       onChange={(e) => setS2SingleTier(e.target.value as 'good' | 'cheap')}
-                      className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-xs text-white outline-none"
+                      className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-base sm:text-xs text-white outline-none"
                     >
                       <option value="good">Good Quality Tier</option>
                       <option value="cheap">Cheap Quality Tier</option>
@@ -1173,7 +1173,7 @@ export const ServerManagementTab: React.FC = () => {
                       value={s2SinglePhone}
                       onChange={(e) => setS2SinglePhone(e.target.value)}
                       required
-                      className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-xs text-white outline-none"
+                      className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-base sm:text-xs text-white outline-none"
                     />
                   </div>
 
@@ -1186,7 +1186,7 @@ export const ServerManagementTab: React.FC = () => {
                       placeholder="India / USA"
                       value={s2SingleCountry}
                       onChange={(e) => setS2SingleCountry(e.target.value)}
-                      className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-xs text-white outline-none"
+                      className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-base sm:text-xs text-white outline-none"
                     />
                   </div>
 
@@ -1199,7 +1199,7 @@ export const ServerManagementTab: React.FC = () => {
                       placeholder="2023"
                       value={s2SingleYear}
                       onChange={(e) => setS2SingleYear(e.target.value)}
-                      className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-xs text-white outline-none"
+                      className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-base sm:text-xs text-white outline-none"
                     />
                   </div>
 
@@ -1212,7 +1212,7 @@ export const ServerManagementTab: React.FC = () => {
                       placeholder="120"
                       value={s2SinglePrice}
                       onChange={(e) => setS2SinglePrice(e.target.value)}
-                      className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-xs text-white outline-none"
+                      className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-base sm:text-xs text-white outline-none"
                     />
                   </div>
 
@@ -1225,7 +1225,7 @@ export const ServerManagementTab: React.FC = () => {
                       placeholder="Secret2FA"
                       value={s2Single2fa}
                       onChange={(e) => setS2Single2fa(e.target.value)}
-                      className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-xs text-white outline-none"
+                      className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-base sm:text-xs text-white outline-none"
                     />
                   </div>
                 </div>
@@ -1252,7 +1252,7 @@ export const ServerManagementTab: React.FC = () => {
                     <select
                       value={s2BulkTier}
                       onChange={(e) => setS2BulkTier(e.target.value as 'good' | 'cheap')}
-                      className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-xs text-white outline-none"
+                      className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-base sm:text-xs text-white outline-none"
                     >
                       <option value="good">Good Quality Tier</option>
                       <option value="cheap">Cheap Quality Tier</option>
@@ -1267,7 +1267,7 @@ export const ServerManagementTab: React.FC = () => {
                       type="text"
                       value={s2BulkCountry}
                       onChange={(e) => setS2BulkCountry(e.target.value)}
-                      className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-xs text-white outline-none"
+                      className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-base sm:text-xs text-white outline-none"
                     />
                   </div>
 
@@ -1279,7 +1279,7 @@ export const ServerManagementTab: React.FC = () => {
                       type="number"
                       value={s2BulkYear}
                       onChange={(e) => setS2BulkYear(e.target.value)}
-                      className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-xs text-white outline-none"
+                      className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-base sm:text-xs text-white outline-none"
                     />
                   </div>
 
@@ -1291,7 +1291,7 @@ export const ServerManagementTab: React.FC = () => {
                       type="number"
                       value={s2BulkPrice}
                       onChange={(e) => setS2BulkPrice(e.target.value)}
-                      className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-xs text-white outline-none"
+                      className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-base sm:text-xs text-white outline-none"
                     />
                   </div>
                 </div>
@@ -1305,7 +1305,7 @@ export const ServerManagementTab: React.FC = () => {
                     placeholder={`+919876543210:Password123\n+919876543211\n+919876543212:Pass456`}
                     value={s2BulkText}
                     onChange={(e) => setS2BulkText(e.target.value)}
-                    className="w-full bg-[#121217] border border-[#262630] rounded-xl p-3 text-xs font-mono text-white outline-none"
+                    className="w-full bg-[#121217] border border-[#262630] rounded-xl p-3 text-base sm:text-xs font-mono text-white outline-none"
                   />
                 </div>
 
@@ -1368,13 +1368,13 @@ export const ServerManagementTab: React.FC = () => {
                     placeholder="Search phone..."
                     value={s2Search}
                     onChange={(e) => setS2Search(e.target.value)}
-                    className="bg-[#121217] border border-[#262630] rounded-xl pl-8 pr-3 py-1.5 text-xs text-white outline-none w-36 sm:w-48"
+                    className="bg-[#121217] border border-[#262630] rounded-xl pl-8 pr-3 py-1.5 text-base sm:text-xs text-white outline-none w-36 sm:w-48"
                   />
                 </div>
 
                 <button
                   onClick={loadServer2Stock}
-                  className="p-1.5 rounded-xl bg-[#121217] border border-[#262630] text-[#a1a1aa] hover:text-white"
+                  className="p-1.5 rounded-xl bg-[#121217] border border-[#262630] text-[#a1a1aa] hover:text-white min-h-[36px] min-w-[36px] inline-flex items-center justify-center"
                 >
                   <RefreshCw className={`w-4 h-4 ${s2Loading ? 'animate-spin' : ''}`} />
                 </button>
@@ -1419,7 +1419,7 @@ export const ServerManagementTab: React.FC = () => {
                     value={s2MovePrice}
                     onChange={(e) => setS2MovePrice(e.target.value)}
                     disabled={s2MovingTier}
-                    className="w-40 bg-[#181820] border border-[#262630] rounded-xl px-3 py-1.5 text-xs text-white outline-none"
+                    className="w-40 bg-[#181820] border border-[#262630] rounded-xl px-3 py-1.5 text-base sm:text-xs text-white outline-none"
                   />
                   <button
                     type="button"
@@ -1655,14 +1655,14 @@ export const ServerManagementTab: React.FC = () => {
                             })()}
                             <button
                               onClick={() => handleUpdateStockPrice(item)}
-                              className="text-[#a78bfa] hover:text-[#c4b5fd] p-1 rounded-lg hover:bg-[#a78bfa]/10 transition-colors"
+                              className="text-[#a78bfa] hover:text-[#c4b5fd] p-1 rounded-lg hover:bg-[#a78bfa]/10 transition-colors min-h-[36px] min-w-[36px] inline-flex items-center justify-center"
                               title="Edit Price"
                             >
                               <Edit2 className="w-3.5 h-3.5" />
                             </button>
                             <button
                               onClick={() => handleDeleteStockItem(item.phone)}
-                              className="text-[#ef4444] hover:text-[#dc2626] p-1 rounded-lg hover:bg-[#ef4444]/10 transition-colors"
+                              className="text-[#ef4444] hover:text-[#dc2626] p-1 rounded-lg hover:bg-[#ef4444]/10 transition-colors min-h-[40px] min-w-[40px] inline-flex items-center justify-center"
                               title="Delete Account"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -1717,7 +1717,7 @@ export const ServerManagementTab: React.FC = () => {
                     step="0.1"
                     value={usdtRateInput}
                     onChange={(e) => setUsdtRateInput(e.target.value)}
-                    className="w-full bg-[#181820] border border-[#262630] rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-[#7c3aed]"
+                    className="w-full bg-[#181820] border border-[#262630] rounded-lg px-3 py-2 text-base sm:text-xs text-white outline-none focus:border-[#7c3aed]"
                     placeholder="93.0"
                   />
                   <span className="absolute right-3 top-2 text-[10px] text-[#71717a] font-mono">INR per USD</span>
@@ -1735,7 +1735,7 @@ export const ServerManagementTab: React.FC = () => {
                     step="0.01"
                     value={rubRateInput}
                     onChange={(e) => setRubRateInput(e.target.value)}
-                    className="w-full bg-[#181820] border border-[#262630] rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-[#7c3aed]"
+                    className="w-full bg-[#181820] border border-[#262630] rounded-lg px-3 py-2 text-base sm:text-xs text-white outline-none focus:border-[#7c3aed]"
                     placeholder="1.05"
                   />
                   <span className="absolute right-3 top-2 text-[10px] text-[#71717a] font-mono">INR per RUB</span>
@@ -1819,7 +1819,7 @@ export const ServerManagementTab: React.FC = () => {
                         type="password"
                         placeholder={config.has_api_key ? "•••••••••••• (Enter new key to update)" : "Enter Provider API Key"}
                         id={`s${serverNo}_api_key`}
-                        className="w-full bg-[#181820] border border-[#262630] rounded-lg px-2.5 py-1.5 text-xs text-white outline-none font-mono"
+                        className="w-full bg-[#181820] border border-[#262630] rounded-lg px-2.5 py-1.5 text-base sm:text-xs text-white outline-none font-mono"
                       />
                     </div>
 
@@ -1831,7 +1831,7 @@ export const ServerManagementTab: React.FC = () => {
                         type="text"
                         defaultValue={config.api_url || defaultMeta[serverNo]?.url || ''}
                         id={`s${serverNo}_api_url`}
-                        className="w-full bg-[#181820] border border-[#262630] rounded-lg px-2.5 py-1.5 text-xs text-white outline-none font-mono text-[11px]"
+                        className="w-full bg-[#181820] border border-[#262630] rounded-lg px-2.5 py-1.5 text-base sm:text-xs text-white outline-none font-mono text-[11px]"
                       />
                     </div>
                   </div>
@@ -1857,7 +1857,7 @@ export const ServerManagementTab: React.FC = () => {
                         type="number"
                         defaultValue={config.percent_markup ?? (serverNo === 3 ? 0 : 15)}
                         id={`s${serverNo}_percent`}
-                        className="w-full bg-[#181820] border border-[#262630] rounded-lg px-2.5 py-1.5 text-xs text-white outline-none"
+                        className="w-full bg-[#181820] border border-[#262630] rounded-lg px-2.5 py-1.5 text-base sm:text-xs text-white outline-none"
                       />
                     </div>
                     <div>
@@ -1868,7 +1868,7 @@ export const ServerManagementTab: React.FC = () => {
                         type="number"
                         defaultValue={config.fixed_markup ?? 0}
                         id={`s${serverNo}_fixed`}
-                        className="w-full bg-[#181820] border border-[#262630] rounded-lg px-2.5 py-1.5 text-xs text-white outline-none"
+                        className="w-full bg-[#181820] border border-[#262630] rounded-lg px-2.5 py-1.5 text-base sm:text-xs text-white outline-none"
                       />
                     </div>
                     <div>
@@ -1879,7 +1879,7 @@ export const ServerManagementTab: React.FC = () => {
                         type="number"
                         defaultValue={config.minimum_price !== undefined ? config.minimum_price : (serverNo === 3 ? 10 : 15)}
                         id={`s${serverNo}_min`}
-                        className="w-full bg-[#181820] border border-[#262630] rounded-lg px-2.5 py-1.5 text-xs text-white outline-none"
+                        className="w-full bg-[#181820] border border-[#262630] rounded-lg px-2.5 py-1.5 text-base sm:text-xs text-white outline-none"
                       />
                     </div>
                   </div>
@@ -2067,7 +2067,7 @@ export const ServerManagementTab: React.FC = () => {
                     value={newProvName}
                     onChange={(e) => setNewProvName(e.target.value)}
                     required
-                    className="bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-xs text-white outline-none"
+                    className="bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-base sm:text-xs text-white outline-none"
                   />
                   <input
                     type="url"
@@ -2075,7 +2075,7 @@ export const ServerManagementTab: React.FC = () => {
                     value={newProvUrl}
                     onChange={(e) => setNewProvUrl(e.target.value)}
                     required
-                    className="bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-xs text-white outline-none"
+                    className="bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-base sm:text-xs text-white outline-none"
                   />
                   <input
                     type="password"
@@ -2083,14 +2083,14 @@ export const ServerManagementTab: React.FC = () => {
                     value={newProvKey}
                     onChange={(e) => setNewProvKey(e.target.value)}
                     required
-                    className="bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-xs text-white outline-none"
+                    className="bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-base sm:text-xs text-white outline-none"
                   />
                   <input
                     type="number"
                     placeholder="Markup % (default 20)"
                     value={newProvMarkup}
                     onChange={(e) => setNewProvMarkup(e.target.value)}
-                    className="bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-xs text-white outline-none"
+                    className="bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-base sm:text-xs text-white outline-none"
                   />
                 </div>
                 <button
@@ -2144,14 +2144,14 @@ export const ServerManagementTab: React.FC = () => {
                           </button>
                           <button
                             onClick={() => (isEditing ? setEditingProviderId(null) : handleStartEditProvider(p))}
-                            className="p-1 rounded-lg text-[#a1a1aa] hover:text-white bg-[#121217] border border-[#262630] transition-colors"
+                            className="p-1 rounded-lg text-[#a1a1aa] hover:text-white bg-[#121217] border border-[#262630] transition-colors min-h-[36px] min-w-[36px] inline-flex items-center justify-center"
                             title="Edit provider markup & rate"
                           >
                             <Edit2 className="w-3.5 h-3.5" />
                           </button>
                           <button
                             onClick={() => handleDeleteSmmProvider(p.id, p.name)}
-                            className="p-1 rounded-lg text-[#ef4444] hover:text-red-400 bg-[#121217] border border-[#262630] transition-colors"
+                            className="p-1 rounded-lg text-[#ef4444] hover:text-red-400 bg-[#121217] border border-[#262630] transition-colors min-h-[40px] min-w-[40px] inline-flex items-center justify-center"
                             title="Delete provider"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -2168,7 +2168,7 @@ export const ServerManagementTab: React.FC = () => {
                               type="number"
                               value={editProvMarkup}
                               onChange={(e) => setEditProvMarkup(e.target.value)}
-                              className="w-full bg-[#181820] border border-[#262630] rounded-md px-2 py-1 text-xs text-white outline-none"
+                              className="w-full bg-[#181820] border border-[#262630] rounded-md px-2 py-1 text-base sm:text-xs text-white outline-none"
                             />
                           </div>
                           {p.currency === 'USD' ? (
@@ -2179,7 +2179,7 @@ export const ServerManagementTab: React.FC = () => {
                                 step="0.1"
                                 value={editProvExchangeRate}
                                 onChange={(e) => setEditProvExchangeRate(e.target.value)}
-                                className="w-full bg-[#181820] border border-[#262630] rounded-md px-2 py-1 text-xs text-white outline-none"
+                                className="w-full bg-[#181820] border border-[#262630] rounded-md px-2 py-1 text-base sm:text-xs text-white outline-none"
                               />
                             </div>
                           ) : (
@@ -2264,7 +2264,7 @@ export const ServerManagementTab: React.FC = () => {
                       setSmmCatSearch(e.target.value);
                       setSmmCatPage(1);
                     }}
-                    className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-xs text-white placeholder-[#71717a] outline-none focus:border-[#7c3aed]"
+                    className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-base sm:text-xs text-white placeholder-[#71717a] outline-none focus:border-[#7c3aed]"
                   />
                   {smmCatSearch && (
                     <button

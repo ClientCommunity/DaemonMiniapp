@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { AlertTriangle, HelpCircle, X } from 'lucide-react';
+import { useAdminBackButton } from './useAdminBackButton';
 
 export type ConfirmModalVariant = 'danger' | 'primary' | 'warning';
 
@@ -45,10 +46,23 @@ export const AdminConfirmModal: React.FC<AdminConfirmModalProps> = ({
   const [validationError, setValidationError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
+  const defaultValue = promptConfig?.defaultValue;
+  const hasPrompt = Boolean(promptConfig);
+
+  useAdminBackButton(isOpen, () => {
+    if (!isLoading) onCancel();
+  });
+
+  // Reset input & validation error only when dialog opens or defaultValue changes
   useEffect(() => {
     if (!isOpen) return;
-    setInputValue(promptConfig?.defaultValue ?? '');
+    setInputValue(defaultValue ?? '');
     setValidationError(null);
+  }, [isOpen, defaultValue]);
+
+  // Body scroll lock, Escape handler, and initial focus
+  useEffect(() => {
+    if (!isOpen) return;
 
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -60,7 +74,7 @@ export const AdminConfirmModal: React.FC<AdminConfirmModalProps> = ({
     };
     window.addEventListener('keydown', handleKeyDown);
 
-    const timer = promptConfig
+    const timer = hasPrompt
       ? window.setTimeout(() => inputRef.current?.focus(), 60)
       : undefined;
 
@@ -69,7 +83,7 @@ export const AdminConfirmModal: React.FC<AdminConfirmModalProps> = ({
       window.removeEventListener('keydown', handleKeyDown);
       if (timer !== undefined) window.clearTimeout(timer);
     };
-  }, [isOpen, promptConfig, isLoading, onCancel]);
+  }, [isOpen, hasPrompt, isLoading, onCancel]);
 
   if (!isOpen) return null;
 
@@ -192,7 +206,7 @@ export const AdminConfirmModal: React.FC<AdminConfirmModalProps> = ({
                 />
               </div>
               {validationError && (
-                <p className="text-[11px] text-[#ef4444] mt-1.5 font-medium">
+                <p className="text-base sm:text-[11px] text-[#ef4444] mt-1.5 font-medium">
                   {validationError}
                 </p>
               )}

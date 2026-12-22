@@ -8,6 +8,7 @@ import {
   AdminOrderTrackRecord,
 } from '../../../api/adminApi';
 import { useApp } from '../../../context/AppContext';
+import { useAdmin } from '../../../context/AdminContext';
 import { useAdminConfirmDialog } from '../AdminConfirmModal';
 import {
   Search,
@@ -103,6 +104,7 @@ function getDepositStatusMeta(status?: string): { label: string; cls: string } {
 
 export const UserManagementTab: React.FC = () => {
   const { addToast } = useApp();
+  const { pendingUserLookup, clearPendingUserLookup } = useAdmin();
   const { confirm, dialog: confirmDialog } = useAdminConfirmDialog();
 
   // Default Users-tab Population Overview (Read-Only Summary)
@@ -247,6 +249,16 @@ export const UserManagementTab: React.FC = () => {
     setPendingAdjustment(null);
     await executeLookup(searchQuery, false);
   };
+
+  // Consume cross-tab "View User" deep links automatically
+  useEffect(() => {
+    if (!pendingUserLookup) return;
+    const q = pendingUserLookup;
+    clearPendingUserLookup();
+    setSearchQuery(q);
+    setPendingAdjustment(null);
+    void executeLookup(q, false);
+  }, [pendingUserLookup, clearPendingUserLookup, executeLookup]);
 
   const handleClearSearch = () => {
     lookupSeqRef.current += 1;
@@ -505,7 +517,7 @@ export const UserManagementTab: React.FC = () => {
                 if (orderLookupError) setOrderLookupError(null);
               }}
               placeholder="Enter ORD_123, SMM_45, or provider order ID..."
-              className="w-full bg-[#121218] border border-[#262630] rounded-xl pl-9 pr-3 py-2.5 text-xs text-white placeholder-[#71717a] focus:outline-none focus:border-[#7c3aed]"
+              className="w-full bg-[#121218] border border-[#262630] rounded-xl pl-9 pr-3 py-2.5 text-base sm:text-xs text-white placeholder-[#71717a] focus:outline-none focus:border-[#7c3aed]"
             />
           </div>
           <button
@@ -722,7 +734,7 @@ export const UserManagementTab: React.FC = () => {
               placeholder="e.g. 90000000000001, 123456789, user@gmail.com, or @username"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-[#121217] border border-[#262630] focus:border-[#7c3aed] rounded-xl pl-10 pr-9 py-2.5 text-xs text-white placeholder-[#71717a] outline-none transition-colors"
+              className="w-full bg-[#121217] border border-[#262630] focus:border-[#7c3aed] rounded-xl pl-10 pr-9 py-2.5 text-base sm:text-xs text-white placeholder-[#71717a] outline-none transition-colors"
             />
             {searchQuery && (
               <button
@@ -1028,7 +1040,7 @@ export const UserManagementTab: React.FC = () => {
                     value={adjustIsPromo ? 'promo' : 'main'}
                     onChange={(e) => setAdjustIsPromo(e.target.value === 'promo')}
                     style={DARK_SELECT_STYLE}
-                    className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-xs text-white outline-none"
+                    className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-base sm:text-xs text-white outline-none"
                   >
                     <option value="main" className={DARK_OPTION_CLASS}>
                       Main Transferable Balance
@@ -1052,7 +1064,7 @@ export const UserManagementTab: React.FC = () => {
                     required
                     min={0.01}
                     step="0.01"
-                    className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-xs text-white outline-none"
+                    className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-base sm:text-xs text-white outline-none"
                   />
                 </div>
 
@@ -1066,7 +1078,7 @@ export const UserManagementTab: React.FC = () => {
                     placeholder="e.g. Compensation / Refund"
                     value={adjustReason}
                     onChange={(e) => setAdjustReason(e.target.value)}
-                    className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-xs text-white outline-none"
+                    className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-base sm:text-xs text-white outline-none"
                   />
                 </div>
               </div>
@@ -1123,7 +1135,7 @@ export const UserManagementTab: React.FC = () => {
                   No purchases found for this account yet.
                 </div>
               ) : (
-                <div className="rounded-xl border border-[#262630] bg-[#121217] divide-y divide-[#20202a] max-h-80 overflow-y-auto">
+                <div className="rounded-xl border border-[#262630] bg-[#121217] divide-y divide-[#20202a] md:max-h-80 md:overflow-y-auto">
                   {orders.map((ord, idx) => {
                     const statusMeta = getOrderStatusMeta(ord);
                     return (
@@ -1272,7 +1284,7 @@ export const UserManagementTab: React.FC = () => {
                 type="button"
                 disabled={adjustSubmitting}
                 onClick={() => setPendingAdjustment(null)}
-                className="text-[#a1a1aa] hover:text-white p-1.5 rounded-lg hover:bg-[#20202c] disabled:opacity-40"
+                className="text-[#a1a1aa] hover:text-white p-1.5 rounded-lg hover:bg-[#20202c] disabled:opacity-40 min-h-[36px] min-w-[36px] inline-flex items-center justify-center"
               >
                 <X className="w-4 h-4" />
               </button>

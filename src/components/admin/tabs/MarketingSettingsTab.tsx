@@ -37,9 +37,9 @@ export const MarketingSettingsTab: React.FC = () => {
         setBotStatus(res.bot_status === 'off' ? 'off' : 'on');
       }
     } catch {
-      // Ignore
+      addToast('Failed to load bot status', 'error');
     }
-  }, []);
+  }, [addToast]);
 
   const handleToggleBotStatus = async () => {
     const nextStatus = botStatus === 'on' ? 'off' : 'on';
@@ -93,9 +93,9 @@ export const MarketingSettingsTab: React.FC = () => {
         setMaxMarginInput(String(res.settings.max_margin || 100));
       }
     } catch {
-      // Ignore
+      addToast('Failed to load reseller settings', 'error');
     }
-  }, []);
+  }, [addToast]);
 
   const handleSaveResellerSettings = async () => {
     const minM = parseFloat(minMarginInput);
@@ -152,9 +152,9 @@ export const MarketingSettingsTab: React.FC = () => {
         setForceChannels(res.channels || '-1003186256877, -1003350590878');
       }
     } catch {
-      // Ignore
+      addToast('Failed to load force-join settings', 'error');
     }
-  }, []);
+  }, [addToast]);
 
   const handleSaveForceJoin = async () => {
     setForceJoinLoading(true);
@@ -195,11 +195,11 @@ export const MarketingSettingsTab: React.FC = () => {
         setPublicLogChannel(res.public_log_channel_id || '-1003186256877');
       }
     } catch {
-      // Ignore
+      addToast('Failed to load channel settings', 'error');
     } finally {
       setChannelsLoading(false);
     }
-  }, []);
+  }, [addToast]);
 
   const handleSaveChannels = async () => {
     setChannelsSaving(true);
@@ -240,11 +240,11 @@ export const MarketingSettingsTab: React.FC = () => {
         setPromoCodes(res.promo_codes);
       }
     } catch {
-      // Ignore
+      addToast('Failed to load promo codes', 'error');
     } finally {
       setPromoLoading(false);
     }
-  }, []);
+  }, [addToast]);
 
   const handleGenerateRandomCode = () => {
     const rand = Math.random().toString(36).substring(2, 8).toUpperCase();
@@ -426,7 +426,7 @@ export const MarketingSettingsTab: React.FC = () => {
                 type="number"
                 value={minMarginInput}
                 onChange={(e) => setMinMarginInput(e.target.value)}
-                className="w-full bg-[#181820] border border-[#262630] rounded-lg px-2.5 py-1.5 text-xs text-white outline-none"
+                className="w-full bg-[#181820] border border-[#262630] rounded-lg px-2.5 py-1.5 text-base sm:text-xs text-white outline-none"
               />
             </div>
             <div>
@@ -437,7 +437,7 @@ export const MarketingSettingsTab: React.FC = () => {
                 type="number"
                 value={maxMarginInput}
                 onChange={(e) => setMaxMarginInput(e.target.value)}
-                className="w-full bg-[#181820] border border-[#262630] rounded-lg px-2.5 py-1.5 text-xs text-white outline-none"
+                className="w-full bg-[#181820] border border-[#262630] rounded-lg px-2.5 py-1.5 text-base sm:text-xs text-white outline-none"
               />
             </div>
           </div>
@@ -485,7 +485,7 @@ export const MarketingSettingsTab: React.FC = () => {
               type="text"
               value={forceChannels}
               onChange={(e) => setForceChannels(e.target.value)}
-              className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-xs font-mono text-white outline-none"
+              className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-base sm:text-xs font-mono text-white outline-none"
             />
           </div>
 
@@ -516,7 +516,7 @@ export const MarketingSettingsTab: React.FC = () => {
           <button
             onClick={loadChannelsSettings}
             disabled={channelsLoading}
-            className="p-1.5 rounded-xl bg-[#121217] border border-[#262630] text-[#a1a1aa] hover:text-white"
+            className="p-1.5 rounded-xl bg-[#121217] border border-[#262630] text-[#a1a1aa] hover:text-white min-h-[36px] min-w-[36px] inline-flex items-center justify-center"
             title="Refresh channels"
           >
             <RefreshCw className={`w-4 h-4 ${channelsLoading ? 'animate-spin' : ''}`} />
@@ -536,7 +536,7 @@ export const MarketingSettingsTab: React.FC = () => {
               placeholder="-1003970256704"
               value={adminLogChannel}
               onChange={(e) => setAdminLogChannel(e.target.value)}
-              className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-xs font-mono text-white outline-none focus:border-[#38bdf8] transition-colors"
+              className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-base sm:text-xs font-mono text-white outline-none focus:border-[#38bdf8] transition-colors"
             />
             <p className="text-[10px] text-[#71717a]">
               Receives private admin logs: manual deposit verification requests, screenshots, and system error alerts.
@@ -555,7 +555,7 @@ export const MarketingSettingsTab: React.FC = () => {
               placeholder="-1003186256877"
               value={publicLogChannel}
               onChange={(e) => setPublicLogChannel(e.target.value)}
-              className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-xs font-mono text-white outline-none focus:border-[#38bdf8] transition-colors"
+              className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-base sm:text-xs font-mono text-white outline-none focus:border-[#38bdf8] transition-colors"
             />
             <p className="text-[10px] text-[#71717a]">
               Public channel where completed deposits and OTP purchase success receipts are broadcast.
@@ -592,7 +592,7 @@ export const MarketingSettingsTab: React.FC = () => {
 
           <button
             onClick={loadPromoCodes}
-            className="p-1.5 rounded-xl bg-[#121217] border border-[#262630] text-[#a1a1aa] hover:text-white"
+            className="p-1.5 rounded-xl bg-[#121217] border border-[#262630] text-[#a1a1aa] hover:text-white min-h-[36px] min-w-[36px] inline-flex items-center justify-center"
           >
             <RefreshCw className={`w-4 h-4 ${promoLoading ? 'animate-spin' : ''}`} />
           </button>
@@ -792,7 +792,7 @@ export const MarketingSettingsTab: React.FC = () => {
           <button
             onClick={loadDbStats}
             disabled={dbLoading}
-            className="p-1.5 rounded-xl bg-[#121217] border border-[#262630] text-[#a1a1aa] hover:text-white transition-colors"
+            className="p-1.5 rounded-xl bg-[#121217] border border-[#262630] text-[#a1a1aa] hover:text-white transition-colors min-h-[36px] min-w-[36px] inline-flex items-center justify-center"
             title="Refresh Database Stats"
           >
             <RefreshCw className={`w-4 h-4 ${dbLoading ? 'animate-spin' : ''}`} />

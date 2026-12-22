@@ -16,6 +16,8 @@ import { adminSupportApi } from '../../../api/adminApi';
 import { SupportAttachmentImage } from '../../support/SupportTicketsView';
 import { SupportMessage, SupportTicket, SupportTicketStatus } from '../../../types';
 import { useApp } from '../../../context/AppContext';
+import { useAdmin } from '../../../context/AdminContext';
+import { useAdminBackButton } from '../useAdminBackButton';
 
 const STATUS_BADGE: Record<SupportTicketStatus, { label: string; cls: string }> = {
   open: { label: 'Open', cls: 'bg-amber-500/15 text-amber-400 border border-amber-500/25' },
@@ -69,6 +71,7 @@ const CATEGORY_LABEL: Record<string, string> = {
 
 export const SupportTicketsTab: React.FC = () => {
   const { addToast, theme } = useApp();
+  const { openUserInAdmin } = useAdmin();
   const isLight = theme === 'light';
   const isIvory = theme === 'ivory';
   const [tickets, setTickets] = useState<SupportTicket[]>([]);
@@ -82,6 +85,8 @@ export const SupportTicketsTab: React.FC = () => {
   const [isLoadingThread, setIsLoadingThread] = useState(false);
   const [threadError, setThreadError] = useState<string | null>(null);
   const [mobileShowChat, setMobileShowChat] = useState(false);
+
+  useAdminBackButton(mobileShowChat, () => setMobileShowChat(false));
   const [pendingAction, setPendingAction] = useState<'resolved' | 'closed' | null>(null);
   const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
   const [replyText, setReplyText] = useState('');
@@ -319,7 +324,7 @@ export const SupportTicketsTab: React.FC = () => {
       <div className="bg-[#14141d] border border-[#262630] rounded-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[480px]">
         {/* Ticket Queue (hidden on mobile when viewing a thread) */}
         <div
-          className={`lg:col-span-5 lg:border-r border-[#262630] flex flex-col max-h-[68vh] ${
+          className={`lg:col-span-5 lg:border-r border-[#262630] flex flex-col lg:max-h-[68vh] ${
             mobileShowChat ? 'hidden lg:flex' : 'flex'
           }`}
         >
@@ -331,7 +336,7 @@ export const SupportTicketsTab: React.FC = () => {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search #ID, email, @username, order..."
-                className="w-full bg-[#181822] border border-[#262630] rounded-xl pl-8 pr-3 py-2 text-xs text-white placeholder-[#71717a] focus:outline-none focus:border-[#7c3aed]"
+                className="w-full bg-[#181822] border border-[#262630] rounded-xl pl-8 pr-3 py-2 text-base sm:text-xs text-white placeholder-[#71717a] focus:outline-none focus:border-[#7c3aed]"
               />
             </div>
           </div>
@@ -416,7 +421,7 @@ export const SupportTicketsTab: React.FC = () => {
 
         {/* Active Ticket Chat */}
         <div
-          className={`lg:col-span-7 p-4 flex flex-col min-h-[420px] max-h-[68vh] ${
+          className={`lg:col-span-7 p-4 flex flex-col min-h-[420px] lg:max-h-[68vh] ${
             !mobileShowChat ? 'hidden lg:flex' : 'flex'
           }`}
         >
@@ -432,7 +437,7 @@ export const SupportTicketsTab: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setMobileShowChat(false)}
-                    className="lg:hidden mt-0.5 p-1.5 rounded-lg bg-[#181820] border border-[#262630] text-[#a1a1aa] hover:text-white shrink-0 cursor-pointer"
+                    className="lg:hidden mt-0.5 p-1.5 rounded-lg bg-[#181820] border border-[#262630] text-[#a1a1aa] hover:text-white shrink-0 cursor-pointer min-h-[36px] min-w-[36px] inline-flex items-center justify-center"
                     title="Back to queue"
                   >
                     <ArrowLeft className="w-4 h-4" />
@@ -447,8 +452,17 @@ export const SupportTicketsTab: React.FC = () => {
                         </span>
                       )}
                     </div>
-                    <div className="text-[11px] text-[#a1a1aa] mt-0.5">
-                      User: {selectedTicket.first_name || 'User'} ({formatUserHandle(selectedTicket)}) · ID {selectedTicket.user_id}
+                    <div className="text-[11px] text-[#a1a1aa] mt-0.5 flex items-center gap-2 flex-wrap">
+                      <span>
+                        User: {selectedTicket.first_name || 'User'} ({formatUserHandle(selectedTicket)}) · ID {selectedTicket.user_id}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => openUserInAdmin(String(selectedTicket.user_id))}
+                        className="text-[10px] font-bold text-[#a78bfa] hover:text-white bg-[#7c3aed]/15 hover:bg-[#7c3aed]/30 border border-[#7c3aed]/30 px-2 py-0.5 rounded-lg transition-colors cursor-pointer"
+                      >
+                        View User
+                      </button>
                     </div>
                   </div>
                 </div>
@@ -505,7 +519,7 @@ export const SupportTicketsTab: React.FC = () => {
                   <select
                     value={selectedTicket.status}
                     onChange={(e) => void handleStatusChange(e.target.value as SupportTicketStatus)}
-                    className="bg-[#181820] border border-[#262630] rounded-xl px-2.5 py-1.5 text-xs font-bold text-white focus:outline-none"
+                    className="bg-[#181820] border border-[#262630] rounded-xl px-2.5 py-1.5 text-base sm:text-xs font-bold text-white focus:outline-none"
                   >
                     <option value="open">Open</option>
                     <option value="in_progress">In Progress</option>

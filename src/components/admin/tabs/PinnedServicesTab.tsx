@@ -256,7 +256,7 @@ export const PinnedServicesTab: React.FC = () => {
                   <div className="flex items-center gap-1.5">
                     <button
                       onClick={() => handleOpenEditModal(item)}
-                      className="p-1 rounded-lg text-[#a1a1aa] hover:text-amber-400 hover:bg-amber-500/10 transition-colors"
+                      className="p-1 rounded-lg text-[#a1a1aa] hover:text-amber-400 hover:bg-amber-500/10 transition-colors min-h-[36px] min-w-[36px] inline-flex items-center justify-center"
                       title="Edit Badge or Priority"
                     >
                       <Edit2 className="w-3.5 h-3.5" />
@@ -296,7 +296,7 @@ export const PinnedServicesTab: React.FC = () => {
 
                 <button
                   onClick={() => handleDelete(item.id)}
-                  className="p-1.5 text-[#71717a] hover:text-[#ef4444] rounded-lg transition-colors"
+                  className="p-1.5 text-[#71717a] hover:text-[#ef4444] rounded-lg transition-colors min-h-[40px] min-w-[40px] inline-flex items-center justify-center"
                   title="Delete"
                 >
                   <Trash2 className="w-4 h-4" />

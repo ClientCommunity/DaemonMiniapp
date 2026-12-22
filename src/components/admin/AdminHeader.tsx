@@ -6,9 +6,10 @@ import { ADMIN_TABS } from './AdminNav';
 
 export interface AdminHeaderProps {
   onOpenDrawer: () => void;
+  urgentCount?: number;
 }
 
-export const AdminHeader: React.FC<AdminHeaderProps> = ({ onOpenDrawer }) => {
+export const AdminHeader: React.FC<AdminHeaderProps> = ({ onOpenDrawer, urgentCount = 0 }) => {
   const { activeAdminTab } = useAdmin();
   const { backendConnected, isCheckingBackend, recheckConnection } = useApp();
 
@@ -22,10 +23,20 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({ onOpenDrawer }) => {
           <button
             type="button"
             onClick={onOpenDrawer}
-            aria-label="Open admin navigation menu"
-            className="min-h-[44px] min-w-[44px] rounded-xl bg-[#181820] hover:bg-[#22222d] border border-[#262630] flex items-center justify-center text-white transition-all active:scale-95 cursor-pointer shrink-0"
+            aria-label={
+              urgentCount > 0
+                ? `Open admin navigation menu (${urgentCount} urgent items)`
+                : 'Open admin navigation menu'
+            }
+            className="relative min-h-[44px] min-w-[44px] rounded-xl bg-[#181820] hover:bg-[#22222d] border border-[#262630] flex items-center justify-center text-white transition-all active:scale-95 cursor-pointer shrink-0"
           >
             <Menu className="w-5 h-5" strokeWidth={1.75} />
+            {urgentCount > 0 && (
+              <span
+                aria-hidden="true"
+                className="absolute top-2 right-2 w-2.5 h-2.5 rounded-full bg-[#f59e0b] ring-2 ring-[#181820] animate-pulse"
+              />
+            )}
           </button>
 
           <div className="flex items-center gap-2 min-w-0">

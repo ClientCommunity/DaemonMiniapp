@@ -1,8 +1,9 @@
 import React, { useEffect } from 'react';
-import { X, ShoppingBag, LogOut, RefreshCw, Copy, ChevronRight } from 'lucide-react';
+import { X, ShoppingBag, LogOut, RefreshCw, Copy, ChevronRight, AlertCircle } from 'lucide-react';
 import { AdminTab, useAdmin } from '../../context/AdminContext';
 import { useApp } from '../../context/AppContext';
 import { ADMIN_TABS } from './AdminNav';
+import { useAdminBackButton } from './useAdminBackButton';
 
 export interface AdminDrawerProps {
   isOpen: boolean;
@@ -19,6 +20,8 @@ export const AdminDrawer: React.FC<AdminDrawerProps> = ({ isOpen, onClose, badge
     recheckConnection,
     addToast,
   } = useApp();
+
+  useAdminBackButton(isOpen, onClose);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -44,10 +47,12 @@ export const AdminDrawer: React.FC<AdminDrawerProps> = ({ isOpen, onClose, badge
     onClose();
   };
 
+  const adminId = user?.telegramId ? String(user.telegramId) : null;
+
   const handleCopyId = () => {
-    const id = user?.telegramId ? String(user.telegramId) : '7507183871';
-    navigator.clipboard?.writeText(id);
-    addToast(`Admin ID ${id} copied!`, 'info', 'Copied');
+    if (!adminId) return;
+    navigator.clipboard?.writeText(adminId);
+    addToast(`Admin ID ${adminId} copied!`, 'info', 'Copied');
   };
 
   const handleSwitchStorefront = () => {
@@ -127,13 +132,19 @@ export const AdminDrawer: React.FC<AdminDrawerProps> = ({ isOpen, onClose, badge
           <button
             type="button"
             onClick={handleCopyId}
-            className="mt-2.5 w-full min-h-[40px] flex items-center justify-between gap-2 px-3 rounded-xl bg-[#121217] border border-[#262630] hover:border-[#3b3b4a] text-left transition-colors cursor-pointer"
-            title="Click to copy Admin ID"
+            disabled={!adminId}
+            className="mt-2.5 w-full min-h-[40px] flex items-center justify-between gap-2 px-3 rounded-xl bg-[#121217] border border-[#262630] hover:border-[#3b3b4a] text-left transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+            title={adminId ? 'Click to copy Admin ID' : 'Admin ID unavailable'}
           >
             <span className="font-mono text-[11px] text-[#a1a1aa] truncate">
-              ID: <span className="text-white font-semibold">{user?.telegramId || '7507183871'}</span>
+              ID:{' '}
+              <span className="text-white font-semibold">
+                {adminId || 'Unavailable'}
+              </span>
             </span>
-            <Copy className="w-3.5 h-3.5 text-[#71717a] shrink-0" strokeWidth={1.75} />
+            {adminId && (
+              <Copy className="w-3.5 h-3.5 text-[#71717a] shrink-0" strokeWidth={1.75} />
+            )}
           </button>
         </div>
 
@@ -184,8 +195,23 @@ export const AdminDrawer: React.FC<AdminDrawerProps> = ({ isOpen, onClose, badge
           })}
         </nav>
 
-        {/* Footer: Backend Status, Workspace Switch, Exit */}
+        {/* Footer: Quick Urgent Jump, Backend Status, Workspace Switch, Exit */}
         <div className="p-3 pb-[max(14px,env(safe-area-inset-bottom))] border-t border-[#262630] bg-[#181820]/50 space-y-2">
+          {(badges?.payments ?? 0) > 0 && activeAdminTab !== 'payments' && (
+            <button
+              type="button"
+              onClick={() => handleSelectTab('payments')}
+              className="w-full min-h-[42px] flex items-center justify-between gap-2 px-3 rounded-xl text-xs font-semibold bg-[#f59e0b]/15 hover:bg-[#f59e0b]/25 text-[#f59e0b] border border-[#f59e0b]/35 transition-all active:scale-[0.99] cursor-pointer"
+            >
+              <span className="flex items-center gap-2 truncate">
+                <AlertCircle className="w-4 h-4 shrink-0" strokeWidth={1.75} />
+                <span className="truncate">Review Pending Payments</span>
+              </span>
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#f59e0b]/25 text-[#fef3c7] shrink-0">
+                {formatBadge(badges?.payments)}
+              </span>
+            </button>
+          )}
           <button
             type="button"
             onClick={() => recheckConnection(true)}
