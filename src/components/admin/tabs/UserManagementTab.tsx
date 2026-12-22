@@ -8,6 +8,7 @@ import {
   AdminOrderTrackRecord,
 } from '../../../api/adminApi';
 import { useApp } from '../../../context/AppContext';
+import { useAdminConfirmDialog } from '../AdminConfirmModal';
 import {
   Search,
   Wallet,
@@ -102,6 +103,7 @@ function getDepositStatusMeta(status?: string): { label: string; cls: string } {
 
 export const UserManagementTab: React.FC = () => {
   const { addToast } = useApp();
+  const { confirm, dialog: confirmDialog } = useAdminConfirmDialog();
 
   // Default Users-tab Population Overview (Read-Only Summary)
   const [summary, setSummary] = useState<AdminUsersSummary | null>(null);
@@ -360,7 +362,13 @@ export const UserManagementTab: React.FC = () => {
       ? `Are you sure you want to BAN ${targetLabel} (ID: ${user.user_id})? This will block their store and bot access.`
       : `UNBAN ${targetLabel} (ID: ${user.user_id})? This will restore normal account access.`;
 
-    if (!window.confirm(confirmMessage)) return;
+    const ok = await confirm({
+      title: willBan ? 'Ban User Account?' : 'Unban User Account?',
+      message: confirmMessage,
+      confirmLabel: willBan ? 'Ban User' : 'Unban User',
+      variant: willBan ? 'danger' : 'primary',
+    });
+    if (!ok) return;
 
     setBanSubmitting(true);
     try {
@@ -956,7 +964,7 @@ export const UserManagementTab: React.FC = () => {
                 <span className="text-lg font-bold text-amber-300 font-mono block">
                   ₹{(user.total_spent ?? 0).toLocaleString()}
                 </span>
-                <span className="text-[10px] text-[#71717a]">Across all 5 servers</span>
+                <span className="text-[10px] text-[#71717a]">Across all 7 servers</span>
               </div>
             </div>
           </div>
@@ -1378,6 +1386,8 @@ export const UserManagementTab: React.FC = () => {
           </div>
         </div>
       )}
+
+      {confirmDialog}
     </div>
   );
 };

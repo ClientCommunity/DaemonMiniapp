@@ -119,7 +119,7 @@ export const AdminEntryChoiceModal: React.FC<AdminEntryChoiceModalProps> = ({
               </span>
             </div>
             <p className="text-[11px] text-[#71717a] leading-normal">
-              Manage Servers 1–5, stock uploads, UTR approvals, user balances, and system settings.
+              Manage Servers 1–7, stock uploads, UTR approvals, user balances, and system settings.
             </p>
           </div>
           <ArrowRight className="w-4 h-4 text-[#8b5cf6] group-hover:text-white group-hover:translate-x-0.5 transition-all shrink-0 mt-2" />
@@ -129,7 +129,7 @@ export const AdminEntryChoiceModal: React.FC<AdminEntryChoiceModalProps> = ({
         <div className="pt-1 text-center">
           <p className="text-[10px] text-[#71717a] flex items-center justify-center gap-1">
             <Info className="w-3 h-3 text-[#71717a] shrink-0" />
-            <span>You can switch workspaces at any time using the Header toggle button.</span>
+            <span>You can switch workspaces at any time from the Admin Menu.</span>
           </p>
         </div>
       </div>

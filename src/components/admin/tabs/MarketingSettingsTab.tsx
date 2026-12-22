@@ -6,6 +6,7 @@ import {
   DatabaseStats,
 } from '../../../api/adminApi';
 import { useApp } from '../../../context/AppContext';
+import { useAdminConfirmDialog } from '../AdminConfirmModal';
 import {
   Megaphone,
   Gift,
@@ -21,6 +22,7 @@ import {
 
 export const MarketingSettingsTab: React.FC = () => {
   const { addToast } = useApp();
+  const { confirm, dialog: confirmDialog } = useAdminConfirmDialog();
 
   // ============================================================================
   // 1. MASTER BOT STATUS STATE
@@ -45,7 +47,13 @@ export const MarketingSettingsTab: React.FC = () => {
       ? 'Put Bot into MAINTENANCE mode? Non-admin users will be blocked.'
       : 'Set Bot ONLINE? All customers will have immediate access.';
 
-    if (!window.confirm(msg)) return;
+    const ok = await confirm({
+      title: nextStatus === 'off' ? 'Enable Maintenance Mode?' : 'Set Bot Online?',
+      message: msg,
+      confirmLabel: nextStatus === 'off' ? 'Enable Maintenance' : 'Set Online',
+      variant: nextStatus === 'off' ? 'danger' : 'primary',
+    });
+    if (!ok) return;
 
     setBotStatusLoading(true);
     try {
@@ -277,7 +285,13 @@ export const MarketingSettingsTab: React.FC = () => {
   };
 
   const handleDeactivatePromo = async (code: string) => {
-    if (!window.confirm(`Deactivate promo code "${code}"?`)) return;
+    const ok = await confirm({
+      title: 'Deactivate Promo Code',
+      message: `Deactivate promo code "${code}"? Users will no longer be able to redeem it.`,
+      confirmLabel: 'Deactivate',
+      variant: 'danger',
+    });
+    if (!ok) return;
     try {
       const res = await adminApi.deactivatePromoCode(code);
       if (res?.success) {
@@ -334,7 +348,7 @@ export const MarketingSettingsTab: React.FC = () => {
     loadChannelsSettings();
     loadPromoCodes();
     loadDbStats();
-  }, [loadBotStatus, loadResellerSettings, loadForceJoinSettings, loadChannelsSettings, loadPromoCodes]);
+  }, [loadBotStatus, loadResellerSettings, loadForceJoinSettings, loadChannelsSettings, loadPromoCodes, loadDbStats]);
 
   return (
     <div className="space-y-6 pb-12 animate-in fade-in duration-200">
@@ -607,7 +621,7 @@ export const MarketingSettingsTab: React.FC = () => {
                 value={newPromoCode}
                 onChange={(e) => setNewPromoCode(e.target.value.toUpperCase())}
                 required
-                className="w-full bg-[#181820] border border-[#262630] rounded-lg px-2.5 py-1.5 text-xs font-mono uppercase text-white outline-none"
+                className="w-full bg-[#181820] border border-[#262630] rounded-lg px-2.5 py-2 text-base sm:text-xs font-mono uppercase text-white outline-none"
               />
             </div>
 
@@ -622,7 +636,7 @@ export const MarketingSettingsTab: React.FC = () => {
                 onChange={(e) => setNewPromoValue(e.target.value)}
                 required
                 min={1}
-                className="w-full bg-[#181820] border border-[#262630] rounded-lg px-2.5 py-1.5 text-xs text-white outline-none"
+                className="w-full bg-[#181820] border border-[#262630] rounded-lg px-2.5 py-2 text-base sm:text-xs text-white outline-none"
               />
             </div>
 
@@ -636,7 +650,7 @@ export const MarketingSettingsTab: React.FC = () => {
                 value={newPromoMaxUses}
                 onChange={(e) => setNewPromoMaxUses(e.target.value)}
                 min={1}
-                className="w-full bg-[#181820] border border-[#262630] rounded-lg px-2.5 py-1.5 text-xs text-white outline-none"
+                className="w-full bg-[#181820] border border-[#262630] rounded-lg px-2.5 py-2 text-base sm:text-xs text-white outline-none"
               />
             </div>
           </div>
@@ -651,8 +665,59 @@ export const MarketingSettingsTab: React.FC = () => {
           </button>
         </form>
 
-        {/* Promo Codes Table */}
-        <div className="overflow-x-auto no-scrollbar border border-[#262630] rounded-xl">
+        {/* Promo Codes: Mobile Card List */}
+        <div className="md:hidden space-y-2.5">
+          {promoCodes.map((p) => (
+            <div
+              key={p.code}
+              className="bg-[#121217] border border-[#262630] rounded-xl p-3.5 space-y-2.5"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono text-sm font-bold text-white truncate">
+                  {p.code}
+                </span>
+                <span
+                  className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
+                    p.active !== 0
+                      ? 'bg-[#22c55e]/15 text-[#22c55e]'
+                      : 'bg-[#71717a]/15 text-[#71717a]'
+                  }`}
+                >
+                  {p.active !== 0 ? 'Active' : 'Deactivated'}
+                </span>
+              </div>
+              <div className="grid grid-cols-2 gap-2 text-xs">
+                <div>
+                  <span className="text-[10px] text-[#71717a] block">Credit Value</span>
+                  <span className="font-bold text-[#22c55e]">₹{p.value}</span>
+                </div>
+                <div>
+                  <span className="text-[10px] text-[#71717a] block">Uses / Limit</span>
+                  <span className="text-[#a1a1aa] font-medium">
+                    {p.used_count || 0} / {p.max_uses}
+                  </span>
+                </div>
+              </div>
+              {p.active !== 0 && (
+                <button
+                  type="button"
+                  onClick={() => handleDeactivatePromo(p.code)}
+                  className="w-full min-h-[40px] rounded-xl bg-[#ef4444]/10 hover:bg-[#ef4444]/20 border border-[#ef4444]/30 text-[#ef4444] text-xs font-semibold transition-colors cursor-pointer"
+                >
+                  Deactivate Code
+                </button>
+              )}
+            </div>
+          ))}
+          {promoCodes.length === 0 && (
+            <div className="text-center py-6 text-xs text-[#71717a] border border-[#262630] rounded-xl bg-[#121217]">
+              No active promo codes created yet.
+            </div>
+          )}
+        </div>
+
+        {/* Promo Codes Table (Desktop) */}
+        <div className="hidden md:block overflow-x-auto no-scrollbar border border-[#262630] rounded-xl">
           <table className="w-full text-left text-xs">
             <thead className="bg-[#121217] text-[#a1a1aa] border-b border-[#262630]">
               <tr>
@@ -741,7 +806,7 @@ export const MarketingSettingsTab: React.FC = () => {
               Active Database
             </span>
             <span className="text-xs font-mono font-bold text-white truncate block">
-              {dbStats?.filename || 'otp_bot_final.db'}
+              {dbStats?.filename || '—'}
             </span>
             <span className="text-[9px] text-[#22c55e] font-medium mt-0.5 block">SQLite 3 Engine</span>
           </div>
@@ -751,7 +816,7 @@ export const MarketingSettingsTab: React.FC = () => {
               Uncompressed Size
             </span>
             <span className="text-sm font-mono font-extrabold text-white">
-              {dbStats?.size_mb ? `${dbStats.size_mb} MB` : '45.1 MB'}
+              {dbStats?.size_mb !== undefined && dbStats?.size_mb !== null ? `${dbStats.size_mb} MB` : '—'}
             </span>
             <span className="text-[9px] text-[#a1a1aa] font-medium mt-0.5 block">On Server Disk</span>
           </div>
@@ -761,7 +826,7 @@ export const MarketingSettingsTab: React.FC = () => {
               Estimated ZIP Size
             </span>
             <span className="text-sm font-mono font-extrabold text-[#22c55e]">
-              {dbStats?.estimated_zip_mb ? `~${dbStats.estimated_zip_mb} MB` : '~9.2 MB'}
+              {dbStats?.estimated_zip_mb !== undefined && dbStats?.estimated_zip_mb !== null ? `~${dbStats.estimated_zip_mb} MB` : '—'}
             </span>
             <span className="text-[9px] text-[#8b5cf6] font-medium mt-0.5 block">80% Deflate Ratio</span>
           </div>
@@ -771,10 +836,10 @@ export const MarketingSettingsTab: React.FC = () => {
               Registered Records
             </span>
             <span className="text-sm font-mono font-extrabold text-[#38bdf8]">
-              {dbStats?.counts?.users ? `${dbStats.counts.users.toLocaleString()} Users` : '10,000+ Users'}
+              {dbStats?.counts?.users !== undefined && dbStats?.counts?.users !== null ? `${dbStats.counts.users.toLocaleString()} Users` : '—'}
             </span>
             <span className="text-[9px] text-[#a1a1aa] font-medium mt-0.5 block">
-              {dbStats?.counts?.orders ? `${dbStats.counts.orders} Orders` : 'Orders & Deposits'}
+              {dbStats?.counts?.orders !== undefined && dbStats?.counts?.orders !== null ? `${dbStats.counts.orders} Orders` : 'Orders & Deposits'}
             </span>
           </div>
         </div>
@@ -815,6 +880,8 @@ export const MarketingSettingsTab: React.FC = () => {
           </button>
         </div>
       </div>
+
+      {confirmDialog}
     </div>
   );
 };

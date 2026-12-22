@@ -1,7 +1,7 @@
-import React, { Suspense } from 'react';
+import React, { Suspense, useState } from 'react';
 import { useAdmin } from '../../context/AdminContext';
 import { AdminHeader } from './AdminHeader';
-import { AdminNav } from './AdminNav';
+import { AdminDrawer } from './AdminDrawer';
 
 // Code-split admin tabs to ensure fast initial page load and tiny customer bundles
 const OverviewTab = React.lazy(() =>
@@ -29,7 +29,7 @@ const SupportTicketsTab = React.lazy(() =>
 const AdminTabSkeleton: React.FC = () => (
   <div className="w-full space-y-4 animate-pulse pt-2">
     <div className="h-12 bg-[#181820] border border-[#262630] rounded-2xl w-full" />
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
       <div className="h-24 bg-[#181820] border border-[#262630] rounded-2xl" />
       <div className="h-24 bg-[#181820] border border-[#262630] rounded-2xl" />
       <div className="h-24 bg-[#181820] border border-[#262630] rounded-2xl" />
@@ -41,17 +41,21 @@ const AdminTabSkeleton: React.FC = () => (
 
 export const AdminDashboard: React.FC = () => {
   const { activeAdminTab } = useAdmin();
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
   return (
     <div className="min-h-screen w-full bg-[#0b0b0e] text-white flex flex-col font-sans selection:bg-[#7c3aed]/30 selection:text-white">
-      {/* Sticky Header with branding, user ID, connection status, and mode switch button */}
-      <AdminHeader />
+      {/* Compact Sticky Top Bar with Hamburger Menu */}
+      <AdminHeader onOpenDrawer={() => setIsDrawerOpen(true)} />
 
-      {/* 5-Tab Navigation Pill Bar */}
-      <AdminNav />
+      {/* 7-Tab Slide-Over Navigation Drawer */}
+      <AdminDrawer
+        isOpen={isDrawerOpen}
+        onClose={() => setIsDrawerOpen(false)}
+      />
 
       {/* Main Tab Content Viewport */}
-      <main className="flex-1 w-full max-w-5xl mx-auto px-3 sm:px-4 pt-4 sm:pt-6 overflow-y-auto no-scrollbar">
+      <main className="flex-1 w-full max-w-5xl mx-auto px-3 sm:px-4 pt-3 sm:pt-5 pb-[max(24px,env(safe-area-inset-bottom))]">
         <Suspense fallback={<AdminTabSkeleton />}>
           {activeAdminTab === 'overview' && <OverviewTab />}
           {activeAdminTab === 'servers' && <ServerManagementTab />}

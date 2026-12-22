@@ -3,6 +3,7 @@ import { adminApi } from '../../../api/adminApi';
 import { PinnedServiceItem } from '../../../api/endpoints';
 import { useApp } from '../../../context/AppContext';
 import { PinServiceModal, PreselectedServiceInfo } from '../PinServiceModal';
+import { useAdminConfirmDialog } from '../AdminConfirmModal';
 import {
   Pin,
   Plus,
@@ -17,6 +18,7 @@ import {
 
 export const PinnedServicesTab: React.FC = () => {
   const { addToast } = useApp();
+  const { confirm, dialog: confirmDialog } = useAdminConfirmDialog();
   const [pinnedItems, setPinnedItems] = useState<PinnedServiceItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [serverFilter, setServerFilter] = useState<number | null>(null);
@@ -68,7 +70,13 @@ export const PinnedServicesTab: React.FC = () => {
   };
 
   const handleDelete = async (id: number) => {
-    if (!window.confirm('Remove this service from the pinned list?')) return;
+    const ok = await confirm({
+      title: 'Unpin Service',
+      message: 'Remove this service from the pinned storefront list?',
+      confirmLabel: 'Remove',
+      variant: 'danger',
+    });
+    if (!ok) return;
     try {
       const res = await adminApi.deletePinnedService(id);
       if (res?.success) {
@@ -150,7 +158,7 @@ export const PinnedServicesTab: React.FC = () => {
                 </span>
               </h3>
               <p className="text-xs text-[#a1a1aa] mt-0.5">
-                Pin any service from Servers 1–5 to show at the top of the Home Dashboard & each Server tab.
+                Pin any service from Servers 1–7 to show at the top of the Home Dashboard & each Server tab.
               </p>
             </div>
           </div>
@@ -187,7 +195,7 @@ export const PinnedServicesTab: React.FC = () => {
           >
             All Servers
           </button>
-          {[1, 2, 3, 4, 5].map((sNo) => (
+          {[1, 2, 3, 4, 5, 6, 7].map((sNo) => (
             <button
               key={sNo}
               onClick={() => setServerFilter(sNo)}
@@ -213,7 +221,7 @@ export const PinnedServicesTab: React.FC = () => {
           <p className="text-xs text-[#a1a1aa] max-w-sm mx-auto mb-4">
             {serverFilter
               ? `You haven't pinned any services from Server ${serverFilter} yet. Click the button below to pick and pin a service from Server ${serverFilter}.`
-              : "This section shows services you've pinned to the storefront. Click below to choose services from Server 1–5 to pin."}
+              : "This section shows services you've pinned to the storefront. Click below to choose services from Servers 1–7 to pin."}
           </p>
           <button
             onClick={handleOpenAddModal}
@@ -345,7 +353,7 @@ export const PinnedServicesTab: React.FC = () => {
                 rows={4}
                 value={broadcastMessage}
                 onChange={(e) => setBroadcastMessage(e.target.value)}
-                className="w-full bg-[#121217] border border-[#262630] rounded-xl p-3 text-xs text-white outline-none font-mono"
+                className="w-full bg-[#121217] border border-[#262630] rounded-xl p-3 text-base sm:text-xs text-white outline-none font-mono"
               />
             </div>
 
@@ -357,7 +365,7 @@ export const PinnedServicesTab: React.FC = () => {
                 type="text"
                 value={broadcastButtonLabel}
                 onChange={(e) => setBroadcastButtonLabel(e.target.value)}
-                className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-xs text-white outline-none"
+                className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-base sm:text-xs text-white outline-none"
               />
             </div>
 
@@ -391,6 +399,8 @@ export const PinnedServicesTab: React.FC = () => {
           </div>
         </div>
       )}
+
+      {confirmDialog}
     </div>
   );
 };

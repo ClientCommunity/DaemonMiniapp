@@ -43,6 +43,11 @@ export const OverviewTab: React.FC = () => {
 
       if (overviewRes.status === 'fulfilled' && overviewRes.value?.stats) {
         setStats(overviewRes.value.stats);
+      } else if (overviewRes.status === 'fulfilled' && !overviewRes.value?.stats) {
+        throw new Error(
+          (overviewRes.value as { error?: string })?.error ||
+            'Failed to load system overview statistics.'
+        );
       } else if (overviewRes.status === 'rejected') {
         throw new Error('Failed to fetch system overview statistics.');
       }
@@ -106,7 +111,7 @@ export const OverviewTab: React.FC = () => {
           <div className="flex-1 min-w-0 font-medium">{error}</div>
           <button
             onClick={() => fetchOverviewData(true)}
-            className="text-[11px] underline font-semibold hover:text-white"
+            className="min-h-[36px] px-2 text-xs underline font-semibold hover:text-white shrink-0"
           >
             Retry
           </button>
@@ -114,7 +119,7 @@ export const OverviewTab: React.FC = () => {
       )}
 
       {/* Primary KPI Grid (4 Cards) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
         {/* Card 1: Total Users */}
         <div className="bg-[#181820] border border-[#262630] rounded-2xl p-4 shadow-sm hover:border-[#3b3b4a] transition-all">
           <div className="flex items-center justify-between mb-2">
@@ -295,7 +300,7 @@ export const OverviewTab: React.FC = () => {
           </span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
           {/* Provider 1: LZT Market */}
           <div className="bg-[#121217] border border-[#262630] rounded-xl p-3.5 flex flex-col justify-between hover:border-[#3b3b4a] transition-all">
             <div className="flex items-center justify-between mb-2">

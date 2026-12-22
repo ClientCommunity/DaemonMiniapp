@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { useApp } from '../../context/AppContext';
+import { useAdminConfirmDialog } from './AdminConfirmModal';
 import { adminApi } from '../../api/adminApi';
 import { PinnedServiceItem, storeApi } from '../../api/endpoints';
 import { adaptServer1Item, adaptServer2Item } from '../../api/adapters';
@@ -195,6 +196,7 @@ export const PinServiceModal: React.FC<PinServiceModalProps> = ({
   pinnedList = [],
 }) => {
   const { addToast } = useApp();
+  const { confirm, dialog: confirmDialog } = useAdminConfirmDialog();
   const listScrollRef = useRef<HTMLDivElement | null>(null);
   const allAppsContainerRef = useRef<HTMLDivElement | null>(null);
   const fetchedServersRef = useRef<Record<number, boolean>>({});
@@ -352,7 +354,7 @@ export const PinServiceModal: React.FC<PinServiceModalProps> = ({
           : '0'
       );
     } else {
-      if (defaultServer && defaultServer >= 1 && defaultServer <= 5) {
+      if (defaultServer && defaultServer >= 1 && defaultServer <= 7) {
         setActiveServer(defaultServer);
       }
       setSelectedService(null);
@@ -1126,7 +1128,13 @@ export const PinServiceModal: React.FC<PinServiceModalProps> = ({
 
   const handleUnpin = async () => {
     if (!existingPin) return;
-    if (!window.confirm(`Unpin "${existingPin.service_name}" from the store?`)) return;
+    const ok = await confirm({
+      title: 'Unpin Service',
+      message: `Unpin "${existingPin.service_name}" from the storefront?`,
+      confirmLabel: 'Unpin',
+      variant: 'danger',
+    });
+    if (!ok) return;
 
     setSubmitting(true);
     try {
@@ -1993,6 +2001,8 @@ export const PinServiceModal: React.FC<PinServiceModalProps> = ({
           </div>
         </div>
       </div>
+
+      {confirmDialog}
     </div>
   );
 };

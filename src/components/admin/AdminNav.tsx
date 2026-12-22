@@ -10,15 +10,15 @@ import {
   LifeBuoy,
 } from 'lucide-react';
 
-interface TabItem {
+export interface AdminTabItem {
   id: AdminTab;
   label: string;
   shortLabel: string;
-  icon: React.ComponentType<{ className?: string }>;
+  icon: React.ComponentType<{ className?: string; strokeWidth?: number | string }>;
   badge?: string;
 }
 
-const TABS: TabItem[] = [
+export const ADMIN_TABS: AdminTabItem[] = [
   {
     id: 'overview',
     label: 'Overview',
@@ -27,7 +27,7 @@ const TABS: TabItem[] = [
   },
   {
     id: 'servers',
-    label: 'Server 1–5',
+    label: 'Servers 1–7',
     shortLabel: 'Servers',
     icon: Server,
   },
@@ -69,7 +69,7 @@ export const AdminNav: React.FC = () => {
   return (
     <nav className="w-full bg-[#121217] border-b border-[#262630] px-3 py-2.5 overflow-x-auto no-scrollbar shadow-sm">
       <div className="flex items-center gap-2 min-w-max mx-auto max-w-5xl">
-        {TABS.map((tab) => {
+        {ADMIN_TABS.map((tab) => {
           const Icon = tab.icon;
           const isActive = activeAdminTab === tab.id;
 
@@ -85,6 +85,7 @@ export const AdminNav: React.FC = () => {
               aria-current={isActive ? 'page' : undefined}
             >
               <Icon
+                strokeWidth={1.75}
                 className={`w-4 h-4 transition-transform ${
                   isActive ? 'text-white scale-110' : 'text-[#71717a]'
                 }`}

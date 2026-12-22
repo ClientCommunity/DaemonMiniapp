@@ -4,6 +4,7 @@ import {
   AdminWebsiteBroadcastItem,
 } from '../../../api/adminApi';
 import { useApp } from '../../../context/AppContext';
+import { useAdminConfirmDialog } from '../AdminConfirmModal';
 import {
   BellRing,
   Send,
@@ -53,6 +54,7 @@ function formatExpiryCountdown(expiresIso?: string): string {
 
 export const WebsiteBroadcastsTab: React.FC = () => {
   const { addToast } = useApp();
+  const { confirm, dialog: confirmDialog } = useAdminConfirmDialog();
 
   const [broadcasts, setBroadcasts] = useState<AdminWebsiteBroadcastItem[]>([]);
   const [pushSubscribers, setPushSubscribers] = useState<number>(0);
@@ -198,7 +200,13 @@ export const WebsiteBroadcastsTab: React.FC = () => {
   };
 
   const handleDelete = async (item: AdminWebsiteBroadcastItem) => {
-    if (!window.confirm(`Delete broadcast "${item.title}"? It will be removed from all website users immediately.`)) {
+    const ok = await confirm({
+      title: 'Delete Broadcast',
+      message: `Delete broadcast "${item.title}"? It will be removed from all website users immediately.`,
+      confirmLabel: 'Delete',
+      variant: 'danger',
+    });
+    if (!ok) {
       return;
     }
     setDeletingId(item.id);
@@ -748,6 +756,8 @@ export const WebsiteBroadcastsTab: React.FC = () => {
           </div>
         </div>
       )}
+
+      {confirmDialog}
     </div>
   );
 };

@@ -32,6 +32,7 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import { PinServiceModal, PreselectedServiceInfo } from '../PinServiceModal';
+import { useAdminConfirmDialog } from '../AdminConfirmModal';
 import { PinnedServiceItem } from '../../../api/endpoints';
 const PinnedServicesTab = React.lazy(() => import('./PinnedServicesTab').then(m => ({ default: m.PinnedServicesTab })));
 
@@ -39,6 +40,7 @@ type ServerSubTab = 'server1' | 'server2' | 'server3_4' | 'server5' | 'pinned';
 
 export const ServerManagementTab: React.FC = () => {
   const { addToast, refreshVirtualServer } = useApp();
+  const { confirm, prompt: promptDialog, dialog: confirmDialog } = useAdminConfirmDialog();
   const [subTab, setSubTab] = useState<ServerSubTab>('server1');
 
   // ============================================================================
@@ -312,7 +314,13 @@ export const ServerManagementTab: React.FC = () => {
   };
 
   const handleDeleteStockItem = async (phone: string) => {
-    if (!window.confirm(`Are you sure you want to delete session account ${phone}?`)) return;
+    const ok = await confirm({
+      title: 'Delete Session Account',
+      message: `Are you sure you want to delete session account ${phone}? This cannot be undone.`,
+      confirmLabel: 'Delete',
+      variant: 'danger',
+    });
+    if (!ok) return;
     try {
       const res = await adminApi.deleteServer2Stock(phone);
       if (res?.success) {
@@ -327,7 +335,25 @@ export const ServerManagementTab: React.FC = () => {
   };
 
   const handleUpdateStockPrice = async (item: { phone: string; price: number; country_name?: string; account_year?: number }) => {
-    const newPriceStr = window.prompt(`Enter new price (₹) for +${item.phone.replace(/^\+/, '')} (${item.country_name || 'Global'} ${item.account_year || ''}):`, item.price.toString());
+    const newPriceStr = await promptDialog({
+      title: 'Update Session Price',
+      message: `Set new price for +${item.phone.replace(/^\+/, '')} (${item.country_name || 'Global'} ${item.account_year || ''}).`,
+      confirmLabel: 'Save Price',
+      variant: 'primary',
+      promptConfig: {
+        label: 'Price (INR)',
+        defaultValue: item.price.toString(),
+        type: 'number',
+        min: '1',
+        step: '1',
+        inputMode: 'numeric',
+        prefix: '₹',
+        validate: (val) => {
+          const n = parseInt(val, 10);
+          return isNaN(n) || n <= 0 ? 'Enter a valid positive integer price.' : null;
+        },
+      },
+    });
     if (!newPriceStr) return;
     const newPrice = parseInt(newPriceStr, 10);
     if (isNaN(newPrice) || newPrice <= 0) {
@@ -664,7 +690,13 @@ export const ServerManagementTab: React.FC = () => {
   };
 
   const handleDeleteSmmProvider = async (providerId: number, name: string) => {
-    if (!window.confirm(`Are you sure you want to delete SMM provider "${name}"?`)) return;
+    const ok = await confirm({
+      title: 'Delete SMM Provider',
+      message: `Are you sure you want to delete SMM provider "${name}"?`,
+      confirmLabel: 'Delete Provider',
+      variant: 'danger',
+    });
+    if (!ok) return;
     try {
       const res = await adminApi.deleteSmmProvider(providerId);
       if (res?.success) {
@@ -692,7 +724,7 @@ export const ServerManagementTab: React.FC = () => {
 
   return (
     <div className="space-y-6 pb-12 animate-in fade-in duration-200">
-      {/* Sub-navigation Pills for Servers 1-5 */}
+      {/* Sub-navigation Pills for Servers 1-7 */}
       <div className="flex items-center gap-2 overflow-x-auto no-scrollbar p-1.5 bg-[#181820] border border-[#262630] rounded-2xl">
         <button
           onClick={() => setSubTab('server1')}
@@ -1449,8 +1481,107 @@ export const ServerManagementTab: React.FC = () => {
               </div>
             )}
 
-            {/* Table */}
-            <div className="overflow-x-auto no-scrollbar border border-[#262630] rounded-xl">
+            {/* Server 2 Stock: Mobile Card List */}
+            <div className="md:hidden space-y-2.5">
+              {s2Stock
+                .filter((item) =>
+                  s2Search ? item.phone.toLowerCase().includes(s2Search.toLowerCase()) : true
+                )
+                .map((item) => {
+                  const country = item.country_name || 'Global';
+                  const serviceId = `${country}_${item.quality_tier}_${item.account_year || 2023}`;
+                  const pinned = isServicePinned(2, serviceId);
+                  return (
+                    <div
+                      key={item.phone}
+                      className="bg-[#121217] border border-[#262630] rounded-xl p-3.5 space-y-2.5"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-mono text-sm font-bold text-white truncate">
+                          {item.phone}
+                        </span>
+                        <span
+                          className={`text-[10px] font-bold px-2 py-0.5 rounded-full border shrink-0 ${
+                            item.quality_tier === 'good'
+                              ? 'bg-[#22c55e]/15 text-[#22c55e] border-[#22c55e]/30'
+                              : 'bg-[#eab308]/15 text-[#eab308] border-[#eab308]/30'
+                          }`}
+                        >
+                          {item.quality_tier === 'good' ? 'Good' : 'Cheap'}
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2 text-xs">
+                        <div>
+                          <span className="text-[10px] text-[#71717a] block">Country / Year</span>
+                          <span className="text-[#a1a1aa]">
+                            {country} • {item.account_year || '2023'}
+                          </span>
+                        </div>
+                        <div>
+                          <span className="text-[10px] text-[#71717a] block">Price / 2FA</span>
+                          <span className="font-bold text-[#22c55e]">₹{item.price}</span>
+                          <span className="text-[#71717a] ml-1.5">
+                            {item.twofa ? '• 2FA' : '• No 2FA'}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2 pt-1 border-t border-[#262630]">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setQuickPinModal({
+                              isOpen: true,
+                              service: {
+                                server_no: 2,
+                                service_id: serviceId,
+                                service_name: `${country} ${item.account_year || 2023} (${item.quality_tier === 'good' ? 'Good' : 'Cheap'})`,
+                                category_name: `Telegram ${item.quality_tier.toUpperCase()} Session`,
+                                country_name: country,
+                                price: item.price,
+                                badge: 'Hot',
+                              },
+                            })
+                          }
+                          className={`flex-1 min-h-[38px] rounded-lg border text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors ${
+                            pinned
+                              ? 'text-amber-400 bg-amber-500/15 border-amber-500/30'
+                              : 'text-[#a1a1aa] bg-[#181820] border-[#262630] hover:text-amber-400'
+                          }`}
+                        >
+                          <Pin className={`w-3.5 h-3.5 ${pinned ? 'fill-amber-400 text-amber-400' : ''}`} />
+                          <span>{pinned ? 'Pinned' : 'Pin'}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleUpdateStockPrice(item)}
+                          className="flex-1 min-h-[38px] rounded-lg bg-[#7c3aed]/15 border border-[#7c3aed]/30 text-[#a78bfa] text-xs font-semibold flex items-center justify-center gap-1.5"
+                        >
+                          <Edit2 className="w-3.5 h-3.5" />
+                          <span>Price</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteStockItem(item.phone)}
+                          aria-label={`Delete ${item.phone}`}
+                          className="min-h-[38px] min-w-[40px] rounded-lg bg-[#ef4444]/10 border border-[#ef4444]/30 text-[#ef4444] flex items-center justify-center"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              {s2Stock.length === 0 && (
+                <div className="text-center py-8 text-xs text-[#71717a] border border-[#262630] rounded-xl bg-[#121217]">
+                  No active session accounts found in stock.
+                </div>
+              )}
+            </div>
+
+            {/* Table (Desktop) */}
+            <div className="hidden md:block overflow-x-auto no-scrollbar border border-[#262630] rounded-xl">
               <table className="w-full text-left text-xs">
                 <thead className="bg-[#121217] text-[#a1a1aa] border-b border-[#262630]">
                   <tr>
@@ -2278,7 +2409,53 @@ export const ServerManagementTab: React.FC = () => {
           {/* SMM Orders Section */}
           {smmSubSection === 'orders' && (
             <div className="bg-[#181820] border border-[#262630] rounded-2xl p-5 shadow-sm">
-              <div className="overflow-x-auto no-scrollbar">
+              {/* SMM Orders: Mobile Card List */}
+              <div className="md:hidden space-y-2.5">
+                {smmOrders.map((o) => (
+                  <div
+                    key={o.id}
+                    className="bg-[#121217] border border-[#262630] rounded-xl p-3.5 space-y-2"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-xs font-bold text-white">#{o.id}</span>
+                      <span
+                        className={`text-[10px] font-bold px-2 py-0.5 rounded-full capitalize ${
+                          o.status === 'completed'
+                            ? 'bg-[#22c55e]/15 text-[#22c55e]'
+                            : 'bg-[#f59e0b]/15 text-[#f59e0b]'
+                        }`}
+                      >
+                        {o.status}
+                      </span>
+                    </div>
+                    <p className="text-xs font-medium text-white truncate">
+                      {o.service_name || `Service #${o.service_id}`}
+                    </p>
+                    <div className="grid grid-cols-3 gap-2 text-xs pt-1 border-t border-[#262630]">
+                      <div>
+                        <span className="text-[10px] text-[#71717a] block">User ID</span>
+                        <span className="font-mono text-[#a1a1aa]">{o.user_id}</span>
+                      </div>
+                      <div>
+                        <span className="text-[10px] text-[#71717a] block">Qty</span>
+                        <span className="text-white font-medium">{o.quantity}</span>
+                      </div>
+                      <div className="text-right">
+                        <span className="text-[10px] text-[#71717a] block">Charge</span>
+                        <span className="font-bold text-[#22c55e]">₹{o.charge}</span>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+                {smmOrders.length === 0 && (
+                  <div className="text-center py-6 text-xs text-[#71717a] border border-[#262630] rounded-xl bg-[#121217]">
+                    No SMM orders recorded yet.
+                  </div>
+                )}
+              </div>
+
+              {/* SMM Orders Table (Desktop) */}
+              <div className="hidden md:block overflow-x-auto no-scrollbar">
                 <table className="w-full text-left text-xs">
                   <thead className="bg-[#121217] text-[#a1a1aa] border-b border-[#262630]">
                     <tr>
@@ -2352,6 +2529,8 @@ export const ServerManagementTab: React.FC = () => {
           pinnedList={pinnedList}
         />
       )}
+
+      {confirmDialog}
     </div>
   );
 };

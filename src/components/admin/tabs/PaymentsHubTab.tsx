@@ -6,6 +6,7 @@ import {
   CustomPayment,
 } from '../../../api/adminApi';
 import { useApp } from '../../../context/AppContext';
+import { useAdminConfirmDialog } from '../AdminConfirmModal';
 import {
   CreditCard,
   CheckCircle2,
@@ -215,6 +216,7 @@ const ProofLightboxModal: React.FC<ProofLightboxModalProps> = ({
 
 export const PaymentsHubTab: React.FC = () => {
   const { addToast } = useApp();
+  const { confirm, dialog: confirmDialog } = useAdminConfirmDialog();
   const [activeSection, setActiveSection] = useState<'pending' | 'fampay' | 'bsc' | 'custom' | 'limits'>('pending');
 
   // ============================================================================
@@ -261,7 +263,13 @@ export const PaymentsHubTab: React.FC = () => {
       addToast('Invalid deposit ID', 'error');
       return;
     }
-    if (!window.confirm(`Approve deposit of ₹${dep.amount} for User #${dep.user_id}? This will atomically credit their wallet.`)) return;
+    const ok = await confirm({
+      title: 'Approve Deposit?',
+      message: `Approve deposit of ₹${dep.amount} for User #${dep.user_id}? This will atomically credit their wallet.`,
+      confirmLabel: 'Approve & Credit',
+      variant: 'primary',
+    });
+    if (!ok) return;
     setProcessingId(depId);
     try {
       const res = await adminApi.approveDeposit(depId, dep.amount);
@@ -417,7 +425,13 @@ export const PaymentsHubTab: React.FC = () => {
   };
 
   const handleDeleteFampay = async (id: number) => {
-    if (!window.confirm('Are you sure you want to delete this FamPay gateway?')) return;
+    const ok = await confirm({
+      title: 'Delete FamPay Gateway',
+      message: 'Are you sure you want to delete this FamPay gateway?',
+      confirmLabel: 'Delete',
+      variant: 'danger',
+    });
+    if (!ok) return;
     try {
       const res = await adminApi.deleteFampayGateway(id);
       if (res?.success) {
@@ -493,7 +507,13 @@ export const PaymentsHubTab: React.FC = () => {
   };
 
   const handleDeleteCustomPayment = async (id: number) => {
-    if (!window.confirm('Are you sure you want to delete this custom payment method?')) return;
+    const ok = await confirm({
+      title: 'Delete Custom Payment',
+      message: 'Are you sure you want to delete this custom payment method?',
+      confirmLabel: 'Delete',
+      variant: 'danger',
+    });
+    if (!ok) return;
     try {
       const res = await adminApi.deleteCustomPayment(id);
       if (res?.success) {
@@ -660,7 +680,13 @@ export const PaymentsHubTab: React.FC = () => {
       addToast(`Insufficient USDT balance. Maximum available: ${bscUsdtBalance} USDT.`, 'error');
       return;
     }
-    if (!window.confirm(`Withdraw ${amt} USDT (BEP-20) to ${addr}?`)) {
+    const ok = await confirm({
+      title: 'Confirm USDT Withdrawal',
+      message: `Withdraw ${amt} USDT (BEP-20) to ${addr}?`,
+      confirmLabel: 'Withdraw USDT',
+      variant: 'warning',
+    });
+    if (!ok) {
       return;
     }
     setWithdrawingBsc(true);
@@ -1677,6 +1703,8 @@ export const PaymentsHubTab: React.FC = () => {
           </div>
         </div>
       )}
+
+      {confirmDialog}
     </div>
   );
 };

@@ -276,7 +276,7 @@ export const SupportTicketsTab: React.FC = () => {
   };
 
   return (
-    <div className="w-full space-y-3 pb-10">
+    <div className="w-full space-y-3 pb-[max(24px,env(safe-area-inset-bottom))]">
       {/* Header & Filter Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 bg-[#14141d] border border-[#262630] rounded-2xl p-3.5">
         <div className="flex items-center gap-2.5">
@@ -638,7 +638,7 @@ export const SupportTicketsTab: React.FC = () => {
                       }
                     }}
                     placeholder="Write an admin reply... (Enter to send)"
-                    className="flex-1 bg-[#181820] border border-[#262630] rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-[#71717a] focus:outline-none focus:ring-2 focus:ring-[#7c3aed]/50 resize-none max-h-24"
+                    className="flex-1 bg-[#181820] border border-[#262630] rounded-xl px-3.5 py-2.5 text-base sm:text-xs text-white placeholder-[#71717a] focus:outline-none focus:ring-2 focus:ring-[#7c3aed]/50 resize-none max-h-24"
                   />
                   <button
                     type="submit"
