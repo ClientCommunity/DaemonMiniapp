@@ -178,7 +178,13 @@ export const SupportTicketsTab: React.FC = () => {
   const shouldForceScrollRef = useRef(false);
   const prevMsgCountRef = useRef(0);
   const prevTicketIdRef = useRef<number | null>(null);
+  const activeTicketIdRef = useRef<number | null>(null);
   const openSeqRef = useRef(0);
+  const manualOpenSeqRef = useRef(0);
+  const isManualLoadingRef = useRef(false);
+  const listSeqRef = useRef(0);
+
+  activeTicketIdRef.current = selectedTicket?.id ?? null;
 
   const isMobileFullscreenOpen = activeAdminTab === 'tickets' && mobileShowChat && Boolean(selectedTicket);
 
@@ -255,19 +261,24 @@ export const SupportTicketsTab: React.FC = () => {
   };
 
   const loadTickets = useCallback(async () => {
+    const seq = ++listSeqRef.current;
     setIsLoadingList(true);
     setListError(null);
     try {
       const res = await adminSupportApi.listTickets(statusFilter);
+      if (seq !== listSeqRef.current) return;
       if (res?.success && Array.isArray(res.tickets)) {
         setTickets(res.tickets);
       } else {
         setListError((res as { error?: string })?.error || 'Could not load support tickets.');
       }
     } catch (err: any) {
+      if (seq !== listSeqRef.current) return;
       setListError(err?.message || 'Network error while loading support tickets.');
     } finally {
-      setIsLoadingList(false);
+      if (seq === listSeqRef.current) {
+        setIsLoadingList(false);
+      }
     }
   }, [statusFilter]);
 
@@ -293,19 +304,39 @@ export const SupportTicketsTab: React.FC = () => {
   }, [tickets, searchQuery]);
 
   const openThread = useCallback(async (ticketId: number, silent = false) => {
+    // Do not let a background 5s poll preempt an in-flight manual load
+    if (silent && isManualLoadingRef.current) return;
+
     const seq = ++openSeqRef.current;
+    let manualSeq = 0;
     if (!silent) {
+      manualSeq = ++manualOpenSeqRef.current;
+      isManualLoadingRef.current = true;
       setIsLoadingThread(true);
       setThreadError(null);
       setShowActionsSheet(false);
       setPendingAction(null);
-      setUnreadWhileScrolled(0);
-      shouldForceScrollRef.current = true;
     }
     try {
       const res = await adminSupportApi.getTicket(ticketId);
       if (seq !== openSeqRef.current) return;
       if (res?.success && res.ticket) {
+        const isSwitchingTicket = activeTicketIdRef.current !== res.ticket.id;
+        if (!silent && isSwitchingTicket) {
+          // Clear draft reply & attachment so text/screenshots never leak to another user
+          setReplyText('');
+          setReplyFile(null);
+          setReplyPreview((prev) => {
+            if (prev) window.URL.revokeObjectURL(prev);
+            return null;
+          });
+          if (replyFileInputRef.current) {
+            replyFileInputRef.current.value = '';
+          }
+          setShowQuickReplies(false);
+          setUnreadWhileScrolled(0);
+          shouldForceScrollRef.current = true;
+        }
         setSelectedTicket(res.ticket);
         setMessages(res.messages || []);
         setThreadError(null);
@@ -325,7 +356,8 @@ export const SupportTicketsTab: React.FC = () => {
         addToast(msg, 'error', 'Error');
       }
     } finally {
-      if (!silent && seq === openSeqRef.current) {
+      if (!silent && manualSeq === manualOpenSeqRef.current) {
+        isManualLoadingRef.current = false;
         setIsLoadingThread(false);
       }
     }
@@ -380,7 +412,11 @@ export const SupportTicketsTab: React.FC = () => {
     if (isNewTicket || shouldForceScrollRef.current) {
       shouldForceScrollRef.current = false;
       requestAnimationFrame(() => {
-        chatEndRef.current?.scrollIntoView({ behavior: isNewTicket ? 'auto' : 'smooth' });
+        if (isNewTicket && messagesContainerRef.current) {
+          messagesContainerRef.current.scrollTop = messagesContainerRef.current.scrollHeight;
+        } else {
+          chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+        }
         setUnreadWhileScrolled(0);
         setShowScrollBottom(false);
       });
@@ -398,22 +434,25 @@ export const SupportTicketsTab: React.FC = () => {
 
   const submitReply = async () => {
     if (!selectedTicket || isSending || (!replyText.trim() && !replyFile)) return;
+    const targetTicketId = selectedTicket.id;
     setIsSending(true);
     try {
       const res = await adminSupportApi.replyTicket(
-        selectedTicket.id,
+        targetTicketId,
         replyText.trim(),
         undefined,
         replyFile
       );
       if (res?.success && res.ticket) {
-        shouldForceScrollRef.current = true;
         triggerAdminHaptic('success');
-        setSelectedTicket(res.ticket);
-        setMessages(res.messages || []);
-        setReplyText('');
-        setShowQuickReplies(false);
-        clearAdminFile();
+        if (activeTicketIdRef.current === targetTicketId) {
+          shouldForceScrollRef.current = true;
+          setSelectedTicket(res.ticket);
+          setMessages(res.messages || []);
+          setReplyText('');
+          setShowQuickReplies(false);
+          clearAdminFile();
+        }
         void loadTickets();
       } else {
         triggerAdminHaptic('error');
@@ -434,17 +473,20 @@ export const SupportTicketsTab: React.FC = () => {
 
   const handleStatusChange = async (newStatus: SupportTicketStatus) => {
     if (!selectedTicket || isUpdatingStatus) return;
+    const targetTicketId = selectedTicket.id;
     setIsUpdatingStatus(true);
     try {
-      const res = await adminSupportApi.updateStatus(selectedTicket.id, newStatus);
+      const res = await adminSupportApi.updateStatus(targetTicketId, newStatus);
       if (res?.success && res.ticket) {
         triggerAdminHaptic('success');
-        setSelectedTicket(res.ticket);
-        setMessages(res.messages || []);
-        setPendingAction(null);
-        setShowActionsSheet(false);
+        if (activeTicketIdRef.current === targetTicketId) {
+          setSelectedTicket(res.ticket);
+          setMessages(res.messages || []);
+          setPendingAction(null);
+          setShowActionsSheet(false);
+        }
         addToast(
-          `Ticket #${selectedTicket.id} marked ${newStatus.replace('_', ' ')}`,
+          `Ticket #${targetTicketId} marked ${newStatus.replace('_', ' ')}`,
           'success',
           'Status Updated'
         );
@@ -793,7 +835,7 @@ export const SupportTicketsTab: React.FC = () => {
               {/* Ticket Context Strip (Subject / Order ID / Quick View User) */}
               <div className="shrink-0 px-3 py-2 bg-[#12121a] border-b border-[#22222e] flex items-center justify-between gap-2 text-[11px]">
                 <div className="min-w-0 flex-1 flex items-center gap-2 flex-wrap">
-                  <span className="font-semibold text-white truncate max-w-[65%]">
+                  <span className="font-semibold text-white truncate min-w-0">
                     {selectedTicket.subject}
                   </span>
                   {selectedTicket.order_id && (
