@@ -1174,6 +1174,19 @@ html.ivory .bg-gradient-to-r.from-\[\#121217\] {
   }
 }
 
+@keyframes page-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-page-fade-in {
+  animation: page-fade-in 0.2s ease-out;
+}
+
 /* ==========================================================================
    Offer Theme (Festive Ruby & Gold Gift-Style Edition)
    Activates when <html class="dark offer"> is applied by AppContext
@@ -1205,12 +1218,15 @@ html.offer .bg-\[\#0B0F17\] {
 }
 
 html.offer .bg-\[\#121217\],
+html.offer .bg-\[\#14141c\],
+html.offer .bg-\[\#14141d\],
 html.offer .bg-\[\#15151c\],
 html.offer .bg-\[\#181820\] {
   background-color: #26111E !important;
 }
 
 html.offer .border-\[\#262630\],
+html.offer .border-\[\#2b2b3d\],
 html.offer .border-\[\#181820\]\/40 {
   border-color: #4A1F38 !important;
 }

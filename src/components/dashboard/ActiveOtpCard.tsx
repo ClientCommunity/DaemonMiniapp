@@ -26,7 +26,7 @@ export const ActiveOtpCard: React.FC = () => {
 
   // Trigger physical haptic vibration and audio chime immediately when SMS status becomes 'received'
   useEffect(() => {
-    if (activeOtpSession?.status === 'received' && prevStatusRef.current !== 'received') {
+    if (activeOtpSession?.status === 'received' && prevStatusRef.current === 'waiting') {
       hapticFeedback.success();
       playOtpArrivedSoundOnce(activeOtpSession?.orderId);
     }

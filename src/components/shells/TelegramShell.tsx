@@ -205,7 +205,7 @@ export const TelegramShell: React.FC<TelegramShellProps> = ({
 
       {/* Main View Container */}
       <main className={`flex-1 px-4 pt-2 overflow-y-auto no-scrollbar ${isIvory ? 'pb-8' : 'pb-28'}`}>
-        <div key={activeTab} className="animate-fade-in">
+        <div key={activeTab} className="animate-page-fade-in">
           {activeTab === 'home' && (
             <DashboardView onOpenTransferModal={onOpenTransferModal} />
           )}

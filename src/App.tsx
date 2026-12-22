@@ -273,7 +273,14 @@ const AppContent: React.FC<AppContentProps> = ({ currentRoute, onNavigate }) => 
         tg.ready();
         tg.expand();
         tg.enableClosingConfirmation?.();
-        const headerColor = theme === 'ivory' ? '#F7F6F2' : theme === 'light' ? '#ffffff' : '#0b0b0e';
+        const headerColor =
+          theme === 'ivory'
+            ? '#F7F6F2'
+            : theme === 'light'
+            ? '#ffffff'
+            : theme === 'offer'
+            ? '#1A0B14'
+            : '#0b0b0e';
         tg.setHeaderColor?.(headerColor);
         tg.setBackgroundColor?.(headerColor);
       }

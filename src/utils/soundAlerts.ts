@@ -5,6 +5,7 @@
  */
 
 let sharedAudioCtx: AudioContext | null = null;
+let audioUnlocked = false;
 
 function getAudioContext(): AudioContext | null {
   if (typeof window === 'undefined') return null;
@@ -14,6 +15,7 @@ function getAudioContext(): AudioContext | null {
   if (!Ctx) return null;
   if (!sharedAudioCtx || sharedAudioCtx.state === 'closed') {
     sharedAudioCtx = new Ctx();
+    audioUnlocked = false;
   }
   return sharedAudioCtx;
 }
@@ -22,6 +24,9 @@ export function unlockAudio(): void {
   try {
     const ctx = getAudioContext();
     if (!ctx) return;
+    if (audioUnlocked && ctx.state === 'running') {
+      return;
+    }
     if (ctx.state === 'suspended') {
       void ctx.resume();
     }
@@ -31,6 +36,7 @@ export function unlockAudio(): void {
     source.buffer = buffer;
     source.connect(ctx.destination);
     source.start(0);
+    audioUnlocked = true;
   } catch {
     // Ignore audio unlock errors on restricted devices
   }

@@ -1475,7 +1475,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
           ]);
           playNumberPurchasedSound();
           hapticFeedback.success();
-          addToast(`Number allocated: ${realPhone}. Waiting for SMS code...`, 'success', 'Number Ready');
+          addToast(`Number allocated: ${realPhone}. Waiting for SMS code...`, 'success', 'Number Ready', 3500);
         }
         return { ok: true };
       }
@@ -1597,7 +1597,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
             }
           } catch {}
           playOtpArrivedSoundOnce(orderId);
-          addToast(`SMS Code received for ${phoneOrId}: ${receivedCode}`, 'success', 'OTP Code Arrived!');
+          addToast(`SMS Code received for ${phoneOrId}: ${receivedCode}`, 'success', 'OTP Code Arrived!', 3500);
           setHistory((hPrev) =>
             hPrev.map((item) =>
               item.id === orderId
@@ -1646,7 +1646,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
             // ignore
           }
           playOtpArrivedSoundOnce(orderId);
-          addToast(`SMS Code received for ${phoneOrId}: ${receivedCode}`, 'success', 'OTP Code Arrived!');
+          addToast(`SMS Code received for ${phoneOrId}: ${receivedCode}`, 'success', 'OTP Code Arrived!', 3500);
           setHistory((hPrev) =>
             hPrev.map((item) =>
               item.id === orderId

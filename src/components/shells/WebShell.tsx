@@ -201,7 +201,7 @@ export const WebShell: React.FC<WebShellProps> = ({
 
       {/* Main View Container: responsive pb-24 on mobile vs pb-8 on desktop */}
       <main className={`flex-1 w-full pt-2 overflow-y-auto no-scrollbar ${isIvory ? 'pb-8' : 'pb-24 md:pb-8'}`}>
-        <div key={activeTab} className="animate-fade-in">
+        <div key={activeTab} className="animate-page-fade-in">
           {activeTab === 'home' && (
             <DashboardView onOpenTransferModal={onOpenTransferModal} />
           )}
