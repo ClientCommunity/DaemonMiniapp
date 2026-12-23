@@ -55,7 +55,9 @@ export const BottomNav: React.FC = () => {
             activeTab === 'settings' ||
             activeTab === 'security' ||
             activeTab === 'support' ||
-            activeTab === 'notifications'))
+            activeTab === 'notifications' ||
+            activeTab === 'appearance' ||
+            activeTab === 'refer'))
     );
     return idx >= 0 ? idx : 0;
   })();
@@ -94,34 +96,28 @@ export const BottomNav: React.FC = () => {
       return;
     }
 
-    const prevBtn = tabRefs.current[prevIdx]!;
     const token = ++animTokenRef.current;
-    const prevM = measureTab(trackEl, prevBtn);
     const nextM = measureTab(trackEl, nextBtn);
 
-    if (prevM.width <= 0 || nextM.width <= 0) {
+    if (nextM.width <= 0) {
       snapIndicator(activeIdx);
       return;
     }
 
-    const prevPad = Math.max(10, prevM.width * 0.22);
     const nextPad = Math.max(10, nextM.width * 0.22);
-    const prevLineW = Math.max(16, prevM.width - prevPad * 2);
     const nextLineW = Math.max(16, nextM.width - nextPad * 2);
 
-    // 1. Reset icon hop and lock underline start frame (pure GPU transform)
+    // Let CSS retarget an interrupted glide from its current on-screen position.
+    line.style.transition = 'transform 340ms cubic-bezier(0.34, 1.32, 0.54, 1)';
+    line.style.width = `${nextLineW}px`;
+    line.style.transform = `translate3d(${nextM.left + nextPad}px, 0, 0) scaleX(1)`;
+    line.style.opacity = '1';
+
     iconRefs.current.forEach((iconEl) => {
       if (iconEl) iconEl.classList.remove('sa-icon-hop');
     });
 
-    line.style.transition = 'none';
-    line.style.opacity = '1';
-    line.style.width = `${nextLineW}px`;
-    line.style.transform = `translate3d(${prevM.left + prevPad}px, 0, 0) scaleX(${(prevLineW / nextLineW).toFixed(3)})`;
-
-    void line.offsetWidth;
-
-    // 2. Fire icon spring hop + single clean GPU slide transition (no setTimeout stutter)
+    // Give the previous hop a frame to clear before replaying on a rapid return.
     let raf2Id: number | null = null;
     const rafId = requestAnimationFrame(() => {
       if (token !== animTokenRef.current) return;
@@ -131,10 +127,6 @@ export const BottomNav: React.FC = () => {
         // Icon squash-and-hop
         const targetIcon = iconRefs.current[activeIdx];
         if (targetIcon) targetIcon.classList.add('sa-icon-hop');
-
-        // Smooth single-pass spring glide underline (pure GPU translate3d)
-        line.style.transition = 'transform 340ms cubic-bezier(0.34, 1.32, 0.54, 1)';
-        line.style.transform = `translate3d(${nextM.left + nextPad}px, 0, 0) scaleX(1)`;
       });
     });
 

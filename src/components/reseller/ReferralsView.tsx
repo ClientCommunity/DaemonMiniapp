@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
+import { useDashboardSection } from '../common/DashboardPage';
 import { ResellerEngine } from '../reseller/ResellerEngine';
 import {
   ArrowLeft,
@@ -18,6 +19,7 @@ export const ReferralsView: React.FC = () => {
   const isLight = theme === 'light';
 
   const [subTab, setSubTab] = useState<'standard' | 'reseller'>('standard');
+  useDashboardSection(subTab);
   const [copiedRef, setCopiedRef] = useState(false);
 
   const referralLink = user.telegramId

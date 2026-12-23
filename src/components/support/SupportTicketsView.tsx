@@ -18,6 +18,7 @@ import {
 import { supportApi } from '../../api/endpoints';
 import { isTelegramWebApp } from '../../api/client';
 import { useApp } from '../../context/AppContext';
+import { useDashboardSection } from '../common/DashboardPage';
 import { SupportMessage, SupportTicket, SupportTicketCategory, SupportTicketStatus } from '../../types';
 
 const getStatusBadge = (status: SupportTicketStatus, isIvory: boolean, isLight: boolean) => {
@@ -170,6 +171,7 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
   const [isLoadingList, setIsLoadingList] = useState(true);
   const [listError, setListError] = useState<string | null>(null);
   const [view, setView] = useState<'list' | 'create' | 'chat'>('list');
+  useDashboardSection(view);
   const [listFilter, setListFilter] = useState<'all' | 'active' | 'closed'>('all');
   const [listSearch, setListSearch] = useState('');
 
@@ -203,7 +205,6 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const replyFileInputRef = useRef<HTMLInputElement | null>(null);
   const chatScrollRef = useRef<HTMLDivElement | null>(null);
-  const chatEndRef = useRef<HTMLDivElement | null>(null);
   const isNearBottomRef = useRef<boolean>(true);
   const lastTicketIdRef = useRef<number | null>(null);
 
@@ -396,12 +397,14 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
     if (switchedTicket) {
       lastTicketIdRef.current = activeTicket.id;
       isNearBottomRef.current = true;
-      chatEndRef.current?.scrollIntoView({ behavior: 'auto' });
-      return;
     }
-    if (isNearBottomRef.current) {
-      chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-    }
+    const thread = chatScrollRef.current;
+    if (!thread || !isNearBottomRef.current) return;
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    thread.scrollTo({
+      top: thread.scrollHeight,
+      behavior: switchedTicket || reduceMotion ? 'auto' : 'smooth',
+    });
   }, [messages.length, activeTicket?.id, view]);
 
   useEffect(() => {
@@ -1163,7 +1166,6 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
               </div>
             );
           })}
-          <div ref={chatEndRef} />
         </div>
 
         {/* Sticky Composer */}

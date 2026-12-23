@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useApp } from '../../context/AppContext';
+import { useDashboardSection } from '../common/DashboardPage';
 import { Server1Lzt } from './Server1Lzt';
 import { Server2Sessions } from './Server2Sessions';
 import { Server34Otp } from './Server34Otp';
@@ -149,6 +150,8 @@ export const StorefrontView: React.FC = () => {
     return 'hub';
   });
 
+  useDashboardSection(viewMode === 'hub' ? 'hub' : `server-${selectedServer}`);
+
   // Open dedicated server view automatically if user clicks a Pinned Deal or external shortcut
   useEffect(() => {
     const onPinned = () => {
@@ -213,9 +216,6 @@ export const StorefrontView: React.FC = () => {
     hapticFeedback.light();
     setSelectedServer(serverId);
     setViewMode('server');
-    try {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    } catch {}
   };
 
   const handleBackToHub = () => {

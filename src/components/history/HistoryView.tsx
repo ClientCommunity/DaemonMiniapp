@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { useDashboardSection } from '../common/DashboardPage';
 import { useApp } from '../../context/AppContext';
 import { OrderCategory, HistoryItem } from '../../types';
 import { historyApi, orderApi } from '../../api/endpoints';
@@ -58,6 +59,7 @@ export const HistoryView: React.FC = () => {
     } catch {}
     return 'personal';
   });
+  useDashboardSection(historySection === 'active' ? 'active' : historyScope);
   const [apiHistory, setApiHistory] = useState<HistoryItem[]>([]);
   const [isLoadingApiHistory, setIsLoadingApiHistory] = useState(false);
   const [activeCategory, setActiveCategory] = useState<OrderCategory | 'all'>('all');

@@ -18,23 +18,10 @@ import { NotificationsView } from '../notifications/NotificationsView';
 import { AppearanceView } from '../settings/AppearanceView';
 import { ReferralsView } from '../reseller/ReferralsView';
 import { HamburgerDrawer } from '../common/HamburgerDrawer';
-import { DepthZoomStage } from '../common/DepthZoomStage';
+import { DashboardPage } from '../common/DashboardPage';
 import { P2PTransferModal } from '../profile/P2PTransferModal';
 import { TermsAcceptanceModal } from '../common/TermsAcceptanceModal';
 
-const TAB_ORDER = [
-  'home',
-  'store',
-  'deposit',
-  'history',
-  'profile',
-  'settings',
-  'security',
-  'support',
-  'notifications',
-  'appearance',
-  'refer',
-] as const;
 import {
   LayoutDashboard,
   ShoppingBag,
@@ -74,7 +61,6 @@ export const WebShell: React.FC<WebShellProps> = ({
 }) => {
   const { activeTab, setActiveTab, theme, addToast } = useApp();
   const [isDrawerOpen, setIsDrawerOpen] = React.useState(false);
-  const mainRef = React.useRef<HTMLElement | null>(null);
   const [supportOrderId, setSupportOrderId] = React.useState<string | null>(() => {
     try {
       const oid = sessionStorage.getItem('krish_support_order_id');
@@ -88,13 +74,6 @@ export const WebShell: React.FC<WebShellProps> = ({
   const isLight = theme === 'light';
   const isIvory = theme === 'ivory';
   const isOffer = theme === 'offer';
-  const surfaceBg = isIvory
-    ? '#F7F6F2'
-    : isOffer
-    ? '#1A0B14'
-    : isLight
-    ? '#F8FAFC'
-    : '#0B0F17';
 
   React.useEffect(() => {
     const onOpenSupport = () => {
@@ -223,13 +202,8 @@ export const WebShell: React.FC<WebShellProps> = ({
       <GlobalRecoveryBanner />
 
       {/* Main View Container: responsive pb-24 on mobile vs pb-8 on desktop */}
-      <main ref={mainRef} className={`flex-1 w-full pt-2 overflow-y-auto no-scrollbar ${isIvory ? 'pb-8' : 'pb-24 md:pb-8'}`}>
-        <DepthZoomStage
-          viewKey={activeTab}
-          viewOrder={TAB_ORDER}
-          surfaceBg={surfaceBg}
-          scrollContainerRef={mainRef}
-        >
+      <main className={`flex-1 w-full pt-2 ${isIvory ? 'pb-8' : 'pb-24 md:pb-8'}`}>
+        <DashboardPage>
           {activeTab === 'home' && (
             <DashboardView onOpenTransferModal={onOpenTransferModal} />
           )}
@@ -251,7 +225,7 @@ export const WebShell: React.FC<WebShellProps> = ({
           {activeTab === 'notifications' && <NotificationsView />}
           {activeTab === 'appearance' && <AppearanceView />}
           {activeTab === 'refer' && <ReferralsView />}
-        </DepthZoomStage>
+        </DashboardPage>
       </main>
 
       {/* Bottom Navigation (Dark & Light modes on mobile viewports) */}

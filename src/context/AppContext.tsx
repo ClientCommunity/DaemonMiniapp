@@ -193,6 +193,17 @@ export interface AppContextType {
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
+// A tab change or OTP tick should only serialize the value that changed.
+function usePersistedValue(key: string, value: unknown) {
+  useEffect(() => {
+    try {
+      localStorage.setItem(`${LOCAL_STORAGE_KEY}_${key}`, JSON.stringify(value));
+    } catch {
+      // Storage can be unavailable or full in a WebView.
+    }
+  }, [key, value]);
+}
+
 export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   // Load initial state from localStorage or fallback
   const getSavedState = <T,>(key: string, defaultValue: T): T => {
@@ -430,36 +441,17 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   // Invariant 1: Transferable Balance = Math.max(0, user.balance - user.promoBalance)
   const transferableBalance = Math.max(0, user.balance - user.promoBalance);
 
-  // Persist state updates to localStorage
-  useEffect(() => {
-    try {
-      localStorage.setItem(`${LOCAL_STORAGE_KEY}_user`, JSON.stringify(user));
-      localStorage.setItem(`${LOCAL_STORAGE_KEY}_currency`, JSON.stringify(currency));
-      localStorage.setItem(`${LOCAL_STORAGE_KEY}_activeTab`, JSON.stringify(activeTab));
-      localStorage.setItem(`${LOCAL_STORAGE_KEY}_selectedServer`, JSON.stringify(selectedServer));
-      localStorage.setItem(`${LOCAL_STORAGE_KEY}_activeOtp`, JSON.stringify(activeOtpSession));
-      localStorage.setItem(`${LOCAL_STORAGE_KEY}_activeNumbers`, JSON.stringify(activeNumbers));
-      localStorage.setItem(`${LOCAL_STORAGE_KEY}_activeInvoice`, JSON.stringify(activeInvoice));
-      localStorage.setItem(`${LOCAL_STORAGE_KEY}_history`, JSON.stringify(history));
-      localStorage.setItem(`${LOCAL_STORAGE_KEY}_reseller`, JSON.stringify(resellerConfig));
-      localStorage.setItem(`${LOCAL_STORAGE_KEY}_credentialsModal`, JSON.stringify(purchasedCredentialsModal));
-      localStorage.setItem(`${LOCAL_STORAGE_KEY}_server2Modal`, JSON.stringify(purchasedServer2Modal));
-    } catch {
-      // localStorage quota or private mode fallback
-    }
-  }, [
-    user,
-    currency,
-    activeTab,
-    selectedServer,
-    activeOtpSession,
-    activeNumbers,
-    activeInvoice,
-    history,
-    resellerConfig,
-    purchasedCredentialsModal,
-    purchasedServer2Modal,
-  ]);
+  usePersistedValue('user', user);
+  usePersistedValue('currency', currency);
+  usePersistedValue('activeTab', activeTab);
+  usePersistedValue('selectedServer', selectedServer);
+  usePersistedValue('activeOtp', activeOtpSession);
+  usePersistedValue('activeNumbers', activeNumbers);
+  usePersistedValue('activeInvoice', activeInvoice);
+  usePersistedValue('history', history);
+  usePersistedValue('reseller', resellerConfig);
+  usePersistedValue('credentialsModal', purchasedCredentialsModal);
+  usePersistedValue('server2Modal', purchasedServer2Modal);
 
   // Guarantee state preservation when user switches to external UPI / authenticator apps
   useEffect(() => {

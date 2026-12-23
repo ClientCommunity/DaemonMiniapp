@@ -1,5 +1,6 @@
 import cwalletCardImg from '../../assets/cwallet-card.jpg';
 import React, { useState, useEffect, useRef } from 'react';
+import { useDashboardSection } from '../common/DashboardPage';
 import { useApp } from '../../context/AppContext';
 import { PaymentMethodType, BscInvoice } from '../../types';
 import { depositApi, ManualMethodItem } from '../../api/endpoints';
@@ -409,6 +410,8 @@ export const DepositHub: React.FC = () => {
       return Boolean(activeInvoice);
     }
   });
+
+  useDashboardSection(isIvory || hasPickedMethod ? selectedMethod : 'methods');
 
   // Real-world countdown timer for active invoice
   const [timeLeft, setTimeLeft] = useState<number>(() => {

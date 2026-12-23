@@ -23,6 +23,7 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
+import { useDashboardSection } from '../common/DashboardPage';
 import { webAuthApi, WebSettingsResponse } from '../../api/endpoints';
 import { isTelegramWebApp } from '../../api/client';
 import { DeveloperApiSection } from './DeveloperApiSection';
@@ -57,6 +58,8 @@ export const SettingsView: React.FC = () => {
     } catch {}
     return 'telegram';
   });
+
+  useDashboardSection(activeSubTab);
 
   useEffect(() => {
     const onOpenTelegram = () => {
