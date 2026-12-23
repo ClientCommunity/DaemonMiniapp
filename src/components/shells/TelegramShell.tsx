@@ -18,8 +18,23 @@ import { NotificationsView } from '../notifications/NotificationsView';
 import { AppearanceView } from '../settings/AppearanceView';
 import { ReferralsView } from '../reseller/ReferralsView';
 import { HamburgerDrawer } from '../common/HamburgerDrawer';
+import { DepthZoomStage } from '../common/DepthZoomStage';
 import { P2PTransferModal } from '../profile/P2PTransferModal';
 import { TermsAcceptanceModal } from '../common/TermsAcceptanceModal';
+
+const TAB_ORDER = [
+  'home',
+  'store',
+  'deposit',
+  'history',
+  'profile',
+  'settings',
+  'security',
+  'support',
+  'notifications',
+  'appearance',
+  'refer',
+] as const;
 
 export interface TelegramShellProps {
   isTransferModalOpen: boolean;
@@ -66,6 +81,13 @@ export const TelegramShell: React.FC<TelegramShellProps> = ({
   });
   const isIvory = theme === 'ivory';
   const isOffer = theme === 'offer';
+  const surfaceBg = isIvory
+    ? '#F7F6F2'
+    : isOffer
+    ? '#1A0B14'
+    : theme === 'light'
+    ? '#f0f2f7'
+    : '#0b0b0e';
 
   useEffect(() => {
     const onOpenSupport = () => {
@@ -205,7 +227,7 @@ export const TelegramShell: React.FC<TelegramShellProps> = ({
 
       {/* Main View Container */}
       <main className={`flex-1 px-4 pt-2 overflow-y-auto no-scrollbar ${isIvory ? 'pb-8' : 'pb-28'}`}>
-        <div key={activeTab} className="animate-page-fade-in">
+        <DepthZoomStage viewKey={activeTab} viewOrder={TAB_ORDER} surfaceBg={surfaceBg}>
           {activeTab === 'home' && (
             <DashboardView onOpenTransferModal={onOpenTransferModal} />
           )}
@@ -227,7 +249,7 @@ export const TelegramShell: React.FC<TelegramShellProps> = ({
           {activeTab === 'notifications' && <NotificationsView />}
           {activeTab === 'appearance' && <AppearanceView />}
           {activeTab === 'refer' && <ReferralsView />}
-        </div>
+        </DepthZoomStage>
       </main>
 
       {/* Persistent Sticky Bottom Navigation Bar (Dark & Light modes only) */}
