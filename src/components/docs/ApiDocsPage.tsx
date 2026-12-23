@@ -111,12 +111,23 @@ const SERVICE_EXAMPLES: Record<
 > = {
   1: {
     label: 'S1 · Economy TG',
-    query: '/services?server=1&search=India&limit=20',
-    desc: 'Lists ready-to-login Telegram accounts from Server 1 by country.',
-    tip: 'Copy country and price into POST /orders/buy -> item.',
+    query: '/services?server=1&search=India&spam=no&twofa=yes&offline=7&sort=price_low&limit=20',
+    desc: 'Lists ready-to-login Telegram accounts from Server 1 by country. Supports optional filter overrides: spam (no/yes/any), geoblock (no/yes/any), login_mail (yes/no/any), premium (yes/no/any), offline (any or 1-3650 days), twofa (no/yes/any), published_from / published_to (YYYY-MM-DD or any), and sort (az/price_low/price_high/stock_high/stock_low). Also available: GET/POST /server1/filters and GET /server1/check?country=India.',
+    tip: 'Copy country and price into POST /orders/buy -> item, and optionally pass the same filters object.',
     response: `{
   "success": true,
   "server": 1,
+  "filters": {
+    "spam": "no",
+    "geoblock": "no",
+    "login_mail": "any",
+    "premium": "any",
+    "offline": "7",
+    "twofa": "yes",
+    "published_from": "any",
+    "published_to": "any",
+    "sort": "price_low"
+  },
   "total": 14,
   "items": [
     {
