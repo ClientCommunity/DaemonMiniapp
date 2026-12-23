@@ -32,7 +32,8 @@ function measureTab(trackEl: HTMLElement, tabEl: HTMLElement) {
 }
 
 export const BottomNav: React.FC = () => {
-  const { activeTab, setActiveTab } = useApp();
+  const { activeTab, setActiveTab, theme } = useApp();
+  const isOffer = theme === 'offer';
   const { isEnabled: isWebNotificationsEnabled, unreadCount } = useWebsiteNotifications();
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
 
@@ -176,7 +177,13 @@ export const BottomNav: React.FC = () => {
   };
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 max-w-[430px] mx-auto bg-[#121217]/95 backdrop-blur-xl border-t border-[#262630] pb-[max(10px,env(safe-area-inset-bottom))] pt-2 px-3">
+    <nav
+      className={`fixed bottom-0 left-0 right-0 z-50 max-w-[430px] mx-auto backdrop-blur-xl border-t pb-[max(10px,env(safe-area-inset-bottom))] pt-2 px-3 ${
+        isOffer
+          ? 'bg-[#26111E]/95 border-[#4A1F38]'
+          : 'bg-[#121217]/95 border-[#262630]'
+      }`}
+    >
       <div ref={trackRef} className="nav-track items-center justify-around">
         {/* Bottom Animated Arc Underline */}
         <div ref={lineRef} className="sa-line" aria-hidden="true" />
@@ -207,14 +214,20 @@ export const BottomNav: React.FC = () => {
                   <Icon
                     className={`w-5 h-5 transition-colors duration-200 ${
                       isActive
-                        ? 'text-[#8b5cf6]'
+                        ? isOffer
+                          ? 'text-[#F59E0B]'
+                          : 'text-[#8b5cf6]'
+                        : isOffer
+                        ? 'text-[#D6B4C8] group-hover:text-[#FFF7ED]'
                         : 'text-[#a1a1aa] group-hover:text-white'
                     }`}
                     strokeWidth={isActive ? 2.3 : 1.8}
                   />
                   {item.id === 'profile' && isWebNotificationsEnabled && unreadCount > 0 && (
                     <span
-                      className="absolute -top-0.5 -right-1 w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ring-[#121217]"
+                      className={`absolute -top-0.5 -right-1 w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ${
+                        isOffer ? 'ring-[#26111E]' : 'ring-[#121217]'
+                      }`}
                       aria-label={`${unreadCount} unread notifications`}
                     />
                   )}
@@ -222,7 +235,13 @@ export const BottomNav: React.FC = () => {
 
                 <span
                   className={`text-[11px] mt-1 tracking-tight font-medium transition-colors ${
-                    isActive ? 'text-white font-bold' : 'text-[#a1a1aa] group-hover:text-white'
+                    isActive
+                      ? isOffer
+                        ? 'text-[#FFF7ED] font-bold'
+                        : 'text-white font-bold'
+                      : isOffer
+                      ? 'text-[#D6B4C8] group-hover:text-[#FFF7ED]'
+                      : 'text-[#a1a1aa] group-hover:text-white'
                   }`}
                 >
                   {item.label}

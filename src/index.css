@@ -1242,8 +1242,266 @@ html.offer .text-\[\#c4b5fd\] {
 }
 
 .offer-gift-ribbon {
-  background: linear-gradient(90deg, #9D174D 0%, #D97706 50%, #9D174D 100%);
-  box-shadow: 0 2px 10px rgba(245, 158, 11, 0.25);
+  background: linear-gradient(90deg, #9D174D 0%, #92400E 50%, #9D174D 100%);
+  color: #FFF7ED;
+  box-shadow: 0 2px 10px rgba(157, 23, 77, 0.28);
+}
+
+/* Gift Theme Button System (Scoped strictly to html.offer) */
+html.offer .btn-25d-primary {
+  background: #F59E0B !important;
+  color: #1A0B14 !important;
+  border-color: rgba(251, 191, 36, 0.4) !important;
+  box-shadow: 0 1px 2px rgba(26, 11, 20, 0.35), inset 0 1px 0 rgba(255, 247, 237, 0.28) !important;
+}
+html.offer .btn-25d-primary:hover {
+  background: #FBBF24 !important;
+  filter: none !important;
+}
+html.offer .btn-25d-emerald {
+  background: #34D399 !important;
+  color: #1A0B14 !important;
+  border-color: rgba(52, 211, 153, 0.35) !important;
+}
+html.offer .btn-25d-secondary {
+  background: #331628 !important;
+  color: #FFF7ED !important;
+  border-color: #4A1F38 !important;
+}
+html.offer .btn-25d-secondary:hover {
+  background: #421D32 !important;
+  border-color: #6B2C52 !important;
+}
+
+/* Gift Theme ATM Wallet Card */
+html.offer .atm-wallet-card {
+  background:
+    radial-gradient(110% 85% at 92% 8%, rgba(245, 158, 11, 0.16) 0%, transparent 56%),
+    radial-gradient(90% 75% at 6% 96%, rgba(157, 23, 77, 0.22) 0%, transparent 58%),
+    linear-gradient(145deg, #421D32 0%, #26111E 54%, #1A0B14 100%) !important;
+  box-shadow: 0 12px 28px -8px rgba(10, 4, 8, 0.65), inset 0 1px 0 rgba(255, 247, 237, 0.1) !important;
+  color: #FFF7ED !important;
+}
+html.offer .atm-wallet-card .atm-text-muted {
+  color: #D6B4C8 !important;
+}
+html.offer .atm-wallet-card .atm-text-subtle {
+  color: #C49BB3 !important;
+}
+
+/* Gift Theme Pinned Deal Pills & Store Server Cards */
+html.offer .pinned-deal-pill {
+  background-color: #26111E !important;
+  border: 1px solid #4A1F38 !important;
+  box-shadow: 0 4px 12px rgba(10, 4, 8, 0.38), inset 0 1px 0 rgba(255, 247, 237, 0.05) !important;
+}
+html.offer .pinned-deal-pill:hover {
+  background-color: #331628 !important;
+  border-color: rgba(245, 158, 11, 0.45) !important;
+}
+html.offer .store-server-card {
+  background: #26111E !important;
+  border: 1px solid #4A1F38 !important;
+  box-shadow: 0 2px 6px rgba(10, 4, 8, 0.28) !important;
+}
+html.offer .store-server-card:hover {
+  background: #331628 !important;
+  border-color: rgba(245, 158, 11, 0.45) !important;
+  box-shadow: 0 6px 16px rgba(10, 4, 8, 0.36) !important;
+}
+
+/* Gift Theme Scoped Customer Dashboard Surfaces, Accents, Rings & Shadows */
+html.offer [data-gift-shell="true"] .bg-\[\#0b0b0e\]\/90,
+html.offer [data-gift-shell="true"] .bg-\[\#0b0b0e\]\/95,
+html.offer [data-gift-shell="true"] .bg-\[\#0B0F17\]\/90,
+html.offer [data-gift-shell="true"] .bg-\[\#0B0F17\]\/95,
+html.offer [data-gift-overlay="true"] .bg-\[\#0b0b0e\] {
+  background-color: rgba(26, 11, 20, 0.94) !important;
+}
+html.offer [data-gift-shell="true"] .bg-\[\#121217\]\/90,
+html.offer [data-gift-shell="true"] .bg-\[\#121217\]\/95,
+html.offer [data-gift-shell="true"] .bg-\[\#14141c\]\/95,
+html.offer [data-gift-shell="true"] .bg-\[\#15151c\]\/95,
+html.offer [data-gift-shell="true"] .bg-\[\#181820\]\/90,
+html.offer [data-gift-shell="true"] .bg-\[\#181820\]\/95 {
+  background-color: rgba(38, 17, 30, 0.94) !important;
+}
+html.offer [data-gift-shell="true"] .bg-\[\#1c1c26\],
+html.offer [data-gift-shell="true"] .bg-\[\#1e1e28\],
+html.offer [data-gift-shell="true"] .bg-\[\#1f1f2b\],
+html.offer [data-gift-shell="true"] .bg-\[\#1f2030\],
+html.offer [data-gift-shell="true"] .bg-\[\#20202b\],
+html.offer [data-gift-shell="true"] .bg-\[\#232331\],
+html.offer [data-gift-shell="true"] .bg-\[\#262630\],
+html.offer [data-gift-shell="true"] .bg-\[\#182032\],
+html.offer [data-gift-shell="true"] .bg-\[\#121826\],
+html.offer [data-gift-overlay="true"] .bg-\[\#1c1c26\],
+html.offer [data-gift-overlay="true"] .bg-\[\#1e1e28\],
+html.offer [data-gift-overlay="true"] .bg-\[\#262630\] {
+  background-color: #331628 !important;
+}
+html.offer [data-gift-shell="true"] .hover\:bg-\[\#181820\]:hover,
+html.offer [data-gift-shell="true"] .hover\:bg-\[\#1e1e28\]:hover,
+html.offer [data-gift-shell="true"] .hover\:bg-\[\#1f293d\]:hover,
+html.offer [data-gift-shell="true"] .hover\:bg-\[\#262630\]:hover,
+html.offer [data-gift-shell="true"] .hover\:bg-\[\#2b2b3d\]:hover,
+html.offer [data-gift-shell="true"] .hover\:bg-\[\#323244\]:hover,
+html.offer [data-gift-overlay="true"] .hover\:bg-\[\#262630\]:hover {
+  background-color: #421D32 !important;
+}
+html.offer [data-gift-shell="true"] .border-\[\#232C3F\],
+html.offer [data-gift-shell="true"] .border-\[\#2e2e3d\],
+html.offer [data-gift-shell="true"] .border-\[\#323244\],
+html.offer [data-gift-shell="true"] .border-\[\#38384a\],
+html.offer [data-gift-shell="true"] .border-\[\#262630\]\/80,
+html.offer [data-gift-shell="true"] .border-\[\#262630\]\/60,
+html.offer [data-gift-overlay="true"] .border-\[\#262630\],
+html.offer [data-gift-overlay="true"] .border-\[\#2b2b3d\] {
+  border-color: #4A1F38 !important;
+}
+html.offer [data-gift-shell="true"] .bg-\[\#7C3AED\],
+html.offer [data-gift-shell="true"] .bg-\[\#7c3aed\],
+html.offer [data-gift-shell="true"] .bg-\[\#6d28d9\],
+html.offer [data-gift-shell="true"] .bg-\[\#6D28D9\],
+html.offer [data-gift-overlay="true"] .bg-\[\#7C3AED\],
+html.offer [data-gift-overlay="true"] .bg-\[\#7c3aed\] {
+  background-color: #F59E0B !important;
+  color: #1A0B14 !important;
+}
+html.offer [data-gift-shell="true"] .bg-\[\#7C3AED\]:hover,
+html.offer [data-gift-shell="true"] .bg-\[\#7c3aed\]:hover,
+html.offer [data-gift-shell="true"] .hover\:bg-\[\#6d28d9\]:hover,
+html.offer [data-gift-shell="true"] .hover\:bg-\[\#7c3aed\]:hover,
+html.offer [data-gift-shell="true"] .hover\:bg-\[\#8b5cf6\]:hover,
+html.offer [data-gift-overlay="true"] .bg-\[\#7c3aed\]:hover {
+  background-color: #FBBF24 !important;
+}
+html.offer [data-gift-shell="true"] .border-\[\#7c3aed\],
+html.offer [data-gift-shell="true"] .border-\[\#7C3AED\],
+html.offer [data-gift-shell="true"] .border-\[\#8b5cf6\],
+html.offer [data-gift-shell="true"] .border-violet-500,
+html.offer [data-gift-shell="true"] .border-purple-500,
+html.offer [data-gift-shell="true"] .focus\:border-\[\#7c3aed\]:focus,
+html.offer [data-gift-shell="true"] .focus\:border-\[\#8b5cf6\]:focus,
+html.offer [data-gift-shell="true"] .focus\:border-violet-500:focus,
+html.offer [data-gift-overlay="true"] .border-\[\#7c3aed\],
+html.offer [data-gift-overlay="true"] .focus\:border-\[\#8b5cf6\]:focus {
+  border-color: #F59E0B !important;
+}
+html.offer [data-gift-shell="true"] .ring-\[\#7c3aed\],
+html.offer [data-gift-shell="true"] .ring-\[\#8b5cf6\],
+html.offer [data-gift-shell="true"] .ring-violet-500,
+html.offer [data-gift-shell="true"] .focus\:ring-\[\#7c3aed\]:focus,
+html.offer [data-gift-shell="true"] .focus\:ring-\[\#8b5cf6\]:focus,
+html.offer [data-gift-shell="true"] .focus\:ring-violet-500:focus {
+  --tw-ring-color: rgba(245, 158, 11, 0.45) !important;
+}
+html.offer [data-gift-shell="true"] .bg-\[\#7c3aed\]\/10,
+html.offer [data-gift-shell="true"] .bg-\[\#7c3aed\]\/15,
+html.offer [data-gift-shell="true"] .bg-\[\#7c3aed\]\/20,
+html.offer [data-gift-shell="true"] .bg-\[\#8b5cf6\]\/10,
+html.offer [data-gift-shell="true"] .bg-\[\#8b5cf6\]\/15,
+html.offer [data-gift-shell="true"] .bg-\[\#8b5cf6\]\/20,
+html.offer [data-gift-shell="true"] .bg-violet-500\/10,
+html.offer [data-gift-shell="true"] .bg-violet-500\/15,
+html.offer [data-gift-shell="true"] .bg-violet-500\/20,
+html.offer [data-gift-shell="true"] .bg-purple-500\/10,
+html.offer [data-gift-shell="true"] .bg-purple-500\/15,
+html.offer [data-gift-shell="true"] .bg-purple-500\/20,
+html.offer [data-gift-overlay="true"] .bg-\[\#7c3aed\]\/10,
+html.offer [data-gift-overlay="true"] .bg-\[\#7c3aed\]\/15,
+html.offer [data-gift-overlay="true"] .bg-\[\#8b5cf6\]\/15 {
+  background-color: rgba(245, 158, 11, 0.14) !important;
+}
+html.offer [data-gift-shell="true"] .text-\[\#7c3aed\],
+html.offer [data-gift-shell="true"] .text-\[\#7C3AED\],
+html.offer [data-gift-shell="true"] .text-violet-400,
+html.offer [data-gift-shell="true"] .text-violet-300,
+html.offer [data-gift-shell="true"] .text-purple-400,
+html.offer [data-gift-shell="true"] .text-purple-300,
+html.offer [data-gift-overlay="true"] .text-\[\#8b5cf6\],
+html.offer [data-gift-overlay="true"] .text-\[\#a78bfa\],
+html.offer [data-gift-overlay="true"] .text-violet-400 {
+  color: #FBBF24 !important;
+}
+html.offer [data-gift-shell="true"] .shadow-violet-500\/20,
+html.offer [data-gift-shell="true"] .shadow-violet-500\/25,
+html.offer [data-gift-shell="true"] .shadow-purple-500\/20,
+html.offer [data-gift-shell="true"] .shadow-purple-500\/25,
+html.offer [data-gift-shell="true"] .shadow-\[\#7c3aed\]\/20,
+html.offer [data-gift-shell="true"] .shadow-\[\#7c3aed\]\/25,
+html.offer [data-gift-shell="true"] .shadow-\[\#7c3aed\]\/30 {
+  --tw-shadow-color: rgba(245, 158, 11, 0.18) !important;
+}
+html.offer [data-gift-shell="true"] .text-\[\#a1a1aa\],
+html.offer [data-gift-shell="true"] .text-\[\#94a3b8\],
+html.offer [data-gift-overlay="true"] .text-\[\#a1a1aa\] {
+  color: #D6B4C8 !important;
+}
+
+/* Additional nested surfaces, hover states & borders for Gift theme */
+html.offer [data-gift-shell="true"] .bg-\[\#1a1a24\],
+html.offer [data-gift-shell="true"] .bg-\[\#1f1f2a\],
+html.offer [data-gift-shell="true"] .bg-\[\#252536\],
+html.offer [data-gift-overlay="true"] .bg-\[\#1a1a24\],
+html.offer [data-gift-overlay="true"] .bg-\[\#1f1f2a\],
+html.offer [data-gift-overlay="true"] .bg-\[\#252536\] {
+  background-color: #331628 !important;
+}
+html.offer [data-gift-shell="true"] .hover\:bg-\[\#1f1f2a\]:hover,
+html.offer [data-gift-shell="true"] .hover\:bg-\[\#20202c\]:hover,
+html.offer [data-gift-overlay="true"] .hover\:bg-\[\#1f1f2a\]:hover {
+  background-color: #421D32 !important;
+}
+html.offer [data-gift-shell="true"] .border-\[\#2a2a38\],
+html.offer [data-gift-shell="true"] .border-\[\#272738\],
+html.offer [data-gift-shell="true"] .border-\[\#343448\],
+html.offer [data-gift-shell="true"] .border-\[\#262635\],
+html.offer [data-gift-overlay="true"] .border-\[\#2a2a38\],
+html.offer [data-gift-overlay="true"] .border-\[\#272738\],
+html.offer [data-gift-overlay="true"] .border-\[\#343448\] {
+  border-color: #4A1F38 !important;
+}
+
+/* Gift Theme Gradient CTA & Hero Overrides (solid bg rules cannot override background-image) */
+html.offer [data-gift-shell="true"] .bg-gradient-to-r.from-\[\#7c3aed\],
+html.offer [data-gift-shell="true"] .bg-gradient-to-r.from-\[\#7C3AED\],
+html.offer [data-gift-shell="true"] .bg-gradient-to-r.from-violet-600,
+html.offer [data-gift-overlay="true"] .bg-gradient-to-r.from-\[\#7c3aed\],
+html.offer [data-gift-overlay="true"] .bg-gradient-to-r.from-\[\#7C3AED\],
+html.offer [data-gift-overlay="true"] .bg-gradient-to-r.from-violet-600 {
+  background-image: none !important;
+  background-color: #F59E0B !important;
+  color: #1A0B14 !important;
+  box-shadow: 0 2px 8px rgba(26, 11, 20, 0.32) !important;
+}
+html.offer [data-gift-shell="true"] .bg-gradient-to-r.from-\[\#7c3aed\]:hover,
+html.offer [data-gift-shell="true"] .bg-gradient-to-r.from-\[\#7C3AED\]:hover,
+html.offer [data-gift-shell="true"] .bg-gradient-to-r.from-violet-600:hover,
+html.offer [data-gift-overlay="true"] .bg-gradient-to-r.from-\[\#7c3aed\]:hover,
+html.offer [data-gift-overlay="true"] .bg-gradient-to-r.from-\[\#7C3AED\]:hover {
+  background-color: #FBBF24 !important;
+}
+html.offer [data-gift-shell="true"] .bg-gradient-to-r.from-\[\#181820\] {
+  background-image: linear-gradient(135deg, #331628 0%, #26111E 100%) !important;
+  border: 1px solid #4A1F38 !important;
+}
+html.offer [data-gift-shell="true"] .bg-gradient-to-r.from-\[\#7c3aed\]\/15 {
+  background-image: linear-gradient(90deg, rgba(245, 158, 11, 0.14) 0%, rgba(52, 211, 153, 0.1) 100%) !important;
+  border-color: rgba(245, 158, 11, 0.35) !important;
+}
+html.offer [data-gift-shell="true"] .shadow-violet-glow,
+html.offer [data-gift-shell="true"] .shadow-violet-glow-sm,
+html.offer [data-gift-overlay="true"] .shadow-violet-glow,
+html.offer [data-gift-overlay="true"] .shadow-violet-glow-sm {
+  box-shadow: 0 2px 10px rgba(245, 158, 11, 0.2) !important;
+}
+html.offer [data-gift-shell="true"] .border-\[\#7c3aed\]\/30,
+html.offer [data-gift-shell="true"] .border-\[\#7c3aed\]\/40,
+html.offer [data-gift-shell="true"] .border-\[\#7c3aed\]\/50,
+html.offer [data-gift-shell="true"] .border-\[\#7c3aed\]\/60,
+html.offer [data-gift-shell="true"] .border-\[\#8b5cf6\]\/50 {
+  border-color: rgba(245, 158, 11, 0.42) !important;
 }
 
 /* ==========================================================================

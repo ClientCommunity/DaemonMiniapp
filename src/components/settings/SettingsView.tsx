@@ -21,6 +21,7 @@ import {
   AlertCircle,
   ChevronDown,
   ChevronRight,
+  Gift,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { useDashboardSection } from '../common/DashboardPage';
@@ -43,6 +44,7 @@ export const SettingsView: React.FC = () => {
 
   const isLight = theme === 'light';
   const isIvory = theme === 'ivory';
+  const isOffer = theme === 'offer';
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const [activeSubTab, setActiveSubTab] = useState<'telegram' | 'developer' | 'profile' | 'preferences'>(() => {
@@ -1180,6 +1182,8 @@ export const SettingsView: React.FC = () => {
                           className={
                             isIvory
                               ? 'w-full py-3.5 px-4 rounded-xl font-bold text-xs text-white bg-[#14532D] hover:bg-[#166534] transition-colors flex items-center justify-center gap-2 shadow-sm cursor-pointer disabled:opacity-50'
+                              : isOffer
+                              ? 'w-full py-3.5 px-4 rounded-xl font-bold text-xs text-[#1A0B14] bg-[#F59E0B] hover:bg-[#FBBF24] active:scale-[0.99] transition-all flex items-center justify-center gap-2 shadow-md cursor-pointer disabled:opacity-50'
                               : 'w-full py-3.5 px-4 rounded-xl font-bold text-xs text-white bg-gradient-to-r from-[#7C3AED] to-[#6D28D9] hover:from-[#6D28D9] hover:to-[#5B21B6] active:scale-[0.99] transition-all flex items-center justify-center gap-2 shadow-md shadow-[#7C3AED]/30 cursor-pointer disabled:opacity-50'
                           }
                         >
@@ -1733,15 +1737,23 @@ export const SettingsView: React.FC = () => {
                     ? 'bg-[#FFFFFF] border-[#E8E6E0] shadow-sm'
                     : isLight
                     ? 'bg-[#FAF8FF] border-[#E5DCF4]'
+                    : isOffer
+                    ? 'bg-[#26111E] border-[#4A1F38]'
                     : 'bg-[#1a1a24] border-[#2a2a38]'
                 }`}>
                   <div className="flex items-center justify-between gap-2 flex-wrap">
                     <div className="flex items-center gap-3">
                       <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${
-                        isIvory ? 'bg-[#ECFDF5] border border-[#BBF7D0] text-[#14532D]' : 'bg-amber-500/10 text-amber-500'
+                        isIvory
+                          ? 'bg-[#ECFDF5] border border-[#BBF7D0] text-[#14532D]'
+                          : isOffer
+                          ? 'bg-[#F59E0B]/15 border border-[#F59E0B]/30 text-[#FBBF24]'
+                          : 'bg-amber-500/10 text-amber-500'
                       }`}>
                         {isIvory ? (
                           <Sun className="w-5 h-5 text-[#14532D]" />
+                        ) : isOffer ? (
+                          <Gift className="w-5 h-5 text-[#FBBF24]" />
                         ) : isLight ? (
                           <Sun className="w-5 h-5 text-amber-500" />
                         ) : (
@@ -1752,8 +1764,8 @@ export const SettingsView: React.FC = () => {
                         <div className={`text-sm font-bold ${isIvory ? 'text-[#111827]' : isLight ? 'text-[#211536]' : 'text-white'}`}>
                           Color Theme
                         </div>
-                        <div className={`text-xs ${isIvory ? 'text-[#6B7280]' : isLight ? 'text-[#74638B]' : 'text-zinc-400'}`}>
-                          Currently in {theme === 'ivory' ? 'Ivory Mode (Crisp Light)' : isLight ? 'Lavender Dream (Light Mode)' : 'Obsidian Zinc (Dark Mode)'}
+                        <div className={`text-xs ${isIvory ? 'text-[#6B7280]' : isLight ? 'text-[#74638B]' : isOffer ? 'text-[#D6B4C8]' : 'text-zinc-400'}`}>
+                          Currently in {theme === 'ivory' ? 'Ivory Mode (Crisp Light)' : isOffer ? 'Gift Edition (Offer Theme)' : isLight ? 'Lavender Dream (Light Mode)' : 'Obsidian Zinc (Dark Mode)'}
                         </div>
                       </div>
                     </div>
@@ -1771,11 +1783,12 @@ export const SettingsView: React.FC = () => {
                     </button>
                   </div>
 
-                  <div className="grid grid-cols-3 gap-2">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                     {([
                       { id: 'ivory', label: 'Ivory' },
                       { id: 'dark', label: 'Dark' },
                       { id: 'light', label: 'Light' },
+                      { id: 'offer', label: 'Gift' },
                     ] as const).map((opt) => (
                       <button
                         key={opt.id}

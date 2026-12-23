@@ -11,6 +11,7 @@ import {
   Check,
   Sun,
   Moon,
+  Gift,
 } from 'lucide-react';
 
 export interface ProfileDropdownCardProps {
@@ -119,21 +120,33 @@ export const ProfileDropdownCard: React.FC<ProfileDropdownCardProps> = ({
             ? 'bg-white border-[#E8E6E0] text-[#111827] shadow-black/10'
             : isLight
             ? 'bg-white border-[#E5DCF4] text-[#211536] shadow-purple-950/20'
+            : theme === 'offer'
+            ? 'bg-[#26111E] border-[#4A1F38] text-[#FFF7ED] shadow-black/90'
             : 'bg-[#14141c] border-[#262635] text-white shadow-black/90'
         } ${className}`}
         onClick={(e) => e.stopPropagation()}
       >
       {/* User Info Header */}
-      <div className="flex items-center gap-3 p-2 rounded-xl mb-2 bg-gradient-to-r from-violet-500/10 via-purple-500/5 to-transparent border border-violet-500/15">
+      <div className={`flex items-center gap-3 p-2 rounded-xl mb-2 border ${
+        theme === 'offer'
+          ? 'bg-gradient-to-r from-[#F59E0B]/10 via-[#9D174D]/10 to-transparent border-[#4A1F38]'
+          : 'bg-gradient-to-r from-violet-500/10 via-purple-500/5 to-transparent border-violet-500/15'
+      }`}>
         <div className="relative shrink-0">
-          <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-[#7c3aed] to-[#3b82f6] flex items-center justify-center font-extrabold text-sm text-white shadow-md ring-2 ring-violet-500/20 overflow-hidden">
+          <div className={`w-10 h-10 rounded-full flex items-center justify-center font-extrabold text-sm shadow-md ring-2 overflow-hidden ${
+            theme === 'offer'
+              ? 'bg-gradient-to-tr from-[#9D174D] to-[#F59E0B] text-[#FFF7ED] ring-[#F59E0B]/25'
+              : 'bg-gradient-to-tr from-[#7c3aed] to-[#3b82f6] text-white ring-violet-500/20'
+          }`}>
             {user.avatarUrl ? (
               <img src={user.avatarUrl} alt={user.firstName} className="w-full h-full object-cover" />
             ) : (
               user.firstName.substring(0, 2).toUpperCase()
             )}
           </div>
-          <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-500 border-2 border-[#14141c]" />
+          <span className={`absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-500 border-2 ${
+            theme === 'offer' ? 'border-[#26111E]' : 'border-[#14141c]'
+          }`} />
         </div>
 
         <div className="flex flex-col min-w-0 flex-1">
@@ -452,9 +465,13 @@ export const ProfileDropdownCard: React.FC<ProfileDropdownCardProps> = ({
           onClick={() => handleNavigate('appearance')}
           className={`w-full flex items-center justify-between p-2.5 rounded-xl transition-all cursor-pointer text-left ${
             activeTab === 'appearance'
-              ? 'bg-[#7C3AED] text-white shadow-md shadow-violet-500/25 font-bold'
+              ? theme === 'offer'
+                ? 'bg-[#F59E0B] text-[#1A0B14] shadow-md font-bold'
+                : 'bg-[#7C3AED] text-white shadow-md shadow-violet-500/25 font-bold'
               : isLight
               ? 'hover:bg-violet-50 text-[#514364] hover:text-[#211536]'
+              : theme === 'offer'
+              ? 'hover:bg-[#421D32] text-[#D6B4C8] hover:text-[#FFF7ED]'
               : 'hover:bg-[#1f1f2b] text-zinc-300 hover:text-white'
           }`}
         >
@@ -462,14 +479,20 @@ export const ProfileDropdownCard: React.FC<ProfileDropdownCardProps> = ({
             <div
               className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
                 activeTab === 'appearance'
-                  ? 'bg-white/20 text-white'
+                  ? theme === 'offer'
+                    ? 'bg-[#1A0B14]/15 text-[#1A0B14]'
+                    : 'bg-white/20 text-white'
                   : isLight
                   ? 'bg-amber-100 text-amber-600'
+                  : theme === 'offer'
+                  ? 'bg-[#331628] text-[#FBBF24]'
                   : 'bg-[#252536] text-amber-400'
               }`}
             >
               {theme === 'ivory' ? (
                 <img src={`${import.meta.env.BASE_URL}icons/palette.svg`} alt="Theme" className="w-5 h-5 object-contain" />
+              ) : theme === 'offer' ? (
+                <Gift className="w-4 h-4" />
               ) : theme === 'dark' ? (
                 <Sun className="w-4 h-4 text-[#f59e0b]" />
               ) : (
@@ -480,10 +503,24 @@ export const ProfileDropdownCard: React.FC<ProfileDropdownCardProps> = ({
               <span className="text-xs font-bold leading-tight">Appearance</span>
               <span
                 className={`text-[10px] leading-tight ${
-                  activeTab === 'appearance' ? 'text-white/80' : isLight ? 'text-[#74638B]' : 'text-zinc-500'
+                  activeTab === 'appearance'
+                    ? theme === 'offer'
+                      ? 'text-[#1A0B14]/80'
+                      : 'text-white/80'
+                    : isLight
+                    ? 'text-[#74638B]'
+                    : theme === 'offer'
+                    ? 'text-[#D6B4C8]'
+                    : 'text-zinc-500'
                 }`}
               >
-                {theme === 'ivory' ? 'Ivory Mode' : theme === 'dark' ? 'Dark Theme' : 'Light Theme'}
+                {theme === 'ivory'
+                  ? 'Ivory Mode'
+                  : theme === 'offer'
+                  ? 'Gift Edition'
+                  : theme === 'dark'
+                  ? 'Dark Theme'
+                  : 'Light Theme'}
               </span>
             </div>
           </div>
@@ -491,13 +528,23 @@ export const ProfileDropdownCard: React.FC<ProfileDropdownCardProps> = ({
             <span
               className={`text-[10px] font-bold px-2 py-0.5 rounded-md ${
                 activeTab === 'appearance'
-                  ? 'bg-white/20 text-white'
+                  ? theme === 'offer'
+                    ? 'bg-[#1A0B14]/15 text-[#1A0B14]'
+                    : 'bg-white/20 text-white'
                   : isLight
                   ? 'bg-violet-100 text-[#7c3aed]'
+                  : theme === 'offer'
+                  ? 'bg-[#F59E0B]/20 text-[#FBBF24]'
                   : 'bg-[#252536] text-zinc-300'
               }`}
             >
-              {theme === 'ivory' ? 'Ivory' : theme === 'dark' ? 'Dark' : 'Light'}
+              {theme === 'ivory'
+                ? 'Ivory'
+                : theme === 'offer'
+                ? 'Gift'
+                : theme === 'dark'
+                ? 'Dark'
+                : 'Light'}
             </span>
             <ChevronRight className="w-4 h-4 opacity-60" />
           </div>

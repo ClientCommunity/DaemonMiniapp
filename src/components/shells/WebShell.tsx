@@ -119,11 +119,14 @@ export const WebShell: React.FC<WebShellProps> = ({
 
   return (
     <div
+      data-gift-shell={isOffer ? 'true' : undefined}
       className={`relative w-full px-3 sm:px-6 lg:px-8 min-h-screen flex flex-col transition-colors duration-200 ${
         isIvory
           ? 'bg-[#F7F6F2] text-[#111827]'
           : isLight
           ? 'bg-[#F8FAFC] text-[#211536]'
+          : isOffer
+          ? 'bg-[#1A0B14] text-[#FFF7ED]'
           : 'bg-[#0B0F17] text-white'
       }`}
     >
@@ -154,6 +157,8 @@ export const WebShell: React.FC<WebShellProps> = ({
             ? 'bg-[#FFFFFF] border-[#E8E6E0] shadow-sm'
             : isLight
             ? 'bg-white/95 border-[#E5DCF4] shadow-sm'
+            : isOffer
+            ? 'bg-[#26111E]/90 border-[#4A1F38] shadow-sm'
             : 'bg-[#121217]/90 border-[#262630] shadow-sm'
         }`}
       >
@@ -174,6 +179,8 @@ export const WebShell: React.FC<WebShellProps> = ({
                     ? 'text-[#374151] hover:text-[#111827] hover:bg-[#F7F6F2]'
                     : isLight
                     ? 'text-[#514364] hover:text-[#211536] hover:bg-[#F3EEFF]'
+                    : isOffer
+                    ? 'text-[#D6B4C8] hover:text-[#FFF7ED] hover:bg-[#421D32]'
                     : 'text-[#a1a1aa] hover:text-white hover:bg-[#181820]'
                 }`}
               >

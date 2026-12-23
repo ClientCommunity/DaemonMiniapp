@@ -115,6 +115,7 @@ export const TermsAcceptanceModal: React.FC<TermsAcceptanceModalProps> = ({
 
   const modalNode = (
     <div
+      data-gift-overlay={theme === 'offer' ? 'true' : undefined}
       className={`fixed inset-0 z-[99999] flex items-center justify-center p-3 sm:p-4 backdrop-blur-md animate-fade-in select-none ${
         isIvory ? 'bg-black/45' : isLight ? 'bg-slate-900/50' : 'bg-black/85'
       }`}
@@ -129,6 +130,8 @@ export const TermsAcceptanceModal: React.FC<TermsAcceptanceModalProps> = ({
             ? 'bg-[#FFFFFF] border-[#E8E6E0] text-[#111827]'
             : isLight
             ? 'bg-white border-[#E5DCF4] text-[#211536]'
+            : theme === 'offer'
+            ? 'bg-[#26111E] border-[#4A1F38] text-[#FFF7ED]'
             : 'bg-[#121218] border-[#272738] text-white'
         }`}
       >
@@ -137,8 +140,8 @@ export const TermsAcceptanceModal: React.FC<TermsAcceptanceModalProps> = ({
           className={`absolute top-0 left-1/2 -translate-x-1/2 w-36 h-[3px] rounded-b-full ${
             isIvory
               ? 'bg-[#14532D]'
-              : isLight
-              ? 'bg-gradient-to-r from-transparent via-[#7c3aed] to-transparent'
+              : theme === 'offer'
+              ? 'bg-gradient-to-r from-transparent via-[#F59E0B] to-transparent'
               : 'bg-gradient-to-r from-transparent via-[#7c3aed] to-transparent'
           }`}
         />
@@ -151,6 +154,8 @@ export const TermsAcceptanceModal: React.FC<TermsAcceptanceModalProps> = ({
                 ? 'bg-[#ECFDF5] border-[#BBF7D0] text-[#14532D]'
                 : isLight
                 ? 'bg-violet-50 border-violet-200 text-[#7c3aed]'
+                : theme === 'offer'
+                ? 'bg-[#F59E0B]/15 border-[#F59E0B]/40 text-[#FBBF24]'
                 : 'bg-gradient-to-br from-[#7c3aed]/25 to-[#6366f1]/10 border-[#7c3aed]/40 text-[#a78bfa] shadow-violet-glow-sm'
             }`}
           >
@@ -306,11 +311,15 @@ export const TermsAcceptanceModal: React.FC<TermsAcceptanceModalProps> = ({
               isChecked
                 ? isIvory
                   ? 'bg-[#14532D] hover:bg-[#166534] text-white shadow-sm active:scale-[0.98] cursor-pointer'
+                  : theme === 'offer'
+                  ? 'bg-[#F59E0B] hover:bg-[#FBBF24] text-[#1A0B14] shadow-md active:scale-[0.98] cursor-pointer'
                   : 'bg-gradient-to-r from-[#7c3aed] to-[#6366f1] text-white shadow-violet-glow hover:brightness-110 active:scale-[0.98] cursor-pointer'
                 : isIvory
                 ? 'bg-[#F7F6F2] text-[#9CA3AF] border border-[#E8E6E0] cursor-not-allowed'
                 : isLight
                 ? 'bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed'
+                : theme === 'offer'
+                ? 'bg-[#331628] text-[#A68097] border border-[#4A1F38] cursor-not-allowed opacity-70'
                 : 'bg-[#1a1a24] text-[#52525b] border border-[#262635] cursor-not-allowed opacity-60'
             }`}
           >

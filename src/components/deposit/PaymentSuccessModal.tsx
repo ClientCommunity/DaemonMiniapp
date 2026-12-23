@@ -90,11 +90,14 @@ export const PaymentSuccessModal: React.FC<PaymentSuccessModalProps> = ({
       aria-label="Payment Successful"
     >
       <div
+        data-gift-overlay={theme === 'offer' ? 'true' : undefined}
         className={`relative w-full max-w-sm rounded-3xl overflow-hidden border shadow-2xl p-6 text-center ${
           isIvory
             ? 'bg-[#FFFFFF] border-[#E8E6E0] text-[#111827]'
             : isLight
             ? 'bg-[#FFFFFF] border-slate-200 text-slate-900'
+            : theme === 'offer'
+            ? 'bg-[#26111E] border-[#4A1F38] text-[#FFF7ED]'
             : 'bg-[#121826] border-white/10 text-white'
         }`}
         onClick={(e) => e.stopPropagation()}

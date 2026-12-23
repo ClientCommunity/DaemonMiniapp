@@ -1669,7 +1669,7 @@ export const Server1Lzt: React.FC = () => {
         fromDate={tempFilters.published_from || 'any'}
         toDate={tempFilters.published_to || 'any'}
         onApply={(from, to) => setTempFilters((prev) => ({ ...prev, published_from: from, published_to: to }))}
-        theme={theme === 'offer' ? 'dark' : theme}
+        theme={theme}
       />
     </div>
   );

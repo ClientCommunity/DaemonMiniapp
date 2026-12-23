@@ -38,6 +38,7 @@ export const Header: React.FC<HeaderProps> = ({ isWeb = false, onOpenDrawer }) =
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
   const isLight = theme === 'light';
   const isIvory = theme === 'ivory';
+  const isOffer = theme === 'offer';
 
   const handleSyncBalance = async () => {
     hapticFeedback.light();
@@ -222,7 +223,11 @@ export const Header: React.FC<HeaderProps> = ({ isWeb = false, onOpenDrawer }) =
 
   return (
     <header className={`sticky top-0 z-40 w-full backdrop-blur-md border-b pt-[max(10px,env(safe-area-inset-top))] pb-2.5 px-2.5 sm:px-4 transition-colors duration-200 ${
-      isLight ? 'bg-white/90 border-[#E5DCF4]' : 'bg-[#121217]/95 border-[#262630]'
+      isLight
+        ? 'bg-white/90 border-[#E5DCF4]'
+        : isOffer
+        ? 'bg-[#26111E]/95 border-[#4A1F38]'
+        : 'bg-[#121217]/95 border-[#262630]'
     }`}>
       <div className="flex items-center justify-between gap-1 sm:gap-2 w-full">
         {/* Left Side: Brand Logo & Title for Web, or User Profile for Mobile/Telegram */}
@@ -270,7 +275,11 @@ export const Header: React.FC<HeaderProps> = ({ isWeb = false, onOpenDrawer }) =
               title="Account & Settings"
             >
               <div className="relative shrink-0">
-                <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-gradient-to-tr from-[#7c3aed] to-[#3b82f6] flex items-center justify-center font-bold text-xs text-white shadow-md ring-2 ring-[#262630] overflow-hidden">
+                <div className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center font-bold text-xs shadow-md ring-2 overflow-hidden ${
+                  isOffer
+                    ? 'bg-gradient-to-tr from-[#9D174D] to-[#F59E0B] text-[#FFF7ED] ring-[#4A1F38]'
+                    : 'bg-gradient-to-tr from-[#7c3aed] to-[#3b82f6] text-white ring-[#262630]'
+                }`}>
                   {user.avatarUrl ? (
                     <img src={user.avatarUrl} alt={user.firstName} className="w-full h-full object-cover" />
                   ) : (
@@ -468,7 +477,11 @@ export const Header: React.FC<HeaderProps> = ({ isWeb = false, onOpenDrawer }) =
               >
                 {/* Avatar */}
                 <div className="relative shrink-0">
-                  <div className={`w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-gradient-to-tr from-[#7c3aed] to-[#3b82f6] flex items-center justify-center font-bold text-[11px] sm:text-xs text-white shadow-sm overflow-hidden`}>
+                  <div className={`w-6 h-6 sm:w-7 sm:h-7 rounded-lg flex items-center justify-center font-bold text-[11px] sm:text-xs shadow-sm overflow-hidden ${
+                    isOffer
+                      ? 'bg-gradient-to-tr from-[#9D174D] to-[#F59E0B] text-[#FFF7ED]'
+                      : 'bg-gradient-to-tr from-[#7c3aed] to-[#3b82f6] text-white'
+                  }`}>
                     {user.avatarUrl ? (
                       <img src={user.avatarUrl} alt={user.firstName} className="w-full h-full object-cover" />
                     ) : (

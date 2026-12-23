@@ -41,6 +41,7 @@ export const Modal: React.FC<ModalProps> = ({
 
   const modalContent = (
     <div
+      data-gift-overlay={theme === 'offer' ? 'true' : undefined}
       className={`fixed inset-0 z-[9999] flex items-end sm:items-center justify-center animate-fade-in ${
         isIvory ? 'bg-black/40 backdrop-blur-sm' : 'bg-black/85 backdrop-blur-md'
       }`}
@@ -53,6 +54,8 @@ export const Modal: React.FC<ModalProps> = ({
         className={`relative w-full max-w-[430px] sm:max-w-md md:max-w-lg rounded-t-3xl sm:rounded-3xl z-10 max-h-[90vh] flex flex-col animate-slide-up overflow-hidden ${
           isIvory
             ? 'bg-[#FFFFFF] border-t sm:border border-[#E8E6E0] shadow-xl'
+            : theme === 'offer'
+            ? 'bg-[#26111E] border-t sm:border border-[#4A1F38] shadow-2xl'
             : 'bg-[#15151c] border-t sm:border border-[#262630] shadow-2xl'
         }`}
       >
@@ -101,6 +104,8 @@ export const Modal: React.FC<ModalProps> = ({
             className={`p-4 pb-8 sm:pb-4 shrink-0 ${
               isIvory
                 ? 'bg-[#FFFFFF] border-t border-[#E8E6E0]'
+                : theme === 'offer'
+                ? 'bg-[#26111E] border-t border-[#4A1F38]'
                 : 'bg-[#15151c] border-t border-[#262630]'
             }`}
           >

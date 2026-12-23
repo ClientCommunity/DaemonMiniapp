@@ -96,6 +96,7 @@ export const AppearanceView: React.FC = () => {
   const { theme, setTheme, setActiveTab } = useApp();
   const isIvory = theme === 'ivory';
   const isLight = theme === 'light';
+  const isOffer = theme === 'offer';
 
   const handleSelectTheme = (id: 'ivory' | 'dark' | 'light' | 'offer') => {
     hapticFeedback.selection();
@@ -120,6 +121,8 @@ export const AppearanceView: React.FC = () => {
               ? 'bg-[#ECFDF5] text-[#14532D]'
               : isLight
               ? 'bg-violet-100 text-[#7C3AED]'
+              : isOffer
+              ? 'bg-[#F59E0B]/15 text-[#FBBF24] border border-[#F59E0B]/30'
               : 'bg-[#7c3aed]/15 text-[#c4b5fd]'
           }`}
         >
@@ -153,11 +156,15 @@ export const AppearanceView: React.FC = () => {
                     ? 'bg-[#FFFFFF] border-[#14532D] ring-2 ring-[#14532D]/20 shadow-sm'
                     : isLight
                     ? 'bg-white border-[#7C3AED] ring-2 ring-[#7C3AED]/20 shadow-sm'
+                    : isOffer
+                    ? 'bg-[#26111E] border-[#F59E0B] ring-2 ring-[#F59E0B]/25'
                     : 'bg-[#181820] border-[#7c3aed] ring-2 ring-[#7c3aed]/25'
                   : isIvory
                   ? 'bg-[#FFFFFF] border-[#E8E6E0] hover:border-[#D6D3CB]'
                   : isLight
                   ? 'bg-white border-[#E5DCF4] hover:border-[#7C3AED]/40'
+                  : isOffer
+                  ? 'bg-[#26111E] border-[#4A1F38] hover:border-[#F59E0B]/50'
                   : 'bg-[#14141d] border-[#262630] hover:border-[#3b3b4d]'
               }`}
             >
@@ -267,6 +274,8 @@ export const AppearanceView: React.FC = () => {
                           ? 'bg-[#ECFDF5] text-[#14532D]'
                           : isLight
                           ? 'bg-violet-100 text-[#7C3AED]'
+                          : isOffer
+                          ? 'bg-[#F59E0B]/20 text-[#FBBF24]'
                           : 'bg-[#7c3aed]/20 text-[#c4b5fd]'
                       }`}
                     >

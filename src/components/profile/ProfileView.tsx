@@ -17,6 +17,7 @@ import {
   ExternalLink,
   ChevronRight,
   Wallet,
+  Gift,
 } from 'lucide-react';
 import { isTelegramWebApp, setWebUserToken } from '../../api/client';
 import { webAuthApi } from '../../api/endpoints';
@@ -36,6 +37,7 @@ export const ProfileView: React.FC = () => {
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const isIvory = theme === 'ivory';
   const isLight = theme === 'light';
+  const isOffer = theme === 'offer';
 
   useEffect(() => {
     if (!showLogoutConfirm) return;
@@ -496,7 +498,11 @@ export const ProfileView: React.FC = () => {
       <div className="p-4 mb-4 rounded-2xl bg-[#181820] border border-[#262630] relative overflow-hidden shadow-sm">
         <div className="flex items-center gap-3.5">
           <div className="relative">
-            <div className="w-14 h-14 rounded-full bg-gradient-to-tr from-[#7c3aed] to-[#3b82f6] flex items-center justify-center font-bold text-lg text-white shadow-lg ring-2 ring-[#262630]">
+            <div className={`w-14 h-14 rounded-full flex items-center justify-center font-bold text-lg shadow-lg ring-2 ${
+              isOffer
+                ? 'bg-gradient-to-tr from-[#9D174D] to-[#F59E0B] text-[#FFF7ED] ring-[#4A1F38]'
+                : 'bg-gradient-to-tr from-[#7c3aed] to-[#3b82f6] text-white ring-[#262630]'
+            }`}>
               {user.avatarUrl ? (
                 <img src={user.avatarUrl} alt={user.firstName} className="w-full h-full rounded-full object-cover" />
               ) : (
@@ -705,10 +711,18 @@ export const ProfileView: React.FC = () => {
       </div>
 
       {/* Theme Preference Setting Card */}
-      <div className="p-4 mb-4 rounded-2xl bg-[#181820] border border-[#262630] flex items-center justify-between shadow-sm">
+      <div className={`p-4 mb-4 rounded-2xl border flex items-center justify-between shadow-sm ${
+        isOffer ? 'bg-[#26111E] border-[#4A1F38]' : 'bg-[#181820] border-[#262630]'
+      }`}>
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-[#7c3aed]/15 border border-[#7c3aed]/30 flex items-center justify-center shrink-0">
-            {theme === 'dark' ? (
+          <div className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 ${
+            isOffer
+              ? 'bg-[#F59E0B]/15 border-[#F59E0B]/30'
+              : 'bg-[#7c3aed]/15 border-[#7c3aed]/30'
+          }`}>
+            {theme === 'offer' ? (
+              <Gift className="w-4 h-4 text-[#FBBF24]" />
+            ) : theme === 'dark' ? (
               <Moon className="w-4 h-4 text-[#8b5cf6]" />
             ) : (
               <Sun className="w-4 h-4 text-[#f59e0b]" />
@@ -716,8 +730,10 @@ export const ProfileView: React.FC = () => {
           </div>
           <div className="flex flex-col">
             <span className="text-xs font-bold text-white">Interface Theme</span>
-            <span className="text-[10px] text-[#a1a1aa]">
-              {theme === 'dark'
+            <span className={`text-[10px] ${isOffer ? 'text-[#D6B4C8]' : 'text-[#a1a1aa]'}`}>
+              {theme === 'offer'
+                ? 'Gift Edition (Offer Theme)'
+                : theme === 'dark'
                 ? 'Dark Mode (OLED Optimized)'
                 : 'Light Mode (Clean & Bright)'}
             </span>
@@ -727,10 +743,14 @@ export const ProfileView: React.FC = () => {
         <button
           type="button"
           onClick={() => setActiveTab('appearance')}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#1f1f2a] border border-[#262630] text-xs font-semibold text-white hover:border-[#7c3aed]/50 transition-all active:scale-95 cursor-pointer"
+          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold text-white transition-all active:scale-95 cursor-pointer ${
+            isOffer
+              ? 'bg-[#331628] border-[#4A1F38] hover:border-[#F59E0B]/50 hover:bg-[#421D32]'
+              : 'bg-[#1f1f2a] border-[#262630] hover:border-[#7c3aed]/50'
+          }`}
         >
           <span>Appearance</span>
-          <ArrowRight className="w-3.5 h-3.5 text-[#a78bfa]" />
+          <ArrowRight className={`w-3.5 h-3.5 ${isOffer ? 'text-[#FBBF24]' : 'text-[#a78bfa]'}`} />
         </button>
       </div>
 

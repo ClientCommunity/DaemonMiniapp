@@ -8,7 +8,7 @@ interface DateRangePickerModalProps {
   fromDate: string; // 'any' or 'YYYY-MM-DD'
   toDate: string;   // 'any' or 'YYYY-MM-DD'
   onApply: (from: string, to: string) => void;
-  theme: 'dark' | 'light' | 'ivory';
+  theme: 'dark' | 'light' | 'ivory' | 'offer';
   title?: string;
   subtitle?: string;
 }
@@ -211,10 +211,12 @@ export const DateRangePickerModal: React.FC<DateRangePickerModalProps> = ({
               onApply(draftFrom, draftTo);
               onClose();
             }}
-            className={`py-3 rounded-xl text-white font-extrabold text-xs active:scale-95 transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+            className={`py-3 rounded-xl font-extrabold text-xs active:scale-95 transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
               isIvory
-                ? 'bg-[#14532D] hover:bg-[#166534] shadow-sm'
-                : 'bg-gradient-to-r from-[#7c3aed] to-[#6d28d9] hover:from-[#6d28d9] hover:to-[#5b21b6] shadow-violet-glow-sm'
+                ? 'bg-[#14532D] hover:bg-[#166534] text-white shadow-sm'
+                : theme === 'offer'
+                ? 'bg-[#F59E0B] hover:bg-[#FBBF24] text-[#1A0B14] shadow-sm'
+                : 'bg-gradient-to-r from-[#7c3aed] to-[#6d28d9] hover:from-[#6d28d9] hover:to-[#5b21b6] text-white shadow-violet-glow-sm'
             }`}
           >
             <Check className="w-4 h-4 stroke-[3]" />
@@ -270,9 +272,13 @@ export const DateRangePickerModal: React.FC<DateRangePickerModalProps> = ({
                 activePreset === preset.id
                   ? isIvory
                     ? 'bg-[#ECFDF5] border-[#14532D] text-[#14532D]'
+                    : theme === 'offer'
+                    ? 'bg-[#F59E0B]/20 border-[#F59E0B] text-[#FBBF24]'
                     : 'bg-[#7c3aed]/25 border-[#8b5cf6] text-white shadow-violet-glow-sm'
                   : isIvory
                   ? 'bg-[#FFFFFF] border-[#E8E6E0] text-[#6B7280] hover:text-[#111827]'
+                  : theme === 'offer'
+                  ? 'bg-[#331628] border-[#4A1F38] text-[#D6B4C8] hover:text-[#FFF7ED]'
                   : 'bg-[#181820] border-[#262630] text-[#a1a1aa] hover:text-white'
               }`}
             >
@@ -346,15 +352,21 @@ export const DateRangePickerModal: React.FC<DateRangePickerModalProps> = ({
 
               let btnClass = isIvory
                 ? 'text-[#374151] hover:bg-[#F7F6F2]'
+                : theme === 'offer'
+                ? 'text-[#FFF7ED] hover:bg-[#421D32]'
                 : 'text-[#d4d4d8] hover:bg-[#1f1f2a]';
 
               if (isStart || isEnd) {
                 btnClass = isIvory
                   ? 'bg-[#14532D] text-white font-extrabold shadow-sm'
+                  : theme === 'offer'
+                  ? 'bg-[#F59E0B] text-[#1A0B14] font-extrabold shadow-sm'
                   : 'bg-[#7c3aed] text-white font-extrabold shadow-sm';
               } else if (isInRange) {
                 btnClass = isIvory
                   ? 'bg-[#ECFDF5] text-[#14532D] font-bold'
+                  : theme === 'offer'
+                  ? 'bg-[#F59E0B]/20 text-[#FBBF24] font-bold'
                   : 'bg-[#7c3aed]/25 text-white font-bold';
               }
 
