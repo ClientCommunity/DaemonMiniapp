@@ -1245,3 +1245,127 @@ html.offer .text-\[\#c4b5fd\] {
   background: linear-gradient(90deg, #9D174D 0%, #D97706 50%, #9D174D 100%);
   box-shadow: 0 2px 10px rgba(245, 158, 11, 0.25);
 }
+
+/* ==========================================================================
+   Spring Arc Hybrid — Bottom Navigation Indicator Animation
+   ========================================================================== */
+
+.nav-track {
+  --nav-accent: #8b5cf6;
+  --nav-accent-soft: color-mix(in srgb, var(--nav-accent) 14%, transparent);
+  --nav-accent-border: color-mix(in srgb, var(--nav-accent) 18%, transparent);
+  --nav-glow: color-mix(in srgb, var(--nav-accent) 24%, transparent);
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+}
+
+html.light .nav-track {
+  --nav-accent: #7c3aed;
+}
+
+html.offer .nav-track {
+  --nav-accent: #f59e0b;
+}
+
+.sa-tile {
+  position: absolute;
+  top: 2px;
+  bottom: 8px;
+  left: 0;
+  border-radius: 15px;
+  background: linear-gradient(180deg, transparent 0%, var(--nav-accent-soft) 100%);
+  border: 1px solid var(--nav-accent-border);
+  box-shadow: inset 0 -10px 18px -12px var(--nav-glow);
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0;
+  will-change: transform, width;
+}
+
+.sa-halo {
+  position: absolute;
+  top: 48%;
+  left: 50%;
+  width: 36px;
+  height: 36px;
+  border-radius: 9999px;
+  border: 2px solid var(--nav-accent);
+  pointer-events: none;
+  opacity: 0;
+  z-index: 3;
+  transform: translate(-50%, -62%) scale(0.5);
+}
+
+@keyframes saHaloBurst {
+  0% {
+    transform: translate(-50%, -62%) scale(0.5);
+    opacity: 0.72;
+  }
+  100% {
+    transform: translate(-50%, -62%) scale(1.75);
+    opacity: 0;
+  }
+}
+
+.sa-halo.burst {
+  animation: saHaloBurst 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes saIconHop {
+  0% {
+    transform: scale(1.16, 0.78) translateY(2px);
+  }
+  38% {
+    transform: scale(0.95, 1.12) translateY(-9px);
+  }
+  68% {
+    transform: scale(1.06, 0.96) translateY(1px);
+  }
+  100% {
+    transform: scale(1, 1) translateY(0);
+  }
+}
+
+.sa-icon-hop {
+  animation: saIconHop 480ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sa-line {
+  position: absolute;
+  bottom: 2px;
+  height: 3px;
+  border-radius: 9999px;
+  background-color: var(--nav-accent);
+  box-shadow: 0 0 12px var(--nav-accent);
+  pointer-events: none;
+  z-index: 3;
+  opacity: 0;
+  will-change: left, right;
+}
+
+.sa-glow {
+  position: absolute;
+  bottom: 2px;
+  left: 0;
+  height: 50px;
+  background: radial-gradient(50% 100% at 50% 100%, var(--nav-glow), transparent 80%);
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0;
+  will-change: transform, width;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sa-tile,
+  .sa-line,
+  .sa-glow {
+    transition: none !important;
+  }
+  .sa-halo.burst,
+  .sa-icon-hop {
+    animation: none !important;
+  }
+}
