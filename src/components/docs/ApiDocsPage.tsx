@@ -963,6 +963,46 @@ export const ApiDocsPage: React.FC = () => {
                   code={`{\n  "success": true,\n  "order_id": "NewOrder789",\n  "phone": "+919876543210",\n  "charged": 12,\n  "new_balance": 476,\n  "new_promo_balance": 0\n}`}
                 />
               </div>
+
+              {/* Order Status Reference Table */}
+              <div className="pt-2 space-y-2">
+                <h3 style={{ color: headingColor }} className="text-xs sm:text-sm font-extrabold">
+                  Order Status Values (<code style={{ color: codePillText }} className="font-mono">status</code>)
+                </h3>
+                <div style={{ borderColor: cardBorder }} className="rounded-xl border overflow-hidden text-xs">
+                  <div
+                    style={{ backgroundColor: isDark ? '#181824' : '#f1f5f9', borderColor: cardBorder, color: mutedColor }}
+                    className="grid grid-cols-12 px-3 py-2 font-bold border-b"
+                  >
+                    <div className="col-span-4 sm:col-span-3">Status</div>
+                    <div className="col-span-3 sm:col-span-2">Servers</div>
+                    <div className="col-span-5 sm:col-span-7">Meaning</div>
+                  </div>
+                  {[
+                    ['waiting', 'S1–S4, S6, S7', 'Order is active and polling for the incoming OTP code (otp is null).'],
+                    ['completed', 'All (S1–S7)', 'OTP received or SMM/account order fully delivered.'],
+                    ['cancelled', 'All (S1–S7)', 'Order cancelled or expired before OTP delivery — wallet refunded (refunded: true).'],
+                    ['logged_out', 'S2', 'Server 2 bot session has already been logged out (session_logged_out: true).'],
+                    ['session_invalid', 'S2', 'Server 2 session was dead/revoked and auto-refunded (refunded: true).'],
+                    ['pending', 'S5 (SMM)', 'SMM order queued and waiting for provider pickup.'],
+                    ['processing', 'S5 (SMM)', 'SMM order is actively running upstream (may also appear as in_progress).'],
+                    ['partial', 'S5 (SMM)', 'SMM order partially delivered; remaining quantity is auto-refunded.'],
+                    ['failed', 'S5 (SMM)', 'SMM order failed upstream and wallet balance was auto-refunded.'],
+                  ].map(([statusVal, servers, desc]) => (
+                    <div key={statusVal} style={{ borderColor: cardBorder }} className="grid grid-cols-12 px-3 py-2 border-b last:border-none gap-1 items-start">
+                      <div style={{ color: codePillText }} className="col-span-4 sm:col-span-3 font-mono font-bold break-words">
+                        {statusVal}
+                      </div>
+                      <div style={{ color: mutedColor }} className="col-span-3 sm:col-span-2 font-semibold">
+                        {servers}
+                      </div>
+                      <div style={{ color: bodyColor }} className="col-span-5 sm:col-span-7">
+                        {desc}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
           </section>
 
