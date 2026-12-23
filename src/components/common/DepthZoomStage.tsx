@@ -7,12 +7,12 @@ interface DepthZoomStageProps {
   children: React.ReactNode;
 }
 
-const CLEANUP_MS = 620;
+const CLEANUP_MS = 430;
 
 const OUTGOING_TRANSITION =
-  'transform 440ms cubic-bezier(0.22, 1, 0.36, 1), opacity 300ms ease';
+  'transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease';
 const INCOMING_TRANSITION =
-  'transform 560ms cubic-bezier(0.16, 1, 0.3, 1), opacity 380ms ease 60ms';
+  'transform 380ms cubic-bezier(0.16, 1, 0.3, 1), opacity 260ms ease 30ms';
 
 function prefersReducedMotion(): boolean {
   if (typeof window === 'undefined' || !window.matchMedia) return false;
@@ -122,18 +122,18 @@ export const DepthZoomStage: React.FC<DepthZoomStageProps> = ({
       stageEl.style.height = `${maxHeight}px`;
     }
 
-    // Apply exact start states with transition: none
+    // Apply exact start states with transition: none (subtler, GPU-friendly mobile zoom)
     outEl.style.transition = 'none';
     outEl.style.transformOrigin = '50% 240px';
     outEl.style.zIndex = '1';
     outEl.style.opacity = '1';
-    outEl.style.transform = 'scale(1)';
+    outEl.style.transform = 'scale(1) translateZ(0)';
 
     inEl.style.transition = 'none';
     inEl.style.transformOrigin = '50% 240px';
     inEl.style.zIndex = '3';
     inEl.style.opacity = '0';
-    inEl.style.transform = direction === 1 ? 'scale(1.14)' : 'scale(0.86)';
+    inEl.style.transform = direction === 1 ? 'scale(1.06) translateZ(0)' : 'scale(0.94) translateZ(0)';
 
     // Force synchronous reflow so start state is committed before target transition
     void stageEl.offsetWidth;
@@ -148,11 +148,11 @@ export const DepthZoomStage: React.FC<DepthZoomStageProps> = ({
         outgoingRef.current.style.transition = OUTGOING_TRANSITION;
         outgoingRef.current.style.opacity = '0';
         outgoingRef.current.style.transform =
-          direction === 1 ? 'scale(0.84)' : 'scale(1.12)';
+          direction === 1 ? 'scale(0.94) translateZ(0)' : 'scale(1.06) translateZ(0)';
 
         incomingRef.current.style.transition = INCOMING_TRANSITION;
         incomingRef.current.style.opacity = '1';
-        incomingRef.current.style.transform = 'scale(1)';
+        incomingRef.current.style.transform = 'scale(1) translateZ(0)';
       });
     });
 
@@ -191,6 +191,8 @@ export const DepthZoomStage: React.FC<DepthZoomStageProps> = ({
     inset: 0,
     width: '100%',
     backfaceVisibility: 'hidden',
+    WebkitBackfaceVisibility: 'hidden',
+    contain: 'layout style',
     pointerEvents: 'none',
     willChange: 'transform, opacity',
     backgroundColor: surfaceBg,

@@ -77,21 +77,22 @@ export const BottomNav: React.FC = () => {
     if (m.width <= 0) return;
 
     const pad = Math.max(10, m.width * 0.22);
+    const lineW = Math.max(16, m.width - pad * 2);
     const glowW = Math.max(54, m.width * 0.94);
 
     tile.style.transition = 'none';
     tile.style.width = `${Math.max(48, m.width - 2)}px`;
-    tile.style.transform = `translateX(${m.left + 1}px)`;
+    tile.style.transform = `translate3d(${m.left + 1}px, 0, 0)`;
     tile.style.opacity = '1';
 
     line.style.transition = 'none';
-    line.style.left = `${m.left + pad}px`;
-    line.style.right = `${m.right + pad}px`;
+    line.style.width = `${lineW}px`;
+    line.style.transform = `translate3d(${m.left + pad}px, 0, 0) scaleX(1)`;
     line.style.opacity = '1';
 
     glow.style.transition = 'none';
     glow.style.width = `${glowW}px`;
-    glow.style.transform = `translateX(${m.centerX - glowW / 2}px)`;
+    glow.style.transform = `translate3d(${m.centerX - glowW / 2}px, 0, 0)`;
     glow.style.opacity = '1';
   };
 
@@ -126,55 +127,66 @@ export const BottomNav: React.FC = () => {
 
     const prevPad = Math.max(10, prevM.width * 0.22);
     const nextPad = Math.max(10, nextM.width * 0.22);
+    const prevLineW = Math.max(16, prevM.width - prevPad * 2);
+    const nextLineW = Math.max(16, nextM.width - nextPad * 2);
     const glowW = Math.max(54, nextM.width * 0.94);
 
-    // 1. Reset one-shot keyframe classes and lock underline start frame
+    // 1. Reset one-shot keyframe classes and lock underline start frame (pure GPU transform)
     halo.classList.remove('burst');
     iconRefs.current.forEach((iconEl) => {
       if (iconEl) iconEl.classList.remove('sa-icon-hop');
     });
 
     tile.style.opacity = '1';
+    tile.style.width = `${Math.max(48, nextM.width - 2)}px`;
+
     line.style.transition = 'none';
     line.style.opacity = '1';
-    line.style.left = `${prevM.left + prevPad}px`;
-    line.style.right = `${prevM.right + prevPad}px`;
+    line.style.width = `${nextLineW}px`;
+    line.style.transform = `translate3d(${prevM.left + prevPad}px, 0, 0) scaleX(${(prevLineW / nextLineW).toFixed(3)})`;
 
     // Commit start state before applying target transitions
     void tile.offsetWidth;
     void line.offsetWidth;
 
-    // 2. Fire all 4 synchronized layers after double-rAF so Chromium/WebView always paints start frame first
+    // 2. Fire all 4 synchronized GPU-composited layers after double-rAF
+    let settleTimer: number | null = null;
     let raf2Id: number | null = null;
     const rafId = requestAnimationFrame(() => {
       if (token !== animTokenRef.current) return;
       raf2Id = requestAnimationFrame(() => {
         if (token !== animTokenRef.current) return;
 
-        // Layer 1: Squircle overshoot glide
-        tile.style.transition =
-          'transform 480ms cubic-bezier(0.34, 1.48, 0.54, 1), width 340ms ease';
-        tile.style.width = `${Math.max(48, nextM.width - 2)}px`;
-        tile.style.transform = `translateX(${nextM.left + 1}px)`;
+        // Layer 1: Squircle spring-overshoot glide (transform only)
+        tile.style.transition = 'transform 460ms cubic-bezier(0.34, 1.42, 0.54, 1)';
+        tile.style.transform = `translate3d(${nextM.left + 1}px, 0, 0)`;
 
         // Layer 2: Icon squash-and-hop + halo ring burst
         const targetIcon = iconRefs.current[activeIdx];
         if (targetIcon) targetIcon.classList.add('sa-icon-hop');
         halo.classList.add('burst');
 
-        // Layer 3: Asymmetric dual-edge caliper underline chase
-        const fast = '220ms cubic-bezier(0.2, 0.9, 0.3, 1)';
-        const slow = '450ms cubic-bezier(0.32, 0, 0.12, 1) 45ms';
-        line.style.transition =
-          dir === 1 ? `right ${fast}, left ${slow}` : `left ${fast}, right ${slow}`;
-        line.style.left = `${nextM.left + nextPad}px`;
-        line.style.right = `${nextM.right + nextPad}px`;
+        // Layer 3: GPU-composited elastic stretch arc underline (no left/right layout thrash)
+        const midLeft = Math.min(prevM.left + prevPad, nextM.left + nextPad);
+        const midRight = Math.max(prevM.left + prevM.width - prevPad, nextM.left + nextM.width - nextPad);
+        const stretchScale = Math.min(2.6, Math.max(1.2, (midRight - midLeft) / nextLineW));
+        const stretchX = dir === 1
+          ? prevM.left + prevPad + (midRight - midLeft - nextLineW) * 0.25
+          : nextM.left + nextPad;
 
-        // Layer 4: Radial spotlight cone
-        glow.style.transition =
-          'transform 460ms cubic-bezier(0.22, 1, 0.36, 1), width 320ms ease';
+        line.style.transition = 'transform 200ms cubic-bezier(0.2, 0.9, 0.3, 1)';
+        line.style.transform = `translate3d(${stretchX}px, 0, 0) scaleX(${stretchScale.toFixed(3)})`;
+
+        settleTimer = window.setTimeout(() => {
+          if (token !== animTokenRef.current) return;
+          line.style.transition = 'transform 300ms cubic-bezier(0.34, 1.32, 0.54, 1)';
+          line.style.transform = `translate3d(${nextM.left + nextPad}px, 0, 0) scaleX(1)`;
+        }, 160);
+
+        // Layer 4: Radial spotlight cone (transform only)
+        glow.style.transition = 'transform 440ms cubic-bezier(0.22, 1, 0.36, 1)';
         glow.style.width = `${glowW}px`;
-        glow.style.transform = `translateX(${nextM.centerX - glowW / 2}px)`;
+        glow.style.transform = `translate3d(${nextM.centerX - glowW / 2}px, 0, 0)`;
         glow.style.opacity = '1';
       });
     });
@@ -182,6 +194,7 @@ export const BottomNav: React.FC = () => {
     return () => {
       cancelAnimationFrame(rafId);
       if (raf2Id !== null) cancelAnimationFrame(raf2Id);
+      if (settleTimer !== null) window.clearTimeout(settleTimer);
     };
   }, [activeIdx]);
 
