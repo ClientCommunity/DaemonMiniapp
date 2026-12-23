@@ -96,7 +96,6 @@ export const BottomNav: React.FC = () => {
 
     const prevBtn = tabRefs.current[prevIdx]!;
     const token = ++animTokenRef.current;
-    const dir = activeIdx >= prevIdx ? 1 : -1;
     const prevM = measureTab(trackEl, prevBtn);
     const nextM = measureTab(trackEl, nextBtn);
 
@@ -122,8 +121,7 @@ export const BottomNav: React.FC = () => {
 
     void line.offsetWidth;
 
-    // 2. Fire icon spring hop + GPU elastic arc underline after double-rAF
-    let settleTimer: number | null = null;
+    // 2. Fire icon spring hop + single clean GPU slide transition (no setTimeout stutter)
     let raf2Id: number | null = null;
     const rafId = requestAnimationFrame(() => {
       if (token !== animTokenRef.current) return;
@@ -134,30 +132,15 @@ export const BottomNav: React.FC = () => {
         const targetIcon = iconRefs.current[activeIdx];
         if (targetIcon) targetIcon.classList.add('sa-icon-hop');
 
-        // Elastic stretch arc underline
-        const midLeft = Math.min(prevM.left + prevPad, nextM.left + nextPad);
-        const midRight = Math.max(prevM.left + prevM.width - prevPad, nextM.left + nextM.width - nextPad);
-        const stretchScale = Math.min(2.6, Math.max(1.2, (midRight - midLeft) / nextLineW));
-        const stretchX =
-          dir === 1
-            ? prevM.left + prevPad + (midRight - midLeft - nextLineW) * 0.25
-            : nextM.left + nextPad;
-
-        line.style.transition = 'transform 200ms cubic-bezier(0.2, 0.9, 0.3, 1)';
-        line.style.transform = `translate3d(${stretchX}px, 0, 0) scaleX(${stretchScale.toFixed(3)})`;
-
-        settleTimer = window.setTimeout(() => {
-          if (token !== animTokenRef.current) return;
-          line.style.transition = 'transform 300ms cubic-bezier(0.34, 1.32, 0.54, 1)';
-          line.style.transform = `translate3d(${nextM.left + nextPad}px, 0, 0) scaleX(1)`;
-        }, 160);
+        // Smooth single-pass spring glide underline (pure GPU translate3d)
+        line.style.transition = 'transform 340ms cubic-bezier(0.34, 1.32, 0.54, 1)';
+        line.style.transform = `translate3d(${nextM.left + nextPad}px, 0, 0) scaleX(1)`;
       });
     });
 
     return () => {
       cancelAnimationFrame(rafId);
       if (raf2Id !== null) cancelAnimationFrame(raf2Id);
-      if (settleTimer !== null) window.clearTimeout(settleTimer);
     };
   }, [activeIdx]);
 

@@ -1184,7 +1184,7 @@ html.ivory .bg-gradient-to-r.from-\[\#121217\] {
 }
 
 .animate-page-fade-in {
-  animation: page-fade-in 0.2s ease-out;
+  animation: page-fade-in 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* ==========================================================================
