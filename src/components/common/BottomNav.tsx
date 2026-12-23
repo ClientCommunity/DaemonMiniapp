@@ -46,7 +46,9 @@ export const BottomNav: React.FC = () => {
   const glowRef = useRef<HTMLDivElement | null>(null);
 
   const prevIdxRef = useRef<number | null>(null);
+  const activeIdxRef = useRef<number>(0);
   const animTokenRef = useRef<number>(0);
+  const lastTrackWidthRef = useRef<number>(0);
 
   const activeIdx = (() => {
     const idx = NAV_ITEMS.findIndex(
@@ -61,6 +63,7 @@ export const BottomNav: React.FC = () => {
     );
     return idx >= 0 ? idx : 0;
   })();
+  activeIdxRef.current = activeIdx;
 
   const snapIndicator = (idx: number) => {
     const trackEl = trackRef.current;
@@ -141,50 +144,60 @@ export const BottomNav: React.FC = () => {
     void tile.offsetWidth;
     void line.offsetWidth;
 
-    // 2. Fire all 4 synchronized layers on the next frame
+    // 2. Fire all 4 synchronized layers after double-rAF so Chromium/WebView always paints start frame first
+    let raf2Id: number | null = null;
     const rafId = requestAnimationFrame(() => {
       if (token !== animTokenRef.current) return;
+      raf2Id = requestAnimationFrame(() => {
+        if (token !== animTokenRef.current) return;
 
-      // Layer 1: Squircle overshoot glide
-      tile.style.transition =
-        'transform 480ms cubic-bezier(0.34, 1.48, 0.54, 1), width 340ms ease';
-      tile.style.width = `${Math.max(44, nextM.width - 6)}px`;
-      tile.style.transform = `translateX(${nextM.left + 3}px)`;
+        // Layer 1: Squircle overshoot glide
+        tile.style.transition =
+          'transform 480ms cubic-bezier(0.34, 1.48, 0.54, 1), width 340ms ease';
+        tile.style.width = `${Math.max(44, nextM.width - 6)}px`;
+        tile.style.transform = `translateX(${nextM.left + 3}px)`;
 
-      // Layer 2: Icon squash-and-hop + halo ring burst
-      const targetIcon = iconRefs.current[activeIdx];
-      if (targetIcon) targetIcon.classList.add('sa-icon-hop');
-      halo.classList.add('burst');
+        // Layer 2: Icon squash-and-hop + halo ring burst
+        const targetIcon = iconRefs.current[activeIdx];
+        if (targetIcon) targetIcon.classList.add('sa-icon-hop');
+        halo.classList.add('burst');
 
-      // Layer 3: Asymmetric dual-edge caliper underline chase
-      const fast = '220ms cubic-bezier(0.2, 0.9, 0.3, 1)';
-      const slow = '450ms cubic-bezier(0.32, 0, 0.12, 1) 45ms';
-      line.style.transition =
-        dir === 1 ? `right ${fast}, left ${slow}` : `left ${fast}, right ${slow}`;
-      line.style.left = `${nextM.left + nextPad}px`;
-      line.style.right = `${nextM.right + nextPad}px`;
+        // Layer 3: Asymmetric dual-edge caliper underline chase
+        const fast = '220ms cubic-bezier(0.2, 0.9, 0.3, 1)';
+        const slow = '450ms cubic-bezier(0.32, 0, 0.12, 1) 45ms';
+        line.style.transition =
+          dir === 1 ? `right ${fast}, left ${slow}` : `left ${fast}, right ${slow}`;
+        line.style.left = `${nextM.left + nextPad}px`;
+        line.style.right = `${nextM.right + nextPad}px`;
 
-      // Layer 4: Radial spotlight cone
-      glow.style.transition =
-        'transform 460ms cubic-bezier(0.22, 1, 0.36, 1), width 320ms ease';
-      glow.style.width = `${glowW}px`;
-      glow.style.transform = `translateX(${nextM.centerX - glowW / 2}px)`;
-      glow.style.opacity = '1';
+        // Layer 4: Radial spotlight cone
+        glow.style.transition =
+          'transform 460ms cubic-bezier(0.22, 1, 0.36, 1), width 320ms ease';
+        glow.style.width = `${glowW}px`;
+        glow.style.transform = `translateX(${nextM.centerX - glowW / 2}px)`;
+        glow.style.opacity = '1';
+      });
     });
 
     return () => {
       cancelAnimationFrame(rafId);
+      if (raf2Id !== null) cancelAnimationFrame(raf2Id);
     };
   }, [activeIdx]);
 
-  // Re-snap cleanly on resize / orientation change (zero unwanted travel animation)
+  // Re-snap ONLY when track width actually changes (never kill in-flight tab animations!)
   useEffect(() => {
     const trackEl = trackRef.current;
     if (!trackEl) return;
 
+    lastTrackWidthRef.current = Math.round(trackEl.getBoundingClientRect().width);
+
     const handleResize = () => {
+      const nextWidth = Math.round(trackEl.getBoundingClientRect().width);
+      if (nextWidth <= 0 || nextWidth === lastTrackWidthRef.current) return;
+      lastTrackWidthRef.current = nextWidth;
       animTokenRef.current += 1;
-      snapIndicator(prevIdxRef.current ?? activeIdx);
+      snapIndicator(activeIdxRef.current);
     };
 
     let ro: ResizeObserver | null = null;
@@ -200,7 +213,7 @@ export const BottomNav: React.FC = () => {
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('orientationchange', handleResize);
     };
-  }, [activeIdx]);
+  }, []);
 
   const handleTabClick = (id: (typeof NAV_ITEMS)[number]['id']) => {
     if (id === 'profile') {
@@ -235,7 +248,7 @@ export const BottomNav: React.FC = () => {
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => handleTabClick(item.id)}
-                className="relative z-[5] flex flex-col items-center justify-center w-full min-h-[48px] py-1 transition-colors duration-200 group active:scale-95 cursor-pointer bg-transparent border-0"
+                className="relative z-[5] flex flex-col items-center justify-center w-full min-h-[48px] py-1 transition-colors duration-200 group cursor-pointer bg-transparent border-0"
                 aria-label={item.label}
               >
                 <span

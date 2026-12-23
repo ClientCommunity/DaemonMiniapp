@@ -124,14 +124,19 @@ export const DepthZoomStage: React.FC<DepthZoomStageProps> = ({
 
     // Apply exact start states with transition: none
     outEl.style.transition = 'none';
+    outEl.style.transformOrigin = '50% 240px';
     outEl.style.zIndex = '1';
     outEl.style.opacity = '1';
     outEl.style.transform = 'scale(1)';
 
     inEl.style.transition = 'none';
+    inEl.style.transformOrigin = '50% 240px';
     inEl.style.zIndex = '3';
     inEl.style.opacity = '0';
     inEl.style.transform = direction === 1 ? 'scale(1.14)' : 'scale(0.86)';
+
+    // Force synchronous reflow so start state is committed before target transition
+    void stageEl.offsetWidth;
 
     // Double requestAnimationFrame ensures the initial frame is committed before animating
     raf1Ref.current = requestAnimationFrame(() => {
@@ -156,6 +161,7 @@ export const DepthZoomStage: React.FC<DepthZoomStageProps> = ({
       if (incomingRef.current) {
         incomingRef.current.style.transition = '';
         incomingRef.current.style.transform = '';
+        incomingRef.current.style.transformOrigin = '';
         incomingRef.current.style.opacity = '';
         incomingRef.current.style.zIndex = '';
         incomingRef.current.style.willChange = '';
