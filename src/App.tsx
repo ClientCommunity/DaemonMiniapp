@@ -249,20 +249,26 @@ const AppContent: React.FC<AppContentProps> = ({ currentRoute, onNavigate }) => 
     }
   }, [isTg, webToken, backendConnected, refreshUser, addToast]);
 
-  // Stale-While-Revalidate (SWR): Refresh active tab data seamlessly in background
+  // Stale-While-Revalidate (SWR): Defer background tab refreshes until after the 360ms transition settles
   useEffect(() => {
     if (!backendConnected) return;
 
-    // Refresh wallet balance on every tab transition
-    refreshUser().catch(() => {});
+    const timer = window.setTimeout(() => {
+      // Refresh wallet balance on every tab transition
+      refreshUser().catch(() => {});
 
-    if (activeTab === 'store') {
-      refreshStore().catch(() => {});
-    } else if (activeTab === 'history') {
-      refreshHistory().catch(() => {});
-    } else if (activeTab === 'profile') {
-      refreshReseller().catch(() => {});
-    }
+      if (activeTab === 'store') {
+        refreshStore().catch(() => {});
+      } else if (activeTab === 'history') {
+        refreshHistory().catch(() => {});
+      } else if (activeTab === 'profile') {
+        refreshReseller().catch(() => {});
+      }
+    }, 360);
+
+    return () => {
+      window.clearTimeout(timer);
+    };
   }, [activeTab, backendConnected, refreshUser, refreshStore, refreshHistory, refreshReseller]);
 
   // Initialize Telegram WebApp SDK
