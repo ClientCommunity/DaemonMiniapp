@@ -80,8 +80,8 @@ export const BottomNav: React.FC = () => {
     const glowW = Math.max(54, m.width * 0.94);
 
     tile.style.transition = 'none';
-    tile.style.width = `${Math.max(44, m.width - 6)}px`;
-    tile.style.transform = `translateX(${m.left + 3}px)`;
+    tile.style.width = `${Math.max(48, m.width - 2)}px`;
+    tile.style.transform = `translateX(${m.left + 1}px)`;
     tile.style.opacity = '1';
 
     line.style.transition = 'none';
@@ -154,8 +154,8 @@ export const BottomNav: React.FC = () => {
         // Layer 1: Squircle overshoot glide
         tile.style.transition =
           'transform 480ms cubic-bezier(0.34, 1.48, 0.54, 1), width 340ms ease';
-        tile.style.width = `${Math.max(44, nextM.width - 6)}px`;
-        tile.style.transform = `translateX(${nextM.left + 3}px)`;
+        tile.style.width = `${Math.max(48, nextM.width - 2)}px`;
+        tile.style.transform = `translateX(${nextM.left + 1}px)`;
 
         // Layer 2: Icon squash-and-hop + halo ring burst
         const targetIcon = iconRefs.current[activeIdx];
