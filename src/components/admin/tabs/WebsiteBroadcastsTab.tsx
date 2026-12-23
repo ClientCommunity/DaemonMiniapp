@@ -4,6 +4,8 @@ import {
   AdminWebsiteBroadcastItem,
 } from '../../../api/adminApi';
 import { useApp } from '../../../context/AppContext';
+import { useAdminConfirmDialog } from '../AdminConfirmModal';
+import { useAdminOverlayBehavior } from '../useAdminBackButton';
 import {
   BellRing,
   Send,
@@ -53,6 +55,7 @@ function formatExpiryCountdown(expiresIso?: string): string {
 
 export const WebsiteBroadcastsTab: React.FC = () => {
   const { addToast } = useApp();
+  const { confirm, dialog: confirmDialog } = useAdminConfirmDialog();
 
   const [broadcasts, setBroadcasts] = useState<AdminWebsiteBroadcastItem[]>([]);
   const [pushSubscribers, setPushSubscribers] = useState<number>(0);
@@ -73,6 +76,8 @@ export const WebsiteBroadcastsTab: React.FC = () => {
   // Confirmation & Action State
   const [confirmOpen, setConfirmOpen] = useState<boolean>(false);
   const [publishing, setPublishing] = useState<boolean>(false);
+
+  useAdminOverlayBehavior(confirmOpen, () => setConfirmOpen(false), publishing);
   const [savingDefault, setSavingDefault] = useState<boolean>(false);
   const [deletingId, setDeletingId] = useState<number | null>(null);
 
@@ -198,7 +203,13 @@ export const WebsiteBroadcastsTab: React.FC = () => {
   };
 
   const handleDelete = async (item: AdminWebsiteBroadcastItem) => {
-    if (!window.confirm(`Delete broadcast "${item.title}"? It will be removed from all website users immediately.`)) {
+    const ok = await confirm({
+      title: 'Delete Broadcast',
+      message: `Delete broadcast "${item.title}"? It will be removed from all website users immediately.`,
+      confirmLabel: 'Delete',
+      variant: 'danger',
+    });
+    if (!ok) {
       return;
     }
     setDeletingId(item.id);
@@ -349,7 +360,7 @@ export const WebsiteBroadcastsTab: React.FC = () => {
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="e.g. Server 1 India Restocked & Fast Delivery Active!"
-                className="w-full bg-[#121217] border border-[#262630] focus:border-[#7c3aed] rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-[#71717a] outline-none transition-colors"
+                className="w-full bg-[#121217] border border-[#262630] focus:border-[#7c3aed] rounded-xl px-3.5 py-2.5 text-base sm:text-xs text-white placeholder-[#71717a] outline-none transition-colors"
                 required
               />
             </div>
@@ -401,7 +412,7 @@ export const WebsiteBroadcastsTab: React.FC = () => {
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               placeholder="Write your announcement here... Any links (e.g. https://daemonx.in) will be shown cleanly as selectable plain text."
-              className="w-full bg-[#121217] border border-[#262630] focus:border-[#7c3aed] rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-[#71717a] outline-none transition-colors resize-y"
+              className="w-full bg-[#121217] border border-[#262630] focus:border-[#7c3aed] rounded-xl px-3.5 py-2.5 text-base sm:text-xs text-white placeholder-[#71717a] outline-none transition-colors resize-y"
               required
             />
           </div>
@@ -447,7 +458,7 @@ export const WebsiteBroadcastsTab: React.FC = () => {
                     step={1}
                     value={retentionHours}
                     onChange={(e) => setRetentionHours(e.target.value)}
-                    className="w-20 bg-[#181820] border border-[#262630] rounded-lg px-2 py-1 text-xs font-mono text-white outline-none"
+                    className="w-20 bg-[#181820] border border-[#262630] rounded-lg px-2 py-1 text-base sm:text-xs font-mono text-white outline-none"
                   />
                   <button
                     type="button"
@@ -662,7 +673,7 @@ export const WebsiteBroadcastsTab: React.FC = () => {
       {/* === 4. PUBLISH CONFIRMATION MODAL === */}
       {confirmOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-150"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 pb-[max(16px,env(safe-area-inset-bottom))] bg-black/80 backdrop-blur-sm animate-in fade-in duration-150"
           onClick={() => {
             if (!publishing) setConfirmOpen(false);
           }}
@@ -687,7 +698,7 @@ export const WebsiteBroadcastsTab: React.FC = () => {
                 type="button"
                 disabled={publishing}
                 onClick={() => setConfirmOpen(false)}
-                className="text-[#a1a1aa] hover:text-white p-1.5 rounded-lg hover:bg-[#20202c]"
+                className="text-[#a1a1aa] hover:text-white p-1.5 rounded-lg hover:bg-[#20202c] min-h-[36px] min-w-[36px] inline-flex items-center justify-center"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -748,6 +759,8 @@ export const WebsiteBroadcastsTab: React.FC = () => {
           </div>
         </div>
       )}
+
+      {confirmDialog}
     </div>
   );
 };

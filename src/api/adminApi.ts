@@ -1,8 +1,8 @@
 /**
  * Comprehensive Admin REST API Client.
- * Implements typed methods for all 5 administrative dashboard tabs and RBAC routes:
+ * Implements typed methods for all 7 administrative dashboard tabs and RBAC routes:
  * 1. Overview & Stats (/api/admin/stats, /api/admin/stats/providers, /api/admin/overview)
- * 2. Server 1-5 Management (/api/admin/server1/*, /api/admin/stock/*, /api/admin/servers/*, /api/admin/server5/*)
+ * 2. Servers 1-7 Management (/api/admin/server1/*, /api/admin/stock/*, /api/admin/servers/*, /api/admin/server5/*)
  * 3. Payments & Gateways (/api/admin/deposits/*, /api/admin/fampay/*, /api/admin/custom-payments/*, /api/admin/settings/min-deposit)
  * 4. User & Wallet Management (/api/admin/users/search, /api/admin/users/balance, /api/admin/users/ban)
  * 5. Marketing & System Settings (/api/admin/reseller/*, /api/admin/promo-codes/*, /api/admin/system/*, /api/admin/settings)

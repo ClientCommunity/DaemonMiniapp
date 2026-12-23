@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useAdmin } from '../../context/AdminContext';
 import { KeyRound, Eye, EyeOff, Loader2, AlertCircle, X } from 'lucide-react';
+import { useAdminOverlayBehavior } from './useAdminBackButton';
 
 export interface AdminPassphraseModalProps {
   isOpen?: boolean;
@@ -24,10 +25,6 @@ export const AdminPassphraseModal: React.FC<AdminPassphraseModalProps> = ({
 
   const isVisible = propIsOpen !== undefined ? propIsOpen : admin.showPassphraseModal;
 
-  if (!isVisible) {
-    return null;
-  }
-
   const handleCancel = () => {
     setPassphrase('');
     setLocalError(null);
@@ -37,6 +34,12 @@ export const AdminPassphraseModal: React.FC<AdminPassphraseModalProps> = ({
       admin.enterUserMode();
     }
   };
+
+  useAdminOverlayBehavior(isVisible, handleCancel, admin.isAuthenticating);
+
+  if (!isVisible) {
+    return null;
+  }
 
   const handleSubmit = async (e?: React.FormEvent) => {
     if (e) {
@@ -65,7 +68,7 @@ export const AdminPassphraseModal: React.FC<AdminPassphraseModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#0b0b0e]/90 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 bg-[#0b0b0e]/90 backdrop-blur-md flex items-center justify-center p-4 pb-[max(16px,env(safe-area-inset-bottom))] animate-in fade-in duration-200"
       role="dialog"
       aria-modal="true"
       aria-labelledby="passphrase-modal-title"
@@ -74,7 +77,7 @@ export const AdminPassphraseModal: React.FC<AdminPassphraseModalProps> = ({
         {/* Close / Dismiss button */}
         <button
           onClick={handleCancel}
-          className="absolute top-4 right-4 text-[#71717a] hover:text-white transition-colors p-1 rounded-lg hover:bg-[#262630]"
+          className="absolute top-4 right-4 text-[#71717a] hover:text-white transition-colors p-1 rounded-lg hover:bg-[#262630] min-h-[36px] min-w-[36px] inline-flex items-center justify-center"
           aria-label="Close passphrase dialog"
         >
           <X className="w-4 h-4" />
@@ -122,7 +125,7 @@ export const AdminPassphraseModal: React.FC<AdminPassphraseModalProps> = ({
                 autoFocus
                 autoComplete="current-password"
                 disabled={admin.isAuthenticating}
-                className="w-full bg-[#121217] border border-[#262630] focus:border-[#7c3aed] focus:ring-1 focus:ring-[#7c3aed] rounded-xl px-3.5 py-2.5 pr-10 text-sm text-white font-mono placeholder-[#71717a] outline-none transition-all disabled:opacity-50"
+                className="w-full bg-[#121217] border border-[#262630] focus:border-[#7c3aed] focus:ring-1 focus:ring-[#7c3aed] rounded-xl px-3.5 py-2.5 pr-10 text-base sm:text-sm text-white font-mono placeholder-[#71717a] outline-none transition-all disabled:opacity-50"
               />
               <button
                 type="button"

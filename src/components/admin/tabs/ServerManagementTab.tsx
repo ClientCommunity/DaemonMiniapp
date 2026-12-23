@@ -32,6 +32,7 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import { PinServiceModal, PreselectedServiceInfo } from '../PinServiceModal';
+import { useAdminConfirmDialog } from '../AdminConfirmModal';
 import { PinnedServiceItem } from '../../../api/endpoints';
 const PinnedServicesTab = React.lazy(() => import('./PinnedServicesTab').then(m => ({ default: m.PinnedServicesTab })));
 
@@ -39,6 +40,7 @@ type ServerSubTab = 'server1' | 'server2' | 'server3_4' | 'server5' | 'pinned';
 
 export const ServerManagementTab: React.FC = () => {
   const { addToast, refreshVirtualServer } = useApp();
+  const { confirm, prompt: promptDialog, dialog: confirmDialog } = useAdminConfirmDialog();
   const [subTab, setSubTab] = useState<ServerSubTab>('server1');
 
   // ============================================================================
@@ -58,7 +60,7 @@ export const ServerManagementTab: React.FC = () => {
         setPinnedList(res.pinned);
       }
     } catch {
-      // silent
+      console.warn('Failed to refresh pinned services list');
     }
   }, []);
 
@@ -312,7 +314,13 @@ export const ServerManagementTab: React.FC = () => {
   };
 
   const handleDeleteStockItem = async (phone: string) => {
-    if (!window.confirm(`Are you sure you want to delete session account ${phone}?`)) return;
+    const ok = await confirm({
+      title: 'Delete Session Account',
+      message: `Are you sure you want to delete session account ${phone}? This cannot be undone.`,
+      confirmLabel: 'Delete',
+      variant: 'danger',
+    });
+    if (!ok) return;
     try {
       const res = await adminApi.deleteServer2Stock(phone);
       if (res?.success) {
@@ -327,7 +335,25 @@ export const ServerManagementTab: React.FC = () => {
   };
 
   const handleUpdateStockPrice = async (item: { phone: string; price: number; country_name?: string; account_year?: number }) => {
-    const newPriceStr = window.prompt(`Enter new price (₹) for +${item.phone.replace(/^\+/, '')} (${item.country_name || 'Global'} ${item.account_year || ''}):`, item.price.toString());
+    const newPriceStr = await promptDialog({
+      title: 'Update Session Price',
+      message: `Set new price for +${item.phone.replace(/^\+/, '')} (${item.country_name || 'Global'} ${item.account_year || ''}).`,
+      confirmLabel: 'Save Price',
+      variant: 'primary',
+      promptConfig: {
+        label: 'Price (INR)',
+        defaultValue: item.price.toString(),
+        type: 'number',
+        min: '1',
+        step: '1',
+        inputMode: 'numeric',
+        prefix: '₹',
+        validate: (val) => {
+          const n = parseInt(val, 10);
+          return isNaN(n) || n <= 0 ? 'Enter a valid positive integer price.' : null;
+        },
+      },
+    });
     if (!newPriceStr) return;
     const newPrice = parseInt(newPriceStr, 10);
     if (isNaN(newPrice) || newPrice <= 0) {
@@ -435,9 +461,9 @@ export const ServerManagementTab: React.FC = () => {
         setRubRateInput(String(res.rates.rub_inr_rate || 1.05));
       }
     } catch {
-      // silent
+      addToast('Failed to load exchange rates — using cached defaults', 'error');
     }
-  }, []);
+  }, [addToast]);
 
   const handleSaveExchangeRates = async () => {
     const usdt = parseFloat(usdtRateInput);
@@ -664,7 +690,13 @@ export const ServerManagementTab: React.FC = () => {
   };
 
   const handleDeleteSmmProvider = async (providerId: number, name: string) => {
-    if (!window.confirm(`Are you sure you want to delete SMM provider "${name}"?`)) return;
+    const ok = await confirm({
+      title: 'Delete SMM Provider',
+      message: `Are you sure you want to delete SMM provider "${name}"?`,
+      confirmLabel: 'Delete Provider',
+      variant: 'danger',
+    });
+    if (!ok) return;
     try {
       const res = await adminApi.deleteSmmProvider(providerId);
       if (res?.success) {
@@ -692,7 +724,7 @@ export const ServerManagementTab: React.FC = () => {
 
   return (
     <div className="space-y-6 pb-12 animate-in fade-in duration-200">
-      {/* Sub-navigation Pills for Servers 1-5 */}
+      {/* Sub-navigation Pills for Servers 1-7 */}
       <div className="flex items-center gap-2 overflow-x-auto no-scrollbar p-1.5 bg-[#181820] border border-[#262630] rounded-2xl">
         <button
           onClick={() => setSubTab('server1')}
@@ -831,7 +863,7 @@ export const ServerManagementTab: React.FC = () => {
                   placeholder="Paste new LZT Bearer token..."
                   value={s1NewToken}
                   onChange={(e) => setS1NewToken(e.target.value)}
-                  className="w-full bg-[#121217] border border-[#262630] focus:border-[#7c3aed] rounded-xl px-3.5 py-2 text-xs text-white placeholder-[#71717a] outline-none"
+                  className="w-full bg-[#121217] border border-[#262630] focus:border-[#7c3aed] rounded-xl px-3.5 py-2 text-base sm:text-xs text-white placeholder-[#71717a] outline-none"
                 />
                 <button
                   onClick={handleUpdateS1Token}
@@ -863,7 +895,7 @@ export const ServerManagementTab: React.FC = () => {
                   placeholder="20"
                   value={s1GlobalMarkupInput}
                   onChange={(e) => setS1GlobalMarkupInput(e.target.value)}
-                  className="flex-1 bg-[#121217] border border-[#262630] focus:border-[#7c3aed] rounded-xl px-3.5 py-2 text-xs text-white outline-none"
+                  className="flex-1 bg-[#121217] border border-[#262630] focus:border-[#7c3aed] rounded-xl px-3.5 py-2 text-base sm:text-xs text-white outline-none"
                 />
                 <button
                   onClick={handleUpdateS1GlobalMarkup}
@@ -965,14 +997,14 @@ export const ServerManagementTab: React.FC = () => {
                 value={s1CountryCode}
                 onChange={(e) => setS1CountryCode(e.target.value.toUpperCase())}
                 maxLength={4}
-                className="w-24 bg-[#181820] border border-[#262630] rounded-lg px-2.5 py-1.5 text-xs text-white uppercase outline-none"
+                className="w-24 bg-[#181820] border border-[#262630] rounded-lg px-2.5 py-1.5 text-base sm:text-xs text-white uppercase outline-none"
               />
               <input
                 type="number"
                 placeholder="Markup % (0 to delete)"
                 value={s1CountryMarkup}
                 onChange={(e) => setS1CountryMarkup(e.target.value)}
-                className="w-40 bg-[#181820] border border-[#262630] rounded-lg px-2.5 py-1.5 text-xs text-white outline-none"
+                className="w-40 bg-[#181820] border border-[#262630] rounded-lg px-2.5 py-1.5 text-base sm:text-xs text-white outline-none"
               />
               <button
                 onClick={handleSetCountryMarkup}
@@ -1124,7 +1156,7 @@ export const ServerManagementTab: React.FC = () => {
                     <select
                       value={s2SingleTier}
                       onChange={(e) => setS2SingleTier(e.target.value as 'good' | 'cheap')}
-                      className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-xs text-white outline-none"
+                      className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-base sm:text-xs text-white outline-none"
                     >
                       <option value="good">Good Quality Tier</option>
                       <option value="cheap">Cheap Quality Tier</option>
@@ -1141,7 +1173,7 @@ export const ServerManagementTab: React.FC = () => {
                       value={s2SinglePhone}
                       onChange={(e) => setS2SinglePhone(e.target.value)}
                       required
-                      className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-xs text-white outline-none"
+                      className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-base sm:text-xs text-white outline-none"
                     />
                   </div>
 
@@ -1154,7 +1186,7 @@ export const ServerManagementTab: React.FC = () => {
                       placeholder="India / USA"
                       value={s2SingleCountry}
                       onChange={(e) => setS2SingleCountry(e.target.value)}
-                      className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-xs text-white outline-none"
+                      className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-base sm:text-xs text-white outline-none"
                     />
                   </div>
 
@@ -1167,7 +1199,7 @@ export const ServerManagementTab: React.FC = () => {
                       placeholder="2023"
                       value={s2SingleYear}
                       onChange={(e) => setS2SingleYear(e.target.value)}
-                      className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-xs text-white outline-none"
+                      className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-base sm:text-xs text-white outline-none"
                     />
                   </div>
 
@@ -1180,7 +1212,7 @@ export const ServerManagementTab: React.FC = () => {
                       placeholder="120"
                       value={s2SinglePrice}
                       onChange={(e) => setS2SinglePrice(e.target.value)}
-                      className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-xs text-white outline-none"
+                      className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-base sm:text-xs text-white outline-none"
                     />
                   </div>
 
@@ -1193,7 +1225,7 @@ export const ServerManagementTab: React.FC = () => {
                       placeholder="Secret2FA"
                       value={s2Single2fa}
                       onChange={(e) => setS2Single2fa(e.target.value)}
-                      className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-xs text-white outline-none"
+                      className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-base sm:text-xs text-white outline-none"
                     />
                   </div>
                 </div>
@@ -1220,7 +1252,7 @@ export const ServerManagementTab: React.FC = () => {
                     <select
                       value={s2BulkTier}
                       onChange={(e) => setS2BulkTier(e.target.value as 'good' | 'cheap')}
-                      className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-xs text-white outline-none"
+                      className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-base sm:text-xs text-white outline-none"
                     >
                       <option value="good">Good Quality Tier</option>
                       <option value="cheap">Cheap Quality Tier</option>
@@ -1235,7 +1267,7 @@ export const ServerManagementTab: React.FC = () => {
                       type="text"
                       value={s2BulkCountry}
                       onChange={(e) => setS2BulkCountry(e.target.value)}
-                      className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-xs text-white outline-none"
+                      className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-base sm:text-xs text-white outline-none"
                     />
                   </div>
 
@@ -1247,7 +1279,7 @@ export const ServerManagementTab: React.FC = () => {
                       type="number"
                       value={s2BulkYear}
                       onChange={(e) => setS2BulkYear(e.target.value)}
-                      className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-xs text-white outline-none"
+                      className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-base sm:text-xs text-white outline-none"
                     />
                   </div>
 
@@ -1259,7 +1291,7 @@ export const ServerManagementTab: React.FC = () => {
                       type="number"
                       value={s2BulkPrice}
                       onChange={(e) => setS2BulkPrice(e.target.value)}
-                      className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-xs text-white outline-none"
+                      className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-base sm:text-xs text-white outline-none"
                     />
                   </div>
                 </div>
@@ -1273,7 +1305,7 @@ export const ServerManagementTab: React.FC = () => {
                     placeholder={`+919876543210:Password123\n+919876543211\n+919876543212:Pass456`}
                     value={s2BulkText}
                     onChange={(e) => setS2BulkText(e.target.value)}
-                    className="w-full bg-[#121217] border border-[#262630] rounded-xl p-3 text-xs font-mono text-white outline-none"
+                    className="w-full bg-[#121217] border border-[#262630] rounded-xl p-3 text-base sm:text-xs font-mono text-white outline-none"
                   />
                 </div>
 
@@ -1336,13 +1368,13 @@ export const ServerManagementTab: React.FC = () => {
                     placeholder="Search phone..."
                     value={s2Search}
                     onChange={(e) => setS2Search(e.target.value)}
-                    className="bg-[#121217] border border-[#262630] rounded-xl pl-8 pr-3 py-1.5 text-xs text-white outline-none w-36 sm:w-48"
+                    className="bg-[#121217] border border-[#262630] rounded-xl pl-8 pr-3 py-1.5 text-base sm:text-xs text-white outline-none w-36 sm:w-48"
                   />
                 </div>
 
                 <button
                   onClick={loadServer2Stock}
-                  className="p-1.5 rounded-xl bg-[#121217] border border-[#262630] text-[#a1a1aa] hover:text-white"
+                  className="p-1.5 rounded-xl bg-[#121217] border border-[#262630] text-[#a1a1aa] hover:text-white min-h-[36px] min-w-[36px] inline-flex items-center justify-center"
                 >
                   <RefreshCw className={`w-4 h-4 ${s2Loading ? 'animate-spin' : ''}`} />
                 </button>
@@ -1387,7 +1419,7 @@ export const ServerManagementTab: React.FC = () => {
                     value={s2MovePrice}
                     onChange={(e) => setS2MovePrice(e.target.value)}
                     disabled={s2MovingTier}
-                    className="w-40 bg-[#181820] border border-[#262630] rounded-xl px-3 py-1.5 text-xs text-white outline-none"
+                    className="w-40 bg-[#181820] border border-[#262630] rounded-xl px-3 py-1.5 text-base sm:text-xs text-white outline-none"
                   />
                   <button
                     type="button"
@@ -1449,8 +1481,107 @@ export const ServerManagementTab: React.FC = () => {
               </div>
             )}
 
-            {/* Table */}
-            <div className="overflow-x-auto no-scrollbar border border-[#262630] rounded-xl">
+            {/* Server 2 Stock: Mobile Card List */}
+            <div className="md:hidden space-y-2.5">
+              {s2Stock
+                .filter((item) =>
+                  s2Search ? item.phone.toLowerCase().includes(s2Search.toLowerCase()) : true
+                )
+                .map((item) => {
+                  const country = item.country_name || 'Global';
+                  const serviceId = `${country}_${item.quality_tier}_${item.account_year || 2023}`;
+                  const pinned = isServicePinned(2, serviceId);
+                  return (
+                    <div
+                      key={item.phone}
+                      className="bg-[#121217] border border-[#262630] rounded-xl p-3.5 space-y-2.5"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-mono text-sm font-bold text-white truncate">
+                          {item.phone}
+                        </span>
+                        <span
+                          className={`text-[10px] font-bold px-2 py-0.5 rounded-full border shrink-0 ${
+                            item.quality_tier === 'good'
+                              ? 'bg-[#22c55e]/15 text-[#22c55e] border-[#22c55e]/30'
+                              : 'bg-[#eab308]/15 text-[#eab308] border-[#eab308]/30'
+                          }`}
+                        >
+                          {item.quality_tier === 'good' ? 'Good' : 'Cheap'}
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2 text-xs">
+                        <div>
+                          <span className="text-[10px] text-[#71717a] block">Country / Year</span>
+                          <span className="text-[#a1a1aa]">
+                            {country} • {item.account_year || '2023'}
+                          </span>
+                        </div>
+                        <div>
+                          <span className="text-[10px] text-[#71717a] block">Price / 2FA</span>
+                          <span className="font-bold text-[#22c55e]">₹{item.price}</span>
+                          <span className="text-[#71717a] ml-1.5">
+                            {item.twofa ? '• 2FA' : '• No 2FA'}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2 pt-1 border-t border-[#262630]">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setQuickPinModal({
+                              isOpen: true,
+                              service: {
+                                server_no: 2,
+                                service_id: serviceId,
+                                service_name: `${country} ${item.account_year || 2023} (${item.quality_tier === 'good' ? 'Good' : 'Cheap'})`,
+                                category_name: `Telegram ${item.quality_tier.toUpperCase()} Session`,
+                                country_name: country,
+                                price: item.price,
+                                badge: 'Hot',
+                              },
+                            })
+                          }
+                          className={`flex-1 min-h-[38px] rounded-lg border text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors ${
+                            pinned
+                              ? 'text-amber-400 bg-amber-500/15 border-amber-500/30'
+                              : 'text-[#a1a1aa] bg-[#181820] border-[#262630] hover:text-amber-400'
+                          }`}
+                        >
+                          <Pin className={`w-3.5 h-3.5 ${pinned ? 'fill-amber-400 text-amber-400' : ''}`} />
+                          <span>{pinned ? 'Pinned' : 'Pin'}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleUpdateStockPrice(item)}
+                          className="flex-1 min-h-[38px] rounded-lg bg-[#7c3aed]/15 border border-[#7c3aed]/30 text-[#a78bfa] text-xs font-semibold flex items-center justify-center gap-1.5"
+                        >
+                          <Edit2 className="w-3.5 h-3.5" />
+                          <span>Price</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteStockItem(item.phone)}
+                          aria-label={`Delete ${item.phone}`}
+                          className="min-h-[38px] min-w-[40px] rounded-lg bg-[#ef4444]/10 border border-[#ef4444]/30 text-[#ef4444] flex items-center justify-center"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              {s2Stock.length === 0 && (
+                <div className="text-center py-8 text-xs text-[#71717a] border border-[#262630] rounded-xl bg-[#121217]">
+                  No active session accounts found in stock.
+                </div>
+              )}
+            </div>
+
+            {/* Table (Desktop) */}
+            <div className="hidden md:block overflow-x-auto no-scrollbar border border-[#262630] rounded-xl">
               <table className="w-full text-left text-xs">
                 <thead className="bg-[#121217] text-[#a1a1aa] border-b border-[#262630]">
                   <tr>
@@ -1524,14 +1655,14 @@ export const ServerManagementTab: React.FC = () => {
                             })()}
                             <button
                               onClick={() => handleUpdateStockPrice(item)}
-                              className="text-[#a78bfa] hover:text-[#c4b5fd] p-1 rounded-lg hover:bg-[#a78bfa]/10 transition-colors"
+                              className="text-[#a78bfa] hover:text-[#c4b5fd] p-1 rounded-lg hover:bg-[#a78bfa]/10 transition-colors min-h-[36px] min-w-[36px] inline-flex items-center justify-center"
                               title="Edit Price"
                             >
                               <Edit2 className="w-3.5 h-3.5" />
                             </button>
                             <button
                               onClick={() => handleDeleteStockItem(item.phone)}
-                              className="text-[#ef4444] hover:text-[#dc2626] p-1 rounded-lg hover:bg-[#ef4444]/10 transition-colors"
+                              className="text-[#ef4444] hover:text-[#dc2626] p-1 rounded-lg hover:bg-[#ef4444]/10 transition-colors min-h-[40px] min-w-[40px] inline-flex items-center justify-center"
                               title="Delete Account"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -1586,7 +1717,7 @@ export const ServerManagementTab: React.FC = () => {
                     step="0.1"
                     value={usdtRateInput}
                     onChange={(e) => setUsdtRateInput(e.target.value)}
-                    className="w-full bg-[#181820] border border-[#262630] rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-[#7c3aed]"
+                    className="w-full bg-[#181820] border border-[#262630] rounded-lg px-3 py-2 text-base sm:text-xs text-white outline-none focus:border-[#7c3aed]"
                     placeholder="93.0"
                   />
                   <span className="absolute right-3 top-2 text-[10px] text-[#71717a] font-mono">INR per USD</span>
@@ -1604,7 +1735,7 @@ export const ServerManagementTab: React.FC = () => {
                     step="0.01"
                     value={rubRateInput}
                     onChange={(e) => setRubRateInput(e.target.value)}
-                    className="w-full bg-[#181820] border border-[#262630] rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-[#7c3aed]"
+                    className="w-full bg-[#181820] border border-[#262630] rounded-lg px-3 py-2 text-base sm:text-xs text-white outline-none focus:border-[#7c3aed]"
                     placeholder="1.05"
                   />
                   <span className="absolute right-3 top-2 text-[10px] text-[#71717a] font-mono">INR per RUB</span>
@@ -1688,7 +1819,7 @@ export const ServerManagementTab: React.FC = () => {
                         type="password"
                         placeholder={config.has_api_key ? "•••••••••••• (Enter new key to update)" : "Enter Provider API Key"}
                         id={`s${serverNo}_api_key`}
-                        className="w-full bg-[#181820] border border-[#262630] rounded-lg px-2.5 py-1.5 text-xs text-white outline-none font-mono"
+                        className="w-full bg-[#181820] border border-[#262630] rounded-lg px-2.5 py-1.5 text-base sm:text-xs text-white outline-none font-mono"
                       />
                     </div>
 
@@ -1700,7 +1831,7 @@ export const ServerManagementTab: React.FC = () => {
                         type="text"
                         defaultValue={config.api_url || defaultMeta[serverNo]?.url || ''}
                         id={`s${serverNo}_api_url`}
-                        className="w-full bg-[#181820] border border-[#262630] rounded-lg px-2.5 py-1.5 text-xs text-white outline-none font-mono text-[11px]"
+                        className="w-full bg-[#181820] border border-[#262630] rounded-lg px-2.5 py-1.5 text-base sm:text-xs text-white outline-none font-mono text-[11px]"
                       />
                     </div>
                   </div>
@@ -1726,7 +1857,7 @@ export const ServerManagementTab: React.FC = () => {
                         type="number"
                         defaultValue={config.percent_markup ?? (serverNo === 3 ? 0 : 15)}
                         id={`s${serverNo}_percent`}
-                        className="w-full bg-[#181820] border border-[#262630] rounded-lg px-2.5 py-1.5 text-xs text-white outline-none"
+                        className="w-full bg-[#181820] border border-[#262630] rounded-lg px-2.5 py-1.5 text-base sm:text-xs text-white outline-none"
                       />
                     </div>
                     <div>
@@ -1737,7 +1868,7 @@ export const ServerManagementTab: React.FC = () => {
                         type="number"
                         defaultValue={config.fixed_markup ?? 0}
                         id={`s${serverNo}_fixed`}
-                        className="w-full bg-[#181820] border border-[#262630] rounded-lg px-2.5 py-1.5 text-xs text-white outline-none"
+                        className="w-full bg-[#181820] border border-[#262630] rounded-lg px-2.5 py-1.5 text-base sm:text-xs text-white outline-none"
                       />
                     </div>
                     <div>
@@ -1748,7 +1879,7 @@ export const ServerManagementTab: React.FC = () => {
                         type="number"
                         defaultValue={config.minimum_price !== undefined ? config.minimum_price : (serverNo === 3 ? 10 : 15)}
                         id={`s${serverNo}_min`}
-                        className="w-full bg-[#181820] border border-[#262630] rounded-lg px-2.5 py-1.5 text-xs text-white outline-none"
+                        className="w-full bg-[#181820] border border-[#262630] rounded-lg px-2.5 py-1.5 text-base sm:text-xs text-white outline-none"
                       />
                     </div>
                   </div>
@@ -1936,7 +2067,7 @@ export const ServerManagementTab: React.FC = () => {
                     value={newProvName}
                     onChange={(e) => setNewProvName(e.target.value)}
                     required
-                    className="bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-xs text-white outline-none"
+                    className="bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-base sm:text-xs text-white outline-none"
                   />
                   <input
                     type="url"
@@ -1944,7 +2075,7 @@ export const ServerManagementTab: React.FC = () => {
                     value={newProvUrl}
                     onChange={(e) => setNewProvUrl(e.target.value)}
                     required
-                    className="bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-xs text-white outline-none"
+                    className="bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-base sm:text-xs text-white outline-none"
                   />
                   <input
                     type="password"
@@ -1952,14 +2083,14 @@ export const ServerManagementTab: React.FC = () => {
                     value={newProvKey}
                     onChange={(e) => setNewProvKey(e.target.value)}
                     required
-                    className="bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-xs text-white outline-none"
+                    className="bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-base sm:text-xs text-white outline-none"
                   />
                   <input
                     type="number"
                     placeholder="Markup % (default 20)"
                     value={newProvMarkup}
                     onChange={(e) => setNewProvMarkup(e.target.value)}
-                    className="bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-xs text-white outline-none"
+                    className="bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-base sm:text-xs text-white outline-none"
                   />
                 </div>
                 <button
@@ -2013,14 +2144,14 @@ export const ServerManagementTab: React.FC = () => {
                           </button>
                           <button
                             onClick={() => (isEditing ? setEditingProviderId(null) : handleStartEditProvider(p))}
-                            className="p-1 rounded-lg text-[#a1a1aa] hover:text-white bg-[#121217] border border-[#262630] transition-colors"
+                            className="p-1 rounded-lg text-[#a1a1aa] hover:text-white bg-[#121217] border border-[#262630] transition-colors min-h-[36px] min-w-[36px] inline-flex items-center justify-center"
                             title="Edit provider markup & rate"
                           >
                             <Edit2 className="w-3.5 h-3.5" />
                           </button>
                           <button
                             onClick={() => handleDeleteSmmProvider(p.id, p.name)}
-                            className="p-1 rounded-lg text-[#ef4444] hover:text-red-400 bg-[#121217] border border-[#262630] transition-colors"
+                            className="p-1 rounded-lg text-[#ef4444] hover:text-red-400 bg-[#121217] border border-[#262630] transition-colors min-h-[40px] min-w-[40px] inline-flex items-center justify-center"
                             title="Delete provider"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -2037,7 +2168,7 @@ export const ServerManagementTab: React.FC = () => {
                               type="number"
                               value={editProvMarkup}
                               onChange={(e) => setEditProvMarkup(e.target.value)}
-                              className="w-full bg-[#181820] border border-[#262630] rounded-md px-2 py-1 text-xs text-white outline-none"
+                              className="w-full bg-[#181820] border border-[#262630] rounded-md px-2 py-1 text-base sm:text-xs text-white outline-none"
                             />
                           </div>
                           {p.currency === 'USD' ? (
@@ -2048,7 +2179,7 @@ export const ServerManagementTab: React.FC = () => {
                                 step="0.1"
                                 value={editProvExchangeRate}
                                 onChange={(e) => setEditProvExchangeRate(e.target.value)}
-                                className="w-full bg-[#181820] border border-[#262630] rounded-md px-2 py-1 text-xs text-white outline-none"
+                                className="w-full bg-[#181820] border border-[#262630] rounded-md px-2 py-1 text-base sm:text-xs text-white outline-none"
                               />
                             </div>
                           ) : (
@@ -2133,7 +2264,7 @@ export const ServerManagementTab: React.FC = () => {
                       setSmmCatSearch(e.target.value);
                       setSmmCatPage(1);
                     }}
-                    className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-xs text-white placeholder-[#71717a] outline-none focus:border-[#7c3aed]"
+                    className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-base sm:text-xs text-white placeholder-[#71717a] outline-none focus:border-[#7c3aed]"
                   />
                   {smmCatSearch && (
                     <button
@@ -2278,7 +2409,53 @@ export const ServerManagementTab: React.FC = () => {
           {/* SMM Orders Section */}
           {smmSubSection === 'orders' && (
             <div className="bg-[#181820] border border-[#262630] rounded-2xl p-5 shadow-sm">
-              <div className="overflow-x-auto no-scrollbar">
+              {/* SMM Orders: Mobile Card List */}
+              <div className="md:hidden space-y-2.5">
+                {smmOrders.map((o) => (
+                  <div
+                    key={o.id}
+                    className="bg-[#121217] border border-[#262630] rounded-xl p-3.5 space-y-2"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-xs font-bold text-white">#{o.id}</span>
+                      <span
+                        className={`text-[10px] font-bold px-2 py-0.5 rounded-full capitalize ${
+                          o.status === 'completed'
+                            ? 'bg-[#22c55e]/15 text-[#22c55e]'
+                            : 'bg-[#f59e0b]/15 text-[#f59e0b]'
+                        }`}
+                      >
+                        {o.status}
+                      </span>
+                    </div>
+                    <p className="text-xs font-medium text-white truncate">
+                      {o.service_name || `Service #${o.service_id}`}
+                    </p>
+                    <div className="grid grid-cols-3 gap-2 text-xs pt-1 border-t border-[#262630]">
+                      <div>
+                        <span className="text-[10px] text-[#71717a] block">User ID</span>
+                        <span className="font-mono text-[#a1a1aa]">{o.user_id}</span>
+                      </div>
+                      <div>
+                        <span className="text-[10px] text-[#71717a] block">Qty</span>
+                        <span className="text-white font-medium">{o.quantity}</span>
+                      </div>
+                      <div className="text-right">
+                        <span className="text-[10px] text-[#71717a] block">Charge</span>
+                        <span className="font-bold text-[#22c55e]">₹{o.charge}</span>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+                {smmOrders.length === 0 && (
+                  <div className="text-center py-6 text-xs text-[#71717a] border border-[#262630] rounded-xl bg-[#121217]">
+                    No SMM orders recorded yet.
+                  </div>
+                )}
+              </div>
+
+              {/* SMM Orders Table (Desktop) */}
+              <div className="hidden md:block overflow-x-auto no-scrollbar">
                 <table className="w-full text-left text-xs">
                   <thead className="bg-[#121217] text-[#a1a1aa] border-b border-[#262630]">
                     <tr>
@@ -2352,6 +2529,8 @@ export const ServerManagementTab: React.FC = () => {
           pinnedList={pinnedList}
         />
       )}
+
+      {confirmDialog}
     </div>
   );
 };

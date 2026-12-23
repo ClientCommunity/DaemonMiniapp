@@ -6,6 +6,7 @@ import {
   DatabaseStats,
 } from '../../../api/adminApi';
 import { useApp } from '../../../context/AppContext';
+import { useAdminConfirmDialog } from '../AdminConfirmModal';
 import {
   Megaphone,
   Gift,
@@ -21,6 +22,16 @@ import {
 
 export const MarketingSettingsTab: React.FC = () => {
   const { addToast } = useApp();
+  const [loadFailedSections, setLoadFailedSections] = useState<string[]>([]);
+
+  const recordLoadError = useCallback((label: string) => {
+    setLoadFailedSections((prev) => (prev.includes(label) ? prev : [...prev, label]));
+  }, []);
+
+  const clearLoadError = useCallback((label: string) => {
+    setLoadFailedSections((prev) => (prev.includes(label) ? prev.filter((item) => item !== label) : prev));
+  }, []);
+  const { confirm, dialog: confirmDialog } = useAdminConfirmDialog();
 
   // ============================================================================
   // 1. MASTER BOT STATUS STATE
@@ -33,11 +44,12 @@ export const MarketingSettingsTab: React.FC = () => {
       const res = await adminApi.getBotStatus();
       if (res?.success) {
         setBotStatus(res.bot_status === 'off' ? 'off' : 'on');
+        clearLoadError('Bot Status');
       }
     } catch {
-      // Ignore
+      recordLoadError('Bot Status');
     }
-  }, []);
+  }, [clearLoadError, recordLoadError]);
 
   const handleToggleBotStatus = async () => {
     const nextStatus = botStatus === 'on' ? 'off' : 'on';
@@ -45,7 +57,13 @@ export const MarketingSettingsTab: React.FC = () => {
       ? 'Put Bot into MAINTENANCE mode? Non-admin users will be blocked.'
       : 'Set Bot ONLINE? All customers will have immediate access.';
 
-    if (!window.confirm(msg)) return;
+    const ok = await confirm({
+      title: nextStatus === 'off' ? 'Enable Maintenance Mode?' : 'Set Bot Online?',
+      message: msg,
+      confirmLabel: nextStatus === 'off' ? 'Enable Maintenance' : 'Set Online',
+      variant: nextStatus === 'off' ? 'danger' : 'primary',
+    });
+    if (!ok) return;
 
     setBotStatusLoading(true);
     try {
@@ -83,11 +101,12 @@ export const MarketingSettingsTab: React.FC = () => {
         setResellerSettings(res.settings);
         setMinMarginInput(String(res.settings.min_margin || 5));
         setMaxMarginInput(String(res.settings.max_margin || 100));
+        clearLoadError('Reseller');
       }
     } catch {
-      // Ignore
+      recordLoadError('Reseller');
     }
-  }, []);
+  }, [clearLoadError, recordLoadError]);
 
   const handleSaveResellerSettings = async () => {
     const minM = parseFloat(minMarginInput);
@@ -142,11 +161,12 @@ export const MarketingSettingsTab: React.FC = () => {
       if (res?.success) {
         setForceJoinStatus(res.status === 'off' ? 'off' : 'on');
         setForceChannels(res.channels || '-1003186256877, -1003350590878');
+        clearLoadError('Force-Join');
       }
     } catch {
-      // Ignore
+      recordLoadError('Force-Join');
     }
-  }, []);
+  }, [clearLoadError, recordLoadError]);
 
   const handleSaveForceJoin = async () => {
     setForceJoinLoading(true);
@@ -185,13 +205,14 @@ export const MarketingSettingsTab: React.FC = () => {
       if (res?.success) {
         setAdminLogChannel(res.admin_log_channel_id || '-1003970256704');
         setPublicLogChannel(res.public_log_channel_id || '-1003186256877');
+        clearLoadError('Channels');
       }
     } catch {
-      // Ignore
+      recordLoadError('Channels');
     } finally {
       setChannelsLoading(false);
     }
-  }, []);
+  }, [clearLoadError, recordLoadError]);
 
   const handleSaveChannels = async () => {
     setChannelsSaving(true);
@@ -230,13 +251,14 @@ export const MarketingSettingsTab: React.FC = () => {
       const res = await adminApi.getPromoCodes();
       if (res?.success && res.promo_codes) {
         setPromoCodes(res.promo_codes);
+        clearLoadError('Promo Codes');
       }
     } catch {
-      // Ignore
+      recordLoadError('Promo Codes');
     } finally {
       setPromoLoading(false);
     }
-  }, []);
+  }, [clearLoadError, recordLoadError]);
 
   const handleGenerateRandomCode = () => {
     const rand = Math.random().toString(36).substring(2, 8).toUpperCase();
@@ -277,7 +299,13 @@ export const MarketingSettingsTab: React.FC = () => {
   };
 
   const handleDeactivatePromo = async (code: string) => {
-    if (!window.confirm(`Deactivate promo code "${code}"?`)) return;
+    const ok = await confirm({
+      title: 'Deactivate Promo Code',
+      message: `Deactivate promo code "${code}"? Users will no longer be able to redeem it.`,
+      confirmLabel: 'Deactivate',
+      variant: 'danger',
+    });
+    if (!ok) return;
     try {
       const res = await adminApi.deactivatePromoCode(code);
       if (res?.success) {
@@ -334,10 +362,32 @@ export const MarketingSettingsTab: React.FC = () => {
     loadChannelsSettings();
     loadPromoCodes();
     loadDbStats();
-  }, [loadBotStatus, loadResellerSettings, loadForceJoinSettings, loadChannelsSettings, loadPromoCodes]);
+  }, [loadBotStatus, loadResellerSettings, loadForceJoinSettings, loadChannelsSettings, loadPromoCodes, loadDbStats]);
 
   return (
     <div className="space-y-6 pb-12 animate-in fade-in duration-200">
+      {loadFailedSections.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-2 bg-[#ef4444]/10 border border-[#ef4444]/30 rounded-xl px-3.5 py-2.5 text-xs text-[#ef4444]">
+          <span className="font-medium">
+            Failed to load: {loadFailedSections.join(', ')}. Showing defaults until refreshed.
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              setLoadFailedSections([]);
+              void loadBotStatus();
+              void loadResellerSettings();
+              void loadForceJoinSettings();
+              void loadChannelsSettings();
+              void loadPromoCodes();
+              void loadDbStats();
+            }}
+            className="min-h-[36px] px-3 rounded-lg bg-[#ef4444]/20 hover:bg-[#ef4444]/30 text-white font-semibold cursor-pointer transition-colors"
+          >
+            Retry All
+          </button>
+        </div>
+      )}
       {/* 1. Master Bot Status Card */}
       <div className="bg-[#181820] border border-[#262630] rounded-2xl p-5 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="space-y-1">
@@ -412,7 +462,7 @@ export const MarketingSettingsTab: React.FC = () => {
                 type="number"
                 value={minMarginInput}
                 onChange={(e) => setMinMarginInput(e.target.value)}
-                className="w-full bg-[#181820] border border-[#262630] rounded-lg px-2.5 py-1.5 text-xs text-white outline-none"
+                className="w-full bg-[#181820] border border-[#262630] rounded-lg px-2.5 py-1.5 text-base sm:text-xs text-white outline-none"
               />
             </div>
             <div>
@@ -423,7 +473,7 @@ export const MarketingSettingsTab: React.FC = () => {
                 type="number"
                 value={maxMarginInput}
                 onChange={(e) => setMaxMarginInput(e.target.value)}
-                className="w-full bg-[#181820] border border-[#262630] rounded-lg px-2.5 py-1.5 text-xs text-white outline-none"
+                className="w-full bg-[#181820] border border-[#262630] rounded-lg px-2.5 py-1.5 text-base sm:text-xs text-white outline-none"
               />
             </div>
           </div>
@@ -471,7 +521,7 @@ export const MarketingSettingsTab: React.FC = () => {
               type="text"
               value={forceChannels}
               onChange={(e) => setForceChannels(e.target.value)}
-              className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-xs font-mono text-white outline-none"
+              className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-base sm:text-xs font-mono text-white outline-none"
             />
           </div>
 
@@ -502,7 +552,7 @@ export const MarketingSettingsTab: React.FC = () => {
           <button
             onClick={loadChannelsSettings}
             disabled={channelsLoading}
-            className="p-1.5 rounded-xl bg-[#121217] border border-[#262630] text-[#a1a1aa] hover:text-white"
+            className="p-1.5 rounded-xl bg-[#121217] border border-[#262630] text-[#a1a1aa] hover:text-white min-h-[36px] min-w-[36px] inline-flex items-center justify-center"
             title="Refresh channels"
           >
             <RefreshCw className={`w-4 h-4 ${channelsLoading ? 'animate-spin' : ''}`} />
@@ -522,7 +572,7 @@ export const MarketingSettingsTab: React.FC = () => {
               placeholder="-1003970256704"
               value={adminLogChannel}
               onChange={(e) => setAdminLogChannel(e.target.value)}
-              className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-xs font-mono text-white outline-none focus:border-[#38bdf8] transition-colors"
+              className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-base sm:text-xs font-mono text-white outline-none focus:border-[#38bdf8] transition-colors"
             />
             <p className="text-[10px] text-[#71717a]">
               Receives private admin logs: manual deposit verification requests, screenshots, and system error alerts.
@@ -541,7 +591,7 @@ export const MarketingSettingsTab: React.FC = () => {
               placeholder="-1003186256877"
               value={publicLogChannel}
               onChange={(e) => setPublicLogChannel(e.target.value)}
-              className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-xs font-mono text-white outline-none focus:border-[#38bdf8] transition-colors"
+              className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-base sm:text-xs font-mono text-white outline-none focus:border-[#38bdf8] transition-colors"
             />
             <p className="text-[10px] text-[#71717a]">
               Public channel where completed deposits and OTP purchase success receipts are broadcast.
@@ -578,7 +628,7 @@ export const MarketingSettingsTab: React.FC = () => {
 
           <button
             onClick={loadPromoCodes}
-            className="p-1.5 rounded-xl bg-[#121217] border border-[#262630] text-[#a1a1aa] hover:text-white"
+            className="p-1.5 rounded-xl bg-[#121217] border border-[#262630] text-[#a1a1aa] hover:text-white min-h-[36px] min-w-[36px] inline-flex items-center justify-center"
           >
             <RefreshCw className={`w-4 h-4 ${promoLoading ? 'animate-spin' : ''}`} />
           </button>
@@ -607,7 +657,7 @@ export const MarketingSettingsTab: React.FC = () => {
                 value={newPromoCode}
                 onChange={(e) => setNewPromoCode(e.target.value.toUpperCase())}
                 required
-                className="w-full bg-[#181820] border border-[#262630] rounded-lg px-2.5 py-1.5 text-xs font-mono uppercase text-white outline-none"
+                className="w-full bg-[#181820] border border-[#262630] rounded-lg px-2.5 py-2 text-base sm:text-xs font-mono uppercase text-white outline-none"
               />
             </div>
 
@@ -622,7 +672,7 @@ export const MarketingSettingsTab: React.FC = () => {
                 onChange={(e) => setNewPromoValue(e.target.value)}
                 required
                 min={1}
-                className="w-full bg-[#181820] border border-[#262630] rounded-lg px-2.5 py-1.5 text-xs text-white outline-none"
+                className="w-full bg-[#181820] border border-[#262630] rounded-lg px-2.5 py-2 text-base sm:text-xs text-white outline-none"
               />
             </div>
 
@@ -636,7 +686,7 @@ export const MarketingSettingsTab: React.FC = () => {
                 value={newPromoMaxUses}
                 onChange={(e) => setNewPromoMaxUses(e.target.value)}
                 min={1}
-                className="w-full bg-[#181820] border border-[#262630] rounded-lg px-2.5 py-1.5 text-xs text-white outline-none"
+                className="w-full bg-[#181820] border border-[#262630] rounded-lg px-2.5 py-2 text-base sm:text-xs text-white outline-none"
               />
             </div>
           </div>
@@ -651,8 +701,59 @@ export const MarketingSettingsTab: React.FC = () => {
           </button>
         </form>
 
-        {/* Promo Codes Table */}
-        <div className="overflow-x-auto no-scrollbar border border-[#262630] rounded-xl">
+        {/* Promo Codes: Mobile Card List */}
+        <div className="md:hidden space-y-2.5">
+          {promoCodes.map((p) => (
+            <div
+              key={p.code}
+              className="bg-[#121217] border border-[#262630] rounded-xl p-3.5 space-y-2.5"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono text-sm font-bold text-white truncate">
+                  {p.code}
+                </span>
+                <span
+                  className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
+                    p.active !== 0
+                      ? 'bg-[#22c55e]/15 text-[#22c55e]'
+                      : 'bg-[#71717a]/15 text-[#71717a]'
+                  }`}
+                >
+                  {p.active !== 0 ? 'Active' : 'Deactivated'}
+                </span>
+              </div>
+              <div className="grid grid-cols-2 gap-2 text-xs">
+                <div>
+                  <span className="text-[10px] text-[#71717a] block">Credit Value</span>
+                  <span className="font-bold text-[#22c55e]">₹{p.value}</span>
+                </div>
+                <div>
+                  <span className="text-[10px] text-[#71717a] block">Uses / Limit</span>
+                  <span className="text-[#a1a1aa] font-medium">
+                    {p.used_count || 0} / {p.max_uses}
+                  </span>
+                </div>
+              </div>
+              {p.active !== 0 && (
+                <button
+                  type="button"
+                  onClick={() => handleDeactivatePromo(p.code)}
+                  className="w-full min-h-[40px] rounded-xl bg-[#ef4444]/10 hover:bg-[#ef4444]/20 border border-[#ef4444]/30 text-[#ef4444] text-xs font-semibold transition-colors cursor-pointer"
+                >
+                  Deactivate Code
+                </button>
+              )}
+            </div>
+          ))}
+          {promoCodes.length === 0 && (
+            <div className="text-center py-6 text-xs text-[#71717a] border border-[#262630] rounded-xl bg-[#121217]">
+              No active promo codes created yet.
+            </div>
+          )}
+        </div>
+
+        {/* Promo Codes Table (Desktop) */}
+        <div className="hidden md:block overflow-x-auto no-scrollbar border border-[#262630] rounded-xl">
           <table className="w-full text-left text-xs">
             <thead className="bg-[#121217] text-[#a1a1aa] border-b border-[#262630]">
               <tr>
@@ -727,7 +828,7 @@ export const MarketingSettingsTab: React.FC = () => {
           <button
             onClick={loadDbStats}
             disabled={dbLoading}
-            className="p-1.5 rounded-xl bg-[#121217] border border-[#262630] text-[#a1a1aa] hover:text-white transition-colors"
+            className="p-1.5 rounded-xl bg-[#121217] border border-[#262630] text-[#a1a1aa] hover:text-white transition-colors min-h-[36px] min-w-[36px] inline-flex items-center justify-center"
             title="Refresh Database Stats"
           >
             <RefreshCw className={`w-4 h-4 ${dbLoading ? 'animate-spin' : ''}`} />
@@ -741,7 +842,7 @@ export const MarketingSettingsTab: React.FC = () => {
               Active Database
             </span>
             <span className="text-xs font-mono font-bold text-white truncate block">
-              {dbStats?.filename || 'otp_bot_final.db'}
+              {dbStats?.filename || '—'}
             </span>
             <span className="text-[9px] text-[#22c55e] font-medium mt-0.5 block">SQLite 3 Engine</span>
           </div>
@@ -751,7 +852,7 @@ export const MarketingSettingsTab: React.FC = () => {
               Uncompressed Size
             </span>
             <span className="text-sm font-mono font-extrabold text-white">
-              {dbStats?.size_mb ? `${dbStats.size_mb} MB` : '45.1 MB'}
+              {dbStats?.size_mb !== undefined && dbStats?.size_mb !== null ? `${dbStats.size_mb} MB` : '—'}
             </span>
             <span className="text-[9px] text-[#a1a1aa] font-medium mt-0.5 block">On Server Disk</span>
           </div>
@@ -761,7 +862,7 @@ export const MarketingSettingsTab: React.FC = () => {
               Estimated ZIP Size
             </span>
             <span className="text-sm font-mono font-extrabold text-[#22c55e]">
-              {dbStats?.estimated_zip_mb ? `~${dbStats.estimated_zip_mb} MB` : '~9.2 MB'}
+              {dbStats?.estimated_zip_mb !== undefined && dbStats?.estimated_zip_mb !== null ? `~${dbStats.estimated_zip_mb} MB` : '—'}
             </span>
             <span className="text-[9px] text-[#8b5cf6] font-medium mt-0.5 block">80% Deflate Ratio</span>
           </div>
@@ -771,10 +872,10 @@ export const MarketingSettingsTab: React.FC = () => {
               Registered Records
             </span>
             <span className="text-sm font-mono font-extrabold text-[#38bdf8]">
-              {dbStats?.counts?.users ? `${dbStats.counts.users.toLocaleString()} Users` : '10,000+ Users'}
+              {dbStats?.counts?.users !== undefined && dbStats?.counts?.users !== null ? `${dbStats.counts.users.toLocaleString()} Users` : '—'}
             </span>
             <span className="text-[9px] text-[#a1a1aa] font-medium mt-0.5 block">
-              {dbStats?.counts?.orders ? `${dbStats.counts.orders} Orders` : 'Orders & Deposits'}
+              {dbStats?.counts?.orders !== undefined && dbStats?.counts?.orders !== null ? `${dbStats.counts.orders} Orders` : 'Orders & Deposits'}
             </span>
           </div>
         </div>
@@ -815,6 +916,8 @@ export const MarketingSettingsTab: React.FC = () => {
           </button>
         </div>
       </div>
+
+      {confirmDialog}
     </div>
   );
 };

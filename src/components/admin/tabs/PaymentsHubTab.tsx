@@ -6,6 +6,9 @@ import {
   CustomPayment,
 } from '../../../api/adminApi';
 import { useApp } from '../../../context/AppContext';
+import { useAdmin } from '../../../context/AdminContext';
+import { useAdminConfirmDialog } from '../AdminConfirmModal';
+import { useAdminBackButton, useAdminOverlayBehavior, triggerAdminHaptic } from '../useAdminBackButton';
 import {
   CreditCard,
   CheckCircle2,
@@ -132,6 +135,8 @@ const ProofLightboxModal: React.FC<ProofLightboxModalProps> = ({
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<boolean>(false);
 
+  useAdminBackButton(true, onClose);
+
   useEffect(() => {
     let active = true;
     let createdUrl: string | null = null;
@@ -184,7 +189,7 @@ const ProofLightboxModal: React.FC<ProofLightboxModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg bg-[#1f1f2b] hover:bg-[#2a2a3a] text-[#a1a1aa] hover:text-white cursor-pointer"
+            className="p-1.5 rounded-lg bg-[#1f1f2b] hover:bg-[#2a2a3a] text-[#a1a1aa] hover:text-white cursor-pointer min-h-[36px] min-w-[36px] inline-flex items-center justify-center"
             aria-label="Close screenshot viewer"
           >
             <X className="w-4 h-4" />
@@ -215,6 +220,8 @@ const ProofLightboxModal: React.FC<ProofLightboxModalProps> = ({
 
 export const PaymentsHubTab: React.FC = () => {
   const { addToast } = useApp();
+  const { openUserInAdmin, refreshUrgentBadges } = useAdmin();
+  const { confirm, dialog: confirmDialog } = useAdminConfirmDialog();
   const [activeSection, setActiveSection] = useState<'pending' | 'fampay' | 'bsc' | 'custom' | 'limits'>('pending');
 
   // ============================================================================
@@ -231,6 +238,20 @@ export const PaymentsHubTab: React.FC = () => {
     amount: number;
     userId: number;
   } | null>(null);
+
+  // Per-action in-flight guards to prevent duplicate mutations on slow mobile networks
+  const [creatingFampay, setCreatingFampay] = useState(false);
+  const [busyFampayId, setBusyFampayId] = useState<number | null>(null);
+  const [creatingCustom, setCreatingCustom] = useState(false);
+  const [busyCustomId, setBusyCustomId] = useState<number | null>(null);
+  const [savingBscSettings, setSavingBscSettings] = useState(false);
+  const [savingMinDeposits, setSavingMinDeposits] = useState(false);
+
+  useAdminOverlayBehavior(
+    Boolean(rejectModalOpen && rejectingDeposit),
+    () => setRejectModalOpen(false),
+    processingId !== null
+  );
 
   useEffect(() => {
     if (!proofLightbox) return;
@@ -261,14 +282,22 @@ export const PaymentsHubTab: React.FC = () => {
       addToast('Invalid deposit ID', 'error');
       return;
     }
-    if (!window.confirm(`Approve deposit of ₹${dep.amount} for User #${dep.user_id}? This will atomically credit their wallet.`)) return;
+    const ok = await confirm({
+      title: 'Approve Deposit?',
+      message: `Approve deposit of ₹${dep.amount} for User #${dep.user_id}? This will atomically credit their wallet.`,
+      confirmLabel: 'Approve & Credit',
+      variant: 'primary',
+    });
+    if (!ok) return;
     setProcessingId(depId);
     try {
       const res = await adminApi.approveDeposit(depId, dep.amount);
       if (res?.success) {
+        triggerAdminHaptic('success');
         addToast(`Deposit #${depId} approved and credited ₹${dep.amount}!`, 'success');
         setPendingDeposits((prev) => prev.filter((d) => (d.deposit_id ?? (d as any).id) !== depId));
         setProofLightbox((curr) => (curr?.depositId === depId ? null : curr));
+        void refreshUrgentBadges();
       } else {
         addToast(res?.message || (res as any)?.error || 'Failed to approve deposit', 'error');
       }
@@ -278,6 +307,7 @@ export const PaymentsHubTab: React.FC = () => {
       if (/already|not found/i.test(msg)) {
         setPendingDeposits((prev) => prev.filter((d) => (d.deposit_id ?? (d as any).id) !== depId));
         setProofLightbox((curr) => (curr?.depositId === depId ? null : curr));
+        void refreshUrgentBadges();
       }
     } finally {
       setProcessingId(null);
@@ -301,9 +331,11 @@ export const PaymentsHubTab: React.FC = () => {
     try {
       const res = await adminApi.rejectDeposit(depId, rejectReason.trim());
       if (res?.success) {
+        triggerAdminHaptic('warning');
         addToast(`Deposit #${depId} rejected.`, 'info');
         setPendingDeposits((prev) => prev.filter((d) => (d.deposit_id ?? (d as any).id) !== depId));
         setProofLightbox((curr) => (curr?.depositId === depId ? null : curr));
+        void refreshUrgentBadges();
         setRejectModalOpen(false);
         setRejectingDeposit(null);
       } else {
@@ -315,6 +347,7 @@ export const PaymentsHubTab: React.FC = () => {
       if (/already|not found/i.test(msg)) {
         setPendingDeposits((prev) => prev.filter((d) => (d.deposit_id ?? (d as any).id) !== depId));
         setProofLightbox((curr) => (curr?.depositId === depId ? null : curr));
+        void refreshUrgentBadges();
         setRejectModalOpen(false);
         setRejectingDeposit(null);
       }
@@ -403,6 +436,8 @@ export const PaymentsHubTab: React.FC = () => {
   };
 
   const handleToggleFampay = async (id: number) => {
+    if (busyFampayId === id) return;
+    setBusyFampayId(id);
     try {
       const res = await adminApi.toggleFampayGateway(id);
       if (res?.success) {
@@ -413,11 +448,21 @@ export const PaymentsHubTab: React.FC = () => {
       }
     } catch {
       addToast('Failed to toggle FamPay gateway', 'error');
+    } finally {
+      setBusyFampayId((curr) => (curr === id ? null : curr));
     }
   };
 
   const handleDeleteFampay = async (id: number) => {
-    if (!window.confirm('Are you sure you want to delete this FamPay gateway?')) return;
+    if (busyFampayId === id) return;
+    const ok = await confirm({
+      title: 'Delete FamPay Gateway',
+      message: 'Are you sure you want to delete this FamPay gateway?',
+      confirmLabel: 'Delete',
+      variant: 'danger',
+    });
+    if (!ok) return;
+    setBusyFampayId(id);
     try {
       const res = await adminApi.deleteFampayGateway(id);
       if (res?.success) {
@@ -426,15 +471,19 @@ export const PaymentsHubTab: React.FC = () => {
       }
     } catch {
       addToast('Failed to delete FamPay gateway', 'error');
+    } finally {
+      setBusyFampayId((curr) => (curr === id ? null : curr));
     }
   };
 
   const handleCreateFampay = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (creatingFampay) return;
     if (!newFpName || !newFpUpi) {
       addToast('Gateway Name and UPI ID are required', 'error');
       return;
     }
+    setCreatingFampay(true);
     try {
       const res = await adminApi.createFampayGateway({
         name: newFpName.trim(),
@@ -456,6 +505,8 @@ export const PaymentsHubTab: React.FC = () => {
       }
     } catch {
       addToast('Failed to create FamPay gateway', 'error');
+    } finally {
+      setCreatingFampay(false);
     }
   };
 
@@ -479,6 +530,8 @@ export const PaymentsHubTab: React.FC = () => {
   }, [addToast]);
 
   const handleToggleCustomPayment = async (id: number) => {
+    if (busyCustomId === id) return;
+    setBusyCustomId(id);
     try {
       const res = await adminApi.toggleCustomPayment(id);
       if (res?.success) {
@@ -489,11 +542,21 @@ export const PaymentsHubTab: React.FC = () => {
       }
     } catch {
       addToast('Failed to toggle custom payment', 'error');
+    } finally {
+      setBusyCustomId((curr) => (curr === id ? null : curr));
     }
   };
 
   const handleDeleteCustomPayment = async (id: number) => {
-    if (!window.confirm('Are you sure you want to delete this custom payment method?')) return;
+    if (busyCustomId === id) return;
+    const ok = await confirm({
+      title: 'Delete Custom Payment',
+      message: 'Are you sure you want to delete this custom payment method?',
+      confirmLabel: 'Delete',
+      variant: 'danger',
+    });
+    if (!ok) return;
+    setBusyCustomId(id);
     try {
       const res = await adminApi.deleteCustomPayment(id);
       if (res?.success) {
@@ -502,15 +565,19 @@ export const PaymentsHubTab: React.FC = () => {
       }
     } catch {
       addToast('Failed to delete custom payment', 'error');
+    } finally {
+      setBusyCustomId((curr) => (curr === id ? null : curr));
     }
   };
 
   const handleCreateCustomPayment = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (creatingCustom) return;
     if (!newCpName.trim()) {
       addToast('Payment name is required', 'error');
       return;
     }
+    setCreatingCustom(true);
     try {
       const res = await adminApi.createCustomPayment({
         name: newCpName.trim(),
@@ -526,6 +593,8 @@ export const PaymentsHubTab: React.FC = () => {
       }
     } catch {
       addToast('Failed to create custom payment', 'error');
+    } finally {
+      setCreatingCustom(false);
     }
   };
 
@@ -619,6 +688,7 @@ export const PaymentsHubTab: React.FC = () => {
   };
 
   const handleSaveBscSettings = async () => {
+    if (savingBscSettings) return;
     const rate = parseFloat(usdtInrRate);
     const minCw = parseInt(minCwDep, 10);
     const bonusPct = parseFloat(bscBonusPercent);
@@ -630,6 +700,7 @@ export const PaymentsHubTab: React.FC = () => {
       addToast('Bonus offer percentage must be between 0% and 100%.', 'error');
       return;
     }
+    setSavingBscSettings(true);
     try {
       const res = await adminApi.updateMinDepositSettings({
         usdt_inr_rate: rate,
@@ -641,6 +712,8 @@ export const PaymentsHubTab: React.FC = () => {
       }
     } catch {
       addToast('Failed to save USDT (BEP-20) settings', 'error');
+    } finally {
+      setSavingBscSettings(false);
     }
   };
 
@@ -660,7 +733,13 @@ export const PaymentsHubTab: React.FC = () => {
       addToast(`Insufficient USDT balance. Maximum available: ${bscUsdtBalance} USDT.`, 'error');
       return;
     }
-    if (!window.confirm(`Withdraw ${amt} USDT (BEP-20) to ${addr}?`)) {
+    const ok = await confirm({
+      title: 'Confirm USDT Withdrawal',
+      message: `Withdraw ${amt} USDT (BEP-20) to ${addr}?`,
+      confirmLabel: 'Withdraw USDT',
+      variant: 'warning',
+    });
+    if (!ok) {
       return;
     }
     setWithdrawingBsc(true);
@@ -683,6 +762,8 @@ export const PaymentsHubTab: React.FC = () => {
   };
 
   const handleSaveMinDepositSettings = async () => {
+    if (savingMinDeposits) return;
+    setSavingMinDeposits(true);
     try {
       const res = await adminApi.updateMinDepositSettings({
         min_deposit: parseFloat(minDeposit) || 50,
@@ -695,6 +776,8 @@ export const PaymentsHubTab: React.FC = () => {
       }
     } catch {
       addToast('Failed to update minimum deposit settings', 'error');
+    } finally {
+      setSavingMinDeposits(false);
     }
   };
 
@@ -825,9 +908,18 @@ export const PaymentsHubTab: React.FC = () => {
                 {/* Header: User & Amount */}
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <span className="text-[11px] font-mono text-[#8b5cf6] block">
-                      Order #{depId} • User #{dep.user_id}
-                    </span>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-[11px] font-mono text-[#8b5cf6]">
+                        Order #{depId} • User #{dep.user_id}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => openUserInAdmin(String(dep.user_id))}
+                        className="text-[10px] font-bold text-[#a78bfa] hover:text-white bg-[#7c3aed]/15 hover:bg-[#7c3aed]/30 border border-[#7c3aed]/30 px-2 py-0.5 rounded-lg transition-colors cursor-pointer"
+                      >
+                        View User
+                      </button>
+                    </div>
                     <h4 className="text-sm font-bold text-white truncate">
                       {dep.user_name
                         ? dep.user_name
@@ -900,7 +992,7 @@ export const PaymentsHubTab: React.FC = () => {
                     {dep.utr && (
                       <button
                         onClick={() => handleCopy(dep.utr, 'Transaction ID')}
-                        className="p-1.5 rounded-lg bg-[#181820] hover:bg-[#22222d] text-[#a1a1aa] hover:text-white transition-colors cursor-pointer shrink-0"
+                        className="p-1.5 rounded-lg bg-[#181820] hover:bg-[#22222d] text-[#a1a1aa] hover:text-white transition-colors cursor-pointer shrink-0 min-h-[36px] min-w-[36px] inline-flex items-center justify-center"
                         title="Copy Transaction ID"
                       >
                         <Copy className="w-4 h-4" />
@@ -1008,63 +1100,99 @@ export const PaymentsHubTab: React.FC = () => {
               Add FamPay Instant QR Gateway
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-              <input
-                type="text"
-                placeholder="Gateway Name (e.g. FamPay Primary)"
-                value={newFpName}
-                onChange={(e) => setNewFpName(e.target.value)}
-                required
-                className="bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-xs text-white outline-none"
-              />
-              <input
-                type="text"
-                placeholder="UPI ID (e.g. user@fam)"
-                value={newFpUpi}
-                onChange={(e) => setNewFpUpi(e.target.value)}
-                required
-                className="bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-xs text-white outline-none"
-              />
-              <input
-                type="text"
-                placeholder="Display Name (e.g. Deamon Store)"
-                value={newFpPayName}
-                onChange={(e) => setNewFpPayName(e.target.value)}
-                className="bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-xs text-white outline-none"
-              />
-              <input
-                type="number"
-                placeholder="Min Deposit (₹)"
-                value={newFpMin}
-                onChange={(e) => setNewFpMin(e.target.value)}
-                className="bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-xs text-white outline-none"
-              />
-              <input
-                type="number"
-                placeholder="Max Deposit (₹)"
-                value={newFpMax}
-                onChange={(e) => setNewFpMax(e.target.value)}
-                className="bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-xs text-white outline-none"
-              />
-              <input
-                type="email"
-                placeholder="IMAP Gmail (Optional for Auto-verify)"
-                value={newFpGmail}
-                onChange={(e) => setNewFpGmail(e.target.value)}
-                className="bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-xs text-white outline-none"
-              />
-              <input
-                type="password"
-                placeholder="Gmail 16-char App Password (Optional)"
-                value={newFpAppPass}
-                onChange={(e) => setNewFpAppPass(e.target.value)}
-                className="bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-xs text-white outline-none font-mono"
-              />
+              <div>
+                <label className="text-[10px] font-semibold text-[#a1a1aa] block mb-1">
+                  Gateway Name
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. FamPay Primary"
+                  value={newFpName}
+                  onChange={(e) => setNewFpName(e.target.value)}
+                  required
+                  className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-base sm:text-xs text-white outline-none"
+                />
+              </div>
+              <div>
+                <label className="text-[10px] font-semibold text-[#a1a1aa] block mb-1">
+                  UPI ID
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. user@fam"
+                  value={newFpUpi}
+                  onChange={(e) => setNewFpUpi(e.target.value)}
+                  required
+                  className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-base sm:text-xs text-white outline-none"
+                />
+              </div>
+              <div>
+                <label className="text-[10px] font-semibold text-[#a1a1aa] block mb-1">
+                  Display Name
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. Deamon Store"
+                  value={newFpPayName}
+                  onChange={(e) => setNewFpPayName(e.target.value)}
+                  className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-base sm:text-xs text-white outline-none"
+                />
+              </div>
+              <div>
+                <label className="text-[10px] font-semibold text-[#a1a1aa] block mb-1">
+                  Min Deposit (₹)
+                </label>
+                <input
+                  type="number"
+                  placeholder="Min amount"
+                  value={newFpMin}
+                  onChange={(e) => setNewFpMin(e.target.value)}
+                  className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-base sm:text-xs text-white outline-none"
+                />
+              </div>
+              <div>
+                <label className="text-[10px] font-semibold text-[#a1a1aa] block mb-1">
+                  Max Deposit (₹)
+                </label>
+                <input
+                  type="number"
+                  placeholder="Max amount"
+                  value={newFpMax}
+                  onChange={(e) => setNewFpMax(e.target.value)}
+                  className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-base sm:text-xs text-white outline-none"
+                />
+              </div>
+              <div>
+                <label className="text-[10px] font-semibold text-[#a1a1aa] block mb-1">
+                  IMAP Gmail (Optional)
+                </label>
+                <input
+                  type="email"
+                  placeholder="For auto-verify"
+                  value={newFpGmail}
+                  onChange={(e) => setNewFpGmail(e.target.value)}
+                  className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-base sm:text-xs text-white outline-none"
+                />
+              </div>
+              <div>
+                <label className="text-[10px] font-semibold text-[#a1a1aa] block mb-1">
+                  Gmail App Password (Optional)
+                </label>
+                <input
+                  type="password"
+                  placeholder="16-char app password"
+                  value={newFpAppPass}
+                  onChange={(e) => setNewFpAppPass(e.target.value)}
+                  className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-base sm:text-xs text-white outline-none font-mono"
+                />
+              </div>
             </div>
             <button
               type="submit"
-              className="bg-[#22c55e] hover:bg-[#16a34a] text-black font-bold px-4 py-2 rounded-xl text-xs transition-all shadow-sm"
+              disabled={creatingFampay}
+              className="bg-[#22c55e] hover:bg-[#16a34a] text-black font-bold px-4 py-2 rounded-xl text-xs transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              Save Gateway
+              {creatingFampay ? 'Saving...' : 'Save Gateway'}
             </button>
           </form>
 
@@ -1084,7 +1212,8 @@ export const PaymentsHubTab: React.FC = () => {
                   <div className="flex items-center gap-2">
                     <button
                       onClick={() => handleToggleFampay(g.id)}
-                      className={`text-[10px] font-bold px-2.5 py-1 rounded-full border ${
+                      disabled={busyFampayId === g.id}
+                      className={`text-[10px] font-bold px-2.5 py-1 rounded-full border disabled:opacity-50 ${
                         g.enabled
                           ? 'bg-[#22c55e]/15 text-[#22c55e] border-[#22c55e]/30'
                           : 'bg-[#ef4444]/15 text-[#ef4444] border-[#ef4444]/30'
@@ -1094,7 +1223,9 @@ export const PaymentsHubTab: React.FC = () => {
                     </button>
                     <button
                       onClick={() => handleDeleteFampay(g.id)}
-                      className="text-[#ef4444] p-1 hover:bg-[#ef4444]/10 rounded-lg"
+                      disabled={busyFampayId === g.id}
+                      aria-label={`Delete ${g.name}`}
+                      className="text-[#ef4444] p-1 hover:bg-[#ef4444]/10 rounded-lg min-h-[40px] min-w-[40px] inline-flex items-center justify-center disabled:opacity-50"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -1171,7 +1302,7 @@ export const PaymentsHubTab: React.FC = () => {
                     step="0.5"
                     value={usdtInrRate}
                     onChange={(e) => setUsdtInrRate(e.target.value)}
-                    className="flex-1 bg-[#181820] border border-[#262630] rounded-lg px-3 py-1.5 text-sm font-bold text-white outline-none"
+                    className="flex-1 bg-[#181820] border border-[#262630] rounded-lg px-3 py-1.5 text-base sm:text-sm font-bold text-white outline-none"
                   />
                 </div>
               </div>
@@ -1186,7 +1317,7 @@ export const PaymentsHubTab: React.FC = () => {
                     type="number"
                     value={minCwDep}
                     onChange={(e) => setMinCwDep(e.target.value)}
-                    className="flex-1 bg-[#181820] border border-[#262630] rounded-lg px-3 py-1.5 text-sm font-bold text-white outline-none"
+                    className="flex-1 bg-[#181820] border border-[#262630] rounded-lg px-3 py-1.5 text-base sm:text-sm font-bold text-white outline-none"
                   />
                 </div>
               </div>
@@ -1211,7 +1342,7 @@ export const PaymentsHubTab: React.FC = () => {
                       max="100"
                       value={bscBonusPercent}
                       onChange={(e) => setBscBonusPercent(e.target.value)}
-                      className="w-32 bg-[#181820] border border-[#262630] rounded-lg px-3 py-1.5 text-sm font-bold text-white outline-none"
+                      className="w-32 bg-[#181820] border border-[#262630] rounded-lg px-3 py-1.5 text-base sm:text-sm font-bold text-white outline-none"
                     />
                     <span className="text-xs font-bold text-amber-400">% extra credit on verified USDT Auto deposits</span>
                   </div>
@@ -1232,7 +1363,8 @@ export const PaymentsHubTab: React.FC = () => {
 
             <button
               onClick={handleSaveBscSettings}
-              className="bg-[#7c3aed] hover:bg-[#6d28d9] text-white font-bold px-5 py-2 rounded-xl text-xs transition-all cursor-pointer"
+              disabled={savingBscSettings}
+              className="bg-[#7c3aed] hover:bg-[#6d28d9] text-white font-bold px-5 py-2 rounded-xl text-xs transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
               Save USDT Rate & Min Deposit
             </button>
@@ -1315,7 +1447,7 @@ export const PaymentsHubTab: React.FC = () => {
                   value={withdrawAddress}
                   onChange={(e) => setWithdrawAddress(e.target.value)}
                   placeholder="0x..."
-                  className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3.5 py-2.5 text-xs font-mono text-white outline-none focus:border-[#7c3aed]"
+                  className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3.5 py-2.5 text-base sm:text-xs font-mono text-white outline-none focus:border-[#7c3aed]"
                 />
               </div>
 
@@ -1338,7 +1470,7 @@ export const PaymentsHubTab: React.FC = () => {
                   value={withdrawAmount}
                   onChange={(e) => setWithdrawAmount(e.target.value)}
                   placeholder="0.00"
-                  className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3.5 py-2.5 text-sm font-bold font-mono text-white outline-none focus:border-[#7c3aed]"
+                  className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3.5 py-2.5 text-base sm:text-sm font-bold font-mono text-white outline-none focus:border-[#7c3aed]"
                 />
               </div>
             </div>
@@ -1433,34 +1565,50 @@ export const PaymentsHubTab: React.FC = () => {
               Add Custom Payment Method
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <input
-                type="text"
-                placeholder="Payment Name (e.g. Cwallet ID / Binance Pay)"
-                value={newCpName}
-                onChange={(e) => setNewCpName(e.target.value)}
-                required
-                className="bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-xs text-white outline-none"
-              />
-              <input
-                type="text"
-                placeholder="Custom Instructions / Caption"
-                value={newCpCaption}
-                onChange={(e) => setNewCpCaption(e.target.value)}
-                className="bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-xs text-white outline-none"
-              />
-              <input
-                type="text"
-                placeholder="QR Image File ID or URL"
-                value={newCpQr}
-                onChange={(e) => setNewCpQr(e.target.value)}
-                className="bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-xs text-white outline-none"
-              />
+              <div>
+                <label className="text-[10px] font-semibold text-[#a1a1aa] block mb-1">
+                  Payment Name
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. Cwallet ID / Binance Pay"
+                  value={newCpName}
+                  onChange={(e) => setNewCpName(e.target.value)}
+                  required
+                  className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-base sm:text-xs text-white outline-none"
+                />
+              </div>
+              <div>
+                <label className="text-[10px] font-semibold text-[#a1a1aa] block mb-1">
+                  Instructions / Caption
+                </label>
+                <input
+                  type="text"
+                  placeholder="Payment instructions for users"
+                  value={newCpCaption}
+                  onChange={(e) => setNewCpCaption(e.target.value)}
+                  className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-base sm:text-xs text-white outline-none"
+                />
+              </div>
+              <div>
+                <label className="text-[10px] font-semibold text-[#a1a1aa] block mb-1">
+                  QR Image File ID / URL
+                </label>
+                <input
+                  type="text"
+                  placeholder="Telegram file_id or HTTPS URL"
+                  value={newCpQr}
+                  onChange={(e) => setNewCpQr(e.target.value)}
+                  className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-base sm:text-xs text-white outline-none"
+                />
+              </div>
             </div>
             <button
               type="submit"
-              className="bg-[#22c55e] hover:bg-[#16a34a] text-black font-bold px-4 py-2 rounded-xl text-xs transition-all shadow-sm"
+              disabled={creatingCustom}
+              className="bg-[#22c55e] hover:bg-[#16a34a] text-black font-bold px-4 py-2 rounded-xl text-xs transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              Create Payment Gateway
+              {creatingCustom ? 'Creating...' : 'Create Payment Gateway'}
             </button>
           </form>
 
@@ -1478,7 +1626,8 @@ export const PaymentsHubTab: React.FC = () => {
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => handleToggleCustomPayment(p.id)}
-                    className={`text-[10px] font-bold px-2.5 py-1 rounded-full border ${
+                    disabled={busyCustomId === p.id}
+                    className={`text-[10px] font-bold px-2.5 py-1 rounded-full border disabled:opacity-50 ${
                       p.enabled
                         ? 'bg-[#22c55e]/15 text-[#22c55e] border-[#22c55e]/30'
                         : 'bg-[#ef4444]/15 text-[#ef4444] border-[#ef4444]/30'
@@ -1488,7 +1637,9 @@ export const PaymentsHubTab: React.FC = () => {
                   </button>
                   <button
                     onClick={() => handleDeleteCustomPayment(p.id)}
-                    className="text-[#ef4444] p-1 hover:bg-[#ef4444]/10 rounded-lg"
+                    disabled={busyCustomId === p.id}
+                    aria-label={`Delete ${p.name}`}
+                    className="text-[#ef4444] p-1 hover:bg-[#ef4444]/10 rounded-lg min-h-[40px] min-w-[40px] inline-flex items-center justify-center disabled:opacity-50"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -1564,7 +1715,7 @@ export const PaymentsHubTab: React.FC = () => {
                   type="number"
                   value={minDeposit}
                   onChange={(e) => setMinDeposit(e.target.value)}
-                  className="flex-1 bg-[#181820] border border-[#262630] rounded-lg px-3 py-1.5 text-sm font-bold text-white outline-none"
+                  className="flex-1 bg-[#181820] border border-[#262630] rounded-lg px-3 py-1.5 text-base sm:text-sm font-bold text-white outline-none"
                 />
               </div>
             </div>
@@ -1579,7 +1730,7 @@ export const PaymentsHubTab: React.FC = () => {
                   type="number"
                   value={minUpiDep}
                   onChange={(e) => setMinUpiDep(e.target.value)}
-                  className="flex-1 bg-[#181820] border border-[#262630] rounded-lg px-3 py-1.5 text-sm font-bold text-white outline-none"
+                  className="flex-1 bg-[#181820] border border-[#262630] rounded-lg px-3 py-1.5 text-base sm:text-sm font-bold text-white outline-none"
                 />
               </div>
             </div>
@@ -1594,7 +1745,7 @@ export const PaymentsHubTab: React.FC = () => {
                   type="number"
                   value={minCwDep}
                   onChange={(e) => setMinCwDep(e.target.value)}
-                  className="flex-1 bg-[#181820] border border-[#262630] rounded-lg px-3 py-1.5 text-sm font-bold text-white outline-none"
+                  className="flex-1 bg-[#181820] border border-[#262630] rounded-lg px-3 py-1.5 text-base sm:text-sm font-bold text-white outline-none"
                 />
               </div>
             </div>
@@ -1609,7 +1760,7 @@ export const PaymentsHubTab: React.FC = () => {
                   type="number"
                   value={fampayMinDep}
                   onChange={(e) => setFampayMinDep(e.target.value)}
-                  className="flex-1 bg-[#181820] border border-[#262630] rounded-lg px-3 py-1.5 text-sm font-bold text-white outline-none"
+                  className="flex-1 bg-[#181820] border border-[#262630] rounded-lg px-3 py-1.5 text-base sm:text-sm font-bold text-white outline-none"
                 />
               </div>
             </div>
@@ -1617,9 +1768,10 @@ export const PaymentsHubTab: React.FC = () => {
 
           <button
             onClick={handleSaveMinDepositSettings}
-            className="bg-[#7c3aed] hover:bg-[#6d28d9] text-white font-bold px-6 py-2.5 rounded-xl text-xs transition-all shadow-md cursor-pointer"
+            disabled={savingMinDeposits}
+            className="bg-[#7c3aed] hover:bg-[#6d28d9] text-white font-bold px-6 py-2.5 rounded-xl text-xs transition-all shadow-md cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            Save Minimum Deposit Limits
+            {savingMinDeposits ? 'Saving...' : 'Save Minimum Deposit Limits'}
           </button>
         </div>
       )}
@@ -1636,8 +1788,16 @@ export const PaymentsHubTab: React.FC = () => {
 
       {/* Reject Modal */}
       {rejectModalOpen && rejectingDeposit && (
-        <div className="fixed inset-0 z-50 bg-[#0b0b0e]/85 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="w-full max-w-sm bg-[#181820] border border-[#262630] rounded-2xl p-5 shadow-2xl space-y-4">
+        <div
+          className="fixed inset-0 z-50 bg-[#0b0b0e]/85 backdrop-blur-md flex items-center justify-center p-4 pb-[max(16px,env(safe-area-inset-bottom))]"
+          onClick={() => {
+            if (processingId === null) setRejectModalOpen(false);
+          }}
+        >
+          <div
+            className="w-full max-w-sm bg-[#181820] border border-[#262630] rounded-2xl p-5 shadow-2xl space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-[#ef4444]/15 border border-[#ef4444]/30 flex items-center justify-center text-[#ef4444]">
                 <XCircle className="w-5 h-5" />
@@ -1656,27 +1816,33 @@ export const PaymentsHubTab: React.FC = () => {
                 rows={3}
                 value={rejectReason}
                 onChange={(e) => setRejectReason(e.target.value)}
-                className="w-full bg-[#121217] border border-[#262630] rounded-xl p-2.5 text-xs text-white outline-none"
+                className="w-full bg-[#121217] border border-[#262630] rounded-xl p-2.5 text-base sm:text-xs text-white outline-none"
               />
             </div>
 
             <div className="flex items-center gap-2">
               <button
+                type="button"
+                disabled={processingId !== null}
                 onClick={() => setRejectModalOpen(false)}
-                className="flex-1 bg-[#121217] hover:bg-[#20202a] text-[#a1a1aa] font-semibold py-2 rounded-xl text-xs"
+                className="flex-1 min-h-[42px] bg-[#121217] hover:bg-[#20202a] text-[#a1a1aa] font-semibold py-2 rounded-xl text-xs disabled:opacity-50"
               >
                 Cancel
               </button>
               <button
+                type="button"
+                disabled={processingId !== null}
                 onClick={handleConfirmReject}
-                className="flex-1 bg-[#ef4444] hover:bg-[#dc2626] text-white font-bold py-2 rounded-xl text-xs shadow-md"
+                className="flex-1 min-h-[42px] bg-[#ef4444] hover:bg-[#dc2626] text-white font-bold py-2 rounded-xl text-xs shadow-md disabled:opacity-50"
               >
-                Confirm Rejection
+                {processingId !== null ? 'Rejecting...' : 'Confirm Rejection'}
               </button>
             </div>
           </div>
         </div>
       )}
+
+      {confirmDialog}
     </div>
   );
 };

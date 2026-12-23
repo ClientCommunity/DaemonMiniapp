@@ -1,5 +1,5 @@
-import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
-import { adminApi, AdminPermissions } from '../api/adminApi';
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef, ReactNode } from 'react';
+import { adminApi, adminSupportApi, AdminPermissions } from '../api/adminApi';
 import { getAdminToken, setAdminToken, isTelegramWebApp } from '../api/client';
 const AdminEntryChoiceModal = React.lazy(() =>
   import('../components/admin/AdminEntryChoiceModal').then((m) => ({ default: m.AdminEntryChoiceModal }))
@@ -24,6 +24,8 @@ export interface AdminContextType {
   isAuthenticating: boolean;
   authError: string | null;
   permissions: AdminPermissions | null;
+  pendingUserLookup: string | null;
+  urgentBadges: Partial<Record<AdminTab, number>>;
 
   // Actions
   authenticateAdmin: (secret: string) => Promise<boolean>;
@@ -33,6 +35,9 @@ export interface AdminContextType {
   setActiveAdminTab: (tab: AdminTab) => void;
   setShowEntryChoiceModal: (show: boolean) => void;
   setShowPassphraseModal: (show: boolean) => void;
+  openUserInAdmin: (query: string) => void;
+  clearPendingUserLookup: () => void;
+  refreshUrgentBadges: () => Promise<void>;
 }
 
 const defaultAdminContextValue: AdminContextType = {
@@ -45,6 +50,8 @@ const defaultAdminContextValue: AdminContextType = {
   isAuthenticating: false,
   authError: null,
   permissions: null,
+  pendingUserLookup: null,
+  urgentBadges: {},
   authenticateAdmin: async () => false,
   enterUserMode: () => {},
   enterAdminMode: () => {},
@@ -52,6 +59,9 @@ const defaultAdminContextValue: AdminContextType = {
   setActiveAdminTab: () => {},
   setShowEntryChoiceModal: () => {},
   setShowPassphraseModal: () => {},
+  openUserInAdmin: () => {},
+  clearPendingUserLookup: () => {},
+  refreshUrgentBadges: async () => {},
 };
 
 export const AdminContext = createContext<AdminContextType>(defaultAdminContextValue);
@@ -90,6 +100,52 @@ export const AdminProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   const [isAuthenticating, setIsAuthenticating] = useState<boolean>(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [permissions, setPermissions] = useState<AdminPermissions | null>(null);
+  const [pendingUserLookup, setPendingUserLookup] = useState<string | null>(null);
+  const [urgentBadges, setUrgentBadges] = useState<Partial<Record<AdminTab, number>>>({});
+  const badgeSeqRef = useRef(0);
+
+  const refreshUrgentBadges = useCallback(async () => {
+    const reqSeq = ++badgeSeqRef.current;
+    try {
+      const [overviewRes, ticketsRes] = await Promise.allSettled([
+        adminApi.getOverview(),
+        adminSupportApi.listTickets('open'),
+      ]);
+      if (reqSeq !== badgeSeqRef.current) return;
+
+      const patch: Partial<Record<AdminTab, number>> = {};
+      if (
+        overviewRes.status === 'fulfilled' &&
+        overviewRes.value?.stats &&
+        typeof overviewRes.value.stats.pending_deposits === 'number'
+      ) {
+        patch.payments = overviewRes.value.stats.pending_deposits;
+      }
+      if (
+        ticketsRes.status === 'fulfilled' &&
+        ticketsRes.value?.success &&
+        Array.isArray(ticketsRes.value.tickets)
+      ) {
+        patch.tickets = ticketsRes.value.tickets.length;
+      }
+      if (Object.keys(patch).length > 0) {
+        setUrgentBadges((prev) => ({ ...prev, ...patch }));
+      }
+    } catch {
+      // Non-blocking badge refresh
+    }
+  }, []);
+
+  const openUserInAdmin = useCallback((query: string) => {
+    const trimmed = String(query ?? '').trim();
+    if (!trimmed) return;
+    setPendingUserLookup(trimmed);
+    setActiveAdminTab('users');
+  }, []);
+
+  const clearPendingUserLookup = useCallback(() => {
+    setPendingUserLookup(null);
+  }, []);
 
   // Initialize and verify admin credentials on mount
   useEffect(() => {
@@ -292,6 +348,8 @@ export const AdminProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     isAuthenticating,
     authError,
     permissions,
+    pendingUserLookup,
+    urgentBadges,
     authenticateAdmin,
     enterUserMode,
     enterAdminMode,
@@ -299,6 +357,9 @@ export const AdminProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     setActiveAdminTab,
     setShowEntryChoiceModal,
     setShowPassphraseModal,
+    openUserInAdmin,
+    clearPendingUserLookup,
+    refreshUrgentBadges,
   };
 
   return (

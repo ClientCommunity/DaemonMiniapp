@@ -3,6 +3,8 @@ import { adminApi } from '../../../api/adminApi';
 import { PinnedServiceItem } from '../../../api/endpoints';
 import { useApp } from '../../../context/AppContext';
 import { PinServiceModal, PreselectedServiceInfo } from '../PinServiceModal';
+import { useAdminConfirmDialog } from '../AdminConfirmModal';
+import { useAdminOverlayBehavior } from '../useAdminBackButton';
 import {
   Pin,
   Plus,
@@ -17,6 +19,7 @@ import {
 
 export const PinnedServicesTab: React.FC = () => {
   const { addToast } = useApp();
+  const { confirm, dialog: confirmDialog } = useAdminConfirmDialog();
   const [pinnedItems, setPinnedItems] = useState<PinnedServiceItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [serverFilter, setServerFilter] = useState<number | null>(null);
@@ -30,6 +33,12 @@ export const PinnedServicesTab: React.FC = () => {
   const [broadcastMessage, setBroadcastMessage] = useState('');
   const [broadcastButtonLabel, setBroadcastButtonLabel] = useState('');
   const [broadcasting, setBroadcasting] = useState(false);
+
+  useAdminOverlayBehavior(
+    Boolean(broadcastTarget),
+    () => setBroadcastTarget(null),
+    broadcasting
+  );
 
   const loadPinned = useCallback(async () => {
     setLoading(true);
@@ -68,7 +77,13 @@ export const PinnedServicesTab: React.FC = () => {
   };
 
   const handleDelete = async (id: number) => {
-    if (!window.confirm('Remove this service from the pinned list?')) return;
+    const ok = await confirm({
+      title: 'Unpin Service',
+      message: 'Remove this service from the pinned storefront list?',
+      confirmLabel: 'Remove',
+      variant: 'danger',
+    });
+    if (!ok) return;
     try {
       const res = await adminApi.deletePinnedService(id);
       if (res?.success) {
@@ -150,7 +165,7 @@ export const PinnedServicesTab: React.FC = () => {
                 </span>
               </h3>
               <p className="text-xs text-[#a1a1aa] mt-0.5">
-                Pin any service from Servers 1–5 to show at the top of the Home Dashboard & each Server tab.
+                Pin any service from Servers 1–7 to show at the top of the Home Dashboard & each Server tab.
               </p>
             </div>
           </div>
@@ -187,7 +202,7 @@ export const PinnedServicesTab: React.FC = () => {
           >
             All Servers
           </button>
-          {[1, 2, 3, 4, 5].map((sNo) => (
+          {[1, 2, 3, 4, 5, 6, 7].map((sNo) => (
             <button
               key={sNo}
               onClick={() => setServerFilter(sNo)}
@@ -213,7 +228,7 @@ export const PinnedServicesTab: React.FC = () => {
           <p className="text-xs text-[#a1a1aa] max-w-sm mx-auto mb-4">
             {serverFilter
               ? `You haven't pinned any services from Server ${serverFilter} yet. Click the button below to pick and pin a service from Server ${serverFilter}.`
-              : "This section shows services you've pinned to the storefront. Click below to choose services from Server 1–5 to pin."}
+              : "This section shows services you've pinned to the storefront. Click below to choose services from Servers 1–7 to pin."}
           </p>
           <button
             onClick={handleOpenAddModal}
@@ -248,7 +263,7 @@ export const PinnedServicesTab: React.FC = () => {
                   <div className="flex items-center gap-1.5">
                     <button
                       onClick={() => handleOpenEditModal(item)}
-                      className="p-1 rounded-lg text-[#a1a1aa] hover:text-amber-400 hover:bg-amber-500/10 transition-colors"
+                      className="p-1 rounded-lg text-[#a1a1aa] hover:text-amber-400 hover:bg-amber-500/10 transition-colors min-h-[36px] min-w-[36px] inline-flex items-center justify-center"
                       title="Edit Badge or Priority"
                     >
                       <Edit2 className="w-3.5 h-3.5" />
@@ -288,7 +303,7 @@ export const PinnedServicesTab: React.FC = () => {
 
                 <button
                   onClick={() => handleDelete(item.id)}
-                  className="p-1.5 text-[#71717a] hover:text-[#ef4444] rounded-lg transition-colors"
+                  className="p-1.5 text-[#71717a] hover:text-[#ef4444] rounded-lg transition-colors min-h-[40px] min-w-[40px] inline-flex items-center justify-center"
                   title="Delete"
                 >
                   <Trash2 className="w-4 h-4" />
@@ -318,16 +333,27 @@ export const PinnedServicesTab: React.FC = () => {
 
       {/* Broadcast Modal */}
       {broadcastTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-[#181820] border border-[#262630] rounded-2xl p-6 max-w-lg w-full shadow-2xl space-y-4">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 pb-[max(16px,env(safe-area-inset-bottom))] bg-black/75 backdrop-blur-sm animate-in fade-in duration-200"
+          onClick={() => {
+            if (!broadcasting) setBroadcastTarget(null);
+          }}
+        >
+          <div
+            className="bg-[#181820] border border-[#262630] rounded-2xl p-5 sm:p-6 max-w-lg w-full shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="flex items-center justify-between pb-3 border-b border-[#262630]">
               <div className="flex items-center gap-2">
                 <Megaphone className="w-5 h-5 text-[#38bdf8]" />
                 <h4 className="text-sm font-bold text-white">Broadcast Pinned Service</h4>
               </div>
               <button
+                type="button"
+                disabled={broadcasting}
                 onClick={() => setBroadcastTarget(null)}
-                className="text-[#a1a1aa] hover:text-white"
+                aria-label="Close broadcast dialog"
+                className="min-h-[40px] min-w-[40px] -mr-2 rounded-xl inline-flex items-center justify-center text-[#a1a1aa] hover:text-white hover:bg-[#22222d] disabled:opacity-50"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -345,7 +371,7 @@ export const PinnedServicesTab: React.FC = () => {
                 rows={4}
                 value={broadcastMessage}
                 onChange={(e) => setBroadcastMessage(e.target.value)}
-                className="w-full bg-[#121217] border border-[#262630] rounded-xl p-3 text-xs text-white outline-none font-mono"
+                className="w-full bg-[#121217] border border-[#262630] rounded-xl p-3 text-base sm:text-xs text-white outline-none font-mono"
               />
             </div>
 
@@ -357,7 +383,7 @@ export const PinnedServicesTab: React.FC = () => {
                 type="text"
                 value={broadcastButtonLabel}
                 onChange={(e) => setBroadcastButtonLabel(e.target.value)}
-                className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-xs text-white outline-none"
+                className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-base sm:text-xs text-white outline-none"
               />
             </div>
 
@@ -391,6 +417,8 @@ export const PinnedServicesTab: React.FC = () => {
           </div>
         </div>
       )}
+
+      {confirmDialog}
     </div>
   );
 };
