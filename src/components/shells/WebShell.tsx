@@ -74,6 +74,16 @@ export const WebShell: React.FC<WebShellProps> = ({
 }) => {
   const { activeTab, setActiveTab, theme, addToast } = useApp();
   const [isDrawerOpen, setIsDrawerOpen] = React.useState(false);
+  const mainRef = React.useRef<HTMLElement | null>(null);
+
+  React.useEffect(() => {
+    if (mainRef.current) {
+      mainRef.current.scrollTop = 0;
+    }
+    if (typeof window !== 'undefined') {
+      window.scrollTo(0, 0);
+    }
+  }, [activeTab]);
   const [supportOrderId, setSupportOrderId] = React.useState<string | null>(() => {
     try {
       const oid = sessionStorage.getItem('krish_support_order_id');
@@ -222,7 +232,7 @@ export const WebShell: React.FC<WebShellProps> = ({
       <GlobalRecoveryBanner />
 
       {/* Main View Container: responsive pb-24 on mobile vs pb-8 on desktop */}
-      <main className={`flex-1 w-full pt-2 overflow-y-auto no-scrollbar ${isIvory ? 'pb-8' : 'pb-24 md:pb-8'}`}>
+      <main ref={mainRef} className={`flex-1 w-full pt-2 overflow-y-auto no-scrollbar ${isIvory ? 'pb-8' : 'pb-24 md:pb-8'}`}>
         <DepthZoomStage viewKey={activeTab} viewOrder={TAB_ORDER} surfaceBg={surfaceBg}>
           {activeTab === 'home' && (
             <DashboardView onOpenTransferModal={onOpenTransferModal} />

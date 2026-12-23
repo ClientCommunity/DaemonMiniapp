@@ -69,6 +69,16 @@ export const TelegramShell: React.FC<TelegramShellProps> = ({
 
   const { isAdminMode } = useAdmin();
   const [isDrawerOpen, setIsDrawerOpen] = React.useState(false);
+  const mainRef = React.useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (mainRef.current) {
+      mainRef.current.scrollTop = 0;
+    }
+    if (typeof window !== 'undefined') {
+      window.scrollTo(0, 0);
+    }
+  }, [activeTab]);
   const [supportOrderId, setSupportOrderId] = React.useState<string | null>(() => {
     try {
       const oid = sessionStorage.getItem('krish_support_order_id');
@@ -226,7 +236,7 @@ export const TelegramShell: React.FC<TelegramShellProps> = ({
       <GlobalRecoveryBanner />
 
       {/* Main View Container */}
-      <main className={`flex-1 px-4 pt-2 overflow-y-auto no-scrollbar ${isIvory ? 'pb-8' : 'pb-28'}`}>
+      <main ref={mainRef} className={`flex-1 px-4 pt-2 overflow-y-auto no-scrollbar ${isIvory ? 'pb-8' : 'pb-28'}`}>
         <DepthZoomStage viewKey={activeTab} viewOrder={TAB_ORDER} surfaceBg={surfaceBg}>
           {activeTab === 'home' && (
             <DashboardView onOpenTransferModal={onOpenTransferModal} />

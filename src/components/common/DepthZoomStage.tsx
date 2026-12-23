@@ -72,7 +72,6 @@ export const DepthZoomStage: React.FC<DepthZoomStageProps> = ({
 
     if (prev.key === viewKey) {
       latestViewRef.current = { key: viewKey, node: children };
-      setIncoming({ key: viewKey, node: children });
       return;
     }
 
@@ -212,11 +211,11 @@ export const DepthZoomStage: React.FC<DepthZoomStageProps> = ({
       )}
 
       <div
-        key={`in-${incoming.key}`}
+        key={`in-${isTransitioning ? incoming.key : viewKey}`}
         ref={incomingRef}
         style={isTransitioning ? floatingLayerStyle : undefined}
       >
-        {incoming.node}
+        {isTransitioning ? incoming.node : children}
       </div>
     </div>
   );
