@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   Check,
   Copy,
+  Download,
   Key,
   Moon,
   Server,
@@ -546,6 +547,22 @@ export const ApiDocsPage: React.FC = () => {
             >
               {isDark ? <Sun className="w-3.5 h-3.5 text-amber-400" /> : <Moon className="w-3.5 h-3.5 text-violet-600" />}
             </button>
+
+            <a
+              href="/daemonx-api-docs.md"
+              download="daemonx-api-docs.md"
+              style={{
+                backgroundColor: isDark ? 'rgba(124, 58, 237, 0.16)' : 'rgba(124, 58, 237, 0.10)',
+                borderColor: isDark ? 'rgba(167, 139, 250, 0.45)' : 'rgba(124, 58, 237, 0.35)',
+                color: isDark ? '#c4b5fd' : '#6d28d9',
+              }}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold whitespace-nowrap shrink-0 hover:opacity-85 transition-opacity"
+              title="Download full Markdown documentation for developers and AI assistants"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Download full .md file for AI</span>
+              <span className="sm:hidden">.md for AI</span>
+            </a>
 
             <a
               href="/"
