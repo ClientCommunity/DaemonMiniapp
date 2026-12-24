@@ -1743,3 +1743,105 @@ html.dark:not(.offer):not(.ivory) [data-web-desktop="true"] .web-nav-active {
     height: min(680px, max(440px, calc(100vh - 200px)));
   }
 }
+
+/* ==========================================================================
+   Pure-Black Desktop Dark Mode (STRICTLY Dark + Website Desktop >= 768px)
+   Zero effect on Light, Ivory, Gift/Offer, mobile web, or Telegram Mini App.
+   ========================================================================== */
+@media (min-width: 768px) {
+  html.dark:not(.offer):not(.ivory) [data-web-dark-root="true"] {
+    --bg: #000000;
+    --surface: #111114;
+    --surface-muted: #18181C;
+    --border: #222228;
+    --text: #F4F4F5;
+    --text-muted: #A1A1AA;
+    --accent: #4F46E5;
+    background-color: #000000 !important;
+    color: #F4F4F5 !important;
+  }
+
+  /* Header & Collapsible Sidebar */
+  html.dark:not(.offer):not(.ivory) [data-web-dark-root="true"] > header {
+    background-color: rgba(10, 10, 12, 0.94) !important;
+    border-color: #1F1F23 !important;
+  }
+  html.dark:not(.offer):not(.ivory) [data-web-dark-root="true"] aside[aria-label="Primary navigation"] {
+    background-color: #0A0A0C !important;
+    border-color: #1F1F23 !important;
+  }
+
+  /* Unified neutral-black card surfaces & nested controls (kills mixed navy/zinc) */
+  html.dark:not(.offer):not(.ivory) [data-web-dark-root="true"] .bg-\[\#0b0b0e\],
+  html.dark:not(.offer):not(.ivory) [data-web-dark-root="true"] .bg-\[\#0B0F17\] {
+    background-color: #000000 !important;
+  }
+  html.dark:not(.offer):not(.ivory) [data-web-dark-root="true"] .bg-\[\#11131A\],
+  html.dark:not(.offer):not(.ivory) [data-web-dark-root="true"] .bg-\[\#121217\],
+  html.dark:not(.offer):not(.ivory) [data-web-dark-root="true"] .bg-\[\#121826\],
+  html.dark:not(.offer):not(.ivory) [data-web-dark-root="true"] .bg-\[\#14141c\],
+  html.dark:not(.offer):not(.ivory) [data-web-dark-root="true"] .bg-\[\#14141d\],
+  html.dark:not(.offer):not(.ivory) [data-web-dark-root="true"] .bg-\[\#15151c\],
+  html.dark:not(.offer):not(.ivory) [data-web-dark-root="true"] .bg-\[\#181820\],
+  html.dark:not(.offer):not(.ivory) [data-web-dark-root="true"] .bg-\[\#14141b\] {
+    background-color: #111114 !important;
+  }
+  html.dark:not(.offer):not(.ivory) [data-web-dark-root="true"] .bg-\[\#182032\],
+  html.dark:not(.offer):not(.ivory) [data-web-dark-root="true"] .bg-\[\#1a1a24\],
+  html.dark:not(.offer):not(.ivory) [data-web-dark-root="true"] .bg-\[\#1f1f2a\],
+  html.dark:not(.offer):not(.ivory) [data-web-dark-root="true"] .bg-\[\#1c1c26\],
+  html.dark:not(.offer):not(.ivory) [data-web-dark-root="true"] .bg-\[\#252536\] {
+    background-color: #18181C !important;
+  }
+  html.dark:not(.offer):not(.ivory) [data-web-dark-root="true"] .hover\:bg-\[\#1f1f2a\]:hover,
+  html.dark:not(.offer):not(.ivory) [data-web-dark-root="true"] .hover\:bg-\[\#1A1E2B\]:hover,
+  html.dark:not(.offer):not(.ivory) [data-web-dark-root="true"] .hover\:bg-\[\#20202c\]:hover {
+    background-color: #202026 !important;
+  }
+  html.dark:not(.offer):not(.ivory) [data-web-dark-root="true"] .border-\[\#232838\],
+  html.dark:not(.offer):not(.ivory) [data-web-dark-root="true"] .border-\[\#232C3F\],
+  html.dark:not(.offer):not(.ivory) [data-web-dark-root="true"] .border-\[\#262630\],
+  html.dark:not(.offer):not(.ivory) [data-web-dark-root="true"] .border-\[\#2a2a38\],
+  html.dark:not(.offer):not(.ivory) [data-web-dark-root="true"] .border-\[\#2b2b3d\] {
+    border-color: #222228 !important;
+  }
+
+  /* Matte graphite metallic ATM card (no purple/green radial glow on desktop dark) */
+  html.dark:not(.offer):not(.ivory) [data-web-dark-root="true"] .atm-wallet-card {
+    background: linear-gradient(145deg, #1A1A20 0%, #101014 55%, #09090B 100%) !important;
+    border: 1px solid #26262E !important;
+    box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+  }
+
+  /* Pinned deal pills & store cards on neutral black */
+  html.dark:not(.offer):not(.ivory) [data-web-dark-root="true"] .pinned-deal-pill,
+  html.dark:not(.offer):not(.ivory) [data-web-dark-root="true"] .store-server-card {
+    background: #111114 !important;
+    border: 1px solid #222228 !important;
+  }
+  html.dark:not(.offer):not(.ivory) [data-web-dark-root="true"] .pinned-deal-pill:hover,
+  html.dark:not(.offer):not(.ivory) [data-web-dark-root="true"] .store-server-card:hover {
+    background: #18181C !important;
+    border-color: #3F3F46 !important;
+  }
+
+  /* Consistent single Indigo accent (#4F46E5 — 6.29:1 contrast with white) */
+  html.dark:not(.offer):not(.ivory) [data-web-dark-root="true"] .btn-25d-primary {
+    background: #4F46E5 !important;
+    color: #FFFFFF !important;
+    border-color: rgba(255, 255, 255, 0.12) !important;
+  }
+  html.dark:not(.offer):not(.ivory) [data-web-dark-root="true"] .btn-25d-primary:hover {
+    background: #4338CA !important;
+    filter: none !important;
+  }
+  html.dark:not(.offer):not(.ivory) [data-web-dark-root="true"] .btn-25d-secondary {
+    background: #18181C !important;
+    color: #F4F4F5 !important;
+    border-color: #26262E !important;
+  }
+  html.dark:not(.offer):not(.ivory) [data-web-dark-root="true"] .btn-25d-secondary:hover {
+    background: #202026 !important;
+    border-color: #3F3F46 !important;
+  }
+}

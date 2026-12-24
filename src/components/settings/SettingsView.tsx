@@ -1602,10 +1602,53 @@ export const SettingsView: React.FC = () => {
                         ? 'bg-[#FAF8FF] border-emerald-500/30'
                         : 'bg-[#1a1a24] border-emerald-500/30'
                     }`}>
-                      <div className={`w-12 h-12 rounded-2xl flex items-center justify-center ${
-                        isIvory ? 'bg-[#FFFFFF] border border-[#BBF7D0] text-[#14532D]' : 'bg-emerald-500/20 text-emerald-500'
-                      }`}>
-                        <CheckCircle2 className="w-6 h-6" />
+                      <div className="relative flex items-center justify-center w-16 h-16">
+                        <span
+                          className="verified-seal-halo absolute inset-0 rounded-full border-2 pointer-events-none"
+                          style={{
+                            borderColor: isIvory ? 'rgba(20, 83, 45, 0.45)' : 'rgba(16, 185, 129, 0.55)',
+                          }}
+                        />
+                        <svg
+                          viewBox="0 0 64 64"
+                          fill="none"
+                          className="verified-seal-badge w-16 h-16 relative z-10 drop-shadow-[0_6px_16px_rgba(16,185,129,0.32)]"
+                          aria-hidden="true"
+                        >
+                          <defs>
+                            <linearGradient id="verifiedSealGradWeb" x1="12" y1="8" x2="52" y2="56" gradientUnits="userSpaceOnUse">
+                              <stop offset="0%" stopColor={isIvory ? '#166534' : '#34d399'} />
+                              <stop offset="100%" stopColor={isIvory ? '#14532D' : '#059669'} />
+                            </linearGradient>
+                          </defs>
+                          <circle
+                            className="verified-seal-ring"
+                            cx="32"
+                            cy="32"
+                            r="29"
+                            stroke={isIvory ? '#14532D' : '#10b981'}
+                            strokeOpacity="0.45"
+                            strokeWidth="1.5"
+                            strokeDasharray="4 4"
+                          />
+                          <circle cx="32" cy="32" r="24" fill="url(#verifiedSealGradWeb)" />
+                          <circle
+                            cx="32"
+                            cy="32"
+                            r="20.5"
+                            stroke="#FFFFFF"
+                            strokeOpacity="0.28"
+                            strokeWidth="1.2"
+                          />
+                          <path
+                            className="verified-check-mark"
+                            d="M21.5 32.5L28.5 39.5L43 24.5"
+                            stroke="#FFFFFF"
+                            strokeWidth="4.2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
                       </div>
                       <div>
                         <h4 className={`text-base font-bold ${isIvory ? 'text-[#111827]' : isLight ? 'text-[#211536]' : 'text-white'}`}>

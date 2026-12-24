@@ -152,6 +152,7 @@ export const WebShell: React.FC<WebShellProps> = ({
   return (
     <div
       data-gift-shell={isOffer ? 'true' : undefined}
+      data-web-dark-root={!isIvory && !isLight && !isOffer ? 'true' : undefined}
       className={`relative w-full min-h-screen flex flex-col transition-colors duration-200 ${
         isIvory
           ? 'bg-[#F7F6F2] text-[#111827]'
