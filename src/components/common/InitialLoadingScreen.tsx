@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Zap } from 'lucide-react';
 import { DEAMON_BRAND_LOGO } from '../../assets/brandLogo';
+import { isTelegramWebApp } from '../../api/client';
 
 const IVORY_ICON_URL = `${((import.meta as unknown as { env?: { BASE_URL?: string } })?.env?.BASE_URL || '/').replace(/\/$/, '')}/ivory-icon.png`;
 
@@ -48,6 +49,47 @@ export const InitialLoadingScreen: React.FC<InitialLoadingScreenProps> = ({
   const radius = 54;
   const circumference = 2 * Math.PI * radius;
   const strokeDashoffset = circumference - (Math.min(100, progress) / 100) * circumference;
+
+  const isWebDesktop = !isTelegramWebApp();
+  const savedTheme = (() => {
+    try {
+      return localStorage.getItem('krish_theme') || 'dark';
+    } catch {
+      return 'dark';
+    }
+  })();
+
+  if (isWebDesktop) {
+    const bgClass =
+      savedTheme === 'ivory'
+        ? 'bg-[#F7F6F2] text-[#111827]'
+        : savedTheme === 'light'
+        ? 'bg-[#F8FAFC] text-[#0F172A]'
+        : savedTheme === 'offer'
+        ? 'bg-[#1A0B14] text-[#FFF7ED]'
+        : 'bg-[#0B0F17] text-[#F1F5F9]';
+    const ringClass =
+      savedTheme === 'ivory'
+        ? 'border-[#14532D]/20 border-t-[#14532D]'
+        : savedTheme === 'light'
+        ? 'border-indigo-200 border-t-[#4F46E5]'
+        : savedTheme === 'offer'
+        ? 'border-[#F59E0B]/25 border-t-[#F59E0B]'
+        : 'border-white/15 border-t-indigo-400';
+
+    return (
+      <div
+        role="status"
+        aria-live="polite"
+        className={`w-full min-h-screen flex items-center justify-center ${bgClass} select-none`}
+      >
+        <div className="flex items-center gap-3 text-sm font-medium tracking-tight opacity-90">
+          <span className={`w-4 h-4 rounded-full border-2 ${ringClass} animate-spin`} aria-hidden="true" />
+          <span>Connecting...</span>
+        </div>
+      </div>
+    );
+  }
 
   if (isIvory) {
     return (

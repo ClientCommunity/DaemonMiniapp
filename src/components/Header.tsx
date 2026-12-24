@@ -13,6 +13,7 @@ const IVORY_ICON_URL = `${BASE_PATH}/ivory-icon.png`;
 export interface HeaderProps {
   isWeb?: boolean;
   onOpenDrawer?: () => void;
+  onToggleSidebar?: () => void;
 }
 
 /**
@@ -20,7 +21,7 @@ export interface HeaderProps {
  * currency preference switcher, and persistent Admin Mode toggle pill for verified administrators.
  * Supports mobile layout (profile on left) and website layout (logo on left, profile on top right).
  */
-export const Header: React.FC<HeaderProps> = ({ isWeb = false, onOpenDrawer }) => {
+export const Header: React.FC<HeaderProps> = ({ isWeb = false, onOpenDrawer, onToggleSidebar }) => {
   const {
     user,
     currency,
@@ -98,17 +99,21 @@ export const Header: React.FC<HeaderProps> = ({ isWeb = false, onOpenDrawer }) =
   if (isIvory) {
     return (
       <header className="sticky top-0 z-40 w-full bg-[#F7F6F2]/95 backdrop-blur-md border-b border-[#E8E6E0] pt-[max(10px,env(safe-area-inset-top))] pb-2.5 px-3 sm:px-4 transition-colors duration-200">
-        <div className={`flex items-center justify-between gap-2 w-full ${isWeb ? 'md:max-w-[1360px] md:mx-auto' : ''}`}>
+        <div className={`flex items-center justify-between gap-2 w-full ${isWeb ? 'md:px-2' : ''}`}>
           {/* Left: Hamburger + Brand Logo */}
           <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
               onClick={() => {
                 hapticFeedback.light();
-                onOpenDrawer?.();
+                if (isWeb && onToggleSidebar && window.innerWidth >= 768) {
+                  onToggleSidebar();
+                } else {
+                  onOpenDrawer?.();
+                }
               }}
-              aria-label="Open navigation menu"
-              className={`${isWeb ? 'md:hidden ' : ''}p-2 -ml-1 rounded-xl text-[#111827] hover:bg-black/5 active:scale-95 transition-all cursor-pointer shrink-0`}
+              aria-label="Toggle navigation menu"
+              className="p-2 -ml-1 rounded-xl text-[#111827] hover:bg-black/5 active:scale-95 transition-all cursor-pointer shrink-0"
             >
               <Menu className="w-5 h-5" />
             </button>
@@ -229,10 +234,30 @@ export const Header: React.FC<HeaderProps> = ({ isWeb = false, onOpenDrawer }) =
         ? 'bg-[#26111E]/95 border-[#4A1F38]'
         : 'bg-[#121217]/95 border-[#262630]'
     }`}>
-      <div className={`flex items-center justify-between gap-1 sm:gap-2 w-full ${isWeb ? 'md:max-w-[1360px] md:mx-auto' : ''}`}>
+      <div className={`flex items-center justify-between gap-1 sm:gap-2 w-full ${isWeb ? 'md:px-2' : ''}`}>
         {/* Left Side: Brand Logo & Title for Web, or User Profile for Mobile/Telegram */}
         {isWeb ? (
           <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+            {onToggleSidebar && (
+              <button
+                type="button"
+                onClick={() => {
+                  hapticFeedback.light();
+                  onToggleSidebar();
+                }}
+                aria-label="Toggle sidebar menu"
+                title="Toggle sidebar"
+                className={`hidden md:inline-flex items-center justify-center p-2 -ml-1 rounded-xl transition-all active:scale-95 cursor-pointer shrink-0 ${
+                  isLight
+                    ? 'text-[#211536] hover:bg-[#F3EEFF]'
+                    : isOffer
+                    ? 'text-[#FFF7ED] hover:bg-[#421D32]'
+                    : 'text-zinc-200 hover:bg-white/10'
+                }`}
+              >
+                <Menu className="w-5 h-5" />
+              </button>
+            )}
             <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-black flex items-center justify-center p-1 sm:p-1.5 shadow-sm shrink-0 overflow-hidden border border-[#262630]">
               <img
                 src={LOGO_URL}

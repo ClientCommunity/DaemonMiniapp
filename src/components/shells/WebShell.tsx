@@ -29,6 +29,12 @@ import {
   Clock,
   Gift,
   LogOut,
+  User,
+  Settings,
+  Shield,
+  LifeBuoy,
+  Palette,
+  Bell,
 } from 'lucide-react';
 
 export interface WebShellProps {
@@ -39,12 +45,21 @@ export interface WebShellProps {
   onAcceptTerms: () => void;
 }
 
-const navTabs = [
+const mainNavTabs = [
   { id: 'home', label: 'Home', icon: LayoutDashboard },
   { id: 'store', label: 'Store', icon: ShoppingBag },
   { id: 'deposit', label: 'Deposit', icon: Wallet },
   { id: 'history', label: 'History', icon: Clock },
-  { id: 'refer', label: 'Refer', icon: Gift },
+  { id: 'refer', label: 'Refer & Earn', icon: Gift },
+] as const;
+
+const accountNavTabs = [
+  { id: 'profile', label: 'Profile', icon: User },
+  { id: 'settings', label: 'Settings', icon: Settings },
+  { id: 'security', label: 'Security', icon: Shield },
+  { id: 'support', label: 'Support', icon: LifeBuoy },
+  { id: 'appearance', label: 'Appearance', icon: Palette },
+  { id: 'notifications', label: 'Notifications', icon: Bell },
 ] as const;
 
 /**
@@ -61,6 +76,23 @@ export const WebShell: React.FC<WebShellProps> = ({
 }) => {
   const { activeTab, setActiveTab, theme, addToast } = useApp();
   const [isDrawerOpen, setIsDrawerOpen] = React.useState(false);
+  const [isSidebarOpen, setIsSidebarOpen] = React.useState<boolean>(() => {
+    try {
+      const saved = localStorage.getItem('daemon_web_sidebar_open');
+      return saved === null ? true : saved === 'true';
+    } catch {
+      return true;
+    }
+  });
+  const handleToggleSidebar = React.useCallback(() => {
+    setIsSidebarOpen((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('daemon_web_sidebar_open', String(next));
+      } catch {}
+      return next;
+    });
+  }, []);
   const [supportOrderId, setSupportOrderId] = React.useState<string | null>(() => {
     try {
       const oid = sessionStorage.getItem('krish_support_order_id');
@@ -119,9 +151,8 @@ export const WebShell: React.FC<WebShellProps> = ({
 
   return (
     <div
-      data-web-desktop="true"
       data-gift-shell={isOffer ? 'true' : undefined}
-      className={`relative w-full px-4 sm:px-6 lg:px-8 min-h-screen flex flex-col transition-colors duration-200 ${
+      className={`relative w-full min-h-screen flex flex-col transition-colors duration-200 ${
         isIvory
           ? 'bg-[#F7F6F2] text-[#111827]'
           : isLight
@@ -136,111 +167,215 @@ export const WebShell: React.FC<WebShellProps> = ({
 
       {/* Festive Gift-Style Ribbon (Offer Theme only) */}
       {isOffer && (
-        <div className="offer-gift-ribbon -mx-4 sm:-mx-6 lg:-mx-8 px-4 py-1.5 flex items-center justify-center gap-2 text-[11px] sm:text-xs font-bold text-amber-50 tracking-wide">
+        <div className="offer-gift-ribbon w-full px-4 py-1.5 flex items-center justify-center gap-2 text-[11px] sm:text-xs font-bold text-amber-50 tracking-wide">
           <Gift className="w-3.5 h-3.5 shrink-0 text-amber-200" />
           <span>Special Offer Edition — Extra Rewards Active</span>
           <Gift className="w-3.5 h-3.5 shrink-0 text-amber-200" />
         </div>
       )}
 
-      {/* Header with Website layout (Brand on left, Profile & Balance on right) */}
-      <Header isWeb={true} onOpenDrawer={() => setIsDrawerOpen(true)} />
+      {/* Header with Website layout (Burger + Brand on left, Profile & Balance on right) */}
+      <Header
+        isWeb={true}
+        onOpenDrawer={() => setIsDrawerOpen(true)}
+        onToggleSidebar={handleToggleSidebar}
+      />
 
-      {/* Ivory Mode Left Slide-Out Navigation Drawer */}
+      {/* Ivory Mode Left Slide-Out Navigation Drawer (Mobile only) */}
       {isIvory && (
         <HamburgerDrawer isOpen={isDrawerOpen} onClose={() => setIsDrawerOpen(false)} />
       )}
 
-      {/* Desktop Top Navigation Bar (All themes on md+ screens) */}
-      <nav
-        className={`hidden md:flex md:max-w-[1360px] md:mx-auto w-full items-center justify-between gap-2 p-1.5 mt-3 mb-2 backdrop-blur-md border rounded-2xl transition-all ${
-          isIvory
-            ? 'bg-[#FFFFFF] border-[#E8E6E0] shadow-sm'
-            : isLight
-            ? 'bg-white/95 border-[#E5DCF4] shadow-sm'
-            : isOffer
-            ? 'bg-[#26111E]/90 border-[#4A1F38] shadow-sm'
-            : 'bg-[#121217]/90 border-[#262630] shadow-sm'
-        }`}
-      >
-        <div className="flex items-center gap-1.5 flex-1">
-          {navTabs.map((tab) => {
-            const Icon = tab.icon;
-            const isActive = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                aria-current={isActive ? 'page' : undefined}
-                onClick={() => setActiveTab(tab.id)}
-                className={`flex-1 md:flex-none flex items-center justify-center gap-2 py-2 px-3 md:px-4 md:py-2.5 rounded-xl text-xs md:text-sm font-medium transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 ${
-                  isActive
-                    ? isIvory
-                      ? 'bg-[#14532D] text-white font-semibold shadow-sm'
-                      : 'btn-25d-primary web-nav-active font-semibold'
-                    : isIvory
-                    ? 'text-[#374151] hover:text-[#111827] hover:bg-[#F7F6F2]'
-                    : isLight
-                    ? 'text-[#514364] hover:text-[#211536] hover:bg-[#F3EEFF]'
-                    : isOffer
-                    ? 'text-[#D6B4C8] hover:text-[#FFF7ED] hover:bg-[#421D32]'
-                    : 'text-[#a1a1aa] hover:text-white hover:bg-[#181820]'
-                }`}
-              >
-                <Icon className="w-4 h-4 shrink-0" />
-                <span>{tab.label}</span>
-              </button>
-            );
-          })}
-          <button
-            type="button"
-            onClick={handleSignOut}
-            title="Sign Out"
-            className={`ml-auto flex items-center justify-center gap-1.5 py-2 px-3 md:px-3.5 md:py-2.5 rounded-xl text-xs md:text-sm font-medium transition-all cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500 ${
-              isIvory || isLight
-                ? 'text-slate-600 hover:text-rose-600 hover:bg-rose-50'
+      {/* Desktop Body: Collapsible Left Sidebar + Fluid Content Area */}
+      <div className="flex-1 flex w-full min-h-0">
+        {/* Desktop Collapsible Sidebar (All 4 themes on md+ screens) */}
+        <aside
+          aria-label="Primary navigation"
+          className={`hidden md:flex flex-col shrink-0 sticky top-[61px] h-[calc(100vh-61px)] border-r transition-[width] duration-200 overflow-y-auto overflow-x-hidden ${
+            isSidebarOpen ? 'w-[240px] px-3 py-4' : 'w-[68px] px-2 py-4'
+          } ${
+            isIvory
+              ? 'bg-[#FFFFFF] border-[#E8E6E0]'
+              : isLight
+              ? 'bg-white border-[#E5DCF4]'
+              : isOffer
+              ? 'bg-[#26111E] border-[#4A1F38]'
+              : 'bg-[#11131A] border-[#232838]'
+          }`}
+        >
+          <div className="space-y-5 flex-1">
+            {/* Main Section */}
+            <div className="space-y-1">
+              {isSidebarOpen && (
+                <div
+                  className={`px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider ${
+                    isIvory
+                      ? 'text-[#6B7280]'
+                      : isLight
+                      ? 'text-[#74638B]'
+                      : isOffer
+                      ? 'text-[#C49BB3]'
+                      : 'text-[#71717a]'
+                  }`}
+                >
+                  Menu
+                </div>
+              )}
+              {mainNavTabs.map((tab) => {
+                const Icon = tab.icon;
+                const isActive = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    aria-current={isActive ? 'page' : undefined}
+                    title={!isSidebarOpen ? tab.label : undefined}
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`w-full flex items-center ${
+                      isSidebarOpen ? 'justify-start gap-3 px-3' : 'justify-center px-0'
+                    } py-2.5 rounded-xl text-[13px] font-medium transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 ${
+                      isActive
+                        ? isIvory
+                          ? 'bg-[#14532D] text-white font-semibold shadow-sm'
+                          : isOffer
+                          ? 'bg-[#F59E0B] text-[#1A0B14] font-semibold shadow-sm'
+                          : 'bg-[#4F46E5] text-white font-semibold shadow-sm'
+                        : isIvory
+                        ? 'text-[#374151] hover:text-[#111827] hover:bg-[#F7F6F2]'
+                        : isLight
+                        ? 'text-[#514364] hover:text-[#211536] hover:bg-[#F3EEFF]'
+                        : isOffer
+                        ? 'text-[#D6B4C8] hover:text-[#FFF7ED] hover:bg-[#421D32]'
+                        : 'text-[#a1a1aa] hover:text-white hover:bg-[#1A1E2B]'
+                    }`}
+                  >
+                    <Icon className="w-[18px] h-[18px] shrink-0" />
+                    {isSidebarOpen && <span className="truncate">{tab.label}</span>}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Account Section */}
+            <div className="space-y-1">
+              {isSidebarOpen && (
+                <div
+                  className={`px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider ${
+                    isIvory
+                      ? 'text-[#6B7280]'
+                      : isLight
+                      ? 'text-[#74638B]'
+                      : isOffer
+                      ? 'text-[#C49BB3]'
+                      : 'text-[#71717a]'
+                  }`}
+                >
+                  Account
+                </div>
+              )}
+              {accountNavTabs.map((tab) => {
+                const Icon = tab.icon;
+                const isActive = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    aria-current={isActive ? 'page' : undefined}
+                    title={!isSidebarOpen ? tab.label : undefined}
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`w-full flex items-center ${
+                      isSidebarOpen ? 'justify-start gap-3 px-3' : 'justify-center px-0'
+                    } py-2.5 rounded-xl text-[13px] font-medium transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 ${
+                      isActive
+                        ? isIvory
+                          ? 'bg-[#14532D] text-white font-semibold shadow-sm'
+                          : isOffer
+                          ? 'bg-[#F59E0B] text-[#1A0B14] font-semibold shadow-sm'
+                          : 'bg-[#4F46E5] text-white font-semibold shadow-sm'
+                        : isIvory
+                        ? 'text-[#374151] hover:text-[#111827] hover:bg-[#F7F6F2]'
+                        : isLight
+                        ? 'text-[#514364] hover:text-[#211536] hover:bg-[#F3EEFF]'
+                        : isOffer
+                        ? 'text-[#D6B4C8] hover:text-[#FFF7ED] hover:bg-[#421D32]'
+                        : 'text-[#a1a1aa] hover:text-white hover:bg-[#1A1E2B]'
+                    }`}
+                  >
+                    <Icon className="w-[18px] h-[18px] shrink-0" />
+                    {isSidebarOpen && <span className="truncate">{tab.label}</span>}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Sidebar Footer: Sign Out */}
+          <div
+            className={`pt-3 mt-4 border-t ${
+              isIvory
+                ? 'border-[#E8E6E0]'
+                : isLight
+                ? 'border-[#E5DCF4]'
                 : isOffer
-                ? 'text-[#D6B4C8] hover:text-rose-300 hover:bg-rose-500/10'
-                : 'text-[#a1a1aa] hover:text-rose-400 hover:bg-rose-500/10'
+                ? 'border-[#4A1F38]'
+                : 'border-[#232838]'
             }`}
           >
-            <LogOut className="w-4 h-4 shrink-0" />
-            <span className="hidden lg:inline">Sign Out</span>
-          </button>
+            <button
+              type="button"
+              onClick={handleSignOut}
+              title={!isSidebarOpen ? 'Sign Out' : undefined}
+              className={`w-full flex items-center ${
+                isSidebarOpen ? 'justify-start gap-3 px-3' : 'justify-center px-0'
+              } py-2.5 rounded-xl text-[13px] font-medium transition-colors cursor-pointer ${
+                isIvory || isLight
+                  ? 'text-slate-600 hover:text-rose-600 hover:bg-rose-50'
+                  : isOffer
+                  ? 'text-[#D6B4C8] hover:text-rose-300 hover:bg-rose-500/10'
+                  : 'text-[#a1a1aa] hover:text-rose-400 hover:bg-rose-500/10'
+              }`}
+            >
+              <LogOut className="w-[18px] h-[18px] shrink-0" />
+              {isSidebarOpen && <span>Sign Out</span>}
+            </button>
+          </div>
+        </aside>
+
+        {/* Main Content Column (container-query host for responsive desktop grids) */}
+        <div
+          data-web-desktop="true"
+          className={`flex-1 min-w-0 px-4 sm:px-6 lg:px-8 pt-2 ${isIvory ? 'pb-8' : 'pb-24 md:pb-8'}`}
+        >
+          <div className="w-full md:max-w-[1360px] md:mx-auto">
+            <GlobalRecoveryBanner />
+            <main className="w-full">
+              <DashboardPage>
+                {activeTab === 'home' && (
+                  <DashboardView onOpenTransferModal={onOpenTransferModal} />
+                )}
+                {activeTab === 'store' && <StorefrontView />}
+                {activeTab === 'deposit' && <DepositHub />}
+                {activeTab === 'history' && <HistoryView />}
+                {activeTab === 'profile' && <ProfileView />}
+                {activeTab === 'settings' && <SettingsView />}
+                {activeTab === 'security' && <SecurityView />}
+                {activeTab === 'support' && (
+                  <div className="w-full py-2 sm:py-4 pb-10">
+                    <SupportTicketsView
+                      initialOrderId={supportOrderId}
+                      onConsumedInitialOrder={() => setSupportOrderId(null)}
+                      onConnectEmail={handleConnectEmailFromSupport}
+                    />
+                  </div>
+                )}
+                {activeTab === 'notifications' && <NotificationsView />}
+                {activeTab === 'appearance' && <AppearanceView />}
+                {activeTab === 'refer' && <ReferralsView />}
+              </DashboardPage>
+            </main>
+          </div>
         </div>
-      </nav>
-
-      {/* Recovery Banner */}
-      <div className="w-full md:max-w-[1360px] md:mx-auto">
-        <GlobalRecoveryBanner />
       </div>
-
-      {/* Main View Container: responsive pb-24 on mobile vs pb-8 on desktop */}
-      <main className={`flex-1 w-full md:max-w-[1360px] md:mx-auto pt-2 ${isIvory ? 'pb-8' : 'pb-24 md:pb-8'}`}>
-        <DashboardPage>
-          {activeTab === 'home' && (
-            <DashboardView onOpenTransferModal={onOpenTransferModal} />
-          )}
-          {activeTab === 'store' && <StorefrontView />}
-          {activeTab === 'deposit' && <DepositHub />}
-          {activeTab === 'history' && <HistoryView />}
-          {activeTab === 'profile' && <ProfileView />}
-          {activeTab === 'settings' && <SettingsView />}
-          {activeTab === 'security' && <SecurityView />}
-          {activeTab === 'support' && (
-            <div className="w-full py-2 sm:py-4 pb-10">
-              <SupportTicketsView
-                initialOrderId={supportOrderId}
-                onConsumedInitialOrder={() => setSupportOrderId(null)}
-                onConnectEmail={handleConnectEmailFromSupport}
-              />
-            </div>
-          )}
-          {activeTab === 'notifications' && <NotificationsView />}
-          {activeTab === 'appearance' && <AppearanceView />}
-          {activeTab === 'refer' && <ReferralsView />}
-        </DashboardPage>
-      </main>
 
       {/* Bottom Navigation (Dark & Light modes on mobile viewports) */}
       {!isIvory && (

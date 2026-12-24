@@ -1,10 +1,10 @@
-# DaemonX Developer API v1 — Full Documentation
+# Daemon OTP Developer API v1 — Full Documentation
 
 > This file is formatted for both human developers and AI coding assistants. You can attach or paste this entire `.md` file into any AI assistant to generate integrations quickly.
 
 ## 1. Platform Overview
 
-**DaemonX** provides a unified REST API to purchase Telegram accounts/sessions, virtual OTP phone numbers, and SMM growth services from a single INR wallet balance.
+**Daemon OTP** provides a unified REST API to purchase Telegram accounts/sessions, virtual OTP phone numbers, and SMM growth services from a single INR wallet balance.
 
 | Server | Type | Key Notes |
 | --- | --- | --- |
@@ -325,7 +325,7 @@ Re-orders a new OTP on the same phone number for a **completed** (non-refunded) 
 
 ## 9. Webhooks
 
-If your API key has a `webhook_url` configured (HTTPS only, public IPs only), DaemonX sends signed `POST` events for Servers 3, 4, 6, and 7:
+If your API key has a `webhook_url` configured (HTTPS only, public IPs only), Daemon OTP sends signed `POST` events for Servers 3, 4, 6, and 7:
 
 - `otp.received` — OTP code arrived
 - `order.cancelled` — Order was cancelled or expired
