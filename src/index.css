@@ -1579,3 +1579,167 @@ html.offer .nav-track {
     animation: none !important;
   }
 }
+
+/* Thin, modern scrollbars for /docs code panels */
+.docs-code-scroll {
+  scrollbar-width: thin;
+}
+.docs-code-scroll::-webkit-scrollbar {
+  height: 6px;
+  width: 6px;
+}
+.docs-code-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.docs-code-scroll-dark {
+  scrollbar-color: #333333 transparent;
+}
+.docs-code-scroll-dark::-webkit-scrollbar-thumb {
+  background-color: #333333;
+  border-radius: 9999px;
+}
+.docs-code-scroll-dark::-webkit-scrollbar-thumb:hover {
+  background-color: #525252;
+}
+.docs-code-scroll-light {
+  scrollbar-color: #cbd5e1 transparent;
+}
+.docs-code-scroll-light::-webkit-scrollbar-thumb {
+  background-color: #cbd5e1;
+  border-radius: 9999px;
+}
+.docs-code-scroll-light::-webkit-scrollbar-thumb:hover {
+  background-color: #94a3b8;
+}
+
+/* ==========================================================================
+   Scoped Desktop Website Layout (WebShell only — NEVER affects Telegram 430px)
+   Uses CSS Container Queries so grids react to actual container width.
+   ========================================================================== */
+[data-web-desktop="true"] {
+  container-type: inline-size;
+  container-name: web-shell;
+}
+
+/* Dark mode active nav tab contrast >= 4.5:1 (#4F46E5 on #FFFFFF = 6.29:1) */
+html.dark:not(.offer):not(.ivory) [data-web-desktop="true"] .web-nav-active {
+  background-color: #4F46E5 !important;
+  color: #FFFFFF !important;
+}
+
+/* Home 2-column split (only inside WebShell when width >= 1024px) */
+.web-dashboard-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+.web-dashboard-left,
+.web-dashboard-right {
+  min-width: 0;
+}
+@container web-shell (min-width: 960px) {
+  .web-dashboard-grid {
+    grid-template-columns: minmax(340px, 400px) minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+  .web-dashboard-left {
+    position: sticky;
+    top: 6rem;
+  }
+}
+
+/* Quick Actions: stay 2x2 inside desktop left column so all labels fit cleanly */
+@container web-shell (min-width: 960px) {
+  .web-quick-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+/* Pinned Deals: spacious 2-col grid (min ~320px per card) only inside WebShell */
+@container web-shell (min-width: 960px) {
+  .web-deals-grid {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 0.625rem;
+    overflow: visible !important;
+    padding-bottom: 0 !important;
+  }
+  .web-deal-card {
+    max-width: none !important;
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
+/* Storefront Servers: 2-col → 3-col before 4-col (never crushes names at 1280px) */
+.web-store-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+@container web-shell (min-width: 680px) {
+  .web-store-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+}
+@container web-shell (min-width: 1040px) {
+  .web-store-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Appearance Theme Grid: 2-col → 4-col only inside WebShell */
+.web-appearance-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.875rem;
+}
+@container web-shell (min-width: 640px) {
+  .web-appearance-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container web-shell (min-width: 1120px) {
+  .web-appearance-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Profile 2-col desktop split (only inside WebShell) */
+.web-profile-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+@container web-shell (min-width: 960px) {
+  .web-profile-grid {
+    display: grid;
+    grid-template-columns: minmax(320px, 5fr) minmax(0, 7fr);
+    gap: 1.5rem;
+    align-items: start;
+  }
+  .web-profile-left {
+    position: sticky;
+    top: 6rem;
+  }
+}
+
+/* History desktop ledger table row layout */
+@container web-shell (min-width: 900px) {
+  .web-history-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+}
+
+/* Support split-pane desktop sizing safe on 1280x720 short screens */
+@container web-shell (min-width: 960px) {
+  .web-support-pane {
+    height: min(680px, max(440px, calc(100vh - 200px)));
+  }
+}

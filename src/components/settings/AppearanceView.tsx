@@ -26,7 +26,7 @@ const THEME_OPTIONS: ThemeOption[] = [
     id: 'ivory',
     name: 'Ivory Mode',
     tagline: 'Crisp warm off-white canvas, forest green accents, custom icons & left drawer.',
-    navLabel: 'Hamburger Drawer',
+    navLabel: 'Mobile: Drawer',
     swatches: ['#F7F6F2', '#FFFFFF', '#14532D', '#ECFDF5'],
     preview: {
       bg: '#F7F6F2',
@@ -43,7 +43,7 @@ const THEME_OPTIONS: ThemeOption[] = [
     id: 'dark',
     name: 'Obsidian Dark',
     tagline: 'Deep obsidian night interface with glowing violet accents & bottom navigation.',
-    navLabel: 'Bottom Bar',
+    navLabel: 'Mobile: Bottom Bar',
     swatches: ['#0B0B0E', '#181820', '#7C3AED', '#22C55E'],
     preview: {
       bg: '#0b0b0e',
@@ -60,7 +60,7 @@ const THEME_OPTIONS: ThemeOption[] = [
     id: 'light',
     name: 'Lavender Light',
     tagline: 'Clean bright lavender-tinted surfaces with classic bottom navigation.',
-    navLabel: 'Bottom Bar',
+    navLabel: 'Mobile: Bottom Bar',
     swatches: ['#FAF8FF', '#FFFFFF', '#7C3AED', '#EDE9FE'],
     preview: {
       bg: '#FAF8FF',
@@ -140,7 +140,7 @@ export const AppearanceView: React.FC = () => {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+      <div className="web-appearance-grid">
         {THEME_OPTIONS.map((opt) => {
           const isSelected = theme === opt.id;
           const p = opt.preview;

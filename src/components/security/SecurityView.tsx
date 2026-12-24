@@ -263,7 +263,7 @@ export const SecurityView: React.FC = () => {
   };
 
   return (
-    <div className="w-full max-w-4xl lg:max-w-5xl mx-auto py-2 sm:py-4 pb-10 space-y-5">
+    <div className="w-full py-2 sm:py-4 pb-10 space-y-5">
       {/* Header */}
       <div className={`rounded-2xl p-4 sm:p-5 md:p-6 flex items-center gap-3 ${cardCls}`}>
         <div

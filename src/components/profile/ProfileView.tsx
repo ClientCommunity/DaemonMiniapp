@@ -182,10 +182,10 @@ export const ProfileView: React.FC = () => {
 
   if (isIvory) {
     return (
-      <div className="w-full max-w-4xl lg:max-w-6xl mx-auto flex flex-col pt-2 pb-12 gap-4">
-        <div className="flex flex-col gap-4 lg:grid lg:grid-cols-12 lg:gap-6 lg:items-start">
+      <div className="w-full flex flex-col pt-2 pb-12 gap-4">
+        <div className="web-profile-grid">
         {/* Left Column: Ivory Profile Summary Card */}
-        <div className="p-5 rounded-2xl bg-[#FFFFFF] border border-[#E8E6E0] shadow-sm lg:col-span-5 lg:sticky lg:top-24">
+        <div className="web-profile-left p-5 rounded-2xl bg-[#FFFFFF] border border-[#E8E6E0] shadow-sm">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-3.5 min-w-0">
               <div className="relative shrink-0">
@@ -495,8 +495,8 @@ export const ProfileView: React.FC = () => {
   }
 
   return (
-    <div className="w-full max-w-4xl lg:max-w-6xl mx-auto flex flex-col pt-2 pb-12">
-      <div className="flex flex-col lg:grid lg:grid-cols-12 lg:gap-6 lg:items-start">
+    <div className="w-full flex flex-col pt-2 pb-12">
+      <div className="web-profile-grid">
       {/* Left Column: Profile Overview Card */}
       <div className="p-4 mb-4 lg:mb-0 rounded-2xl bg-[#181820] border border-[#262630] relative overflow-hidden shadow-sm lg:col-span-5 lg:sticky lg:top-24">
         <div className="flex items-center gap-3.5">

@@ -88,7 +88,7 @@ export const PinnedDealsSection: React.FC<PinnedDealsSectionProps> = ({
           </span>
         </div>
 
-        <div className="rounded-2xl bg-[#FFFFFF] border border-[#E8E6E0] divide-y divide-[#E8E6E0] xl:grid xl:grid-cols-2 xl:divide-y-0 xl:gap-px xl:bg-[#E8E6E0] overflow-hidden shadow-sm">
+        <div className="web-deals-grid rounded-2xl bg-[#FFFFFF] border border-[#E8E6E0] divide-y divide-[#E8E6E0] overflow-hidden shadow-sm">
           {pinnedItems.map((item) => {
             const badgeText = item.badge
               ? item.badge.replace(/[^\w\s%+-]/g, '').trim() || 'HOT'
@@ -100,35 +100,32 @@ export const PinnedDealsSection: React.FC<PinnedDealsSectionProps> = ({
                 key={item.id}
                 type="button"
                 onClick={() => handleSelectDeal(item)}
-                className="w-full px-3.5 py-2.5 xl:bg-[#FFFFFF] flex items-center justify-between gap-3 hover:bg-[#FAF9F6] active:bg-[#F5F4EF] transition-colors text-left cursor-pointer group"
+                className="web-deal-card w-full px-3.5 py-3 bg-[#FFFFFF] flex items-center justify-between gap-3 hover:bg-[#FAF9F6] active:bg-[#F5F4EF] transition-colors text-left cursor-pointer group focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-emerald-700"
               >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#14532D]/10 border border-[#14532D]/15 text-[#14532D] text-[10px] font-bold uppercase tracking-wider shrink-0">
-                    S{item.server_no}
-                  </span>
-
-                  <div className="flex flex-col min-w-0">
-                    <div className="flex items-center gap-1.5 min-w-0">
-                      <span className="text-[13px] font-bold text-[#111827] truncate">
-                        {item.service_name}
-                      </span>
-                      <span className="text-[10px] font-semibold text-[#6B7280] uppercase shrink-0">
-                        • {badgeText}
-                      </span>
-                    </div>
-                    {subText && (
-                      <span className="text-[11px] text-[#6B7280] truncate leading-tight">
-                        {subText}
-                      </span>
-                    )}
+                <div className="flex flex-col gap-1 min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#14532D]/10 border border-[#14532D]/15 text-[#14532D] text-[10px] font-bold uppercase tracking-wider shrink-0">
+                      S{item.server_no}
+                    </span>
+                    <span className="text-[10px] font-semibold text-[#6B7280] uppercase shrink-0">
+                      {badgeText}
+                    </span>
                   </div>
+                  <span className="text-[13px] sm:text-[14px] font-semibold text-[#111827] leading-snug line-clamp-2">
+                    {item.service_name}
+                  </span>
+                  {subText && (
+                    <span className="text-[12px] text-[#6B7280] truncate leading-tight">
+                      {subText}
+                    </span>
+                  )}
                 </div>
 
                 <div className="flex items-center gap-2.5 shrink-0">
-                  <span className="text-[13px] font-extrabold text-[#14532D] font-sans tabular-nums">
+                  <span className="text-[14px] font-semibold text-[#14532D] font-sans tabular-nums">
                     {item.price ? `₹${item.price}` : 'View'}
                   </span>
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#14532D] text-white text-[11px] font-bold group-hover:bg-[#166534] transition-colors">
+                  <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#14532D] text-white text-[12px] font-semibold group-hover:bg-[#166534] transition-colors">
                     <span>Get</span>
                     <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
                   </span>
@@ -159,8 +156,8 @@ export const PinnedDealsSection: React.FC<PinnedDealsSectionProps> = ({
         </span>
       </div>
 
-      {/* Thin, high-hook horizontal strip on mobile; balanced multi-column grid on desktop */}
-      <div className="flex gap-2 overflow-x-auto pb-1.5 no-scrollbar snap-x snap-mandatory lg:grid lg:grid-cols-2 xl:grid-cols-3 lg:overflow-visible lg:pb-0">
+      {/* Thin horizontal strip on mobile/Telegram; container-driven 2-col grid on desktop */}
+      <div className="web-deals-grid flex gap-2 overflow-x-auto pb-1.5 no-scrollbar snap-x snap-mandatory">
         {pinnedItems.map((item) => {
           const badgeText = item.badge
             ? item.badge.replace(/[^\w\s%+-]/g, '').trim() || 'HOT'
@@ -172,39 +169,37 @@ export const PinnedDealsSection: React.FC<PinnedDealsSectionProps> = ({
               key={item.id}
               type="button"
               onClick={() => handleSelectDeal(item)}
-              className="pinned-deal-pill flex-shrink-0 snap-start rounded-xl px-2.5 py-2 flex items-center gap-2.5 transition-all duration-150 active:scale-[0.98] cursor-pointer group text-left max-w-[300px] lg:max-w-none lg:w-full lg:justify-between"
+              className="web-deal-card pinned-deal-pill flex-shrink-0 snap-start rounded-xl px-3 py-2.5 flex items-center gap-3 transition-all duration-150 active:scale-[0.98] cursor-pointer group text-left max-w-[300px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500"
             >
-              {/* Left Hot Tag */}
-              <span className="pinned-s-badge inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-amber-500/15 text-amber-300 text-[9px] font-extrabold uppercase tracking-wider shrink-0">
-                <Zap className="w-2.5 h-2.5 text-amber-500" />
-                S{item.server_no}
-              </span>
-
-              {/* Middle: Single-line Service + Subtle Tag */}
-              <div className="flex flex-col min-w-0">
-                <div className="flex items-center gap-1.5">
-                  <span className="text-xs font-bold text-white group-hover:text-amber-500 transition-colors truncate max-w-[130px]">
-                    {item.service_name}
+              {/* Left: Badge Metadata Row + 2-line Service Name */}
+              <div className="flex flex-col gap-1 min-w-0 flex-1">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <span className="pinned-s-badge inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-amber-500/15 text-amber-300 text-[10px] font-bold uppercase tracking-wider shrink-0">
+                    <Zap className="w-2.5 h-2.5 text-amber-500" />
+                    S{item.server_no}
                   </span>
-                  <span className="pinned-hot-text text-[9px] font-bold text-amber-400/90 uppercase shrink-0">
-                    • {badgeText}
+                  <span className="pinned-hot-text text-[10px] font-semibold text-amber-400/90 uppercase shrink-0">
+                    {badgeText}
                   </span>
                 </div>
+                <span className="text-[13px] font-semibold text-white group-hover:text-amber-400 transition-colors leading-snug line-clamp-2">
+                  {item.service_name}
+                </span>
                 {subText && (
-                  <span className="text-[10px] text-[#71717a] truncate max-w-[170px] leading-tight">
+                  <span className="text-[11px] sm:text-[12px] text-[#a1a1aa] truncate leading-tight">
                     {subText}
                   </span>
                 )}
               </div>
 
-              {/* Right: Price + 2.5D Hook Pill */}
-              <div className="flex items-center gap-2 pl-1 shrink-0">
-                <span className="text-xs font-extrabold text-[#22c55e] font-mono tabular-nums">
+              {/* Right: Protected Price + Action */}
+              <div className="flex items-center gap-2 shrink-0">
+                <span className="text-[13px] sm:text-[14px] font-semibold text-[#22c55e] font-mono tabular-nums">
                   {item.price ? `₹${item.price}` : 'View'}
                 </span>
-                <span className="btn-25d-amber inline-flex items-center gap-0.5 px-2 py-1 rounded-lg text-[10px] font-extrabold">
+                <span className="btn-25d-amber inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold">
                   <span>Get</span>
-                  <ArrowRight className="w-2.5 h-2.5 group-hover:translate-x-0.5 transition-transform" />
+                  <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
                 </span>
               </div>
             </button>

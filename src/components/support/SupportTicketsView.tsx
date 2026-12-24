@@ -1278,7 +1278,7 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
   };
 
   return (
-    <div className={`w-full rounded-2xl overflow-hidden flex flex-col lg:grid lg:grid-cols-12 min-h-[460px] lg:h-[calc(100vh-220px)] lg:min-h-[540px] ${shellCls}`}>
+    <div className={`w-full rounded-2xl overflow-hidden flex flex-col lg:grid lg:grid-cols-12 min-h-[460px] web-support-pane ${shellCls}`}>
       {/* LEFT PANE: Ticket Inbox List (always visible on lg+, visible when view==='list' on mobile) */}
       <div
         className={`lg:col-span-5 lg:border-r ${borderCls} flex flex-col min-h-0 ${

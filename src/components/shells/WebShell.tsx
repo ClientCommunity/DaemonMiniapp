@@ -119,8 +119,9 @@ export const WebShell: React.FC<WebShellProps> = ({
 
   return (
     <div
+      data-web-desktop="true"
       data-gift-shell={isOffer ? 'true' : undefined}
-      className={`relative w-full px-3 sm:px-6 lg:px-8 min-h-screen flex flex-col transition-colors duration-200 ${
+      className={`relative w-full px-4 sm:px-6 lg:px-8 min-h-screen flex flex-col transition-colors duration-200 ${
         isIvory
           ? 'bg-[#F7F6F2] text-[#111827]'
           : isLight
@@ -135,7 +136,7 @@ export const WebShell: React.FC<WebShellProps> = ({
 
       {/* Festive Gift-Style Ribbon (Offer Theme only) */}
       {isOffer && (
-        <div className="offer-gift-ribbon -mx-3 sm:-mx-6 lg:-mx-8 px-4 py-1.5 flex items-center justify-center gap-2 text-[11px] sm:text-xs font-bold text-amber-50 tracking-wide">
+        <div className="offer-gift-ribbon -mx-4 sm:-mx-6 lg:-mx-8 px-4 py-1.5 flex items-center justify-center gap-2 text-[11px] sm:text-xs font-bold text-amber-50 tracking-wide">
           <Gift className="w-3.5 h-3.5 shrink-0 text-amber-200" />
           <span>Special Offer Edition — Extra Rewards Active</span>
           <Gift className="w-3.5 h-3.5 shrink-0 text-amber-200" />
@@ -169,12 +170,14 @@ export const WebShell: React.FC<WebShellProps> = ({
             return (
               <button
                 key={tab.id}
+                type="button"
+                aria-current={isActive ? 'page' : undefined}
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex-1 md:flex-none flex items-center justify-center gap-2 py-2 px-3 md:px-4 md:py-2.5 rounded-xl text-xs md:text-sm font-semibold transition-all cursor-pointer ${
+                className={`flex-1 md:flex-none flex items-center justify-center gap-2 py-2 px-3 md:px-4 md:py-2.5 rounded-xl text-xs md:text-sm font-medium transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 ${
                   isActive
                     ? isIvory
-                      ? 'bg-[#14532D] text-white font-bold shadow-sm'
-                      : 'btn-25d-primary font-bold'
+                      ? 'bg-[#14532D] text-white font-semibold shadow-sm'
+                      : 'btn-25d-primary web-nav-active font-semibold'
                     : isIvory
                     ? 'text-[#374151] hover:text-[#111827] hover:bg-[#F7F6F2]'
                     : isLight
@@ -193,10 +196,12 @@ export const WebShell: React.FC<WebShellProps> = ({
             type="button"
             onClick={handleSignOut}
             title="Sign Out"
-            className={`ml-auto flex items-center justify-center gap-1.5 py-2 px-3 md:px-3.5 md:py-2.5 rounded-xl text-xs md:text-sm font-semibold transition-all cursor-pointer shrink-0 ${
+            className={`ml-auto flex items-center justify-center gap-1.5 py-2 px-3 md:px-3.5 md:py-2.5 rounded-xl text-xs md:text-sm font-medium transition-all cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500 ${
               isIvory || isLight
-                ? 'text-rose-600 hover:bg-rose-50'
-                : 'text-rose-400 hover:bg-rose-500/10'
+                ? 'text-slate-600 hover:text-rose-600 hover:bg-rose-50'
+                : isOffer
+                ? 'text-[#D6B4C8] hover:text-rose-300 hover:bg-rose-500/10'
+                : 'text-[#a1a1aa] hover:text-rose-400 hover:bg-rose-500/10'
             }`}
           >
             <LogOut className="w-4 h-4 shrink-0" />
@@ -223,7 +228,7 @@ export const WebShell: React.FC<WebShellProps> = ({
           {activeTab === 'settings' && <SettingsView />}
           {activeTab === 'security' && <SecurityView />}
           {activeTab === 'support' && (
-            <div className="w-full max-w-6xl mx-auto py-2 sm:py-4 pb-10">
+            <div className="w-full py-2 sm:py-4 pb-10">
               <SupportTicketsView
                 initialOrderId={supportOrderId}
                 onConsumedInitialOrder={() => setSupportOrderId(null)}

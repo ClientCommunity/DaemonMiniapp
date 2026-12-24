@@ -279,7 +279,7 @@ export const HistoryView: React.FC = () => {
   };
 
   return (
-    <div className="w-full max-w-5xl lg:max-w-6xl mx-auto flex flex-col pt-2 pb-10">
+    <div className="w-full flex flex-col pt-2 pb-10">
       {/* Header */}
       {isIvory ? (
         <div className="p-3.5 mb-3 rounded-2xl bg-[#FFFFFF] border border-[#E8E6E0] flex items-center justify-between">

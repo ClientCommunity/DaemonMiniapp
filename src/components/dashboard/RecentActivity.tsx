@@ -127,7 +127,17 @@ export const RecentActivity: React.FC = () => {
 
         <div className="rounded-2xl bg-[#FFFFFF] border border-[#E8E6E0] divide-y divide-[#E8E6E0] overflow-hidden shadow-sm">
           {recentItems.length === 0 ? (
-            <div className="p-5 text-center text-xs text-[#6B7280]">No recent activity yet.</div>
+            <div className="p-6 text-center space-y-2.5">
+              <p className="text-[13px] font-medium text-[#111827]">No recent activity yet</p>
+              <p className="text-[12px] text-[#6B7280]">Your OTP orders, accounts, and deposits will appear here.</p>
+              <button
+                type="button"
+                onClick={() => setActiveTab('store')}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#14532D] hover:bg-[#166534] text-white text-xs font-semibold cursor-pointer transition-colors"
+              >
+                Browse services
+              </button>
+            </div>
           ) : (
             recentItems.map((item) => {
               const isRejected = item.status === 'rejected';
@@ -163,10 +173,11 @@ export const RecentActivity: React.FC = () => {
                 : 'Completed';
 
               return (
-                <div
+                <button
                   key={item.id}
+                  type="button"
                   onClick={() => openReceiptDrawer(item)}
-                  className="flex items-center justify-between px-3.5 py-3 md:px-4 md:py-3.5 hover:bg-[#FAF9F6] transition-colors cursor-pointer"
+                  className="w-full text-left flex items-center justify-between px-3.5 py-3 md:px-4 md:py-3.5 hover:bg-[#FAF9F6] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-emerald-700"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="w-9 h-9 rounded-xl bg-[#F7F6F2] border border-[#E8E6E0] flex items-center justify-center shrink-0">
@@ -198,7 +209,7 @@ export const RecentActivity: React.FC = () => {
                   >
                     {isCredited ? `+${formatPrice(item.amountInr)}` : formatPrice(item.amountInr)}
                   </span>
-                </div>
+                </button>
               );
             })
           )}
@@ -222,8 +233,16 @@ export const RecentActivity: React.FC = () => {
 
       <div className="flex flex-col gap-2">
         {recentItems.length === 0 ? (
-          <div className="p-4 text-center rounded-xl bg-[#181820] border border-[#262630] text-xs text-[#a1a1aa]">
-            No recent activity yet.
+          <div className="p-6 text-center rounded-xl bg-[#181820] border border-[#262630] space-y-2.5">
+            <p className="text-[13px] font-medium text-white">No recent activity yet</p>
+            <p className="text-[12px] text-[#a1a1aa]">Your OTP orders, accounts, and deposits will appear here.</p>
+            <button
+              type="button"
+              onClick={() => setActiveTab('store')}
+              className="btn-25d-primary inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer"
+            >
+              Browse services
+            </button>
           </div>
         ) : (
           recentItems.map((item) => {
@@ -244,10 +263,11 @@ export const RecentActivity: React.FC = () => {
             );
 
             return (
-              <div
+              <button
                 key={item.id}
+                type="button"
                 onClick={() => openReceiptDrawer(item)}
-                className="flex items-center justify-between p-3 md:px-4 md:py-3.5 rounded-xl bg-[#181820] hover:bg-[#1f1f2a] active:scale-[0.99] transition-all cursor-pointer shadow-sm"
+                className="w-full text-left flex items-center justify-between p-3 md:px-4 md:py-3.5 rounded-xl bg-[#181820] hover:bg-[#1f1f2a] active:scale-[0.99] transition-all cursor-pointer shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="w-9 h-9 rounded-xl bg-[#121217] flex items-center justify-center shrink-0">
@@ -318,7 +338,7 @@ export const RecentActivity: React.FC = () => {
                       : 'Delivered'}
                   </span>
                 </div>
-              </div>
+              </button>
             );
           })
         )}

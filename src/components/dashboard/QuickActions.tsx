@@ -95,7 +95,7 @@ export const QuickActions: React.FC = () => {
   }
 
   return (
-    <div className="grid grid-cols-4 lg:grid-cols-2 xl:grid-cols-4 gap-2 my-2.5">
+    <div className="web-quick-actions grid grid-cols-2 sm:grid-cols-4 gap-2.5 my-2.5">
       {actions.map((action, idx) => {
         const Icon = action.icon;
         return (
@@ -103,15 +103,15 @@ export const QuickActions: React.FC = () => {
             key={idx}
             type="button"
             onClick={action.onClick}
-            className="btn-25d-secondary flex flex-col items-center p-2.5 rounded-xl group cursor-pointer"
+            className="btn-25d-secondary flex flex-col items-center p-2.5 rounded-xl group cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
           >
             <div className="w-10 h-10 flex items-center justify-center mb-1.5 transition-transform group-hover:scale-105">
               <Icon className="w-10 h-10" />
             </div>
-            <span className="text-[11px] font-bold text-center tracking-tight truncate w-full">
+            <span className="text-[12px] sm:text-[13px] font-semibold text-center tracking-tight leading-snug w-full">
               {action.label}
             </span>
-            <span className="text-[11px] text-[#a1a1aa] text-center truncate w-full">
+            <span className="text-[11px] sm:text-[12px] text-[#a1a1aa] text-center leading-tight truncate w-full">
               {action.sub}
             </span>
           </button>

@@ -80,7 +80,7 @@ export const ReferralsView: React.FC = () => {
     : 'text-[#a1a1aa]';
 
   return (
-    <div className="w-full max-w-4xl lg:max-w-5xl mx-auto flex flex-col pt-2 pb-12 gap-4">
+    <div className="w-full flex flex-col pt-2 pb-12 gap-4">
       {/* Header */}
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">

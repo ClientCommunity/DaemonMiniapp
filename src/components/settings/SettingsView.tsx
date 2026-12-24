@@ -415,7 +415,7 @@ export const SettingsView: React.FC = () => {
   ];
 
   return (
-    <div className="w-full max-w-6xl mx-auto py-2 sm:py-4 px-1 sm:px-3 pb-10">
+    <div className="w-full py-2 sm:py-4 pb-10">
       {/* Compact Top Bar */}
       <div className="flex items-center justify-between gap-2 mb-3">
         <button

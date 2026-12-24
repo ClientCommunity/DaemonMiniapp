@@ -425,8 +425,20 @@ export const Header: React.FC<HeaderProps> = ({ isWeb = false, onOpenDrawer }) =
                 ? 'bg-[#331628] hover:bg-[#421D32] border-[#4A1F38]'
                 : 'bg-[#181820] hover:bg-[#1f1f2a] border-[#262630]'
             }`}
-            title={theme === 'dark' || theme === 'offer' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-            aria-label="Toggle Dark and Light theme"
+            title={
+              theme === 'dark'
+                ? 'Switch to Light Mode'
+                : theme === 'light'
+                ? 'Switch to Ivory Mode'
+                : 'Switch to Dark Mode'
+            }
+            aria-label={
+              theme === 'dark'
+                ? 'Switch to Light Mode'
+                : theme === 'light'
+                ? 'Switch to Ivory Mode'
+                : 'Switch to Dark Mode'
+            }
           >
             {theme === 'dark' || theme === 'offer' ? (
               <Sun className="w-3.5 h-3.5 text-[#f59e0b] hover:rotate-45 transition-transform" />
