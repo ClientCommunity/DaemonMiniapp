@@ -176,6 +176,7 @@ export const TelegramShell: React.FC<TelegramShellProps> = ({
   return (
     <div
       data-gift-shell={isOffer ? 'true' : undefined}
+      data-dark-app-root={theme === 'dark' ? 'true' : undefined}
       className={`relative w-full max-w-[430px] mx-auto border-x min-h-screen flex flex-col shadow-2xl ${
         isIvory
           ? 'border-[#E8E6E0] bg-[#F7F6F2] text-[#111827]'

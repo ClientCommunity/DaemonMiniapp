@@ -216,7 +216,7 @@ export const BottomNav: React.FC = () => {
                       isActive
                         ? isOffer
                           ? 'text-[#F59E0B]'
-                          : 'text-[#8b5cf6]'
+                          : 'text-[#818CF8]'
                         : isOffer
                         ? 'text-[#D6B4C8] group-hover:text-[#FFF7ED]'
                         : 'text-[#a1a1aa] group-hover:text-white'

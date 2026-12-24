@@ -261,7 +261,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
           ? '#ffffff'
           : theme === 'offer'
           ? '#1A0B14'
-          : '#0b0b0e';
+          : '#000000';
       const metaThemeColor = document.querySelector('meta[name="theme-color"]');
       if (metaThemeColor) {
         metaThemeColor.setAttribute('content', themeBg);
