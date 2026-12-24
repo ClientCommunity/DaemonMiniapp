@@ -104,7 +104,7 @@ export const AppearanceView: React.FC = () => {
   };
 
   return (
-    <div className="w-full max-w-4xl mx-auto py-2 sm:py-4 px-1 sm:px-3 pb-10 space-y-4">
+    <div className="w-full max-w-4xl lg:max-w-5xl xl:max-w-6xl mx-auto py-2 sm:py-4 px-1 sm:px-3 pb-10 space-y-4">
       <div className="flex items-center justify-between gap-2">
         <button
           type="button"
@@ -140,7 +140,7 @@ export const AppearanceView: React.FC = () => {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
         {THEME_OPTIONS.map((opt) => {
           const isSelected = theme === opt.id;
           const p = opt.preview;

@@ -182,9 +182,10 @@ export const ProfileView: React.FC = () => {
 
   if (isIvory) {
     return (
-      <div className="w-full max-w-4xl mx-auto flex flex-col pt-2 pb-12 gap-4">
-        {/* Ivory Profile Summary Card */}
-        <div className="p-5 rounded-2xl bg-[#FFFFFF] border border-[#E8E6E0] shadow-sm">
+      <div className="w-full max-w-4xl lg:max-w-6xl mx-auto flex flex-col pt-2 pb-12 gap-4">
+        <div className="flex flex-col gap-4 lg:grid lg:grid-cols-12 lg:gap-6 lg:items-start">
+        {/* Left Column: Ivory Profile Summary Card */}
+        <div className="p-5 rounded-2xl bg-[#FFFFFF] border border-[#E8E6E0] shadow-sm lg:col-span-5 lg:sticky lg:top-24">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-3.5 min-w-0">
               <div className="relative shrink-0">
@@ -342,8 +343,8 @@ export const ProfileView: React.FC = () => {
           </div>
         </div>
 
-        {/* Quick Links Card */}
-        <div className="rounded-2xl bg-[#FFFFFF] border border-[#E8E6E0] shadow-sm divide-y divide-[#E8E6E0] overflow-hidden">
+        {/* Right Column: Quick Links Card */}
+        <div className="rounded-2xl bg-[#FFFFFF] border border-[#E8E6E0] shadow-sm divide-y divide-[#E8E6E0] overflow-hidden lg:col-span-7">
           <button
             type="button"
             onClick={() => setActiveTab('settings')}
@@ -475,12 +476,13 @@ export const ProfileView: React.FC = () => {
           <button
             type="button"
             onClick={handleWebLogout}
-            className="w-full py-3 px-4 rounded-2xl bg-[#FFFFFF] hover:bg-rose-50 border border-rose-200 text-rose-600 font-semibold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-sm"
+            className="w-full py-3 px-4 rounded-2xl bg-[#FFFFFF] hover:bg-rose-50 border border-rose-200 text-rose-600 font-semibold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-sm lg:col-span-12"
           >
             <LogOut className="w-4 h-4" />
             <span>Sign Out of Account</span>
           </button>
         )}
+        </div>
 
         {/* Modals */}
         <P2PTransferModal
@@ -493,9 +495,10 @@ export const ProfileView: React.FC = () => {
   }
 
   return (
-    <div className="w-full max-w-4xl mx-auto flex flex-col pt-2 pb-12">
-      {/* Profile Overview Card */}
-      <div className="p-4 mb-4 rounded-2xl bg-[#181820] border border-[#262630] relative overflow-hidden shadow-sm">
+    <div className="w-full max-w-4xl lg:max-w-6xl mx-auto flex flex-col pt-2 pb-12">
+      <div className="flex flex-col lg:grid lg:grid-cols-12 lg:gap-6 lg:items-start">
+      {/* Left Column: Profile Overview Card */}
+      <div className="p-4 mb-4 lg:mb-0 rounded-2xl bg-[#181820] border border-[#262630] relative overflow-hidden shadow-sm lg:col-span-5 lg:sticky lg:top-24">
         <div className="flex items-center gap-3.5">
           <div className="relative">
             <div className={`w-14 h-14 rounded-full flex items-center justify-center font-bold text-lg shadow-lg ring-2 ${
@@ -617,6 +620,8 @@ export const ProfileView: React.FC = () => {
         </div>
       </div>
 
+      {/* Right Column: P2P Transfer & Quick Action Cards */}
+      <div className="flex flex-col lg:col-span-7">
       {/* P2P Balance Transfer Shortcut Card */}
       <div className="p-4 mb-4 rounded-2xl bg-[#181820] border border-[#262630]">
         <div className="flex items-center justify-between mb-2">
@@ -652,8 +657,10 @@ export const ProfileView: React.FC = () => {
         </div>
       </div>
 
+      {/* Quick Action Cards Grid on Desktop */}
+      <div className="flex flex-col lg:grid lg:grid-cols-2 lg:gap-3">
       {/* Account Settings & Security Card */}
-      <div className="p-4 mb-4 rounded-2xl bg-[#181820] border border-[#262630] flex items-center justify-between shadow-sm">
+      <div className="p-4 mb-4 lg:mb-0 rounded-2xl bg-[#181820] border border-[#262630] flex items-center justify-between shadow-sm">
         <div className="flex items-center gap-3">
           <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0">
             <img src={`${import.meta.env.BASE_URL}icons/settings-gear.svg`} alt="Settings" className="w-8 h-8 object-contain" />
@@ -678,7 +685,7 @@ export const ProfileView: React.FC = () => {
       </div>
 
       {/* Support Tickets Card */}
-      <div className="p-4 mb-4 rounded-2xl bg-[#181820] border border-[#262630] flex items-center justify-between shadow-sm">
+      <div className="p-4 mb-4 lg:mb-0 rounded-2xl bg-[#181820] border border-[#262630] flex items-center justify-between shadow-sm">
         <div className="flex items-center gap-3">
           <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0">
             <img
@@ -711,7 +718,7 @@ export const ProfileView: React.FC = () => {
       </div>
 
       {/* Theme Preference Setting Card */}
-      <div className={`p-4 mb-4 rounded-2xl border flex items-center justify-between shadow-sm ${
+      <div className={`p-4 mb-4 lg:mb-0 rounded-2xl border flex items-center justify-between shadow-sm ${
         isOffer ? 'bg-[#26111E] border-[#4A1F38]' : 'bg-[#181820] border-[#262630]'
       }`}>
         <div className="flex items-center gap-3">
@@ -755,7 +762,7 @@ export const ProfileView: React.FC = () => {
       </div>
 
       {/* Official Terms & Usage Policies Card */}
-      <div className="p-4 mb-4 rounded-2xl bg-[#181820] border border-[#262630] flex items-center justify-between shadow-sm">
+      <div className="p-4 mb-4 lg:mb-0 rounded-2xl bg-[#181820] border border-[#262630] flex items-center justify-between shadow-sm">
         <div className="flex items-center gap-3">
           <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0">
             <img
@@ -782,7 +789,7 @@ export const ProfileView: React.FC = () => {
       </div>
 
       {/* Refer & Earn Card */}
-      <div className="p-4 mb-4 rounded-2xl bg-[#181820] border border-[#262630] flex items-center justify-between shadow-sm">
+      <div className="p-4 mb-4 lg:mb-0 rounded-2xl bg-[#181820] border border-[#262630] flex items-center justify-between shadow-sm">
         <div className="flex items-center gap-3">
           <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0">
             <img src={`${import.meta.env.BASE_URL}icons/gift.svg`} alt="Refer & Earn" className="w-8 h-8 object-contain" />
@@ -803,6 +810,9 @@ export const ProfileView: React.FC = () => {
           <span>Open</span>
           <ArrowRight className="w-3.5 h-3.5" />
         </button>
+      </div>
+      </div>
+      </div>
       </div>
 
       {/* Sign Out Button for Web Users */}

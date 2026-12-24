@@ -473,7 +473,7 @@ export const SettingsView: React.FC = () => {
       {/* Responsive Layout */}
       <div className="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-6 items-start">
         {/* Navigation */}
-        <div className="md:col-span-3 md:sticky md:top-20">
+        <div className="md:col-span-3 md:sticky md:top-24">
           {isIvory ? (
             <>
               {/* Mobile Collapsible Sub-menu Selector (Ivory) */}

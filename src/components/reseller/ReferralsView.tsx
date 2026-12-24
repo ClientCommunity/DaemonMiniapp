@@ -80,7 +80,7 @@ export const ReferralsView: React.FC = () => {
     : 'text-[#a1a1aa]';
 
   return (
-    <div className="w-full max-w-4xl mx-auto flex flex-col pt-2 pb-12 gap-4">
+    <div className="w-full max-w-4xl lg:max-w-5xl mx-auto flex flex-col pt-2 pb-12 gap-4">
       {/* Header */}
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
@@ -164,70 +164,73 @@ export const ReferralsView: React.FC = () => {
 
       {subTab === 'standard' ? (
         <div className="flex flex-col gap-3.5">
-          {/* Stats Strip */}
-          <div className="grid grid-cols-2 gap-3">
-            <div className={`p-4 rounded-2xl ${cardCls}`}>
-              <div className="flex items-center gap-1.5 mb-1">
-                <Wallet className={`w-3.5 h-3.5 ${isIvory ? 'text-[#14532D]' : 'text-[#22c55e]'}`} />
-                <span className={`text-[11px] font-semibold ${mutedCls}`}>Referral Earnings</span>
+          {/* Desktop: Stats + Invite Link side-by-side */}
+          <div className="flex flex-col gap-3.5 lg:grid lg:grid-cols-12 lg:gap-4 lg:items-stretch">
+            {/* Stats Strip */}
+            <div className="grid grid-cols-2 lg:grid-cols-1 gap-3 lg:col-span-4">
+              <div className={`p-4 rounded-2xl ${cardCls}`}>
+                <div className="flex items-center gap-1.5 mb-1">
+                  <Wallet className={`w-3.5 h-3.5 ${isIvory ? 'text-[#14532D]' : 'text-[#22c55e]'}`} />
+                  <span className={`text-[11px] font-semibold ${mutedCls}`}>Referral Earnings</span>
+                </div>
+                <div className={`text-xl font-extrabold tabular-nums ${isIvory ? 'text-[#14532D]' : 'text-[#22c55e]'}`}>
+                  {formatPrice(user.salesBalance || 0)}
+                </div>
               </div>
-              <div className={`text-xl font-extrabold tabular-nums ${isIvory ? 'text-[#14532D]' : 'text-[#22c55e]'}`}>
-                {formatPrice(user.salesBalance || 0)}
+
+              <div className={`p-4 rounded-2xl ${cardCls}`}>
+                <div className="flex items-center gap-1.5 mb-1">
+                  <Sparkles className={`w-3.5 h-3.5 ${isIvory ? 'text-[#14532D]' : isLight ? 'text-[#7C3AED]' : 'text-[#a78bfa]'}`} />
+                  <span className={`text-[11px] font-semibold ${mutedCls}`}>Reward Rate</span>
+                </div>
+                <div className={`text-xl font-extrabold tabular-nums ${titleCls}`}>
+                  10% <span className={`text-xs font-semibold ${mutedCls}`}>per friend</span>
+                </div>
               </div>
             </div>
 
-            <div className={`p-4 rounded-2xl ${cardCls}`}>
-              <div className="flex items-center gap-1.5 mb-1">
-                <Sparkles className={`w-3.5 h-3.5 ${isIvory ? 'text-[#14532D]' : isLight ? 'text-[#7C3AED]' : 'text-[#a78bfa]'}`} />
-                <span className={`text-[11px] font-semibold ${mutedCls}`}>Reward Rate</span>
+            {/* Shareable Referral Link Card */}
+            <div className={`p-4 sm:p-5 rounded-2xl space-y-3.5 lg:col-span-8 flex flex-col justify-between ${cardCls}`}>
+              <div>
+                <h3 className={`text-sm font-extrabold ${titleCls}`}>Your Personal Invite Link</h3>
+                <p className={`text-[11px] mt-0.5 ${mutedCls}`}>
+                  Share this link with friends. When they join and deposit, your commission is credited automatically.
+                </p>
               </div>
-              <div className={`text-xl font-extrabold tabular-nums ${titleCls}`}>
-                10% <span className={`text-xs font-semibold ${mutedCls}`}>per friend</span>
+
+              <div className={`flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 ${subCardCls}`}>
+                <span className={`text-xs font-mono truncate select-all ${titleCls}`}>
+                  {referralLink}
+                </span>
+                <button
+                  type="button"
+                  onClick={handleCopyLink}
+                  className={`shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                    isIvory
+                      ? 'bg-[#FFFFFF] hover:bg-[#ECFDF5] text-[#14532D] border border-[#E8E6E0]'
+                      : isLight
+                      ? 'bg-white hover:bg-purple-50 text-[#7C3AED] border border-[#E5DCF4]'
+                      : 'bg-[#1f1f2a] hover:bg-[#262635] text-white border border-[#262630]'
+                  }`}
+                >
+                  {copiedRef ? <Check className="w-3.5 h-3.5 text-[#22c55e]" /> : <Copy className="w-3.5 h-3.5" />}
+                  <span>{copiedRef ? 'Copied' : 'Copy'}</span>
+                </button>
               </div>
-            </div>
-          </div>
 
-          {/* Shareable Referral Link Card */}
-          <div className={`p-4 sm:p-5 rounded-2xl space-y-3.5 ${cardCls}`}>
-            <div>
-              <h3 className={`text-sm font-extrabold ${titleCls}`}>Your Personal Invite Link</h3>
-              <p className={`text-[11px] mt-0.5 ${mutedCls}`}>
-                Share this link with friends. When they join and deposit, your commission is credited automatically.
-              </p>
-            </div>
-
-            <div className={`flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 ${subCardCls}`}>
-              <span className={`text-xs font-mono truncate select-all ${titleCls}`}>
-                {referralLink}
-              </span>
               <button
                 type="button"
-                onClick={handleCopyLink}
-                className={`shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                onClick={handleShareTelegram}
+                className={`w-full py-2.5 px-4 rounded-xl text-xs font-extrabold flex items-center justify-center gap-2 transition-all active:scale-[0.98] cursor-pointer ${
                   isIvory
-                    ? 'bg-[#FFFFFF] hover:bg-[#ECFDF5] text-[#14532D] border border-[#E8E6E0]'
-                    : isLight
-                    ? 'bg-white hover:bg-purple-50 text-[#7C3AED] border border-[#E5DCF4]'
-                    : 'bg-[#1f1f2a] hover:bg-[#262635] text-white border border-[#262630]'
+                    ? 'bg-[#14532D] hover:bg-[#166534] text-white shadow-sm'
+                    : 'btn-25d-primary text-white'
                 }`}
               >
-                {copiedRef ? <Check className="w-3.5 h-3.5 text-[#22c55e]" /> : <Copy className="w-3.5 h-3.5" />}
-                <span>{copiedRef ? 'Copied' : 'Copy'}</span>
+                <Share2 className="w-4 h-4" />
+                <span>Share Invite Link</span>
               </button>
             </div>
-
-            <button
-              type="button"
-              onClick={handleShareTelegram}
-              className={`w-full py-2.5 px-4 rounded-xl text-xs font-extrabold flex items-center justify-center gap-2 transition-all active:scale-[0.98] cursor-pointer ${
-                isIvory
-                  ? 'bg-[#14532D] hover:bg-[#166534] text-white shadow-sm'
-                  : 'btn-25d-primary text-white'
-              }`}
-            >
-              <Share2 className="w-4 h-4" />
-              <span>Share Invite Link</span>
-            </button>
           </div>
 
           {/* How It Works */}

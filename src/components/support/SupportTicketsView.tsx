@@ -1278,7 +1278,7 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
   };
 
   return (
-    <div className={`w-full rounded-2xl overflow-hidden flex flex-col lg:grid lg:grid-cols-12 min-h-[460px] ${shellCls}`}>
+    <div className={`w-full rounded-2xl overflow-hidden flex flex-col lg:grid lg:grid-cols-12 min-h-[460px] lg:h-[calc(100vh-220px)] lg:min-h-[540px] ${shellCls}`}>
       {/* LEFT PANE: Ticket Inbox List (always visible on lg+, visible when view==='list' on mobile) */}
       <div
         className={`lg:col-span-5 lg:border-r ${borderCls} flex flex-col min-h-0 ${
@@ -1349,7 +1349,7 @@ export const SupportTicketsView: React.FC<SupportTicketsViewProps> = ({
         </div>
 
         {/* Clean Border-Divided Ticket Rows */}
-        <div className="flex-1 overflow-y-auto max-h-[56vh] lg:max-h-[460px]">
+        <div className="flex-1 overflow-y-auto max-h-[56vh] lg:max-h-none">
           {isLoadingList ? (
             <div className={`p-8 flex items-center justify-center gap-2 text-xs ${mutedCls}`}>
               <Loader2 className={`w-4 h-4 animate-spin ${accentTextCls}`} />

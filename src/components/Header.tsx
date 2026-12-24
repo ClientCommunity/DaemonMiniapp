@@ -98,7 +98,7 @@ export const Header: React.FC<HeaderProps> = ({ isWeb = false, onOpenDrawer }) =
   if (isIvory) {
     return (
       <header className="sticky top-0 z-40 w-full bg-[#F7F6F2]/95 backdrop-blur-md border-b border-[#E8E6E0] pt-[max(10px,env(safe-area-inset-top))] pb-2.5 px-3 sm:px-4 transition-colors duration-200">
-        <div className="flex items-center justify-between gap-2 w-full">
+        <div className={`flex items-center justify-between gap-2 w-full ${isWeb ? 'md:max-w-[1360px] md:mx-auto' : ''}`}>
           {/* Left: Hamburger + Brand Logo */}
           <div className="flex items-center gap-2.5 min-w-0">
             <button
@@ -229,7 +229,7 @@ export const Header: React.FC<HeaderProps> = ({ isWeb = false, onOpenDrawer }) =
         ? 'bg-[#26111E]/95 border-[#4A1F38]'
         : 'bg-[#121217]/95 border-[#262630]'
     }`}>
-      <div className="flex items-center justify-between gap-1 sm:gap-2 w-full">
+      <div className={`flex items-center justify-between gap-1 sm:gap-2 w-full ${isWeb ? 'md:max-w-[1360px] md:mx-auto' : ''}`}>
         {/* Left Side: Brand Logo & Title for Web, or User Profile for Mobile/Telegram */}
         {isWeb ? (
           <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
@@ -350,6 +350,8 @@ export const Header: React.FC<HeaderProps> = ({ isWeb = false, onOpenDrawer }) =
             className={`h-9 flex items-center rounded-xl border transition-all shadow-sm ${
               isLight
                 ? 'bg-[#FAF8FF] border-[#E5DCF4]'
+                : isOffer && isWeb
+                ? 'bg-[#331628] border-[#4A1F38]'
                 : 'bg-[#181820] border-[#262630]'
             }`}
           >
@@ -359,7 +361,11 @@ export const Header: React.FC<HeaderProps> = ({ isWeb = false, onOpenDrawer }) =
               onClick={handleSyncBalance}
               disabled={isSyncingBalance}
               className={`h-full flex items-center gap-1.5 px-2.5 text-left transition-colors cursor-pointer group active:scale-[0.98] ${
-                isLight ? 'hover:bg-violet-50/80 rounded-l-xl' : 'hover:bg-[#20202c] rounded-l-xl'
+                isLight
+                  ? 'hover:bg-violet-50/80 rounded-l-xl'
+                  : isOffer && isWeb
+                  ? 'hover:bg-[#421D32] rounded-l-xl'
+                  : 'hover:bg-[#20202c] rounded-l-xl'
               }`}
               title="Click to sync balance"
               aria-label="Wallet Balance - Click to sync"
@@ -370,6 +376,8 @@ export const Header: React.FC<HeaderProps> = ({ isWeb = false, onOpenDrawer }) =
                     ? 'animate-spin text-[#8b5cf6]'
                     : isLight
                     ? 'text-[#74638B] group-hover:text-[#7c3aed]'
+                    : isOffer && isWeb
+                    ? 'text-[#D6B4C8] group-hover:text-[#FBBF24]'
                     : 'text-[#71717a] group-hover:text-[#a78bfa]'
                 }`}
               />
@@ -379,22 +387,30 @@ export const Header: React.FC<HeaderProps> = ({ isWeb = false, onOpenDrawer }) =
             </button>
 
             {/* Subtle Divider */}
-            <div className={`h-4 w-px shrink-0 ${isLight ? 'bg-[#E5DCF4]' : 'bg-[#2a2a38]'}`} />
+            <div className={`h-4 w-px shrink-0 ${isLight ? 'bg-[#E5DCF4]' : isOffer && isWeb ? 'bg-[#4A1F38]' : 'bg-[#2a2a38]'}`} />
 
             {/* Currency Switcher Portion */}
             <button
               type="button"
               onClick={handleToggleCurrency}
               className={`h-full flex items-center justify-center gap-1 px-2 transition-colors cursor-pointer group active:scale-[0.98] ${
-                isLight ? 'hover:bg-violet-50/80 rounded-r-xl' : 'hover:bg-[#20202c] rounded-r-xl'
+                isLight
+                  ? 'hover:bg-violet-50/80 rounded-r-xl'
+                  : isOffer && isWeb
+                  ? 'hover:bg-[#421D32] rounded-r-xl'
+                  : 'hover:bg-[#20202c] rounded-r-xl'
               }`}
               title={`Switch Currency (Current: ${currency})`}
               aria-label="Toggle currency between INR and USDT"
             >
-              <span className="text-[11px] font-bold font-mono text-[#a78bfa] group-hover:text-[#c4b5fd] whitespace-nowrap">
+              <span className={`text-[11px] font-bold font-mono whitespace-nowrap ${
+                isOffer && isWeb ? 'text-[#FBBF24] group-hover:text-[#FDE68A]' : 'text-[#a78bfa] group-hover:text-[#c4b5fd]'
+              }`}>
                 {currency === 'INR' ? '₹ INR' : '$ USDT'}
               </span>
-              <ArrowLeftRight className="w-2.5 h-2.5 text-[#71717a] group-hover:text-white transition-colors shrink-0" />
+              <ArrowLeftRight className={`w-2.5 h-2.5 transition-colors shrink-0 ${
+                isOffer && isWeb ? 'text-[#D6B4C8] group-hover:text-[#FFF7ED]' : 'text-[#71717a] group-hover:text-white'
+              }`} />
             </button>
           </div>
 
@@ -405,12 +421,14 @@ export const Header: React.FC<HeaderProps> = ({ isWeb = false, onOpenDrawer }) =
             className={`hidden md:flex h-9 w-9 items-center justify-center active:scale-95 border rounded-xl transition-all shadow-sm cursor-pointer ${
               isLight
                 ? 'bg-[#FAF8FF] hover:bg-white border-[#E5DCF4]'
+                : isOffer && isWeb
+                ? 'bg-[#331628] hover:bg-[#421D32] border-[#4A1F38]'
                 : 'bg-[#181820] hover:bg-[#1f1f2a] border-[#262630]'
             }`}
-            title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+            title={theme === 'dark' || theme === 'offer' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
             aria-label="Toggle Dark and Light theme"
           >
-            {theme === 'dark' ? (
+            {theme === 'dark' || theme === 'offer' ? (
               <Sun className="w-3.5 h-3.5 text-[#f59e0b] hover:rotate-45 transition-transform" />
             ) : (
               <Moon className="w-3.5 h-3.5 text-[#7c3aed] hover:-rotate-12 transition-transform" />
@@ -424,9 +442,13 @@ export const Header: React.FC<HeaderProps> = ({ isWeb = false, onOpenDrawer }) =
               onClick={handleOpenSupport}
               className={`hidden md:flex relative h-9 w-9 items-center justify-center active:scale-95 border rounded-xl transition-all shadow-sm cursor-pointer ${
                 activeTab === 'support'
-                  ? 'bg-[#7c3aed]/15 border-[#7c3aed]/40 text-[#a78bfa]'
+                  ? isOffer
+                    ? 'bg-[#F59E0B]/15 border-[#F59E0B]/40 text-[#FBBF24]'
+                    : 'bg-[#7c3aed]/15 border-[#7c3aed]/40 text-[#a78bfa]'
                   : isLight
                   ? 'bg-[#FAF8FF] hover:bg-white border-[#E5DCF4] text-[#514364] hover:text-[#7c3aed]'
+                  : isOffer
+                  ? 'bg-[#331628] hover:bg-[#421D32] border-[#4A1F38] text-[#D6B4C8] hover:text-[#FFF7ED]'
                   : 'bg-[#181820] hover:bg-[#1f1f2a] border-[#262630] text-zinc-300 hover:text-white'
               }`}
               title="Support Tickets"
@@ -442,9 +464,13 @@ export const Header: React.FC<HeaderProps> = ({ isWeb = false, onOpenDrawer }) =
             onClick={handleOpenNotifications}
             className={`flex relative h-9 w-9 items-center justify-center active:scale-95 border rounded-xl transition-all shadow-sm cursor-pointer ${
               activeTab === 'notifications'
-                ? 'bg-[#7c3aed]/15 border-[#7c3aed]/40 text-[#a78bfa]'
+                ? isOffer && isWeb
+                  ? 'bg-[#F59E0B]/15 border-[#F59E0B]/40 text-[#FBBF24]'
+                  : 'bg-[#7c3aed]/15 border-[#7c3aed]/40 text-[#a78bfa]'
                 : isLight
                 ? 'bg-[#FAF8FF] hover:bg-white border-[#E5DCF4] text-[#514364] hover:text-[#7c3aed]'
+                : isOffer && isWeb
+                ? 'bg-[#331628] hover:bg-[#421D32] border-[#4A1F38] text-[#D6B4C8] hover:text-[#FFF7ED]'
                 : 'bg-[#181820] hover:bg-[#1f1f2a] border-[#262630] text-zinc-300 hover:text-white'
             }`}
             title={unreadCount > 0 ? `${unreadCount} unread notifications` : 'Notifications'}
@@ -454,7 +480,7 @@ export const Header: React.FC<HeaderProps> = ({ isWeb = false, onOpenDrawer }) =
             {unreadCount > 0 && (
               <span
                 className={`absolute top-1 right-1 w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ${
-                  isLight ? 'ring-white' : 'ring-[#121826]'
+                  isLight ? 'ring-white' : isOffer && isWeb ? 'ring-[#26111E]' : 'ring-[#121826]'
                 }`}
               />
             )}
@@ -469,8 +495,12 @@ export const Header: React.FC<HeaderProps> = ({ isWeb = false, onOpenDrawer }) =
                   e.stopPropagation();
                   setIsProfileMenuOpen((prev) => !prev);
                 }}
-                className={`h-9 flex items-center gap-1.5 sm:gap-2 px-1.5 sm:px-2 rounded-xl border transition-all cursor-pointer hover:bg-violet-500/10 active:scale-95 ${
-                  isLight ? 'border-[#E5DCF4] bg-[#FAF8FF]' : 'border-[#262630] bg-[#181820]'
+                className={`h-9 flex items-center gap-1.5 sm:gap-2 px-1.5 sm:px-2 rounded-xl border transition-all cursor-pointer active:scale-95 ${
+                  isLight
+                    ? 'border-[#E5DCF4] bg-[#FAF8FF] hover:bg-violet-500/10'
+                    : isOffer
+                    ? 'border-[#4A1F38] bg-[#331628] hover:bg-[#421D32]'
+                    : 'border-[#262630] bg-[#181820] hover:bg-violet-500/10'
                 }`}
                 title="Account Menu"
                 aria-label="User Account Menu"

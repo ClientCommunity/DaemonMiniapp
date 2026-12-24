@@ -166,14 +166,14 @@ export const RecentActivity: React.FC = () => {
                 <div
                   key={item.id}
                   onClick={() => openReceiptDrawer(item)}
-                  className="flex items-center justify-between px-3.5 py-3 hover:bg-[#FAF9F6] transition-colors cursor-pointer"
+                  className="flex items-center justify-between px-3.5 py-3 md:px-4 md:py-3.5 hover:bg-[#FAF9F6] transition-colors cursor-pointer"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="w-9 h-9 rounded-xl bg-[#F7F6F2] border border-[#E8E6E0] flex items-center justify-center shrink-0">
                       {getIvoryActivityIcon(item)}
                     </div>
                     <div className="flex flex-col min-w-0">
-                      <span className="text-xs font-bold text-[#111827] truncate">
+                      <span className="text-xs md:text-[13px] font-bold text-[#111827] truncate">
                         {getCleanTitle(item.title)}
                       </span>
                       <span className="inline-flex items-center gap-1.5 text-[11px] text-[#6B7280] mt-0.5">
@@ -247,7 +247,7 @@ export const RecentActivity: React.FC = () => {
               <div
                 key={item.id}
                 onClick={() => openReceiptDrawer(item)}
-                className="flex items-center justify-between p-3 rounded-xl bg-[#181820] hover:bg-[#1f1f2a] active:scale-[0.99] transition-all cursor-pointer shadow-sm"
+                className="flex items-center justify-between p-3 md:px-4 md:py-3.5 rounded-xl bg-[#181820] hover:bg-[#1f1f2a] active:scale-[0.99] transition-all cursor-pointer shadow-sm"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="w-9 h-9 rounded-xl bg-[#121217] flex items-center justify-center shrink-0">
@@ -256,7 +256,7 @@ export const RecentActivity: React.FC = () => {
                   <div className="flex flex-col min-w-0">
                     <div className="flex items-center gap-1.5 min-w-0">
                       {getTitleIcon(item)}
-                      <span className="text-xs font-semibold text-white truncate">
+                      <span className="text-xs md:text-[13px] font-semibold text-white truncate">
                         {getCleanTitle(item.title)}
                       </span>
                     </div>

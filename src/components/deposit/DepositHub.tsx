@@ -1662,7 +1662,7 @@ export const DepositHub: React.FC = () => {
   };
 
   return (
-    <div className="w-full max-w-4xl mx-auto flex flex-col pt-2 pb-10">
+    <div className="w-full max-w-4xl lg:max-w-5xl xl:max-w-6xl mx-auto flex flex-col pt-2 pb-10">
       {/* Header Banner */}
       {isIvory ? (
         <div className="p-4 mb-4 rounded-2xl bg-[#FFFFFF] border border-[#E8E6E0]">

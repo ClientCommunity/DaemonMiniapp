@@ -263,9 +263,9 @@ export const SecurityView: React.FC = () => {
   };
 
   return (
-    <div className="w-full max-w-4xl mx-auto py-2 sm:py-4 pb-10 space-y-5">
+    <div className="w-full max-w-4xl lg:max-w-5xl mx-auto py-2 sm:py-4 pb-10 space-y-5">
       {/* Header */}
-      <div className={`rounded-2xl p-4 sm:p-5 flex items-center gap-3 ${cardCls}`}>
+      <div className={`rounded-2xl p-4 sm:p-5 md:p-6 flex items-center gap-3 ${cardCls}`}>
         <div
           className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
             isIvory
@@ -288,7 +288,7 @@ export const SecurityView: React.FC = () => {
       </div>
 
       {/* Connected Accounts Summary */}
-      <div className={`rounded-2xl p-4 sm:p-5 space-y-3 ${cardCls}`}>
+      <div className={`rounded-2xl p-4 sm:p-5 md:p-6 space-y-3 ${cardCls}`}>
         <div className="flex items-center justify-between gap-2">
           <div>
             <h2 className={`text-sm font-bold ${titleCls}`}>Connected Accounts</h2>

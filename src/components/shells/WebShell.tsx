@@ -152,7 +152,7 @@ export const WebShell: React.FC<WebShellProps> = ({
 
       {/* Desktop Top Navigation Bar (All themes on md+ screens) */}
       <nav
-        className={`hidden md:flex items-center justify-between gap-2 p-1.5 mt-3 mb-2 backdrop-blur-md border rounded-2xl transition-all ${
+        className={`hidden md:flex md:max-w-[1360px] md:mx-auto w-full items-center justify-between gap-2 p-1.5 mt-3 mb-2 backdrop-blur-md border rounded-2xl transition-all ${
           isIvory
             ? 'bg-[#FFFFFF] border-[#E8E6E0] shadow-sm'
             : isLight
@@ -170,7 +170,7 @@ export const WebShell: React.FC<WebShellProps> = ({
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                className={`flex-1 md:flex-none flex items-center justify-center gap-2 py-2 px-3 md:px-4 md:py-2.5 rounded-xl text-xs md:text-sm font-semibold transition-all cursor-pointer ${
                   isActive
                     ? isIvory
                       ? 'bg-[#14532D] text-white font-bold shadow-sm'
@@ -193,23 +193,25 @@ export const WebShell: React.FC<WebShellProps> = ({
             type="button"
             onClick={handleSignOut}
             title="Sign Out"
-            className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-semibold transition-all cursor-pointer shrink-0 ${
+            className={`ml-auto flex items-center justify-center gap-1.5 py-2 px-3 md:px-3.5 md:py-2.5 rounded-xl text-xs md:text-sm font-semibold transition-all cursor-pointer shrink-0 ${
               isIvory || isLight
                 ? 'text-rose-600 hover:bg-rose-50'
                 : 'text-rose-400 hover:bg-rose-500/10'
             }`}
           >
             <LogOut className="w-4 h-4 shrink-0" />
-            <span className="hidden xl:inline">Sign Out</span>
+            <span className="hidden lg:inline">Sign Out</span>
           </button>
         </div>
       </nav>
 
       {/* Recovery Banner */}
-      <GlobalRecoveryBanner />
+      <div className="w-full md:max-w-[1360px] md:mx-auto">
+        <GlobalRecoveryBanner />
+      </div>
 
       {/* Main View Container: responsive pb-24 on mobile vs pb-8 on desktop */}
-      <main className={`flex-1 w-full pt-2 ${isIvory ? 'pb-8' : 'pb-24 md:pb-8'}`}>
+      <main className={`flex-1 w-full md:max-w-[1360px] md:mx-auto pt-2 ${isIvory ? 'pb-8' : 'pb-24 md:pb-8'}`}>
         <DashboardPage>
           {activeTab === 'home' && (
             <DashboardView onOpenTransferModal={onOpenTransferModal} />
@@ -221,7 +223,7 @@ export const WebShell: React.FC<WebShellProps> = ({
           {activeTab === 'settings' && <SettingsView />}
           {activeTab === 'security' && <SecurityView />}
           {activeTab === 'support' && (
-            <div className="w-full max-w-5xl mx-auto py-2 sm:py-4 pb-10">
+            <div className="w-full max-w-6xl mx-auto py-2 sm:py-4 pb-10">
               <SupportTicketsView
                 initialOrderId={supportOrderId}
                 onConsumedInitialOrder={() => setSupportOrderId(null)}

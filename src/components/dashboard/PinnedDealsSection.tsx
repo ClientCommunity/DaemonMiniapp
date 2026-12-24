@@ -88,7 +88,7 @@ export const PinnedDealsSection: React.FC<PinnedDealsSectionProps> = ({
           </span>
         </div>
 
-        <div className="rounded-2xl bg-[#FFFFFF] border border-[#E8E6E0] divide-y divide-[#E8E6E0] overflow-hidden shadow-sm">
+        <div className="rounded-2xl bg-[#FFFFFF] border border-[#E8E6E0] divide-y divide-[#E8E6E0] xl:grid xl:grid-cols-2 xl:divide-y-0 xl:gap-px xl:bg-[#E8E6E0] overflow-hidden shadow-sm">
           {pinnedItems.map((item) => {
             const badgeText = item.badge
               ? item.badge.replace(/[^\w\s%+-]/g, '').trim() || 'HOT'
@@ -100,7 +100,7 @@ export const PinnedDealsSection: React.FC<PinnedDealsSectionProps> = ({
                 key={item.id}
                 type="button"
                 onClick={() => handleSelectDeal(item)}
-                className="w-full px-3.5 py-2.5 flex items-center justify-between gap-3 hover:bg-[#FAF9F6] active:bg-[#F5F4EF] transition-colors text-left cursor-pointer group"
+                className="w-full px-3.5 py-2.5 xl:bg-[#FFFFFF] flex items-center justify-between gap-3 hover:bg-[#FAF9F6] active:bg-[#F5F4EF] transition-colors text-left cursor-pointer group"
               >
                 <div className="flex items-center gap-2.5 min-w-0">
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#14532D]/10 border border-[#14532D]/15 text-[#14532D] text-[10px] font-bold uppercase tracking-wider shrink-0">
@@ -159,90 +159,20 @@ export const PinnedDealsSection: React.FC<PinnedDealsSectionProps> = ({
         </span>
       </div>
 
-      {/* Thin, high-hook horizontal strip (single-row compact pills) */}
-      <div className="flex gap-2 overflow-x-auto pb-1.5 no-scrollbar snap-x snap-mandatory">
+      {/* Thin, high-hook horizontal strip on mobile; balanced multi-column grid on desktop */}
+      <div className="flex gap-2 overflow-x-auto pb-1.5 no-scrollbar snap-x snap-mandatory lg:grid lg:grid-cols-2 xl:grid-cols-3 lg:overflow-visible lg:pb-0">
         {pinnedItems.map((item) => {
           const badgeText = item.badge
             ? item.badge.replace(/[^\w\s%+-]/g, '').trim() || 'HOT'
             : 'HOT';
           const subText = item.category_name || item.country_name || item.subtitle;
 
-          if (isIvory) {
-    return (
-      <div className="w-full my-3 animate-in fade-in duration-200">
-        <div className="flex items-center justify-between mb-2">
-          <div className="flex items-center gap-1.5">
-            <h3 className="text-sm font-extrabold text-[#111827] tracking-tight">
-              {title ? title.replace(/^[^\w\s]+/, '').trim() : 'Hot Pinned Deals'}
-            </h3>
-            <span className="text-[11px] font-semibold text-[#6B7280] font-sans tabular-nums">
-              ({pinnedItems.length})
-            </span>
-          </div>
-          <span className="text-[11px] text-[#6B7280] hidden sm:inline">
-            Tap to open
-          </span>
-        </div>
-
-        <div className="rounded-2xl bg-[#FFFFFF] border border-[#E8E6E0] divide-y divide-[#E8E6E0] overflow-hidden shadow-sm">
-          {pinnedItems.map((item) => {
-            const badgeText = item.badge
-              ? item.badge.replace(/[^\w\s%+-]/g, '').trim() || 'HOT'
-              : 'HOT';
-            const subText = item.category_name || item.country_name || item.subtitle;
-
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => handleSelectDeal(item)}
-                className="w-full px-3.5 py-2.5 flex items-center justify-between gap-3 hover:bg-[#FAF9F6] active:bg-[#F5F4EF] transition-colors text-left cursor-pointer group"
-              >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#14532D]/10 border border-[#14532D]/15 text-[#14532D] text-[10px] font-bold uppercase tracking-wider shrink-0">
-                    S{item.server_no}
-                  </span>
-
-                  <div className="flex flex-col min-w-0">
-                    <div className="flex items-center gap-1.5 min-w-0">
-                      <span className="text-[13px] font-bold text-[#111827] truncate">
-                        {item.service_name}
-                      </span>
-                      <span className="text-[10px] font-semibold text-[#6B7280] uppercase shrink-0">
-                        • {badgeText}
-                      </span>
-                    </div>
-                    {subText && (
-                      <span className="text-[11px] text-[#6B7280] truncate leading-tight">
-                        {subText}
-                      </span>
-                    )}
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2.5 shrink-0">
-                  <span className="text-[13px] font-extrabold text-[#14532D] font-sans tabular-nums">
-                    {item.price ? `₹${item.price}` : 'View'}
-                  </span>
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#14532D] text-white text-[11px] font-bold group-hover:bg-[#166534] transition-colors">
-                    <span>Get</span>
-                    <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
-                  </span>
-                </div>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-    );
-  }
-
-  return (
+          return (
             <button
               key={item.id}
               type="button"
               onClick={() => handleSelectDeal(item)}
-              className="pinned-deal-pill flex-shrink-0 snap-start rounded-xl px-2.5 py-2 flex items-center gap-2.5 transition-all duration-150 active:scale-[0.98] cursor-pointer group text-left max-w-[300px]"
+              className="pinned-deal-pill flex-shrink-0 snap-start rounded-xl px-2.5 py-2 flex items-center gap-2.5 transition-all duration-150 active:scale-[0.98] cursor-pointer group text-left max-w-[300px] lg:max-w-none lg:w-full lg:justify-between"
             >
               {/* Left Hot Tag */}
               <span className="pinned-s-badge inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-amber-500/15 text-amber-300 text-[9px] font-extrabold uppercase tracking-wider shrink-0">

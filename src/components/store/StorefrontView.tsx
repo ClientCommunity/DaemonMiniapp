@@ -304,7 +304,7 @@ export const StorefrontView: React.FC = () => {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-2.5">
             {ivoryServers.map((srv) => {
               const stat = serverStats[srv.id];
               const isEnabled = serverStatuses[srv.id] !== false;
@@ -320,6 +320,8 @@ export const StorefrontView: React.FC = () => {
                   disabled={!isEnabled}
                   onClick={() => handleOpenServer(srv.id)}
                   className={`group w-full text-left p-3.5 rounded-2xl bg-[#FFFFFF] border border-[#E8E6E0] flex items-center justify-between gap-3 transition-all ${
+                    srv.id === 5 ? 'md:col-span-2 xl:col-span-2' : ''
+                  } ${
                     isEnabled
                       ? 'hover:border-[#14532D]/40 hover:shadow-sm cursor-pointer active:scale-[0.99]'
                       : 'opacity-55 cursor-not-allowed'
@@ -451,7 +453,7 @@ export const StorefrontView: React.FC = () => {
         </div>
 
         {/* Clean Server Directory Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
           {SERVERS.map((srv) => {
             const stat = serverStats[srv.id];
             const isEnabled = serverStatuses[srv.id] !== false;
@@ -464,6 +466,8 @@ export const StorefrontView: React.FC = () => {
                 key={srv.id}
                 onClick={() => handleOpenServer(srv.id)}
                 className={`store-server-card relative overflow-hidden rounded-2xl flex flex-col justify-between group ${
+                  srv.id === 5 ? 'md:col-span-2 xl:col-span-2' : ''
+                } ${
                   isEnabled ? 'cursor-pointer' : 'opacity-55 cursor-not-allowed'
                 }`}
               >

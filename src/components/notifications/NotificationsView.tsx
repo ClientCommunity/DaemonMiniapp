@@ -164,7 +164,7 @@ export const NotificationsView: React.FC = () => {
   ];
 
   return (
-    <div className="w-full max-w-4xl mx-auto py-2 sm:py-4 pb-10 space-y-4">
+    <div className="w-full max-w-4xl lg:max-w-5xl mx-auto py-2 sm:py-4 pb-10 space-y-4">
       {/* Header */}
       <div className={`rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 ${cardCls}`}>
         <div className="flex items-center gap-3 min-w-0">
