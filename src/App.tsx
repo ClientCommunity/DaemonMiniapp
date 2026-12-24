@@ -461,10 +461,27 @@ export const App: React.FC = () => {
   }, []);
 
   if (currentRoute === '/docs') {
+    let docsDark = false;
+    try {
+      const savedDocs = localStorage.getItem('daemonx_docs_theme');
+      if (savedDocs === 'dark') docsDark = true;
+      else if (savedDocs === 'light') docsDark = false;
+      else if (typeof window !== 'undefined' && window.matchMedia) {
+        docsDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      }
+    } catch {
+      docsDark = false;
+    }
     return (
       <React.Suspense
         fallback={
-          <div className="min-h-screen w-full bg-[#0b0b0e] text-white flex items-center justify-center text-xs font-semibold">
+          <div
+            style={{
+              backgroundColor: docsDark ? '#000000' : '#FFFFFF',
+              color: docsDark ? '#D4D4D4' : '#334155',
+            }}
+            className="min-h-screen w-full flex items-center justify-center text-sm font-medium"
+          >
             Loading API Documentation...
           </div>
         }

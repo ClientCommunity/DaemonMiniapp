@@ -300,7 +300,7 @@ export const DeveloperApiSection: React.FC = () => {
             </span>
           </div>
           <p className={`text-[11px] ${isLight ? 'text-slate-600' : 'text-[#a1a1aa]'}`}>
-            REST endpoints for Servers 1–5 with per-key &amp; per-IP rate limits and HMAC webhooks
+            REST endpoints for Servers 1–7 with per-key &amp; per-IP rate limits and HMAC webhooks
           </p>
           <div className="flex items-center gap-2 flex-wrap pt-0.5">
             <code
